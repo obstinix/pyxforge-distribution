@@ -25,13 +25,13 @@ const session: { cmd?: string; out?: string; cls?: string }[] = [
 <figure class="term" data-term aria-label="A recorded terminal session: pyxforge build, inspect and run on the boot-sector example">
   <div class="term-bar">
     <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="label">~/examples/boot-sector · PowerShell</span>
-    <button class="replay label" type="button" data-replay>Replay</button>
+    <span class="meta mono">~/examples/boot-sector · PowerShell</span>
+    <button class="replay" type="button" data-replay>Replay</button>
   </div>
   <pre class="term-body"><code>{session.map((l) => l.cmd !== undefined
     ? <span class="line in" data-line><span class="ps" aria-hidden="true">PS&gt; </span><span class="typed">{l.cmd}</span></span>
     : <span class:list={['line', l.cls]} data-line data-delay={l.out === '' ? 40 : 110}>{l.out || ' '}</span>)}</code></pre>
-  <figcaption class="label">Recorded from pyxforge 3.1.0-beta.1 on Windows 11 · output trimmed, nothing invented</figcaption>
+  <figcaption class="meta">Recorded from pyxforge 3.1.0-beta.1 on Windows 11. Output trimmed; nothing invented.</figcaption>
 </figure>
 
 <style>
@@ -39,9 +39,8 @@ const session: { cmd?: string; out?: string; cls?: string }[] = [
     margin: 0;
     background: var(--ink-0);
     border: 1px solid var(--rule-2);
-    border-radius: 6px;
+    border-radius: var(--r-panel);
     overflow: hidden;
-    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8);
   }
   .term-bar {
     display: flex;
@@ -61,18 +60,15 @@ const session: { cmd?: string; out?: string; cls?: string }[] = [
     border-radius: 50%;
     background: var(--ink-4);
   }
-  .term-bar .label {
-    text-transform: none;
-    letter-spacing: 0.02em;
-  }
   .replay {
     margin-left: auto;
     background: none;
     border: 1px solid var(--rule-2);
-    border-radius: 3px;
-    padding: 4px 8px;
+    border-radius: var(--r-control);
+    padding: 6px 10px;
+    color: var(--graphite);
+    font: 600 var(--t-meta) / 1 var(--sans);
     cursor: pointer;
-    text-transform: uppercase !important;
   }
   .replay:hover:not(:disabled) {
     color: var(--chalk);
@@ -124,7 +120,5 @@ const session: { cmd?: string; out?: string; cls?: string }[] = [
   figcaption {
     padding: 10px 14px;
     border-top: 1px solid var(--rule);
-    text-transform: none;
-    letter-spacing: 0.02em;
   }
 </style>

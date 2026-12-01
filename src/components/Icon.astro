@@ -1,0 +1,22 @@
+---
+// One consistent icon set: 24-unit grid, 1.75 stroke, round joins, in the Lucide style
+// PyxForge's own interface uses.
+interface Props {
+  name: 'download' | 'arrow-right' | 'copy' | 'check' | 'external' | 'shield';
+  class?: string;
+  size?: number;
+}
+const { name, class: cls, size = 17 } = Astro.props;
+const paths: Record<Props['name'], string> = {
+  download: 'M12 3v12m0 0 5-5m-5 5-5-5M5 21h14',
+  'arrow-right': 'M5 12h14m0 0-6-6m6 6-6 6',
+  copy: 'M9 9h10v12H9zM5 15V3h10',
+  check: 'M4 12.5 9.5 18 20 6',
+  external: 'M14 4h6v6m0-6L10 14M18 14v6H4V6h6',
+  shield: 'M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Zm-3.5 9 2.5 2.5 4.5-5',
+};
+---
+
+<svg class={cls} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={paths[name]}></path>
+</svg>

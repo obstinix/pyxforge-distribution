@@ -109,10 +109,9 @@ const sections = [
 ---
 
 <Base title="Features" description="What PyxForge does: its own editor and terminal, build profiles, Run and Debug in QEMU with GDB, binary inspection, Git, a project graph, 24 themes and a setup wizard.">
-  <section class="f-hero">
+  <section class="f-hero sheet">
     <div class="wrap grid">
       <div class="f-title">
-        <p class="label eyebrow">§01 · Features</p>
         <h1 class="h1">What it does, <span class="dim">and what proves it.</span></h1>
       </div>
       <div class="f-intro">
@@ -121,7 +120,7 @@ const sections = [
           <strong>Which build?</strong> This page describes PyxForge 3.1, the Beta on main. The newest published download{current && <> ({current.version})</>} is older: it predates parts of this list, and the 3.0 builds still bundled Neovim as their editor, which 3.1 replaced with its own. The <a href="/releases">release notes</a> say what each build contains.
         </p>
         <nav class="toc" aria-label="On this page">
-          {sections.map((s) => <a href={`#${s.id}`}><span class="label">{s.n}</span>{s.t}</a>)}
+          {sections.map((s) => <a href={`#${s.id}`}>{s.t}</a>)}
         </nav>
       </div>
     </div>
@@ -131,8 +130,7 @@ const sections = [
     sections.map((s, i) => (
       <section class:list={['section', 'feat', { flip: i % 2 === 1, noimg: !s.img }]} id={s.id}>
         <div class="wrap grid">
-          <div class="feat-text" data-reveal>
-            <p class="section-index">{s.n}</p>
+          <div class="feat-text">
             <h2 class="h2">{s.t}</h2>
             <p class="lede">{s.lead}</p>
             <ul class="items">
@@ -142,9 +140,9 @@ const sections = [
             </ul>
           </div>
           {s.img && (
-            <figure class="feat-img" data-reveal>
+            <figure class="feat-img">
               <Image src={s.img} alt={s.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 720px" loading="lazy" />
-              <figcaption class="label">{s.alt}</figcaption>
+              <figcaption class="meta">{s.alt}</figcaption>
             </figure>
           )}
         </div>
@@ -155,7 +153,6 @@ const sections = [
   <section class="section">
     <div class="wrap grid">
       <div class="not">
-        <p class="section-index">Not planned</p>
         <h2 class="h2">No AI agents, no coding assistant.</h2>
         <p class="lede">PyxForge stays a tool you drive. Its roadmap names what comes next: code signing, the Microsoft Store, more language servers tested in CI, a call stack and variables for host programs, and macOS.</p>
         <a class="link-arrow" href={blob('docs/ROADMAP.md')}>The roadmap</a>
@@ -175,17 +172,6 @@ const sections = [
     grid-column: 8 / span 5;
     align-self: end;
   }
-  .h1 {
-    font-size: var(--t-1);
-    letter-spacing: -0.05em;
-    font-weight: 700;
-  }
-  .h2 {
-    font-size: var(--t-2);
-    letter-spacing: -0.04em;
-    font-weight: 650;
-    margin: 10px 0 14px;
-  }
   .toc {
     display: flex;
     flex-wrap: wrap;
@@ -202,8 +188,8 @@ const sections = [
   .toc a:hover {
     color: var(--chalk);
   }
-  .toc .label {
-    color: var(--crimson-hi);
+  .toc .meta {
+    color: var(--crimson-text);
   }
   .feat .grid {
     align-items: center;
@@ -233,8 +219,6 @@ const sections = [
   }
   .feat-img figcaption {
     margin-top: 12px;
-    text-transform: none;
-    letter-spacing: 0.02em;
   }
   .items {
     list-style: none;

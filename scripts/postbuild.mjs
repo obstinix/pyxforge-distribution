@@ -17,7 +17,7 @@ const csp = [
   `script-src 'self' ${[...hashes].sort().join(' ')}`,
   "style-src 'self' 'unsafe-inline'", // style attributes carry layout variables
   "img-src 'self' data:",
-  "font-src 'self'",
+  "font-src 'self' data:", // Vite inlines the smallest font subsets
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

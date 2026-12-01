@@ -21,9 +21,8 @@ const toc = [
 ---
 
 <Base title="Documentation" description="Get started with PyxForge: requirements, installing, the first launch, pyxforge.toml, keys, themes, updating, uninstalling, where it keeps its files, and troubleshooting.">
-  <section class="d-hero">
+  <section class="d-hero sheet">
     <div class="wrap">
-      <p class="label eyebrow">§05 · Documentation</p>
       <h1 class="h1">The practical guide.</h1>
       <p class="lede">Short and current. The full references live with the source: <a href={blob('docs/INSTALL.md')}>INSTALL.md</a>, <a href={blob('docs/reference/pyxforge-toml.md')}>the pyxforge.toml reference</a> and <a href={blob('docs/architecture/KEYMAP.md')}>the keymap</a>.</p>
     </div>
@@ -31,7 +30,7 @@ const toc = [
 
   <div class="wrap docs">
     <nav class="toc" aria-label="On this page">
-      <p class="label">On this page</p>
+      <p class="meta">On this page</p>
       <ol>
         {toc.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}
       </ol>
@@ -173,12 +172,6 @@ boot_image = "boot.bin"   # QEMU, the machine and its memory have defaults</code
   .d-hero {
     padding-block: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 48px);
   }
-  .h1 {
-    font-size: var(--t-1);
-    letter-spacing: -0.05em;
-    font-weight: 700;
-    margin-bottom: 18px;
-  }
   .docs {
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
@@ -210,8 +203,8 @@ boot_image = "boot.bin"   # QEMU, the machine and its memory have defaults</code
   }
   .toc a::before {
     content: counter(t, decimal-leading-zero) ' ';
-    font: 0.68rem var(--font-mono);
-    color: var(--dim);
+    font: 0.68rem var(--mono);
+    color: var(--outline);
   }
   .toc a:hover {
     color: var(--chalk);

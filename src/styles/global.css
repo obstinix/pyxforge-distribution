@@ -1,66 +1,68 @@
 /* PyxForge distribution: design system.
-   The palette is PyxForge's own (Smoked Kraft, Ink & Paper, the mark's crimson piece and amber
-   spark), so the site and the app read as one product. Type: Bricolage Grotesque (display and
-   text, its optical size axis does both) and Forge Mono (a renamed Monaspace Neon subset). */
 
-@font-face {
-  font-family: 'Forge Mono';
-  src: url('/fonts/forge-mono-var.woff2') format('woff2');
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}
+   World: the forge floor drawn as a technical sheet. Smoked-kraft dark ground, a measured
+   drafting grid registered to the layout, the mark's crimson (the piece being worked) used
+   sparingly, amber (the spark) for focus and signals. One sans family, Instrument Sans, set
+   condensed for display and at normal width for reading; JetBrains Mono, the face PyxForge
+   uses for code and its terminal, only for code, data and measurements. */
 
 :root {
   color-scheme: dark;
-  /* surfaces: Smoked Kraft */
-  --ink-0: #100e0c;
+
+  /* ground: Smoked Kraft */
+  --ink-0: #0f0d0b;
   --ink-1: #14120f;
   --ink-2: #1c1916;
-  --ink-3: #26211b;
-  --ink-4: #322b24;
+  --ink-3: #25201b;
+  --ink-4: #302a23;
+
   /* text */
   --chalk: #ece9e2;
-  --graphite: #b5b0a8;
-  --outline: #969088;
-  --dim: #939087;
-  /* paper: Ink & Paper */
+  --graphite: #b9b4ac;
+  --outline: #9a948b;
+
+  /* paper (records) */
   --paper: #efe9de;
-  --paper-2: #e4dccd;
+  --paper-2: #e3dbcc;
   --paper-ink: #1c1916;
-  --paper-dim: #5c564e;
+  --paper-mute: #565049;
+
   /* the mark */
   --crimson: #d2475a;
-  --crimson-hi: #e2687a;
-  /* filled buttons: white text needs 4.5:1 (5.08 here, 6.06 on hover) */
-  --crimson-btn: #c43d50;
-  --crimson-btn-hi: #b2334a;
+  --crimson-text: #e8798a; /* small crimson text on the dark ground */
+  --crimson-fill: #c13a4d; /* filled controls under white text */
+  --crimson-fill-hi: #ad3044;
   --amber: #d9a05b;
-  --sage: #8a9a7b;
-  --clay: #d4685a;
+  --sage: #93a383;
+
   /* rules */
-  --rule: rgba(236, 233, 226, 0.09);
+  --rule: rgba(236, 233, 226, 0.1);
   --rule-2: rgba(236, 233, 226, 0.2);
-  --rule-paper: rgba(28, 25, 22, 0.14);
+  --rule-3: rgba(236, 233, 226, 0.34);
 
-  --font-sans: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Forge Mono', ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+  /* type */
+  --sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
 
-  /* fluid type scale */
-  --t-mega: clamp(3.2rem, 1.2rem + 8.6vw, 9.6rem);
-  --t-1: clamp(2.4rem, 1.4rem + 4.2vw, 5.2rem);
-  --t-2: clamp(1.8rem, 1.25rem + 2.2vw, 3.1rem);
-  --t-3: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
-  --t-body: clamp(1rem, 0.96rem + 0.18vw, 1.12rem);
-  --t-small: 0.9rem;
-  --t-label: 0.72rem;
+  --t-display: clamp(3.25rem, 1.6rem + 6.6vw, 6rem);
+  --t-1: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem);
+  --t-2: clamp(1.75rem, 1.3rem + 1.7vw, 2.6rem);
+  --t-3: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+  --t-lede: clamp(1.1rem, 1rem + 0.35vw, 1.3rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+  --t-meta: 0.8125rem; /* 13px: the floor for functional text */
 
+  /* space and shape */
   --gutter: clamp(16px, 3.2vw, 40px);
-  --max: 1360px;
-  --radius: 4px;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --header-h: 64px;
+  --max: 1320px;
+  --cell: 24px; /* the drafting grid's minor cell; a major line every 4 */
+  --r-control: 3px; /* buttons, inputs: machined, not pill */
+  --r-panel: 6px; /* panels and plates */
+  --header-h: 72px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1); /* decelerates, never overshoots */
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @view-transition {
@@ -76,28 +78,27 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-padding-top: calc(var(--header-h) + 24px);
   background: var(--ink-2);
+  scrollbar-color: var(--ink-4) var(--ink-1);
 }
 
 body {
   margin: 0;
   background: var(--ink-2);
   color: var(--chalk);
-  font-family: var(--font-sans);
+  font-family: var(--sans);
   font-size: var(--t-body);
   line-height: 1.6;
-  font-optical-sizing: auto;
-  font-variation-settings: 'wdth' 100;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
+  caret-color: var(--amber);
 }
 
 img,
 svg,
-canvas,
-video {
+canvas {
   display: block;
   max-width: 100%;
 }
@@ -108,10 +109,14 @@ img {
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--rule-3);
+  transition:
+    color 0.2s var(--ease),
+    text-decoration-color 0.2s var(--ease);
 }
 a:hover {
-  color: var(--crimson-hi);
+  text-decoration-color: var(--crimson);
 }
 
 :focus-visible {
@@ -121,44 +126,47 @@ a:hover {
 }
 
 ::selection {
-  background: var(--crimson);
-  color: var(--chalk);
+  background: var(--crimson-fill);
+  color: #fff;
 }
 
 h1,
 h2,
 h3,
 h4 {
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
   margin: 0;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 p {
   margin: 0 0 1em;
   text-wrap: pretty;
 }
+
 code,
 kbd,
 pre,
 samp {
-  font-family: var(--font-mono);
-  font-size: 0.88em;
+  font-family: var(--mono);
+  font-size: 0.86em;
+  font-variant-ligatures: none;
 }
 :not(pre) > code {
   background: var(--ink-3);
-  padding: 0.1em 0.35em;
+  padding: 0.12em 0.4em;
   border-radius: 3px;
-  border: 1px solid var(--rule);
 }
 kbd {
   display: inline-block;
-  padding: 0.05em 0.45em;
+  min-width: 1.6em;
+  padding: 0.08em 0.45em;
   border: 1px solid var(--rule-2);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: 3px;
   font-size: 0.8em;
+  text-align: center;
   background: var(--ink-3);
 }
 
@@ -175,7 +183,6 @@ kbd {
 .skip:focus {
   top: 12px;
 }
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -185,7 +192,7 @@ kbd {
   white-space: nowrap;
 }
 
-/* ---- layout ------------------------------------------------------------------------------ */
+/* ---- layout ---------------------------------------------------------------------------- */
 
 .wrap {
   width: 100%;
@@ -193,264 +200,329 @@ kbd {
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
-
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(12px, 2vw, 32px);
+  column-gap: clamp(16px, 2vw, 32px);
 }
-
 .section {
-  padding-block: clamp(72px, 10vw, 160px);
+  padding-block: clamp(80px, 10vw, 152px);
   position: relative;
 }
 .section + .section {
   border-top: 1px solid var(--rule);
 }
 
-/* Paper bands invert the palette: the ledger, the release history. */
+/* The drafting sheet: a measured grid (24px cells, a heavier line every 96px) registered to
+   the content column's left edge, so its lines run with the layout. It sits under page heads
+   and the hero, and fades out before the reading text begins. */
+.sheet {
+  position: relative;
+  isolation: isolate;
+}
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --x0: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
+  background:
+    linear-gradient(to right, rgba(236, 233, 226, 0.07) 1px, transparent 1px) var(--x0) 0 / calc(var(--cell) * 4) calc(var(--cell) * 4),
+    linear-gradient(to bottom, rgba(236, 233, 226, 0.07) 1px, transparent 1px) var(--x0) 0 / calc(var(--cell) * 4) calc(var(--cell) * 4),
+    linear-gradient(to right, rgba(236, 233, 226, 0.028) 1px, transparent 1px) var(--x0) 0 / var(--cell) var(--cell),
+    linear-gradient(to bottom, rgba(236, 233, 226, 0.028) 1px, transparent 1px) var(--x0) 0 / var(--cell) var(--cell);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Paper bands invert the palette for records: the release ledger, the distribution diagram. */
 .paper {
   background: var(--paper);
   color: var(--paper-ink);
-  --rule: var(--rule-paper);
-  --rule-2: rgba(28, 25, 22, 0.28);
-  --graphite: #4a453f;
-  --outline: var(--paper-dim);
-  --dim: #7a7369;
+  --chalk: var(--paper-ink);
+  --graphite: #3f3a34;
+  --outline: var(--paper-mute);
+  --rule: rgba(28, 25, 22, 0.14);
+  --rule-2: rgba(28, 25, 22, 0.26);
+  --rule-3: rgba(28, 25, 22, 0.42);
+  --ink-1: #f7f2e9;
   --ink-3: var(--paper-2);
+  --crimson-text: #a3283b;
+  --amber: #8a5a17;
+  --sage: #4e6040;
   color-scheme: light;
-}
-.paper a:hover {
-  color: #a8293c;
 }
 .paper ::selection {
   background: var(--paper-ink);
   color: var(--paper);
 }
 
-/* ---- labels ------------------------------------------------------------------------------ */
+/* ---- type roles --------------------------------------------------------------------------- */
 
-.label {
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  letter-spacing: 0.08em;
+.display {
+  font-size: var(--t-display);
+  font-weight: 600;
+  font-stretch: 78%;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
   text-transform: uppercase;
-  color: var(--outline);
-  font-weight: 450;
 }
-.label b {
-  color: var(--chalk);
-  font-weight: 500;
+.h1 {
+  font-size: var(--t-1);
+  font-weight: 600;
+  font-stretch: 84%;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
 }
-.paper .label b {
-  color: var(--paper-ink);
+.h2 {
+  font-size: var(--t-2);
+  font-weight: 600;
+  font-stretch: 88%;
+  line-height: 1.04;
+  letter-spacing: -0.018em;
 }
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: clamp(20px, 3vw, 36px);
+.h3 {
+  font-size: var(--t-3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
-.eyebrow::before {
-  content: '';
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
-}
-
-.section-index {
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  color: var(--crimson-hi);
-  letter-spacing: 0.08em;
-}
-
 .lede {
-  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
-  line-height: 1.45;
+  font-size: var(--t-lede);
+  line-height: 1.5;
   color: var(--graphite);
-  max-width: 38ch;
-  font-variation-settings: 'wdth' 96;
+  max-width: 46ch;
 }
-
 .muted {
   color: var(--graphite);
 }
 .dim {
   color: var(--outline);
 }
+.meta {
+  font-size: var(--t-meta);
+  color: var(--outline);
+  line-height: 1.45;
+}
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
+  font-variant-ligatures: none;
 }
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- buttons ----------------------------------------------------------------------------- */
+/* ---- buttons ------------------------------------------------------------------------------ */
+/* Machined controls: a 3px radius, a 1px edge, a press that sinks one pixel. The primary button
+   can carry a measurement (the file size) in a segment of its own. */
 
 .btn {
+  --h: 48px;
   --bg: transparent;
   --fg: var(--chalk);
-  --bd: var(--rule-2);
+  --bd: var(--rule-3);
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  min-height: var(--h);
+  border: 1px solid var(--bd);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  color: var(--fg);
+  font: 600 0.9375rem/1 var(--sans);
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    color 0.18s var(--ease),
+    transform 0.12s var(--ease);
+}
+.btn > span {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 0 20px;
-  border: 1px solid var(--bd);
-  background: var(--bg);
-  color: var(--fg);
-  font: 600 0.98rem/1 var(--font-sans);
-  letter-spacing: -0.005em;
-  text-decoration: none;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease-out),
-    border-color 0.2s var(--ease-out),
-    color 0.2s var(--ease-out),
-    transform 0.2s var(--ease-out);
-  white-space: nowrap;
+  padding: 0 18px;
+}
+.btn > .seg {
+  padding: 0 14px;
+  border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font: 500 var(--t-meta) / 1 var(--mono);
+}
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  transition: transform 0.25s var(--ease);
 }
 .btn:hover {
   --bd: var(--chalk);
+  --bg: rgba(236, 233, 226, 0.05);
   color: var(--fg);
+}
+.btn:hover .nudge-down {
+  transform: translateY(2px);
+}
+.btn:hover .nudge-right {
+  transform: translateX(3px);
 }
 .btn:active {
   transform: translateY(1px);
 }
+.btn[aria-disabled='true'],
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
 .btn-primary {
-  --bg: var(--crimson-btn);
-  --bd: var(--crimson-btn);
+  --bg: var(--crimson-fill);
+  --bd: var(--crimson-fill);
   --fg: #fff;
 }
 .btn-primary:hover {
-  --bg: var(--crimson-btn-hi);
-  --bd: var(--crimson-btn-hi);
-  color: #fff;
+  --bg: var(--crimson-fill-hi);
+  --bd: var(--crimson-fill-hi);
 }
-.btn small {
-  font: 450 0.72rem/1 var(--font-mono);
-  letter-spacing: 0.02em;
+.btn-sm {
+  --h: 38px;
+  font-size: 0.875rem;
 }
-.btn svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
+.btn-sm > span {
+  padding: 0 14px;
 }
-.paper .btn {
-  --fg: var(--paper-ink);
+.btn-lg {
+  --h: 60px;
+  font-size: 1.02rem;
 }
-.paper .btn-primary {
-  --fg: #fff;
+.btn-lg > span {
+  padding: 0 22px;
 }
 
+/* A button with bare text (no inner span) gets the same inset. */
+.btn:not(:has(> span)) {
+  align-items: center;
+  padding: 0 18px;
+}
+
+/* A quiet text link whose underline draws in and whose arrow travels. */
 .link-arrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px solid var(--rule-2);
-  padding-bottom: 3px;
+  padding-block: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.3s var(--ease);
 }
-.link-arrow::after {
-  content: '→';
-  transition: transform 0.25s var(--ease-out);
+.link-arrow svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s var(--ease);
 }
-.link-arrow:hover::after {
-  transform: translateX(4px);
+.link-arrow:hover {
+  background-size: 100% 1px;
+}
+.link-arrow:hover svg {
+  transform: translateX(3px);
 }
 
-/* ---- chips ------------------------------------------------------------------------------- */
+/* ---- badges ------------------------------------------------------------------------------- */
+/* A channel is a coloured square and its name. A version is a measurement, so it is mono. */
 
-.chip {
+.channel {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  border: 1px solid var(--rule-2);
-  border-radius: 999px;
-  font: 500 var(--t-label) / 1.2 var(--font-mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  gap: 7px;
+  font-size: var(--t-meta);
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
 }
-.chip::before {
+.channel::before {
   content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 7px;
+  height: 7px;
   background: currentColor;
 }
-.chip-stable {
+.ch-stable {
   color: var(--sage);
 }
-.chip-beta {
+.ch-beta {
   color: var(--amber);
 }
-.chip-dev {
-  color: var(--crimson-hi);
+.ch-dev {
+  color: var(--crimson-text);
 }
-.paper .chip-stable {
-  color: #4e6040;
-}
-.paper .chip-beta {
-  color: #8a5a17;
-}
-.paper .chip-dev {
-  color: #a8293c;
-}
-.chip-plain::before {
-  display: none;
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-control);
+  font: 500 var(--t-meta) / 1 var(--mono);
+  color: var(--graphite);
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-/* ---- code blocks and the copy button ---------------------------------------------------- */
+/* ---- commands and copy ---------------------------------------------------------------------- */
 
 .cmd {
-  position: relative;
   display: flex;
   align-items: stretch;
   background: var(--ink-1);
   border: 1px solid var(--rule-2);
-  border-radius: var(--radius);
+  border-radius: var(--r-panel);
   overflow: hidden;
 }
 .cmd pre {
   flex: 1;
+  min-width: 0;
   margin: 0;
-  padding: 16px 18px;
+  padding: 14px 16px;
   overflow-x: auto;
-  font-size: 0.86rem;
-  line-height: 1.6;
+  font-size: 0.84rem;
+  line-height: 1.7;
   color: var(--chalk);
   scrollbar-width: thin;
 }
-.cmd pre .prompt {
-  color: var(--crimson-hi);
+.cmd .prompt {
+  color: var(--crimson-text);
   user-select: none;
 }
-.cmd pre .c {
+.cmd .c {
   color: var(--outline);
 }
 .copy {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 16px;
+  justify-content: center;
+  gap: 7px;
+  min-width: 92px;
+  padding: 0 14px;
   border: 0;
   border-left: 1px solid var(--rule-2);
   background: transparent;
   color: var(--graphite);
-  font: 500 var(--t-label) / 1 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 600 var(--t-meta) / 1 var(--sans);
   cursor: pointer;
-  min-width: 82px;
-  justify-content: center;
+  transition:
+    background-color 0.18s var(--ease),
+    color 0.18s var(--ease);
+}
+.copy svg {
+  width: 15px;
+  height: 15px;
+}
+.copy .ok-icon {
+  display: none;
 }
 .copy:hover {
   color: var(--chalk);
@@ -459,54 +531,61 @@ kbd {
 .copy[data-done] {
   color: var(--sage);
 }
-.paper .cmd {
-  background: #fbf8f2;
+.copy[data-done] .copy-icon {
+  display: none;
 }
-.paper .cmd pre {
-  color: var(--paper-ink);
+.copy[data-done] .ok-icon {
+  display: block;
 }
 
+/* ---- prose and tables ------------------------------------------------------------------------ */
+
 .prose {
-  max-width: 68ch;
+  max-width: 70ch;
 }
 .prose h2 {
   font-size: var(--t-2);
-  margin: 2.2em 0 0.6em;
+  font-stretch: 88%;
+  margin: 2.4em 0 0.6em;
 }
 .prose h3 {
   font-size: var(--t-3);
   margin: 1.8em 0 0.5em;
-  letter-spacing: -0.015em;
 }
 .prose ul,
 .prose ol {
   padding-left: 1.2em;
-  margin: 0 0 1.2em;
+  margin: 0 0 1.3em;
 }
 .prose li {
-  margin-bottom: 0.4em;
+  margin-bottom: 0.45em;
 }
 .prose li::marker {
-  color: var(--crimson-hi);
+  color: var(--outline);
 }
 .prose pre {
   background: var(--ink-1);
   border: 1px solid var(--rule-2);
-  border-radius: var(--radius);
-  padding: 16px 18px;
+  border-radius: var(--r-panel);
+  padding: 14px 16px;
   overflow-x: auto;
-  line-height: 1.6;
+  line-height: 1.65;
   margin: 0 0 1.4em;
+  max-width: 100%;
 }
 .prose table {
   display: block;
   overflow-x: auto;
 }
+.prose a,
+.prose code {
+  overflow-wrap: anywhere;
+}
 .prose table,
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.94rem;
+  font-size: var(--t-small);
   margin: 0 0 1.4em;
 }
 .prose th,
@@ -515,16 +594,18 @@ kbd {
 .table td {
   text-align: left;
   vertical-align: top;
-  padding: 10px 12px 10px 0;
+  padding: 12px 16px 12px 0;
   border-bottom: 1px solid var(--rule);
 }
-.prose th,
-.table th {
-  font: 500 var(--t-label) / 1.3 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.prose thead th,
+.table thead th {
+  font-size: var(--t-meta);
+  font-weight: 600;
   color: var(--outline);
   border-bottom-color: var(--rule-2);
+}
+.table tbody th {
+  font-weight: 600;
 }
 .table-scroll {
   overflow-x: auto;
@@ -536,38 +617,27 @@ kbd {
 }
 
 .note {
-  border-left: 2px solid var(--amber);
-  padding: 4px 0 4px 18px;
+  border: 1px solid var(--rule-2);
+  background: var(--ink-1);
+  border-radius: var(--r-panel);
+  padding: 14px 16px;
   color: var(--graphite);
   margin: 0 0 1.4em;
 }
 .note strong {
   color: var(--chalk);
 }
-.paper .note strong {
-  color: var(--paper-ink);
-}
 
-/* ---- reveal on scroll ------------------------------------------------------------------- */
+/* ---- motion ----------------------------------------------------------------------------- */
+/* One authored moment per page (the hero scene, the terminal); content does not slide in on
+   scroll. Pages cross-fade. */
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-reveal] {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 0.9s var(--ease-out),
-      transform 0.9s var(--ease-out);
-    transition-delay: calc(var(--d, 0) * 80ms);
-  }
-  [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
-  }
   ::view-transition-old(root) {
-    animation: 0.22s var(--ease-in-out) both vt-out;
+    animation: 0.18s var(--ease-io) both vt-out;
   }
   ::view-transition-new(root) {
-    animation: 0.38s var(--ease-out) both vt-in;
+    animation: 0.32s var(--ease) both vt-in;
   }
   @keyframes vt-out {
     to {
@@ -577,16 +647,9 @@ kbd {
   @keyframes vt-in {
     from {
       opacity: 0;
-      transform: translateY(8px);
     }
   }
 }
-/* Without JavaScript nothing waits to be revealed. */
-.no-js [data-reveal] {
-  opacity: 1 !important;
-  transform: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -596,15 +659,4 @@ kbd {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-.prose a,
-.prose code {
-  overflow-wrap: anywhere;
-}
-
-/* Small crimson text on paper needs a deeper crimson for 4.5:1. */
-.paper .section-index,
-.paper .cmd pre .prompt {
-  color: #a8293c;
 }

@@ -16,10 +16,9 @@ const steps = [
 ---
 
 <Base title="Install" description="Install, upgrade or remove PyxForge with one command: PowerShell on Windows, sh on Linux. Every download is checked against the release's SHA-256 before anything runs.">
-  <section class="i-hero">
+  <section class="i-hero sheet">
     <div class="wrap grid">
       <div class="i-title">
-        <p class="label eyebrow">§03 · Installation</p>
         <h1 class="h1">One command. <span class="dim">Checked before it runs.</span></h1>
         <p class="lede">The scripts install the official release files and nothing else. Read them first: they are short, and <a href={`${DIST_REPO_URL}/tree/main/public`}>their source</a> is the file you download.</p>
       </div>
@@ -31,13 +30,12 @@ const steps = [
 
   <section class="section">
     <div class="wrap">
-      <p class="section-index">What the scripts do</p>
       <h2 class="h2">Six steps, in this order.</h2>
       <ol class="steps">
         {
           steps.map(([t, d], i) => (
-            <li data-reveal style={`--d:${i % 3}`}>
-              <span class="label">0{i + 1}</span>
+            <li>
+              <span class="meta">0{i + 1}</span>
               <strong>{t}</strong>
               <span class="muted">{d}</span>
             </li>
@@ -70,7 +68,6 @@ const steps = [
   <section class="section">
     <div class="wrap grid">
       <div class="opts">
-        <p class="section-index">Options</p>
         <h2 class="h2">Every flag.</h2>
         <h3 class="h3">install.ps1</h3>
         <div class="table-scroll">
@@ -120,7 +117,6 @@ const steps = [
 
   <section class="section">
     <div class="wrap">
-      <p class="section-index">Troubleshooting</p>
       <h2 class="h2">When it does not work.</h2>
       <div class="table-scroll">
         <table class="table trouble">
@@ -155,18 +151,6 @@ const steps = [
   .i-cmd {
     grid-column: 7 / span 6;
   }
-  .h1 {
-    font-size: var(--t-1);
-    letter-spacing: -0.05em;
-    font-weight: 700;
-    margin-bottom: 22px;
-  }
-  .h2 {
-    font-size: var(--t-2);
-    letter-spacing: -0.04em;
-    font-weight: 650;
-    margin: 10px 0 28px;
-  }
   .h3 {
     font-size: 1.2rem;
     letter-spacing: -0.02em;
@@ -190,8 +174,8 @@ const steps = [
     padding: 22px 24px 26px 0;
     border-bottom: 1px solid var(--rule);
   }
-  .steps .label {
-    color: var(--crimson-hi);
+  .steps .meta {
+    color: var(--crimson-text);
   }
   .steps strong {
     font-size: 1.2rem;
@@ -211,7 +195,7 @@ const steps = [
     margin-bottom: 8px;
   }
   .eff li::marker {
-    color: var(--crimson-hi);
+    color: var(--crimson-text);
   }
   .opts {
     grid-column: 1 / span 7;
@@ -237,7 +221,7 @@ const steps = [
     margin: 0;
   }
   .trouble td:first-child {
-    font-family: var(--font-mono);
+    font-family: var(--mono);
     font-size: 0.84rem;
     width: 38%;
   }

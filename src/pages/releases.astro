@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import { releases, CHANNEL_INFO, fmtDate, RELEASES_URL, snapshot } from '../lib/site';
 import { CHANNELS, formatBytes, installableAssets } from '../lib/releases';
 import { renderNotes } from '../lib/markdown';
@@ -8,10 +9,9 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
 ---
 
 <Base title="Releases" description="Every published PyxForge release: version, channel, date, files, sizes, SHA-256 checksums and release notes, read from GitHub Releases.">
-  <section class="r-hero">
+  <section class="r-hero sheet">
     <div class="wrap grid">
       <div class="r-title">
-        <p class="label eyebrow">§04 · Releases</p>
         <h1 class="h1">Every build, <span class="dim">on the record.</span></h1>
       </div>
       <div class="r-intro">
@@ -42,24 +42,25 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
           const files = installableAssets(r);
           const total = files.reduce((n, a) => n + a.size, 0);
           return (
-            <li class="rel" id={r.tag} data-channel={r.channel} data-reveal>
+            <li class="rel" id={r.tag} data-channel={r.channel}>
               <div class="when">
                 <time datetime={r.publishedAt} class="mono tnum">{fmtDate(r.publishedAt, 'short')}</time>
-                {i === 0 && <span class="label newest">newest</span>}
+                {i === 0 && <span class="meta newest">newest</span>}
               </div>
               <span class="node" aria-hidden="true" />
               <article class="card">
                 <header class="card-head">
                   <div>
                     <h2 class="ver mono">{r.version}</h2>
-                    <p class="label meta">
-                      <span class={`chip chip-${r.channel}`}>{r.channel}</span>
+                    <p class="meta row-meta">
+                      <span class={`channel ch-${r.channel}`}>{CHANNEL_INFO[r.channel].name}</span>
                       <span>{r.platforms.map((p) => `${p.os} ${p.arch}`).join(', ') || 'no platform files'}</span>
                       <span>{files.length} files · {formatBytes(total)}</span>
                     </p>
                   </div>
                   <p class:list={['status', r.verified ? 'ok' : 'bad']}>
-                    {r.verified ? '✓ Checksums verified' : `Not advertised: ${r.issues.join('; ')}`}
+                    <Icon name="shield" size={15} />
+                    {r.verified ? 'Checksums verified' : `Not advertised: ${r.issues.join('; ')}`}
                   </p>
                 </header>
                 <details class="files">
@@ -78,7 +79,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
                   <summary>Release notes</summary>
                   <div class="prose" set:html={renderNotes(r.notes)} />
                 </details>
-                <a class="link-arrow" href={r.url}>{r.tag} on GitHub</a>
+                <a class="link-arrow" href={r.url}>{r.tag} on GitHub<Icon name="arrow-right" /></a>
               </article>
             </li>
           );
@@ -102,10 +103,8 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
   .r-intro {
     grid-column: 8 / span 5;
   }
-  .h1 {
-    font-size: var(--t-1);
-    letter-spacing: -0.05em;
-    font-weight: 700;
+  .r-intro .lede {
+    max-width: 42ch;
   }
   .filters {
     border: 0;
@@ -129,26 +128,38 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
     display: inline-flex;
     gap: 8px;
     padding: 8px 14px;
+    align-items: center;
+    height: 38px;
     border: 1px solid var(--rule-2);
-    border-radius: 999px;
+    border-radius: var(--r-control);
     font-size: 0.9rem;
+    font-weight: 600;
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease);
+  }
+  .filters label:not(.off):hover span {
+    border-color: var(--rule-3);
   }
   .filters b {
-    font: 500 0.75rem/1.4 var(--font-mono);
+    font: 500 0.75rem/1.4 var(--mono);
     color: var(--outline);
   }
   .filters input:checked + span {
-    background: var(--chalk);
-    color: var(--ink-2);
-    border-color: var(--chalk);
+    border-color: var(--crimson);
+    background: color-mix(in srgb, var(--crimson) 9%, var(--ink-2));
   }
   .filters input:focus-visible + span {
     outline: 2px solid var(--amber);
     outline-offset: 2px;
   }
   .filters .off {
-    opacity: 0.4;
     cursor: not-allowed;
+  }
+  .filters .off span {
+    border-style: dashed;
+    color: var(--outline);
+  }
+  .rel:target .card {
+    border-color: var(--crimson);
   }
   [data-timeline]:has(#f-stable:checked) .rel:not([data-channel='stable']),
   [data-timeline]:has(#f-beta:checked) .rel:not([data-channel='beta']),
@@ -192,7 +203,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
     color: var(--graphite);
   }
   .newest {
-    color: var(--crimson-hi);
+    color: var(--crimson-text);
   }
   .node {
     width: 11px;
@@ -235,13 +246,20 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
     gap: 8px 16px;
     align-items: center;
     margin-top: 10px;
-    text-transform: none;
-    letter-spacing: 0.02em;
   }
   .status {
-    font: 500 0.78rem/1.4 var(--font-mono);
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 7px;
     margin: 0;
-    max-width: 40ch;
+    max-width: 44ch;
+    font-size: var(--t-meta);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .status :global(svg) {
+    flex: none;
+    margin-top: 1px;
   }
   .status.ok {
     color: var(--sage);

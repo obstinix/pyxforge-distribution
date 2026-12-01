@@ -62,10 +62,9 @@ const api = [
 ---
 
 <Base title="Architecture" description="How PyxForge is built (one Go program whose interface calls application packages that drive QEMU, GDB, compilers, Git and language servers) and how this distribution site works.">
-  <section class="a-hero">
+  <section class="a-hero sheet">
     <div class="wrap grid">
       <div class="a-title">
-        <p class="label eyebrow">§06 · Architecture</p>
         <h1 class="h1">One program. <span class="dim">Many tools, held at arm’s length.</span></h1>
       </div>
       <p class="lede a-intro">PyxForge is one Go program that is both the desktop app and a command-line tool. The interface never talks to a tool directly: it calls application packages, and those own the child processes, which end when PyxForge does, even after a forced exit.</p>
@@ -74,15 +73,14 @@ const api = [
 
   <section class="section map-sec">
     <div class="wrap">
-      <p class="section-index">Fig. 01 · The application</p>
       <h2 class="h2">Choose a part to see what it drives.</h2>
       <div class="map" data-map>
         <div class="app">
-          <p class="label app-label">cmd/pyxforge · one Go program</p>
+          <p class="meta app-label">cmd/pyxforge · one Go program</p>
           {
             layers.map((l) => (
               <div class="layer">
-                <p class="label">{l.name}</p>
+                <p class="meta">{l.name}</p>
                 <div class="mods">
                   {l.mods.map((m) => (
                     <button type="button" class="mod" data-mod={m.id} data-links={m.links.join(' ')} aria-pressed="false" aria-describedby={`d-${m.id}`}>
@@ -97,7 +95,7 @@ const api = [
         </div>
         <div class="wire" aria-hidden="true"></div>
         <div class="ext">
-          <p class="label">Programs on your computer</p>
+          <p class="meta">Programs on your computer</p>
           {
             (Object.keys(ext) as Ext[]).map((k) => (
               <div class="ext-item" data-ext={k}>
@@ -107,7 +105,7 @@ const api = [
           }
         </div>
         <div class="detail" aria-live="polite" data-detail>
-          <p class="label">Selected</p>
+          <p class="meta">Selected</p>
           <p class="detail-t">Nothing yet</p>
           <p class="muted detail-d">Each part of PyxForge is a Go package under internal/. Choose one.</p>
         </div>
@@ -134,7 +132,6 @@ const api = [
   <section class="section">
     <div class="wrap grid">
       <div class="stack">
-        <p class="section-index">The stack</p>
         <h2 class="h2">Chosen for a native, quiet program.</h2>
         <div class="table-scroll">
           <table class="table">
@@ -157,7 +154,6 @@ const api = [
 
   <section class="section paper dist">
     <div class="wrap">
-      <p class="section-index">Fig. 02 · This site</p>
       <h2 class="h2">How a release reaches you.</h2>
       <p class="lede">GitHub Releases is the only source of files and versions. This site adds no copy of a binary: it checks, describes and points.</p>
       <div class="flow">
@@ -166,7 +162,7 @@ const api = [
           <defs>
             <marker id="fa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#5c564e"></path></marker>
           </defs>
-          <g font-family="var(--font-mono)" font-size="13" fill="#1c1916">
+          <g font-family="var(--mono)" font-size="13" fill="#1c1916">
             <g>
               <rect x="10" y="40" width="200" height="90" fill="#fbf8f2" stroke="#1c1916"></rect>
               <text x="24" y="66" font-weight="600">PyxForge repo</text>
@@ -241,7 +237,6 @@ const api = [
   <section class="section api-sec" id="api">
     <div class="wrap grid">
       <div class="api-head">
-        <p class="section-index">The release API</p>
         <h2 class="h2">Versioned, read-only, cached.</h2>
         <p class="muted">JSON, open to any origin, with 400 for bad parameters and 404 for a missing release. Every answer says where its data came from (<code>source</code>) and whether it is <code>stale</code>. The source is in <a href={`${DIST_REPO_URL}/blob/main/src/worker/index.ts`}>src/worker/index.ts</a>.</p>
       </div>
@@ -280,17 +275,6 @@ const api = [
   .a-intro {
     grid-column: 8 / span 5;
   }
-  .h1 {
-    font-size: var(--t-1);
-    letter-spacing: -0.05em;
-    font-weight: 700;
-  }
-  .h2 {
-    font-size: var(--t-2);
-    letter-spacing: -0.04em;
-    font-weight: 650;
-    margin: 10px 0 24px;
-  }
   .h3 {
     font-size: 1.15rem;
     letter-spacing: -0.02em;
@@ -314,10 +298,10 @@ const api = [
     gap: 14px;
   }
   .app-label {
-    color: var(--crimson-hi);
+    color: var(--crimson-text);
     margin: 0;
   }
-  .layer > .label {
+  .layer > .meta {
     margin: 0 0 6px;
   }
   .mods {
@@ -340,7 +324,7 @@ const api = [
     transition:
       border-color 0.2s,
       background-color 0.2s,
-      transform 0.25s var(--ease-out);
+      transform 0.25s var(--ease);
   }
   .mod b {
     font-weight: 600;
@@ -353,7 +337,7 @@ const api = [
     border-color: var(--chalk);
   }
   .mod[aria-pressed='true'] {
-    border-color: var(--crimson-hi);
+    border-color: var(--crimson-text);
     background: color-mix(in srgb, var(--crimson) 14%, var(--ink-2));
     transform: translateY(-2px);
   }
@@ -365,7 +349,7 @@ const api = [
     gap: 8px;
     align-content: center;
   }
-  .ext > .label {
+  .ext > .meta {
     color: var(--amber);
     margin: 0 0 4px;
   }
@@ -459,7 +443,7 @@ const api = [
     background: var(--ink-3);
   }
   .route[aria-pressed='true'] .mono {
-    color: var(--crimson-hi);
+    color: var(--crimson-text);
   }
   .console {
     border: 1px solid var(--rule-2);
@@ -472,7 +456,6 @@ const api = [
     justify-content: space-between;
     padding: 10px 14px;
     border-bottom: 1px solid var(--rule);
-    text-transform: none;
   }
   .console pre {
     margin: 0;
@@ -502,7 +485,7 @@ const api = [
     .ext {
       grid-template-columns: repeat(2, 1fr);
     }
-    .ext > .label {
+    .ext > .meta {
       grid-column: 1 / -1;
     }
   }

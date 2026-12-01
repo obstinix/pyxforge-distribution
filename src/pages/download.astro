@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Cmd from '../components/Cmd.astro';
+import Icon from '../components/Icon.astro';
 import { latest, current, CHANNEL_INFO, fmtDate, RELEASES_URL, blob, snapshot } from '../lib/site';
 import { CHANNELS, formatBytes, primaryAsset, type Channel, type Release, type Asset } from '../lib/releases';
 import { renderNotes } from '../lib/markdown';
@@ -21,26 +22,25 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
 ---
 
 <Base title="Download" description="Download PyxForge for Windows: the installer, the portable archive or the programs on their own, each with its SHA-256. Stable, beta and development channels, kept apart.">
-  <section class="dl-hero">
+  <section class="dl-hero sheet">
     <div class="wrap">
-      <p class="label eyebrow">§02 · Download center</p>
       <h1 class="h1">Download PyxForge</h1>
       <p class="lede">Every file comes from PyxForge’s GitHub Releases and is listed here only after its SHA-256 matched the release’s checksum list.</p>
-      <p class="live label" data-live aria-live="polite">Release data checked against GitHub on {fmtDate(snapshot.generatedAt, 'short')}</p>
+      <p class="live meta" data-live aria-live="polite">Release data checked against GitHub on {fmtDate(snapshot.generatedAt, 'short')}</p>
     </div>
   </section>
 
   <section class="dl wrap" data-dl>
     <form class="controls" aria-label="Choose a release">
       <fieldset>
-        <legend class="label">Channel</legend>
+        <legend class="meta">Channel</legend>
         <div class="seg">
           {
             CHANNELS.map((c) => (
               <label class:list={['opt', { empty: !latest[c] }]}>
                 <input type="radio" name="channel" value={c} id={`ch-${c}`} checked={c === defaultChannel} />
                 <span class="opt-t">
-                  <span class={`chip chip-${c}`}>{CHANNEL_INFO[c].name}</span>
+                  <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
                   <span class="opt-v mono">{latest[c]?.version ?? 'none yet'}</span>
                 </span>
               </label>
@@ -50,7 +50,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
         <p class="hint" data-ch-hint>{CHANNEL_INFO[defaultChannel].blurb}</p>
       </fieldset>
       <fieldset>
-        <legend class="label">System</legend>
+        <legend class="meta">System</legend>
         <div class="seg">
           {
             OSES.map((o) => (
@@ -67,8 +67,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
         <p class="hint" data-detected hidden></p>
       </fieldset>
       <div class="side-links">
-        <a class="link-arrow" href="/install">One-command install</a>
-        <a class="link-arrow" href="/releases">Every earlier version</a>
+        <a class="link-arrow" href="/install">One-command install<Icon name="arrow-right" /></a>
+        <a class="link-arrow" href="/releases">Every earlier version<Icon name="arrow-right" /></a>
       </div>
     </form>
 
@@ -82,14 +82,14 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
               <article class="panel" data-panel={`${c}-${o.id}`} aria-label={`${CHANNEL_INFO[c].name}, ${o.name}`}>
                 {!r ? (
                   <div class="empty-state">
-                    <p class="label">{CHANNEL_INFO[c].name}</p>
+                    <p class="meta">{CHANNEL_INFO[c].name}</p>
                     <h2 class="h2">No {c} release yet.</h2>
                     <p class="muted">{CHANNEL_INFO[c].blurb} {latest.beta && c === 'stable' && <>Until there is one, the Beta is the newest build meant for use.</>}</p>
                     {latest.beta && c !== 'beta' && <label class="btn" for="ch-beta">Show the Beta</label>}
                   </div>
                 ) : !main ? (
                   <div class="empty-state">
-                    <p class="label">{r.name} · {o.name}</p>
+                    <p class="meta">{r.name} · {o.name}</p>
                     {o.id === 'linux' ? (
                       <>
                         <h2 class="h2">No Linux file in {r.version}.</h2>
@@ -108,33 +108,40 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                   <>
                     <header class="panel-head">
                       <div>
-                        <p class="label">
-                          <span class={`chip chip-${c}`}>{c}</span> &nbsp;Published {fmtDate(r.publishedAt)}
+                        <p class="meta head-meta">
+                          <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
+                          <span>Published {fmtDate(r.publishedAt)}</span>
                         </p>
                         <h2 class="h2">
                           PyxForge <span class="mono ver">{r.version}</span>
                         </h2>
                         <p class="muted">{o.name} x64 · {main.label}</p>
                       </div>
-                      <a class="btn btn-primary big" href={main.url} data-download={main.name} data-os={o.id} data-kind={main.kind}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" /></svg>
-                        <span>
-                          Download {main.format}
-                          <small>{formatBytes(main.size)}</small>
-                        </span>
+                      <a class="btn btn-primary btn-lg" href={main.url} data-download={main.name} data-os={o.id} data-kind={main.kind}>
+                        <span><Icon name="download" class="nudge-down" />Download .{main.format}</span>
+                        <span class="seg">{formatBytes(main.size)}</span>
                       </a>
                     </header>
                     <dl class="facts">
                       <div>
-                        <dt class="label">File</dt>
+                        <dt class="meta">File</dt>
                         <dd class="mono">{main.name}</dd>
                       </div>
                       <div class="sha">
-                        <dt class="label">SHA-256 {main.listed ? <span class="ok">· in {r.checksumsFile}</span> : <span class="dim">· GitHub digest</span>}</dt>
-                        <dd>
-                          <code class="mono" id={`sha-${c}-${o.id}`}>{main.sha256 ?? 'see the checksum list'}</code>
+                        <dt class="meta">
+                          SHA-256
+                          {main.listed ? (
+                            <span class="verified"><Icon name="shield" size={14} />Listed in {r.checksumsFile} and matches GitHub’s digest</span>
+                          ) : (
+                            <span>From GitHub’s digest</span>
+                          )}
+                        </dt>
+                        <dd class="hashbox">
+                          <code class="hash mono" id={`sha-${c}-${o.id}`} data-copy-text={main.sha256 ?? ''}>{main.sha256 ? main.sha256.match(/.{8}/g)!.map((g) => <span>{g}</span>) : 'see the checksum list'}</code>
                           {main.sha256 && (
-                            <button class="copy-sm" type="button" data-copy={`sha-${c}-${o.id}`} aria-label="Copy the SHA-256">
+                            <button class="copy" type="button" data-copy={`sha-${c}-${o.id}`} data-copy-text={main.sha256} aria-label="Copy the SHA-256">
+                              <Icon name="copy" class="copy-icon" size={15} />
+                              <Icon name="check" class="ok-icon" size={15} />
                               <span data-copy-label>Copy</span>
                             </button>
                           )}
@@ -142,7 +149,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                       </div>
                     </dl>
                     <div class="after" data-after hidden>
-                      <p class="label">Your download has started</p>
+                      <p class="meta">Your download has started</p>
                       <ol>
                         <li>
                           Check it before running it: the result must be the SHA-256 above.
@@ -160,7 +167,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                     </div>
                     {others(r, o.id, main).length > 0 && (
                       <div class="alts">
-                        <p class="label">Other {o.name} files in {r.version}</p>
+                        <p class="meta">Other {o.name} files in {r.version}</p>
                         <ul>
                           {others(r, o.id, main).map((a) => (
                             <li>
@@ -237,7 +244,6 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   <section class="section verify-sec">
     <div class="wrap grid">
       <div class="v-head">
-        <p class="section-index">Checking a download</p>
         <h2 class="h2">Trust the checksum, not the warning.</h2>
       </div>
       <div class="v-body prose">
@@ -257,30 +263,25 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   .dl-hero {
     padding-block: clamp(48px, 7vw, 96px) clamp(28px, 4vw, 48px);
   }
-  .h1 {
-    font-size: var(--t-1);
-    letter-spacing: -0.05em;
-    font-weight: 700;
-    margin-bottom: 18px;
-  }
-  .h2 {
-    font-size: var(--t-2);
-    letter-spacing: -0.04em;
-    font-weight: 650;
-    margin: 10px 0 12px;
-  }
   .live {
     margin-top: 8px;
-    text-transform: none;
-    letter-spacing: 0.02em;
+  }
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .live::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--outline);
   }
   .live[data-state='live']::before {
-    content: '● ';
-    color: var(--sage);
+    background: var(--sage);
   }
   .live[data-state='stale']::before {
-    content: '● ';
-    color: var(--amber);
+    background: var(--amber);
   }
   .dl {
     display: grid;
@@ -306,17 +307,12 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   }
   .seg {
     display: grid;
-    border: 1px solid var(--rule-2);
-    border-radius: var(--radius);
-    overflow: hidden;
+    gap: 6px;
   }
   .opt {
     position: relative;
     display: block;
     cursor: pointer;
-  }
-  .opt + .opt {
-    border-top: 1px solid var(--rule);
   }
   .opt input {
     position: absolute;
@@ -329,35 +325,40 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 14px 16px;
-    transition: background-color 0.2s var(--ease-out);
+    padding: 13px 15px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-control);
+    transition:
+      background-color 0.18s var(--ease),
+      border-color 0.18s var(--ease);
   }
   .opt-t b {
     font-weight: 600;
   }
   .opt-t .dim {
-    font-size: 0.82rem;
+    font-size: var(--t-meta);
   }
   .opt:hover .opt-t {
-    background: var(--ink-3);
+    border-color: var(--rule-3);
   }
+  /* Selected: the whole edge turns crimson and the face tints, so the choice reads at a glance. */
   .opt input:checked + .opt-t {
-    background: var(--ink-3);
-    box-shadow: inset 3px 0 0 var(--crimson);
+    border-color: var(--crimson);
+    background: color-mix(in srgb, var(--crimson) 9%, var(--ink-2));
   }
   .opt input:focus-visible + .opt-t {
     outline: 2px solid var(--amber);
-    outline-offset: -2px;
-  }
-  .opt.empty .opt-v {
-    color: var(--dim);
+    outline-offset: 2px;
   }
   .opt-v {
-    font-size: 0.82rem;
+    font-size: var(--t-meta);
     color: var(--graphite);
   }
+  .opt.empty .opt-v {
+    color: var(--outline);
+  }
   .hint {
-    font-size: 0.86rem;
+    font-size: var(--t-meta);
     color: var(--outline);
     margin: 10px 0 0;
   }
@@ -370,8 +371,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   .panel {
     display: none;
     border: 1px solid var(--rule-2);
-    border-radius: 6px;
-    background: linear-gradient(180deg, var(--ink-1), var(--ink-2));
+    border-radius: var(--r-panel);
+    background: var(--ink-1);
     padding: clamp(22px, 3vw, 40px);
   }
   /* The chosen channel and system pick the panel, with or without JavaScript. */
@@ -385,12 +386,12 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   .dl:has(#ch-dev:checked):has(#os-linux:checked) [data-panel='dev-linux'],
   .dl:has(#ch-dev:checked):has(#os-macos:checked) [data-panel='dev-macos'] {
     display: block;
-    animation: panel-in 0.45s var(--ease-out);
+    animation: panel-in 0.4s var(--ease);
   }
   @keyframes panel-in {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(4px);
     }
   }
   .files-sec {
@@ -410,23 +411,16 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     padding-bottom: 24px;
     border-bottom: 1px solid var(--rule);
   }
-  .panel-head .label {
-    text-transform: none;
-    letter-spacing: 0.02em;
+  .head-meta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin: 0 0 10px;
   }
   .ver {
-    font-size: 0.78em;
-    letter-spacing: -0.02em;
+    font-size: 0.8em;
     font-weight: 500;
-  }
-  .btn.big {
-    min-height: 64px;
-    padding: 0 26px;
-    font-size: 1.05rem;
-  }
-  .btn.big span {
-    display: grid;
-    gap: 4px;
+    font-stretch: 100%;
   }
   .facts {
     display: grid;
@@ -444,42 +438,47 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     flex-wrap: wrap;
     word-break: break-all;
   }
-  .facts .ok {
+  .facts dt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+  }
+  .verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--sage);
   }
-  .sha code {
-    font-size: 0.84rem;
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--chalk);
-  }
-  .copy-sm {
+  /* The checksum: grouped in eights so a person can compare it with Get-FileHash at a glance. */
+  .hashbox {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 0 !important;
     border: 1px solid var(--rule-2);
-    background: transparent;
-    color: var(--graphite);
-    font: 500 var(--t-label) / 1 var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 6px 10px;
-    border-radius: 3px;
-    cursor: pointer;
+    border-radius: var(--r-control);
+    overflow: hidden;
+    word-break: normal !important;
   }
-  .copy-sm:hover {
+  .hashbox .hash {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 10px 12px;
+    background: var(--ink-0);
+    border-radius: 0;
+    font-size: 0.82rem;
     color: var(--chalk);
-  }
-  .copy-sm[data-done] {
-    color: var(--sage);
-    border-color: var(--sage);
   }
   .after {
     margin-top: 28px;
     padding: 20px;
     border: 1px solid color-mix(in srgb, var(--sage) 50%, transparent);
-    border-radius: 4px;
+    border-radius: var(--r-panel);
     background: color-mix(in srgb, var(--sage) 6%, transparent);
   }
-  .after .label {
+  .after .meta {
     color: var(--sage);
   }
   .after ol {
@@ -622,7 +621,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     const after = panel?.querySelector<HTMLElement>('[data-after]');
     if (after) {
       after.hidden = false;
-      after.querySelector<HTMLElement>('.label')!.textContent = `${a.dataset.download} is downloading`;
+      after.querySelector<HTMLElement>('.meta')!.textContent = `${a.dataset.download} is downloading`;
     }
   });
 

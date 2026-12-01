@@ -2,6 +2,7 @@
 // A command people copy. `{origin}` in a line becomes this site's address: the configured
 // PUBLIC_SITE_URL, else the page's own origin once the page loads, else (without JavaScript)
 // the script's copy in the distribution repository on GitHub.
+import Icon from './Icon.astro';
 interface Props {
   lines: string[];
   prompt?: string;
@@ -17,15 +18,17 @@ const parts = (l: string) => l.split('{origin}');
   <pre id={id}><code>{lines.map((l, i) => (
     <>{i > 0 && '\n'}{prompt && <span class="prompt" aria-hidden="true">{prompt}</span>}{l.startsWith('#') ? <span class="c">{l}</span> : parts(l).map((s, j) => <>{j > 0 && <span data-origin>{fallback}</span>}{s}</>)}</>
   ))}</code></pre>
-  <button class="copy" type="button" data-copy={id} aria-label="Copy the command"><span data-copy-label>Copy</span></button>
+  <button class="copy" type="button" data-copy={id} aria-label={`Copy: ${label ?? 'command'}`}>
+    <Icon name="copy" class="copy-icon" size={15} />
+    <Icon name="check" class="ok-icon" size={15} />
+    <span data-copy-label>Copy</span>
+  </button>
 </div>
 
 <script>
-  // Served from a real host: use it. Opened from a file or a preview with no fixed address: keep
-  // the fallback, which always works.
-  if (/^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.origin)) {
-    document.querySelectorAll('[data-origin]').forEach((s) => {
-      if (!document.documentElement.dataset.siteUrl) s.textContent = location.origin;
-    });
+  // Served from a real host: show it. Opened from a file or a preview with no fixed address,
+  // keep the fallback, which always works.
+  if (!document.documentElement.dataset.siteUrl && /^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.origin)) {
+    document.querySelectorAll('[data-origin]').forEach((s) => (s.textContent = location.origin));
   }
 </script>
