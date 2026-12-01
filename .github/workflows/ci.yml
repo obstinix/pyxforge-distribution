@@ -1,0 +1,132 @@
+name: CI
+
+# Every push and pull request: unit and API tests, type checks, the site build, and the install
+# scripts run for real on clean Ubuntu and Windows runners against PyxForge's GitHub Releases.
+# On main, when Cloudflare credentials are configured, the checked build is deployed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Tests, types and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Every page and file the site promises exists
+        run: |
+          for f in index features download install releases docs architecture about 404; do test -s "dist/$f.html" || { echo "missing $f.html"; exit 1; }; done
+          for f in install.sh install.ps1 robots.txt _headers favicon.svg; do test -s "dist/$f" || { echo "missing $f"; exit 1; }; done
+      - run: npm audit --omit=dev --audit-level=moderate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          retention-days: 7
+
+  install-sh:
+    name: install.sh (Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Lint
+        run: |
+          shellcheck -s sh -S warning public/install.sh
+          dash -n public/install.sh
+      - name: Check against the real releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          sh public/install.sh --channel beta --check
+          sh public/install.sh --channel dev --check
+          # stable has no release yet: the script must say so and fail
+          if sh public/install.sh --channel stable; then echo "expected a failure"; exit 1; fi
+          # a release without Linux files must fail cleanly and leave nothing behind
+          sh public/install.sh --channel beta || test ! -e "$HOME/.local/share/pyxforge"
+
+  install-ps1:
+    name: install.ps1 (Windows, clean runner)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Parse and analyze
+        shell: pwsh
+        run: |
+          $errs = $null; [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD/public/install.ps1", [ref]$null, [ref]$errs)
+          if ($errs) { $errs; exit 1 }
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $found = Invoke-ScriptAnalyzer -Path public/install.ps1 -Severity Error
+          if ($found) { $found | Format-List; exit 1 }
+      - name: Install, re-run, check, uninstall (Windows PowerShell 5.1)
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Invoke-Installer { & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 @args; $LASTEXITCODE }
+          if ((Invoke-Installer -Channel stable) -eq 0) { throw 'stable has no release yet; the script should have failed' }
+          if ((Invoke-Installer -Channel beta) -ne 0) { throw 'install failed' }
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{9737575F-C03A-42D7-AD71-EE54622C28BC}_is1'
+          $v = (Get-ItemProperty $key).DisplayVersion; "installed $v"
+          & "$((Get-ItemProperty $key).InstallLocation)pyxforge.com" --version
+          if ((Invoke-Installer -Channel beta) -ne 0) { throw 'second run should be a no-op' }
+          if ((Invoke-Installer -Channel beta -Check) -ne 0) { throw 'check failed' }
+          if ((Invoke-Installer -Uninstall) -ne 0) { throw 'uninstall failed' }
+          if (Test-Path $key) { throw 'the uninstall entry is still there' }
+      - name: Portable install, upgrade and removal
+        shell: powershell
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP 'pyxforge-portable'
+          & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 -Channel beta -Portable -InstallDir $d; if ($LASTEXITCODE) { throw 'portable install failed' }
+          & "$d\pyxforge.com" --version
+          & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 -Channel dev -Portable -InstallDir $d -Force; if ($LASTEXITCODE) { throw 'portable upgrade failed' }
+          & "$d\pyxforge.com" --version
+          & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 -Portable -Uninstall -InstallDir $d; if ($LASTEXITCODE) { throw 'portable removal failed' }
+          if (Test-Path $d) { throw 'the portable folder is still there' }
+
+  deploy:
+    name: Deploy to Cloudflare
+    needs: [site, install-sh, install-ps1]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Deploy when credentials are configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not set; skipping deployment (see docs/DEPLOYMENT.md)."
+            exit 0
+          fi
+          npm ci
+          npm run deploy

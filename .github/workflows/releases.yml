@@ -1,0 +1,78 @@
+name: Releases
+
+# Keeps the site's release data in step with PyxForge's GitHub Releases.
+#
+# Every 3 hours, by hand, or when PyxForge's release workflow sends a repository_dispatch
+# (event type "pyxforge-release"), this job reads every published release, checks each one's
+# files against its SHA256SUMS and GitHub's digests (scripts/snapshot.mjs), and commits
+# src/data/releases.json when it changed, then tests, builds and deploys the site (a push made
+# with the workflow's own token does not start CI, so this job deploys itself).
+#
+# A release that fails validation is recorded as not verified: the site and the API list it but
+# never recommend it, offer it as an update or point the download buttons at it, and this job
+# fails so the maintainers hear about it.
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [pyxforge-release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: releases
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Validate releases and update the snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # commit src/data/releases.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Validate and snapshot
+        id: snap
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          node scripts/snapshot.mjs --strict | tee snapshot.log
+          echo "status=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Commit when the data changed
+        id: commit
+        run: |
+          if git diff --quiet -- src/data/releases.json; then echo "No change."; exit 0; fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/releases.json
+          git commit -m "Release data: $(node -e "const s=require('./src/data/releases.json');console.log(s.releases.slice(0,3).map(r=>r.tag+(r.verified?'':' (not verified)')).join(', '))")"
+          git push
+      - name: Test, build and deploy the new data
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: |
+          npm ci
+          npm test
+          npm run build
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare credentials are not set; the data is committed but not deployed."
+            exit 0
+          fi
+          npx wrangler deploy
+      - name: Fail when a release did not validate
+        if: steps.snap.outputs.status != '0'
+        run: |
+          echo "::error::A release failed validation; it is listed but not advertised. See the log above."
+          exit 1
