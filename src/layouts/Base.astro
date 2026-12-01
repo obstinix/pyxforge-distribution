@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
+import Palette from '../components/Palette.astro';
 import { NAV, current, REPO_URL, RELEASES_URL, ISSUES_URL, DIST_REPO_URL, snapshot } from '../lib/site';
 
 interface Props {
@@ -147,14 +148,32 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
             </div>
           </nav>
         </div>
-        <div class="footer-base meta">
-          <span>© obstinix. PyxForge is free software under the Apache License 2.0.</span>
-          <span>No account. No telemetry. Works offline.</span>
-          <span>Release data checked <time class="mono" datetime={snapshot.generatedAt}>{new Date(snapshot.generatedAt).toISOString().slice(0, 10)}</time></span>
-        </div>
+        <p class="legal meta">© obstinix. PyxForge is free software under the Apache License 2.0. No account, no telemetry, works offline.</p>
       </div>
+      <div class="plate" aria-hidden="true"><Logo height={120} mono /></div>
+      <!-- The site's status bar, in the manner of PyxForge's own: each field is live or a link. -->
+      <nav class="statusbar mono" aria-label="Site status">
+        <div class="wrap sb">
+          <a href="/api/v1/health" class="sb-item" data-health title="Release API health, checked when this page loaded">
+            <i class="led" aria-hidden="true"></i><span data-health-text>API</span>
+          </a>
+          {
+            current && (
+              <a href="/download" class="sb-item">
+                <span class={`channel ch-${current.channel}`}>{current.channel}</span> {current.version}
+              </a>
+            )
+          }
+          <a href="/releases" class="sb-item hide-s">data {new Date(snapshot.generatedAt).toISOString().slice(0, 10)}</a>
+          <span class="sb-item hide-s">{path === '/' ? 'index' : path.slice(1)}.html</span>
+          <button type="button" class="sb-item sb-cmd" data-palette-open>
+            <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> commands
+          </button>
+        </div>
+      </nav>
     </footer>
 
+    <Palette />
     <script>
       import '../scripts/site';
     </script>
@@ -337,7 +356,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   .site-footer {
     border-top: 1px solid var(--rule);
     background: var(--ink-1);
-    padding-block: clamp(56px, 8vw, 96px) 28px;
+    padding-block: clamp(56px, 8vw, 96px) 0;
   }
   .footer-top {
     display: flex;
@@ -376,14 +395,86 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   .footer-cols a:hover {
     color: var(--chalk);
   }
-  .footer-base {
-    margin-top: clamp(48px, 7vw, 88px);
-    padding-top: 20px;
-    border-top: 1px solid var(--rule);
+  .legal {
+    margin: clamp(40px, 6vw, 72px) 0 0;
+  }
+  /* The nameplate, cast large and cropped by the status bar beneath it. */
+  .plate {
+    height: clamp(46px, 7.2vw, 104px);
+    overflow: hidden;
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px 32px;
-    justify-content: space-between;
+    justify-content: center;
+    margin-top: clamp(28px, 4vw, 48px);
+    color: #2c2620;
+    pointer-events: none;
+  }
+  .plate :global(.logo) {
+    gap: clamp(14px, 2vw, 28px);
+  }
+  .plate :global(svg) {
+    width: auto;
+    height: clamp(64px, 10vw, 140px);
+  }
+  .statusbar {
+    border-top: 1px solid var(--rule-2);
+    background: var(--ink-0);
+    font-size: 0.8rem;
+  }
+  .sb {
+    display: flex;
+    align-items: stretch;
+    min-height: 34px;
+  }
+  .sb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 0;
+    border-right: 1px solid var(--rule);
+    background: none;
+    color: var(--graphite);
+    font: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .sb-item:first-child {
+    padding-left: 0;
+  }
+  a.sb-item:hover,
+  button.sb-item:hover {
+    color: var(--chalk);
+    background: var(--ink-2);
+  }
+  .sb-item .channel {
+    font-family: var(--sans);
+  }
+  .sb-cmd {
+    margin-left: auto;
+    border-right: 0;
+    border-left: 1px solid var(--rule);
+    cursor: pointer;
+  }
+  .sb-cmd kbd {
+    font-size: 0.7rem;
+  }
+  .led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--outline);
+  }
+  [data-health][data-state='ok'] .led {
+    background: var(--sage);
+  }
+  [data-health][data-state='degraded'] .led,
+  [data-health][data-state='down'] .led {
+    background: var(--amber);
+  }
+  @media (max-width: 640px) {
+    .hide-s {
+      display: none;
+    }
   }
   @media (max-width: 640px) {
     .footer-cols {

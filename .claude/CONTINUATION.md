@@ -21,6 +21,8 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- Footer as PyxForge's own status bar: live API health light (real `/api/v1/health` request), channel+version → /download, data date → /releases, current page, and a button for the command palette; above it a dark embossed PYXFORGE nameplate cropped by the bar. Site-wide command palette (`Palette.astro`, native `<dialog>`; Ctrl+Shift+P as in the app, Ctrl/⌘+K): pages, docs sections, copy install commands for the current channel, checker, terminal. Docs TOC scroll-spy. Research pass 2 (footer.design gallery via Abduzeedo: Le Punch live timestamp + condensed brand; vereis.com Vim status-line footer; docs-site patterns: right-rail TOC with active section).
+
 - Download center: in-browser SHA-256 checker (`Verifier.astro`; Web Crypto, file never uploaded, read progress, names the matching release file, detects renamed files; tested match and mismatch, hash cross-checked with Node); each Windows panel carries its one-line PowerShell install for its channel; post-download checklist links to the checker.
 
 - "Inside the binary" (`GoBinary.astro`, homepage Go section): the shipped Go packages as one strip sized by real file counts (`go list`, windows/amd64, PyxForge commit f0d9256: 244 files, 51 packages), tabs per part with packages and the programs each drives, and a network toggle lighting the only two `net/http` importers (`managed`, `update`) plus git-through-the-git-program. PyxForge's own code has no `import "C"`; cgo comes in only through Fyne's driver.
@@ -51,8 +53,7 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Research pass 2 (Godly, SiteInspire, Codrops, r/typography): footer, docs navigation, download UIs; record in this file.
-2. Visual QA at 1440/1280/768/390, Lighthouse, then OG image with new wordmark, docs/DESIGN.md + docs/TOOLING.md refresh.
+1. Visual QA at 1440/1280/768/390, Lighthouse, then OG image with new wordmark, docs/DESIGN.md + docs/TOOLING.md refresh.
 
 ## Last checkpoint
 

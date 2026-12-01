@@ -22,6 +22,23 @@ if (btn && menu) {
   matchMedia('(min-width: 1081px)').addEventListener('change', (e) => e.matches && set(false));
 }
 
+// ---- the status bar's API light: a real request to this site's health endpoint -------------------
+const health = document.querySelector<HTMLElement>('[data-health]');
+if (health) {
+  const text = health.querySelector<HTMLElement>('[data-health-text]')!;
+  fetch('/api/v1/health', { headers: { Accept: 'application/json' } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((d: { status: string; source: string }) => {
+      health.dataset.state = d.status === 'ok' ? 'ok' : 'degraded';
+      text.textContent = d.status === 'ok' ? 'API ok' : `API ${d.source}`;
+    })
+    .catch(() => {
+      // A static host with no Worker has no API; say so rather than pretend.
+      health.dataset.state = 'down';
+      text.textContent = 'API offline';
+    });
+}
+
 // ---- copy buttons --------------------------------------------------------------------------
 document.addEventListener('click', async (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');

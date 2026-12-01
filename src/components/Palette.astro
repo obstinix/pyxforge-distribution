@@ -1,0 +1,221 @@
+---
+// The site's command palette, like PyxForge's own (Ctrl+Shift+P): every page, every docs
+// section and a few real actions, filtered as you type. A native <dialog>, so focus stays in it
+// and Esc closes it.
+import { NAV, REPO_URL, current } from '../lib/site';
+const ch = current && current.channel !== 'stable' ? current.channel : '';
+
+type Item = { t: string; group: string; href?: string; act?: string; hint?: string };
+const docs: [string, string][] = [
+  ['getting-started', 'Getting started'], ['requirements', 'System requirements'], ['installing', 'Installing'], ['first-launch', 'First launch'],
+  ['configuration', 'Configuration: pyxforge.toml'], ['keys', 'Keys'], ['themes', 'Themes'], ['updating', 'Updating'], ['uninstalling', 'Uninstalling'],
+  ['files', 'Where PyxForge keeps things'], ['safety', 'Safety'], ['troubleshooting', 'Troubleshooting'], ['build-from-source', 'Building from source'],
+];
+const items: Item[] = [
+  ...NAV.map((n) => ({ t: n.label, group: 'Go to', href: n.href })),
+  { t: 'Home', group: 'Go to', href: '/' },
+  { t: 'Copy the Windows install command', group: 'Do', act: 'copy-win', hint: 'PowerShell' },
+  { t: 'Copy the Linux install command', group: 'Do', act: 'copy-linux', hint: 'sh' },
+  { t: 'Check a downloaded file’s SHA-256', group: 'Do', href: '/download#verify' },
+  { t: 'Try the terminal demonstration', group: 'Do', href: '/#cli' },
+  { t: 'Release API: /api/v1', group: 'Do', href: '/api/v1' },
+  ...docs.map(([id, t]) => ({ t, group: 'Docs', href: `/docs#${id}` })),
+  { t: 'PyxForge on GitHub', group: 'Elsewhere', href: REPO_URL },
+  { t: 'Report an issue', group: 'Elsewhere', href: `${REPO_URL}/issues` },
+];
+---
+
+<dialog class="palette" data-palette data-channel={ch} aria-label="Command palette">
+  <form method="dialog" class="pal-box">
+    <div class="pal-in">
+      <span class="pal-gt mono" aria-hidden="true">&gt;</span>
+      <input type="text" data-pal-input placeholder="Go to a page, a doc, or do something" aria-label="Search commands" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" />
+      <kbd>Esc</kbd>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" data-pal-list>
+      {
+        items.map((it, i) => (
+          <li role="option" id={`pal-${i}`} aria-selected={i === 0 ? 'true' : 'false'} data-href={it.href} data-act={it.act} data-text={`${it.t} ${it.group}`.toLowerCase()}>
+            <span class="pal-g">{it.group}</span>
+            <span class="pal-t">{it.t}</span>
+            {it.hint && <span class="pal-h mono">{it.hint}</span>}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="pal-foot meta"><kbd>↑</kbd> <kbd>↓</kbd> choose · <kbd>Enter</kbd> go · <span data-pal-status></span></p>
+  </form>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-palette]');
+  if (dlg) {
+    const input = dlg.querySelector<HTMLInputElement>('[data-pal-input]')!;
+    const opts = [...dlg.querySelectorAll<HTMLLIElement>('[role=option]')];
+    const status = dlg.querySelector<HTMLElement>('[data-pal-status]')!;
+    let shown = opts;
+    let at = 0;
+
+    const mark = (i: number) => {
+      at = Math.max(0, Math.min(i, shown.length - 1));
+      opts.forEach((o) => o.setAttribute('aria-selected', 'false'));
+      const o = shown[at];
+      if (o) {
+        o.setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', o.id);
+        o.scrollIntoView({ block: 'nearest' });
+      }
+    };
+    const filter = () => {
+      const q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      shown = opts.filter((o) => {
+        const hit = q.every((w) => o.dataset.text!.includes(w));
+        o.hidden = !hit;
+        return hit;
+      });
+      status.textContent = shown.length ? `${shown.length} of ${opts.length}` : 'nothing matches';
+      mark(0);
+    };
+    const origin = () => document.documentElement.dataset.siteUrl || location.origin;
+    const run = async (o?: HTMLLIElement) => {
+      if (!o) return;
+      if (o.dataset.act) {
+        const ch = dlg.dataset.channel;
+        const cmd =
+          o.dataset.act === 'copy-win'
+            ? `& ([scriptblock]::Create((irm ${origin()}/install.ps1)))${ch ? ` -Channel ${ch}` : ''}`
+            : `curl -fsSL ${origin()}/install.sh | sh -s --${ch ? ` --channel ${ch}` : ''}`;
+        try {
+          await navigator.clipboard.writeText(cmd);
+          status.textContent = 'Copied. Read the script first: /install';
+        } catch {
+          status.textContent = 'The clipboard refused; the command is on /install.';
+        }
+        return;
+      }
+      dlg.close();
+      if (o.dataset.href) location.href = o.dataset.href;
+    };
+    const open = () => {
+      if (dlg.open) return;
+      input.value = '';
+      filter();
+      dlg.showModal();
+      input.focus();
+    };
+
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') (e.preventDefault(), mark(at + 1));
+      else if (e.key === 'ArrowUp') (e.preventDefault(), mark(at - 1));
+      else if (e.key === 'Enter') (e.preventDefault(), run(shown[at]));
+    });
+    opts.forEach((o) => {
+      o.addEventListener('click', () => run(o));
+      o.addEventListener('mousemove', () => {
+        const i = shown.indexOf(o);
+        if (i !== at) mark(i);
+      });
+    });
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close(); // a click on the backdrop
+    });
+    document.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'p') || ((e.ctrlKey || e.metaKey) && k === 'k')) {
+        e.preventDefault();
+        open();
+      }
+    });
+    document.querySelectorAll('[data-palette-open]').forEach((b) => b.addEventListener('click', open));
+  }
+</script>
+
+<style>
+  .palette {
+    width: min(640px, calc(100vw - 32px));
+    max-height: min(560px, calc(100dvh - 120px));
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--rule-3);
+    border-radius: var(--r-panel);
+    background: var(--ink-1);
+    color: var(--chalk);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  }
+  .palette::backdrop {
+    background: rgba(10, 8, 7, 0.6);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .palette[open] {
+      animation: pal-in 0.18s var(--ease);
+    }
+    @keyframes pal-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+    }
+  }
+  .pal-box {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    max-height: inherit;
+  }
+  .pal-in {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--rule-2);
+  }
+  .pal-gt {
+    color: var(--crimson-text);
+  }
+  .pal-in input {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    border: 0;
+    background: transparent;
+    color: var(--chalk);
+    font: 400 1.02rem/1 var(--sans);
+  }
+  .pal-in input:focus {
+    outline: none;
+  }
+  .pal-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+  }
+  .pal-list li {
+    display: grid;
+    grid-template-columns: 5.5em 1fr auto;
+    gap: 12px;
+    align-items: baseline;
+    padding: 9px 10px;
+    border-radius: var(--r-control);
+    cursor: pointer;
+  }
+  .pal-list li[hidden] {
+    display: none;
+  }
+  .pal-list li[aria-selected='true'] {
+    background: color-mix(in srgb, var(--crimson) 14%, var(--ink-2));
+  }
+  .pal-g {
+    font-size: var(--t-meta);
+    color: var(--outline);
+  }
+  .pal-h {
+    font-size: var(--t-meta);
+    color: var(--outline);
+  }
+  .pal-foot {
+    margin: 0;
+    padding: 9px 14px;
+    border-top: 1px solid var(--rule);
+  }
+</style>

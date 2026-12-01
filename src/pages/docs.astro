@@ -168,6 +168,23 @@ boot_image = "boot.bin"   # QEMU, the machine and its memory have defaults</code
   </div>
 </Base>
 
+<script>
+  // scroll-spy: the table of contents marks the section being read.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
+  const heads = [...links.keys()].map((id) => document.getElementById(id)).filter((h): h is HTMLElement => !!h);
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        links.get(e.target.id)?.setAttribute('aria-current', 'location');
+      }
+    },
+    { rootMargin: '0px 0px -70% 0px' },
+  );
+  heads.forEach((h) => io.observe(h));
+</script>
+
 <style>
   .d-hero {
     padding-block: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 48px);
@@ -205,6 +222,15 @@ boot_image = "boot.bin"   # QEMU, the machine and its memory have defaults</code
     content: counter(t, decimal-leading-zero) ' ';
     font: 0.68rem var(--mono);
     color: var(--outline);
+  }
+  .toc a[aria-current] {
+    color: var(--chalk);
+    font-weight: 500;
+  }
+  .toc li:has(a[aria-current]) {
+    margin-left: -19px;
+    padding-left: 17px;
+    border-left: 2px solid var(--crimson);
   }
   .toc a:hover {
     color: var(--chalk);
