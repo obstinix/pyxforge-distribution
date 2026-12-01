@@ -26,21 +26,31 @@ Claude Code discovers them for anyone working in this repository.
 | 18 | ubuwaits/beautiful-web-type | type reference site | MIT | Useful reference | Informed the pairing; nothing to install |
 | — | cloudflare/skills | Cloudflare skills (24) | Apache-2.0 | **Installed: 2** | `workers-best-practices`, `wrangler`; the rest cover products not used here |
 
-## Installed
+## Installed (project-local, `.claude/skills/`, discovered by Claude Code)
 
-| Skill | Path | Checked |
-|---|---|---|
-| motion-design | `.claude/skills/motion-design` | frontmatter `name` matches the folder; discovered by Claude Code |
-| threejs-fundamentals | `.claude/skills/threejs-fundamentals` | same |
-| threejs-performance | `.claude/skills/threejs-performance` | same |
-| workers-best-practices | `.claude/skills/workers-best-practices` | same |
-| wrangler | `.claude/skills/wrangler` | same |
+| Skill | Source | Purpose | Used in this work |
+|---|---|---|---|
+| impeccable 4.12.1 | pbakaus/impeccable, official `npx impeccable install --project` | design system, critique, audit, detector | **Yes**: `init` (PRODUCT.md), `detect` on source and rendered pages (189 → 0 findings), `critique` with its two isolated sub-agents, craft-floor rules applied |
+| frontend-design | anthropics/skills | aesthetic direction | Installed; not invoked |
+| web-design-guidelines | vercel-labs/agent-skills (snapshot SHA verified) | UI review against Web Interface Guidelines | Installed; not invoked |
+| threejs-fundamentals, -performance, -animation, -interaction | CloudAI-X/threejs-skills | scene, performance, motion, picking | Installed; not invoked (scene written from the three.js API) |
+| motion-design | LottieFiles/motion-design-skill | timing and choreography | Installed; not invoked |
+| diagram-design | cathrynlavery/diagram-design | architecture diagrams | Installed; not invoked |
+| workers-best-practices, wrangler | cloudflare/skills | Worker and deploy | Installed; not invoked this round |
 
-All five are Markdown only: no scripts, hooks, MCP servers or network calls. Claude Code listed all
-five as available skills when the folder was created.
+Impeccable also installed five review agents in `.claude/agents/` and design-detector hooks in
+`.claude/settings.local.json` (git-ignored, local only; they fire when Claude Code is opened in
+this folder).
 
-## Not created
+## Fonts and design resources (not skills)
 
-No project-specific skills were written: the conventions they would hold (release rules, design
-tokens, deployment) are documented in `docs/`, which serves people and agents alike without a second
-copy to keep in sync.
+Sprat Condensed and Ronzino (Collletttivo), Sligoil (Velvetyne), all SIL OFL, self-hosted in
+`public/fonts` with their licences. Monaspace, Source Code Pro, Nerd Fonts and Beautiful Web Type
+were evaluated as references; none ships.
+
+## Not installed
+
+modern-web-guidance (runs `npx …@latest` on every use: an unpinned download each time),
+superpowers and plannotator (process overhead this project does not need), last30days, ag-ui,
+obsidian-skills (unrelated), claude-mem (background service that records sessions), hallmark
+(overlaps Impeccable), stitch-skills (needs the Stitch service and an account).

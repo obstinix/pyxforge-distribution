@@ -21,6 +21,8 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- QA round: Impeccable detector **0 findings on all 8 rendered pages**; Lighthouse mobile 100/100/100 (a11y, best practices, SEO) on home, download, docs; no horizontal overflow at 390px on any page; OG image redrawn (new wordmark); docs/DESIGN.md and docs/TOOLING.md rewritten (tooling table separates used vs installed-only skills honestly).
+
 - Footer as PyxForge's own status bar: live API health light (real `/api/v1/health` request), channel+version → /download, data date → /releases, current page, and a button for the command palette; above it a dark embossed PYXFORGE nameplate cropped by the bar. Site-wide command palette (`Palette.astro`, native `<dialog>`; Ctrl+Shift+P as in the app, Ctrl/⌘+K): pages, docs sections, copy install commands for the current channel, checker, terminal. Docs TOC scroll-spy. Research pass 2 (footer.design gallery via Abduzeedo: Le Punch live timestamp + condensed brand; vereis.com Vim status-line footer; docs-site patterns: right-rail TOC with active section).
 
 - Download center: in-browser SHA-256 checker (`Verifier.astro`; Web Crypto, file never uploaded, read progress, names the matching release file, detects renamed files; tested match and mismatch, hash cross-checked with Node); each Windows panel carries its one-line PowerShell install for its channel; post-download checklist links to the checker.
@@ -53,7 +55,10 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Visual QA at 1440/1280/768/390, Lighthouse, then OG image with new wordmark, docs/DESIGN.md + docs/TOOLING.md refresh.
+1. Release timeline: animate version transitions / compare two releases' files (interactive).
+2. Architecture page: give the distribution diagram hover/focus detail; consider the diagram-design skill.
+3. Tablet (768) and laptop (1280) screenshot pass of every page; fix composition issues.
+4. Research pass 3 (r/typography, Codrops type experiments, Godly download pages) and apply one finding.
 
 ## Last checkpoint
 

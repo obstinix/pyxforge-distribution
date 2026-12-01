@@ -1,75 +1,77 @@
+---
+name: PyxForge Distribution
+description: The forge floor drawn as a technical sheet.
+---
+
 # Design
 
-## Direction: the forge ledger
+## Direction
 
-PyxForge's site borrows its material from the app itself rather than from a SaaS template: the
-**Smoked Kraft** dark surfaces, the **Ink & Paper** light theme, and the mark's **anvil, crimson
-piece and amber spark**. The composition reads like an engineering ledger: numbered sections
-(`§01 · The loop`), mono technical labels, hairline rules, figure captions that say where an image
-came from, and paper bands for the records (release ledger, distribution diagram).
-
-Rules of the house, carried over from PyxForge's own CONTRIBUTING.md: no fake data. Screenshots
-are the app's own renders; the terminal demo is a recorded session; no release, file or checksum is
-shown that GitHub does not have.
+The forge floor drawn as a technical sheet: a smoked-kraft dark ground with a measured drafting
+grid (24px cells, a heavier line every 96px) registered to the layout, the anvil mark's crimson
+(the piece being worked) used sparingly, amber (the spark) for focus and signals, and paper bands
+for records. Everything the site shows is the product's own material: the hero is built from the
+real 512 bytes of the boot-sector example, the terminal replays a recorded session, the binary
+map counts PyxForge's real Go files, the screenshots are the app's own renders.
 
 ## Type
 
-| Role | Family | Why |
+| Role | Face | Why |
 |---|---|---|
-| Display and text | Bricolage Grotesque (variable, `opsz` axis) | Expressive at 150 px, calm at 16 px from one file; distinct from the Inter/Geist look of most developer sites |
-| Technical labels, code, numbers | Forge Mono: a subset of GitHub's Monaspace Neon (OFL), renamed as the licence requires for modified fonts | Texture-healing monospace, 65 KB after subsetting (from 510 KB) |
+| Display (h1, section heads, wordmark) | **Sprat Condensed** Black/Bold (Collletttivo, OFL) | Wedge serifs read like stamped foundry type: the forge, in letters, with personality but under control |
+| Text and interface | **Ronzino** Regular/Medium (Collletttivo, OFL) | A grotesk with quirks that stays readable at 15–17px |
+| Code, data, annotations, terminal | **Sligoil** variable (Velvetyne, OFL) | A monospace with deep ink traps; technical without being a costume |
 
-Evaluated and not used: Source Code Pro (fine, but plainer than Monaspace for labels), Nerd Fonts
-(icon glyphs are for terminals, not a website), Geist and Inter (the app's own UI fonts; the site
-wanted its own voice). Scale: fluid `clamp()` steps from `--t-mega` (hero) to `--t-label`
-(0.72 rem mono uppercase, +0.08em tracking). Headlines run tight (−0.045em to −0.055em).
+Ronzino and Sprat are subset to Latin (no Reserved Font Name); Sligoil ships unmodified because
+its name is reserved. Licences sit beside the files in `public/fonts`. Rejected after browser
+specimens: Instrument Sans, General Sans, Space Grotesk, Manrope, IBM Plex Sans (generic at
+display size), Sinistre and Halibut (too bookish), Anybody and Big Shoulders (familiar), Syne (too
+wide). Functional text never goes below 13px; reading lines stay under about 75 characters.
 
 ## Colour
 
 | Token | Value | Use |
 |---|---|---|
-| `--ink-0…4` | `#100e0c` → `#322b24` | Smoked Kraft surfaces |
-| `--chalk` / `--graphite` / `--outline` | `#ece9e2` / `#b5b0a8` / `#969088` | text levels |
-| `--paper` / `--paper-ink` | `#efe9de` / `#1c1916` | inverted bands |
-| `--crimson` | `#d2475a` | the piece: primary action, section indices, focus of attention |
-| `--amber` | `#d9a05b` | the spark: focus rings, beta channel, highlights |
-| `--sage` | `#8a9a7b` | verified, stable channel, success |
+| `--ink-0…4` | `#0f0d0b` → `#302a23` | Smoked Kraft ground and surfaces |
+| `--chalk` / `--graphite` / `--outline` | `#ece9e2` / `#b9b4ac` / `#9a948b` | text levels (outline is 5.8:1 on the ground) |
+| `--paper` / `--paper-ink` | `#efe9de` / `#1c1916` | record bands |
+| `--crimson` / `-text` / `-fill` | `#d2475a` / `#e8798a` / `#c13a4d` | the piece: large display, small text, filled controls |
+| `--amber` | `#d9a05b` | the spark: focus rings, beta, network, signals |
+| `--sage` | `#93a383` | verified, stable |
 
-No gradients for decoration, no glow except the hero's own light.
+## Components
+
+- **Buttons**: machined, 3px radius, 1px edge, press sinks 1px; the primary can carry a measurement
+  segment (file size). Icons nudge in their direction on hover.
+- **Channel badge**: a coloured square and the channel's name. **Version tag**: mono measurement.
+- **Selectors** (download, release filters): whole-edge crimson + tint when chosen; no side bars.
+- **Copy**: icon + label, turns into a check and "Copied".
+- **Forge plate** (hero): four-step tablist with a progress rule, pause/play, 3D scene with a 2D
+  byte-map fallback.
+- **Terminal**: typed commands, Tab completion, history, suggestion chips, copy, reset.
+- **Inside the binary**: one strip sized by real file counts, tabs per part, network view.
+- **SHA-256 checker**: drop a file, hashed in the browser, named against every release file.
+- **Command palette**: Ctrl+Shift+P (as in the app) or Ctrl+K, a native dialog.
+- **Status bar footer**: live API light, release, data date, page, palette; above it a dark
+  embossed nameplate.
 
 ## Motion
 
-- **Hero**: words rise in with a 90 ms stagger; the Three.js forge (the mark's real outline,
-  extruded, flat-shaded with schematic edges, sparks thrown off the piece) fades in once loaded.
-- **Reveal**: sections slide 18 px and fade over 0.9 s on `--ease-out`, staggered 80 ms.
-- **Page transitions**: cross-document View Transitions (CSS only).
-- **Terminal**: commands typed at human pace, output in lines; starts when visible; Replay.
-- `prefers-reduced-motion`: everything is instant, the hero stays the static SVG mark, the terminal
-  shows the whole transcript.
+One authored moment per page: the forge loop (orthographic Three.js, blocks travel in byte
+order, a single spark burst at the strike), the hero words setting in once, and the terminal.
+Everything else is state feedback: button presses, underline draws, panel cross-fades, page
+view-transitions. Reduced motion: the loop does not play, the scene renders states instantly.
 
-## Navigation
+## Rules kept from Impeccable's craft floor
 
-A sticky glass bar with numbered items (`01 Features … 07 About`), the newest release as a channel
-chip, and Download as the one filled button. Below 1100 px it becomes a full-screen numbered menu
-(Escape closes it and returns focus).
+No eyebrow labels above headings, no decorative section numbers (the install steps keep theirs:
+the order matters), no one-sided accent bars, no nested cards (commands inside panels are recessed
+wells), no gradient text, no Unicode glyphs as icons.
 
-## Interactive pieces, and why each earns its place
+## References actually inspected
 
-| Piece | Purpose |
-|---|---|
-| Three.js forge (home) | Brand recognition; lazy, desktop-only, paused off-screen |
-| Recorded terminal (home) | Shows the actual CLI loop in 10 seconds |
-| Annotated screenshot (home) | Names the parts of the real workbench |
-| Download center | OS detection with manual override; channel switch; post-download checklist |
-| Release timeline | Filter by channel (CSS only); files, checksums, notes |
-| Module map (architecture) | Which package drives which outside program |
-| API console (architecture) | Calls the live API from the page |
-
-## References studied
-
-Linear (type discipline and dark surfaces), Raycast (product-first presentation), Vercel (technical
-clarity), Stripe (diagrams that explain), Apple (captioned detail). Awwwards' Developer and
-Typography categories for editorial grids and oversized type; Evil Martians' study of 100 devtool
-landing pages, whose findings (the hero states what it is and shows the product; install commands
-up front; honesty about status) shaped the homepage order. None is copied: the palette, type, mark
-and ledger structure are PyxForge's own.
+Tubik's Alphane Labs (orthographic hairline device drawing), Zynteiro's scroll-scrubbed exploded
+gearbox (stagger as storytelling, no scroll-jacking), Zed (real editor as the hero), Ghostty (hero
+made from the product's own medium), footer.design via Abduzeedo (Le Punch's live mono timestamp,
+large condensed brand), a Vim-status-line footer (vereis.com), r/threejs and r/webdev threads
+criticising scroll-jacking and buried navigation in 3D sites.
