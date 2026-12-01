@@ -1,0 +1,390 @@
+---
+// Inside the binary: PyxForge's shipped Go packages (cmd/ and internal/), grouped by job and
+// sized by how many Go files each group compiles for windows/amd64, measured at PyxForge commit
+// f0d9256 with `go list -f '{{.ImportPath}} {{len .GoFiles}}' ./...`. The network view marks the
+// only two packages that import net/http, also measured, not asserted.
+interface Pkg {
+  n: string;
+  f: number;
+}
+interface Group {
+  id: string;
+  t: string;
+  d: string;
+  drives: string;
+  pkgs: Pkg[];
+  net?: string;
+}
+const groups: Group[] = [
+  {
+    id: 'ui',
+    t: 'Interface',
+    d: 'The workbench drawn with Fyne through OpenGL: shell, panels, the kit of controls, 24 themes, the graph and hex views. No HTML, no web runtime.',
+    drives: 'your screen, through the GPU driver (the one place cgo is used, inside Fyne)',
+    pkgs: [
+      { n: 'ui/shell', f: 90 }, { n: 'ui/kit', f: 22 }, { n: 'ui/theme', f: 15 }, { n: 'ui/graphview', f: 5 }, { n: 'ui/termview', f: 4 },
+      { n: 'ui/codeedit', f: 3 }, { n: 'ui/explorer', f: 3 }, { n: 'ui/hexview', f: 3 }, { n: 'ui/splash', f: 2 }, { n: 'ui/ambience', f: 1 },
+      { n: 'ui/brand', f: 1 }, { n: 'ui/commandpalette', f: 1 }, { n: 'ui/icons', f: 1 }, { n: 'ui/mdview', f: 1 }, { n: 'ui/notifications', f: 1 },
+    ],
+  },
+  {
+    id: 'run',
+    t: 'Build, run, debug',
+    d: 'Build profiles from pyxforge.toml, Run Current File, QEMU over QMP and its serial port, GDB over GDB/MI, binary inspection.',
+    drives: 'nasm, gcc, clang, cargo, make · qemu-system-* · gdb',
+    pkgs: [
+      { n: 'build', f: 4 }, { n: 'runfile', f: 5 }, { n: 'qemu', f: 3 }, { n: 'inspect', f: 3 }, { n: 'config', f: 2 }, { n: 'gdb', f: 2 }, { n: 'proc', f: 2 }, { n: 'command', f: 1 },
+    ],
+  },
+  {
+    id: 'git',
+    t: 'Git and project',
+    d: 'Status, diffs, staging, branches and merges through the git program; the project graph from includes and imports; workspaces and templates.',
+    drives: 'git (MinGit ships beside PyxForge on Windows)',
+    net: 'git fetch, pull and push reach your remote through the git program, when you ask',
+    pkgs: [{ n: 'git', f: 7 }, { n: 'graph', f: 7 }, { n: 'workspace', f: 4 }, { n: 'trash', f: 2 }, { n: 'templates', f: 1 }],
+  },
+  {
+    id: 'cli',
+    t: 'Program and CLI',
+    d: 'The entry point that is both the desktop app and the command line (pyxforge build, run, inspect, doctor), build info and crash logs.',
+    drives: 'your terminal',
+    pkgs: [{ n: 'cmd/pyxforge', f: 2 }, { n: 'cli', f: 6 }, { n: 'buildinfo', f: 2 }, { n: 'wallpaper', f: 2 }, { n: 'crash', f: 1 }, { n: 'snapshot', f: 1 }, { n: 'shipdocs', f: 1 }],
+  },
+  {
+    id: 'edit',
+    t: 'Editor',
+    d: 'PyxForge’s own text buffer, highlighting (Chroma), language-server client, outline, notes and diffs.',
+    drives: 'language servers over JSON-RPC: clangd, gopls, rust-analyzer…',
+    pkgs: [{ n: 'lsp', f: 3 }, { n: 'notes', f: 2 }, { n: 'textbuf', f: 1 }, { n: 'textfile', f: 1 }, { n: 'syntax', f: 1 }, { n: 'outline', f: 1 }, { n: 'diff', f: 1 }, { n: 'listing', f: 1 }],
+  },
+  {
+    id: 'term',
+    t: 'Terminal',
+    d: 'Its own xterm emulator, pseudo-terminals (ConPTY on Windows, creack/pty elsewhere), shell integration for command blocks.',
+    drives: 'PowerShell, bash, zsh, fish, WSL',
+    pkgs: [{ n: 'pty', f: 4 }, { n: 'vt', f: 3 }, { n: 'term', f: 2 }, { n: 'shellint', f: 1 }, { n: 'askpass', f: 1 }],
+  },
+  {
+    id: 'tools',
+    t: 'Tools, updates',
+    d: 'Doctor finds every tool; the Dependency Manager installs pinned toolchains; the updater checks GitHub Releases.',
+    drives: 'toolchain installers you approve',
+    net: 'managed downloads a toolchain, and update checks GitHub Releases, only when you ask; both check SHA-256',
+    pkgs: [{ n: 'toolchain', f: 5 }, { n: 'managed', f: 4 }, { n: 'update', f: 2 }],
+  },
+];
+const total = groups.reduce((n, g) => n + g.pkgs.reduce((m, p) => m + p.f, 0), 0);
+const NET_PKGS = new Set(['managed', 'update']);
+---
+
+<figure class="gobin" data-gobin>
+  <figcaption class="cap">
+    <span class="h3">Inside the binary</span>
+    <span class="meta">{total} Go files in {groups.reduce((n, g) => n + g.pkgs.length, 0)} packages, compiled into one program. Choose a part.</span>
+    <button type="button" class="net-toggle" data-net aria-pressed="false">
+      <span class="sw" aria-hidden="true"><i></i></span>
+      Show what can use the network
+    </button>
+  </figcaption>
+
+  <div class="bar" role="tablist" aria-label="Parts of the PyxForge program">
+    {
+      groups.map((g, i) => {
+        const files = g.pkgs.reduce((m, p) => m + p.f, 0);
+        return (
+          <button
+            type="button"
+            role="tab"
+            class:list={['seg', { net: g.net }]}
+            style={`flex-grow:${files}`}
+            id={`gb-${g.id}`}
+            aria-controls={`gp-${g.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-seg={g.id}
+          >
+            <span class="seg-t">{g.t}</span>
+            <span class="seg-n mono">{files}</span>
+          </button>
+        );
+      })
+    }
+  </div>
+
+  {
+    groups.map((g, i) => (
+      <div class="detail" role="tabpanel" id={`gp-${g.id}`} aria-labelledby={`gb-${g.id}`} hidden={i !== 0} data-panel={g.id}>
+        <div class="d-copy">
+          <h4 class="h3">{g.t}</h4>
+          <p class="muted">{g.d}</p>
+          <p class="meta">
+            <b>Drives:</b> {g.drives}
+          </p>
+          {g.net && <p class="net-note meta">{g.net}</p>}
+        </div>
+        <ul class="pkgs mono" aria-label={`Packages in ${g.t}`}>
+          {g.pkgs.map((p) => (
+            <li class:list={{ net: NET_PKGS.has(p.n) }}>
+              <span>{p.n}</span>
+              <span class="cells" aria-hidden="true" style={`--f:${p.f}`} />
+              <span class="dim">{p.f}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+
+  <div class="outside">
+    <p class="meta"><b>Not in the binary:</b> MinGit, shipped beside it in the Windows installer; and the compilers, QEMU, GDB, shells and language servers it finds on your computer. They stay separate programs, run only when you ask, and end when PyxForge does.</p>
+    <p class="meta net-only"><b>Network:</b> only <span class="mono">managed</span> and <span class="mono">update</span> import <span class="mono">net/http</span>, and both run only when you ask; Git reaches a remote through the git program on your request. Nothing is sent at start-up, and there is no account and no telemetry.</p>
+  </div>
+  <p class="src meta">Measured at PyxForge commit <span class="mono">f0d9256</span>: files compiled for windows/amd64 by <span class="mono">go list</span>; tests and build tools not counted.</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gobin]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const select = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        root.querySelector<HTMLElement>(`[data-panel="${x.dataset.seg}"]`)!.hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) {
+          e.preventDefault();
+          select(tabs[(i + d + tabs.length) % tabs.length], true);
+        }
+      });
+    });
+    const net = root.querySelector<HTMLButtonElement>('[data-net]')!;
+    net.addEventListener('click', () => {
+      const on = net.getAttribute('aria-pressed') !== 'true';
+      net.setAttribute('aria-pressed', String(on));
+      root.classList.toggle('net-view', on);
+      if (on) select(tabs.find((t) => t.dataset.seg === 'tools')!);
+    });
+  });
+</script>
+
+<style>
+  .gobin {
+    margin: 0;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-panel);
+    background: var(--ink-1);
+    padding: clamp(18px, 2.4vw, 28px);
+    display: grid;
+    gap: 18px;
+  }
+  .cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+  }
+  .cap .meta {
+    flex: 1;
+    min-width: 220px;
+  }
+  .net-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 12px 0 8px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-control);
+    background: transparent;
+    color: var(--graphite);
+    font: 500 var(--t-meta) / 1 var(--sans);
+    cursor: pointer;
+  }
+  .net-toggle:hover {
+    border-color: var(--rule-3);
+    color: var(--chalk);
+  }
+  .sw {
+    width: 28px;
+    height: 16px;
+    border: 1px solid var(--rule-3);
+    border-radius: 999px;
+    position: relative;
+  }
+  .sw i {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--outline);
+    transition: transform 0.25s var(--ease), background-color 0.25s var(--ease);
+  }
+  [aria-pressed='true'] .sw i {
+    transform: translateX(12px);
+    background: var(--amber);
+  }
+  [aria-pressed='true'].net-toggle {
+    border-color: color-mix(in srgb, var(--amber) 60%, transparent);
+    color: var(--chalk);
+  }
+
+  /* The binary: one strip, parts sized by their files. */
+  .bar {
+    display: flex;
+    gap: 3px;
+    min-height: 92px;
+  }
+  .seg {
+    flex-basis: 0;
+    min-width: 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: 2px;
+    background: var(--ink-2);
+    color: var(--graphite);
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      opacity 0.3s var(--ease);
+  }
+  .seg-t {
+    font-size: var(--t-meta);
+    font-weight: 500;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .seg-n {
+    font-size: var(--t-meta);
+    color: var(--outline);
+  }
+  .seg:hover {
+    border-color: var(--rule-3);
+    color: var(--chalk);
+  }
+  .seg[aria-selected='true'] {
+    border-color: var(--crimson);
+    background: color-mix(in srgb, var(--crimson) 12%, var(--ink-2));
+    color: var(--chalk);
+  }
+  .net-view .seg:not(.net) {
+    opacity: 0.3;
+  }
+  .net-view .seg.net {
+    border-color: var(--amber);
+  }
+
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .detail[hidden] {
+    display: none;
+  }
+  .d-copy .h3 {
+    margin-bottom: 8px;
+  }
+  .d-copy p {
+    margin: 0 0 8px;
+  }
+  .d-copy b {
+    color: var(--chalk);
+    font-weight: 500;
+  }
+  .net-note {
+    color: var(--amber) !important;
+    display: none;
+  }
+  .net-view .net-note {
+    display: block;
+  }
+  .pkgs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--t-meta);
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  .pkgs li {
+    display: grid;
+    grid-template-columns: 11em 1fr 2.5em;
+    gap: 10px;
+    align-items: center;
+  }
+  .pkgs .dim {
+    text-align: right;
+  }
+  /* One cell per file, so 90 files look like 90 files. */
+  .cells {
+    height: 8px;
+    width: calc(var(--f) * 4px);
+    max-width: 100%;
+    background: repeating-linear-gradient(90deg, var(--graphite) 0 3px, transparent 3px 4px);
+    opacity: 0.55;
+  }
+  .net-view .pkgs li.net {
+    color: var(--amber);
+  }
+  .net-view .pkgs li.net .cells {
+    background: repeating-linear-gradient(90deg, var(--amber) 0 3px, transparent 3px 4px);
+    opacity: 1;
+  }
+  .outside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .outside p {
+    margin: 0;
+  }
+  .outside b {
+    color: var(--chalk);
+    font-weight: 500;
+  }
+  .net-only {
+    transition: color 0.3s var(--ease);
+  }
+  .net-view .net-only {
+    color: var(--chalk);
+  }
+  .src {
+    margin: 0;
+  }
+  @media (max-width: 860px) {
+    .bar {
+      flex-wrap: wrap;
+    }
+    .seg {
+      flex-basis: 30%;
+      min-height: 64px;
+    }
+    .detail,
+    .outside {
+      grid-template-columns: 1fr;
+    }
+    .pkgs li {
+      grid-template-columns: 9em 1fr 2em;
+    }
+  }
+</style>

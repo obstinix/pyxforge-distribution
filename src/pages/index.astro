@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ForgeHero from '../components/ForgeHero.astro';
 import TermDemo from '../components/TermDemo.astro';
+import GoBinary from '../components/GoBinary.astro';
 import InstallTabs from '../components/InstallTabs.astro';
 import Icon from '../components/Icon.astro';
 import workbench from '../assets/screenshots/workbench.png';
@@ -96,6 +97,9 @@ const limits = [
           ))
         }
       </dl>
+      <div class="go-bin">
+        <GoBinary />
+      </div>
       <p class="go-honest meta">
         Not everything in the box is Go, and this site will not pretend it is. The Windows installer ships Git (MinGit). Compilers, QEMU, GDB and language servers are programs PyxForge finds and drives. The published 3.0 builds bundled Neovim as their editor; 3.1 replaced it with PyxForge’s own. <a href="/architecture">How it fits together</a>.
       </p>
@@ -296,8 +300,6 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
   .go-head {
     grid-column: 1 / span 5;
     align-self: start;
-    position: sticky;
-    top: calc(var(--header-h) + 32px);
   }
   .go-head .h1 {
     margin-bottom: 24px;
@@ -320,6 +322,10 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
   .go-list dd {
     margin: 10px 0 0;
     font-size: var(--t-small);
+  }
+  .go-bin {
+    grid-column: 1 / -1;
+    margin-top: clamp(40px, 5vw, 64px);
   }
   .go-honest {
     grid-column: 7 / span 6;
