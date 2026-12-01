@@ -1,0 +1,93 @@
+// Writes src/data/releases.json: PyxForge's published GitHub Releases, normalized. The pages are
+// built from it, and the Worker answers from it when GitHub cannot be reached.
+//
+//   node scripts/snapshot.mjs            # GITHUB_TOKEN or GH_TOKEN raises the rate limit
+//   node scripts/snapshot.mjs --offline  # keep the existing file (fails if there is none)
+//
+// If GitHub fails, the existing snapshot is kept and the build goes on with it; with no
+// snapshot at all the build stops, because the site never shows invented releases.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { normalizeRelease, sortReleases, validateRelease, SOURCE_REPO } from '../src/lib/releases.ts';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const out = resolve(root, 'src/data/releases.json');
+const api = process.env.GITHUB_API_URL || 'https://api.github.com';
+const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
+
+async function existing() {
+  try {
+    return JSON.parse(await readFile(out, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+async function fetchAll() {
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const res = await fetch(`${api}/repos/${SOURCE_REPO}/releases?per_page=100&page=${page}`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'pyxforge-distribution-build',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    if (!res.ok) throw new Error(`GitHub answered ${res.status} ${res.statusText} (rate limit left: ${res.headers.get('x-ratelimit-remaining') ?? '?'})`);
+    const batch = await res.json();
+    all.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return all;
+}
+
+const prev = await existing();
+if (process.argv.includes('--offline')) {
+  if (!prev) throw new Error(`${out} does not exist; run without --offline once`);
+  console.log(`snapshot: kept ${prev.releases.length} releases from ${prev.generatedAt}`);
+  process.exit(0);
+}
+
+async function fetchText(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'pyxforge-distribution-build' }, redirect: 'follow' });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.text();
+}
+
+// Every release is checked against its own SHA256SUMS files before the site may recommend it.
+async function validate(r) {
+  const sums = {};
+  try {
+    for (const a of r.assets.filter((x) => x.kind === 'checksums')) sums[a.name] = await fetchText(a.url);
+  } catch (e) {
+    return { ...r, verified: false, issues: [`checksum list could not be read: ${e.message}`] };
+  }
+  const issues = validateRelease(r, sums);
+  return { ...r, verified: issues.length === 0, issues };
+}
+
+const strict = process.argv.includes('--strict');
+try {
+  const raw = await fetchAll();
+  const releases = [];
+  for (const r of sortReleases(raw.map(normalizeRelease).filter(Boolean))) releases.push(await validate(r));
+  for (const r of releases) console.log(`  ${r.verified ? 'verified  ' : 'NOT READY '} ${r.tag} [${r.channel}]${r.issues.length ? ': ' + r.issues.join('; ') : ''}`);
+  const same = prev && JSON.stringify(prev.releases) === JSON.stringify(releases);
+  const snap = { repo: SOURCE_REPO, generatedAt: same ? prev.generatedAt : new Date().toISOString(), releases };
+  await mkdir(dirname(out), { recursive: true });
+  await writeFile(out, JSON.stringify(snap, null, 2) + '\n');
+  console.log(`snapshot: ${releases.length} releases${same ? ' (unchanged)' : ''}`);
+  const bad = releases.filter((r) => !r.verified);
+  if (strict && bad.length) {
+    console.error(`snapshot: ${bad.length} release(s) failed validation and are not advertised: ${bad.map((r) => r.tag).join(', ')}`);
+    process.exit(2);
+  }
+} catch (err) {
+  if (!prev) {
+    console.error(`snapshot: ${err.message}, and there is no earlier snapshot to fall back on`);
+    process.exit(1);
+  }
+  console.warn(`snapshot: ${err.message}; keeping the snapshot from ${prev.generatedAt}`);
+}

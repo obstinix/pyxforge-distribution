@@ -1,0 +1,22 @@
+// One Worker serves the built site (dist/) and the release API (/api/*).
+// No route or custom domain is configured: deploys go to <name>.<account>.workers.dev until a
+// domain is chosen (see docs/DEPLOYMENT.md).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pyxforge-distribution",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": ["/api/*", "/api"]
+  },
+  "vars": {
+    "RELEASES_TTL": "300"
+  },
+  "observability": { "enabled": true }
+  // Secret (optional): wrangler secret put GITHUB_TOKEN  (a fine-grained token with no scopes,
+  // public repositories read-only; raises GitHub's limit from 60 to 5,000 requests an hour).
+}

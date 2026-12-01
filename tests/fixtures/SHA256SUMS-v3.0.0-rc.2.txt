@@ -1,0 +1,2 @@
+f8207ba7d4dd4ac0ccfd33ab46d076b3dcc116a1b1cc279c12ef08b83052d1c3  PyxForge-Setup-3.0.0-rc.2.exe
+3db83aca4887473ff32ee3455d37d1ef5aa8ca193289471bc47cfe55587e5db9  PyxForge-Portable-3.0.0-rc.2.zip

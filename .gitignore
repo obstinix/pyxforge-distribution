@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.log
+# local preview launcher (machine-specific paths)
+.claude/launch.json
+.claude/settings.local.json

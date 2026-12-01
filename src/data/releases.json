@@ -1,0 +1,166 @@
+{
+  "repo": "obstinix/PyxForge",
+  "generatedAt": "2026-12-01T19:43:20.755Z",
+  "releases": [
+    {
+      "tag": "v3.0.0-dev.9237c75",
+      "version": "3.0.0-dev.9237c75",
+      "name": "PyxForge 3.0.0-dev.9237c75",
+      "channel": "dev",
+      "prerelease": true,
+      "publishedAt": "2026-10-25T08:22:11.000Z",
+      "url": "https://github.com/obstinix/PyxForge/releases/tag/v3.0.0-dev.9237c75",
+      "notes": "**Development build, not a release candidate.** Built by the Windows release workflow from `main` at 9237c75, 54 commits after 3.0.0-rc.2. For stable use, stay on [3.0.0-rc.2](https://github.com/obstinix/PyxForge/releases/tag/v3.0.0-rc.2).\n\n### New since rc.2\n- Run Current File (Ctrl+Shift+F9) for Python, JavaScript, TypeScript, Go, Rust, C, C++, Java, shell, PowerShell, batch, Lua, Ruby, Perl, PHP, and HTML (opens in the browser).\n- Debug Current File under GDB, pdb, node inspect or Delve, with editor breakpoints set with F9.\n- Set Up Machine… for projects that have no `[qemu]` table.\n- Git fetch, pull (fast-forward only) and push from the Git tab.\n- Menus, Open Recent, tooltips, New File, Find and Replace.\n- Each workspace keeps its own Neovim history.\n- Fixes for console windows, terminals, narrow panels and dialogs. The full list is in [docs/audit/defect-register.md](https://github.com/obstinix/PyxForge/blob/v3.0.0-dev.9237c75/docs/audit/defect-register.md).\n\n### Files\n| File | What it is | SHA-256 |\n|---|---|---|\n| `PyxForge-Setup-3.0.0-dev.9237c75.exe` | Per-user installer (no admin rights), includes Neovim 0.12.6 | `81cdd7cece7b087cd5d34af73c93ee46d3a4a3f224cd052be71b31f561518450` |\n| `PyxForge-Portable-3.0.0-dev.9237c75.zip` | Portable folder with Neovim and the boot-sector example | `e3d4c4491d1bf260a44a86406bb3670d74e65a857bf35cd9d5550b672f6a8aee` |\n| `PyxForge-3.0.0-dev.9237c75.exe` | The desktop app (windowed), the same file as `PyxForge.exe` in the zip | `07ca4c5764b4a38f94b45e6927259cffcfefad71befdbe6ebb4328e34f37529b` |\n| `pyxforge-3.0.0-dev.9237c75.com` | The same program built as a console app, for the command line (`pyxforge.com` in the zip) | `9191768500d3915bfbf1c495698f45cd81c288f6647a7daaa71199ad6b7a7e0a` |\n\n`SHA256SUMS.txt` covers the installer and the zip. The two standalone programs are copied out of that same zip and don't include Neovim: on their own they use an `nvim` on PATH. Use the installer or the zip to get the bundled one.\n\n### Tested on this build\n- CI: the workflow built both programs twice and checked the results were byte-identical, then checked the subsystems, version resources and the bundled Neovim. `go test ./...` passed on Windows and Linux.\n- Windows 11, by hand:\n  - The installer upgraded a 3.0.0-rc.1 install silently, and the installed programs are byte-identical to the files above.\n  - The installed app opened a project and a file with its bundled Neovim, and closed cleanly.\n  - The boot-sector example built and booted in QEMU (`PyxForge boot sector OK`).\n  - Ctrl+Shift+B started a build when sent as real keyboard input with the editor focused.\n\n### Known limitations\n- The installer and programs are not code-signed, so SmartScreen may warn on first run.\n- Pull only fast-forwards. Agents and Git worktrees are not implemented.\n- macOS is only compile-checked.\n- Open issues: https://github.com/obstinix/PyxForge/issues\n",
+      "assets": [
+        {
+          "name": "pyxforge-3.0.0-dev.9237c75.com",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.0.0-dev.9237c75/pyxforge-3.0.0-dev.9237c75.com",
+          "size": 29436416,
+          "sha256": "9191768500d3915bfbf1c495698f45cd81c288f6647a7daaa71199ad6b7a7e0a",
+          "contentType": "application/octet-stream",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "cli",
+          "format": "com",
+          "label": "The same program as a console app, for the command line",
+          "recommended": false,
+          "downloads": 3,
+          "listed": false
+        },
+        {
+          "name": "PyxForge-3.0.0-dev.9237c75.exe",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.0.0-dev.9237c75/PyxForge-3.0.0-dev.9237c75.exe",
+          "size": 29436416,
+          "sha256": "07ca4c5764b4a38f94b45e6927259cffcfefad71befdbe6ebb4328e34f37529b",
+          "contentType": "application/x-msdownload",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "program",
+          "format": "exe",
+          "label": "The desktop program on its own",
+          "recommended": false,
+          "downloads": 6,
+          "listed": false
+        },
+        {
+          "name": "PyxForge-Portable-3.0.0-dev.9237c75.zip",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.0.0-dev.9237c75/PyxForge-Portable-3.0.0-dev.9237c75.zip",
+          "size": 42117696,
+          "sha256": "e3d4c4491d1bf260a44a86406bb3670d74e65a857bf35cd9d5550b672f6a8aee",
+          "contentType": "application/zip",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "portable",
+          "format": "zip",
+          "label": "Portable folder: unzip and run, nothing installed",
+          "recommended": false,
+          "downloads": 3,
+          "listed": true
+        },
+        {
+          "name": "PyxForge-Setup-3.0.0-dev.9237c75.exe",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.0.0-dev.9237c75/PyxForge-Setup-3.0.0-dev.9237c75.exe",
+          "size": 31429057,
+          "sha256": "81cdd7cece7b087cd5d34af73c93ee46d3a4a3f224cd052be71b31f561518450",
+          "contentType": "application/octet-stream",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "installer",
+          "format": "exe",
+          "label": "Installer for your user, no administrator rights",
+          "recommended": true,
+          "downloads": 5,
+          "listed": true
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.0.0-dev.9237c75/SHA256SUMS.txt",
+          "size": 209,
+          "sha256": "5106f40d40df65ebe3513ffc3f5d610658aa18d1d9006281c6782034f4a740c0",
+          "contentType": "text/plain; charset=utf-8",
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt",
+          "label": "SHA-256 checksums",
+          "recommended": false,
+          "downloads": 2
+        }
+      ],
+      "platforms": [
+        {
+          "os": "windows",
+          "arch": "x64"
+        }
+      ],
+      "checksumsFile": "SHA256SUMS.txt",
+      "verified": true,
+      "issues": []
+    },
+    {
+      "tag": "v3.0.0-rc.2",
+      "version": "3.0.0-rc.2",
+      "name": "PyxForge 3.0.0-rc.2",
+      "channel": "beta",
+      "prerelease": true,
+      "publishedAt": "2026-10-20T04:38:15.000Z",
+      "url": "https://github.com/obstinix/PyxForge/releases/tag/v3.0.0-rc.2",
+      "notes": "# PyxForge v3.0.0-rc.2\r\n\r\n**A native developer workbench built with Go and Fyne.**\r\n\r\nPyxForge 3.0.0-rc.2 introduces a packaged Windows distribution, making it easier to install and run PyxForge without cloning the repository or setting up the Go development environment.\r\n\r\nThis release candidate focuses on Windows installation, portable distribution, editor integration, and developer-tool discovery.\r\n\r\n## Highlights\r\n\r\n- **Windows Installer:** Install PyxForge using a conventional Windows setup wizard.\r\n- **Portable Distribution:** Run PyxForge from a downloadable ZIP archive.\r\n- **Native Desktop Application:** Retains the existing Go and Fyne architecture.\r\n- **Integrated Editor:** Includes the PyxForge Neovim configuration and bundled Neovim distribution.\r\n- **Developer Tool Detection:** Identify missing development tools and configure executable paths through PyxForge Doctor.\r\n- **User Data Preservation:** Designed to preserve user settings and projects during upgrades and uninstallation.\r\n- **Offline-First Design:** Preserves the existing offline-first behavior and no-telemetry policy.\r\n\r\n## Downloads\r\n\r\n### Windows Installer — Recommended\r\n\r\n**`PyxForge-Setup-3.0.0-rc.2.exe`**\r\n\r\nDownload and run the installer to install PyxForge on Windows.\r\n\r\n### Portable Edition\r\n\r\n**`PyxForge-Portable-3.0.0-rc.2.zip`**\r\n\r\nDownload and extract the archive to run the portable distribution. Read `PORTABLE.txt` inside the archive for usage instructions and information about configuration and user data.\r\n\r\n### Checksums\r\n\r\n**`SHA256SUMS.txt`**\r\n\r\nVerify the integrity of the downloaded distribution files using SHA-256 checksums.\r\n\r\n## External Dependencies\r\n\r\nSome development features require external tools, including Git, QEMU, GDB, compilers, assemblers, or language servers.\r\n\r\nPyxForge Doctor helps identify missing tools and configure their executable paths. Refer to the installation documentation for details.\r\n\r\n## Important Notes\r\n\r\n- This is a **release candidate**, not a stable production release.\r\n- The Windows installer and application binaries are currently unsigned. Windows SmartScreen may display a warning when launching them.\r\n- Compatibility testing on clean Windows environments is still ongoing.\r\n- Back up important projects and configuration files before testing pre-release builds.\r\n\r\n## Feedback and Bug Reports\r\n\r\nPlease report reproducible issues through the repository's GitHub Issues page.\r\n\r\nYour feedback will help improve the installation experience and overall stability before the stable release.\r\n\r\n---\r\n\r\n**Release:** v3.0.0-rc.2  \r\n**Platform:** Windows x64  \r\n**Status:** Pre-release",
+      "assets": [
+        {
+          "name": "PyxForge-Portable-3.0.0-rc.2.zip",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.0.0-rc.2/PyxForge-Portable-3.0.0-rc.2.zip",
+          "size": 41776603,
+          "sha256": "3db83aca4887473ff32ee3455d37d1ef5aa8ca193289471bc47cfe55587e5db9",
+          "contentType": "application/zip",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "portable",
+          "format": "zip",
+          "label": "Portable folder: unzip and run, nothing installed",
+          "recommended": false,
+          "downloads": 0,
+          "listed": true
+        },
+        {
+          "name": "PyxForge-Setup-3.0.0-rc.2.exe",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.0.0-rc.2/PyxForge-Setup-3.0.0-rc.2.exe",
+          "size": 31190538,
+          "sha256": "f8207ba7d4dd4ac0ccfd33ab46d076b3dcc116a1b1cc279c12ef08b83052d1c3",
+          "contentType": "application/octet-stream",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "installer",
+          "format": "exe",
+          "label": "Installer for your user, no administrator rights",
+          "recommended": true,
+          "downloads": 1,
+          "listed": true
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.0.0-rc.2/SHA256SUMS.txt",
+          "size": 195,
+          "sha256": "2a0c50526a67ef77b180bb7fe37fdf152c4636546e9379147947997b868dfd7c",
+          "contentType": "text/plain; charset=utf-8",
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt",
+          "label": "SHA-256 checksums",
+          "recommended": false,
+          "downloads": 1
+        }
+      ],
+      "platforms": [
+        {
+          "os": "windows",
+          "arch": "x64"
+        }
+      ],
+      "checksumsFile": "SHA256SUMS.txt",
+      "verified": true,
+      "issues": []
+    }
+  ]
+}
