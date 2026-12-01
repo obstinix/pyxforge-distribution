@@ -1,0 +1,194 @@
+---
+// Check a download in the browser: the file is read and hashed here with Web Crypto (it never
+// leaves the machine), then compared with every SHA-256 the published releases list.
+import { releases } from '../lib/site';
+import Icon from './Icon.astro';
+
+const known = releases.flatMap((r) =>
+  r.assets.filter((a) => a.sha256 && a.kind !== 'checksums').map((a) => ({ sha: a.sha256!, name: a.name, tag: r.tag, channel: r.channel, verified: r.verified })),
+);
+---
+
+<section class="verifier" data-verifier aria-labelledby="verifier-h">
+  <div class="v-copy">
+    <h2 class="h3" id="verifier-h">Check a file you downloaded</h2>
+    <p class="muted">Drop it here, or choose it. Your browser computes its SHA-256 on this computer; the file is not uploaded anywhere. The result is compared with every file of every published release.</p>
+  </div>
+  <label class="drop" data-drop>
+    <input type="file" class="sr-only" data-file />
+    <Icon name="shield" size={22} />
+    <span class="drop-t"><b>Choose a file</b> or drop it here</span>
+    <span class="meta">PyxForge-Setup-*.exe, PyxForge-Portable-*.zip, and the other release files</span>
+  </label>
+  <div class="result" data-result aria-live="polite" hidden>
+    <p class="r-name mono" data-r-name></p>
+    <div class="prog" aria-hidden="true"><i data-prog></i></div>
+    <p class="r-hash mono" data-r-hash></p>
+    <p class="r-verdict" data-r-verdict></p>
+  </div>
+  <script type="application/json" data-known set:html={JSON.stringify(known)} />
+</section>
+
+<script>
+  type Known = { sha: string; name: string; tag: string; channel: string; verified: boolean };
+  document.querySelectorAll<HTMLElement>('[data-verifier]').forEach((root) => {
+    const knownEl = root.querySelector('[data-known]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-file]')!;
+    const drop = root.querySelector<HTMLElement>('[data-drop]')!;
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    const nameEl = root.querySelector<HTMLElement>('[data-r-name]')!;
+    const hashEl = root.querySelector<HTMLElement>('[data-r-hash]')!;
+    const verdict = root.querySelector<HTMLElement>('[data-r-verdict]')!;
+    const prog = root.querySelector<HTMLElement>('[data-prog]')!;
+
+    const check = async (file: File) => {
+      result.hidden = false;
+      result.dataset.state = 'reading';
+      nameEl.textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} MB`;
+      hashEl.textContent = 'Reading…';
+      verdict.textContent = '';
+      prog.style.transform = 'scaleX(0)';
+      if (!crypto?.subtle) {
+        result.dataset.state = 'bad';
+        verdict.textContent = 'This browser cannot compute SHA-256 here (it needs a secure page). Use Get-FileHash or sha256sum instead.';
+        return;
+      }
+      // Read in chunks to show progress, then hash the whole file at once.
+      const parts: Uint8Array[] = [];
+      let read = 0;
+      const reader = file.stream().getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        read += value.byteLength;
+        prog.style.transform = `scaleX(${file.size ? read / file.size : 1})`;
+      }
+      const buf = new Uint8Array(read);
+      let o = 0;
+      for (const p of parts) {
+        buf.set(p, o);
+        o += p.byteLength;
+      }
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      hashEl.textContent = hex.match(/.{8}/g)!.join(' ');
+      const known = JSON.parse(knownEl.textContent || '[]') as Known[];
+      const hit = known.find((k) => k.sha === hex);
+      if (hit) {
+        result.dataset.state = 'ok';
+        verdict.textContent = `Matches ${hit.name} from ${hit.tag} (${hit.channel})${hit.verified ? ', a release whose checksums this site verified.' : '.'}${hit.name !== file.name ? ' The file was renamed; its contents are the same.' : ''}`;
+      } else {
+        result.dataset.state = 'bad';
+        verdict.textContent = 'No published PyxForge file has this SHA-256. If you downloaded it from the release page, download it again; if it came from anywhere else, do not run it.';
+      }
+    };
+
+    input.addEventListener('change', () => input.files?.[0] && check(input.files[0]));
+    ['dragenter', 'dragover'].forEach((t) =>
+      drop.addEventListener(t, (e) => {
+        e.preventDefault();
+        drop.dataset.over = '';
+      }),
+    );
+    ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => delete drop.dataset.over));
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const f = (e as DragEvent).dataTransfer?.files?.[0];
+      if (f) check(f);
+    });
+  });
+</script>
+
+<style>
+  .verifier {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 16px 32px;
+    align-items: start;
+  }
+  .v-copy .h3 {
+    margin-bottom: 8px;
+  }
+  .drop {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 28px 20px;
+    border: 1px dashed var(--rule-3);
+    border-radius: var(--r-panel);
+    background: var(--ink-1);
+    text-align: center;
+    cursor: pointer;
+    color: var(--graphite);
+    transition:
+      border-color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+  .drop:hover,
+  .drop[data-over] {
+    border-color: var(--amber);
+    background: color-mix(in srgb, var(--amber) 6%, var(--ink-1));
+    color: var(--chalk);
+  }
+  .drop:focus-within {
+    outline: 2px solid var(--amber);
+    outline-offset: 3px;
+  }
+  .drop-t b {
+    color: var(--chalk);
+    font-weight: 500;
+  }
+  .result {
+    grid-column: 2;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-panel);
+    padding: 14px 16px;
+  }
+  .result p {
+    margin: 0 0 6px;
+  }
+  .r-name {
+    font-size: var(--t-meta);
+    color: var(--graphite);
+  }
+  .r-hash {
+    font-size: 0.82rem;
+    word-spacing: 0.4em;
+    overflow-wrap: anywhere;
+  }
+  .prog {
+    height: 2px;
+    background: var(--rule);
+    margin: 6px 0 10px;
+  }
+  .prog i {
+    display: block;
+    height: 100%;
+    background: var(--amber);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .result[data-state='ok'] {
+    border-color: color-mix(in srgb, var(--sage) 60%, transparent);
+  }
+  .result[data-state='ok'] .r-verdict {
+    color: var(--sage);
+    font-weight: 500;
+  }
+  .result[data-state='bad'] {
+    border-color: color-mix(in srgb, var(--crimson) 70%, transparent);
+  }
+  .result[data-state='bad'] .r-verdict {
+    color: var(--crimson-text);
+    font-weight: 500;
+  }
+  @media (max-width: 860px) {
+    .verifier {
+      grid-template-columns: 1fr;
+    }
+    .result {
+      grid-column: 1;
+    }
+  }
+</style>

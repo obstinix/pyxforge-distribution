@@ -21,6 +21,8 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- Download center: in-browser SHA-256 checker (`Verifier.astro`; Web Crypto, file never uploaded, read progress, names the matching release file, detects renamed files; tested match and mismatch, hash cross-checked with Node); each Windows panel carries its one-line PowerShell install for its channel; post-download checklist links to the checker.
+
 - "Inside the binary" (`GoBinary.astro`, homepage Go section): the shipped Go packages as one strip sized by real file counts (`go list`, windows/amd64, PyxForge commit f0d9256: 244 files, 51 packages), tabs per part with packages and the programs each drives, and a network toggle lighting the only two `net/http` importers (`managed`, `update`) plus git-through-the-git-program. PyxForge's own code has no `import "C"`; cgo comes in only through Fyne's driver.
 
 - Typography round 2 (owner rejected generic sans): **Sprat Condensed** (Collletttivo, OFL; display, wedge serifs = stamped foundry type), **Ronzino** (Collletttivo, OFL; text/UI), **Sligoil** (Velvetyne, OFL; mono with ink traps; unmodified because its name is reserved). Ronzino/Sprat subset to Latin. Files + licences in `public/fonts`. Wordmark redrawn from Sprat Condensed Black (`Logo.astro`). Compared in browser against Sinistre, Halibut, Anybody, Big Shoulders, Syne, Handjet, Instrument Sans, General Sans, Space Grotesk, Manrope, IBM Plex Sans.
@@ -49,9 +51,8 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Download center: per-platform install command beside the file, architecture note (x64 only; Windows on Arm via emulation), clearer phone flow.
-2. Research pass 2 (Godly, SiteInspire, Codrops, r/typography): footer, docs navigation, download UIs; record in this file.
-3. Visual QA at 1440/1280/768/390, Lighthouse, then OG image with new wordmark, docs/DESIGN.md + docs/TOOLING.md refresh.
+1. Research pass 2 (Godly, SiteInspire, Codrops, r/typography): footer, docs navigation, download UIs; record in this file.
+2. Visual QA at 1440/1280/768/390, Lighthouse, then OG image with new wordmark, docs/DESIGN.md + docs/TOOLING.md refresh.
 
 ## Last checkpoint
 

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Cmd from '../components/Cmd.astro';
 import Icon from '../components/Icon.astro';
+import Verifier from '../components/Verifier.astro';
 import { latest, current, CHANNEL_INFO, fmtDate, RELEASES_URL, blob, snapshot } from '../lib/site';
 import { CHANNELS, formatBytes, primaryAsset, type Channel, type Release, type Asset } from '../lib/releases';
 import { renderNotes } from '../lib/markdown';
@@ -148,11 +149,17 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                         </dd>
                       </div>
                     </dl>
+                    {o.id === 'windows' && (
+                      <div class="oneline">
+                        <p class="meta">Or install it from PowerShell, checked the same way, for your user only</p>
+                        <Cmd prompt="PS> " label="Install from PowerShell" lines={[`& ([scriptblock]::Create((irm {origin}/install.ps1)))${c === 'stable' ? '' : ` -Channel ${c}`}`]} />
+                      </div>
+                    )}
                     <div class="after" data-after hidden>
                       <p class="meta">Your download has started</p>
                       <ol>
                         <li>
-                          Check it before running it: the result must be the SHA-256 above.
+                          Check it before running it: drop it on the <a href="#verify">checker below</a>, or run this; the result must be the SHA-256 above.
                           <Cmd prompt={o.id === 'windows' ? 'PS> ' : '$ '} label="Verify the download" lines={[verifyCmd(o.id, main)]} />
                         </li>
                         {main.kind === 'installer' && <li>Run it. It installs for your account only, with no administrator rights, and keeps settings and projects when upgrading.</li>}
@@ -241,13 +248,16 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     })
   }
 
-  <section class="section verify-sec">
-    <div class="wrap grid">
+  <section class="section verify-sec" id="verify">
+    <div class="wrap">
+      <Verifier />
+    </div>
+    <div class="wrap grid v-more">
       <div class="v-head">
         <h2 class="h2">Trust the checksum, not the warning.</h2>
       </div>
       <div class="v-body prose">
-        <p>The programs are not code-signed yet (<a href="https://github.com/obstinix/PyxForge/issues/33">#33</a>), so Windows cannot vouch for them. The release’s <code>SHA256SUMS.txt</code> can: compare it with the file you downloaded.</p>
+        <p>The programs are not code-signed yet (<a href="https://github.com/obstinix/PyxForge/issues/33">#33</a>), so Windows cannot vouch for them. The release’s <code>SHA256SUMS.txt</code> can: the checker above compares for you, or do it in a terminal.</p>
         <Cmd prompt="PS> " label="Verify on Windows" lines={['Get-FileHash .\\PyxForge-Setup-<version>.exe -Algorithm SHA256']} />
         <p>Releases that list <code>PyxForge-&lt;version&gt;.spdx.json</code> also carry signed build provenance: GitHub can confirm the file was built by PyxForge’s release workflow from the tagged commit.</p>
         <Cmd prompt="PS> " label="Verify build provenance" lines={['gh attestation verify .\\PyxForge-Setup-<version>.exe --repo obstinix/PyxForge']} />
@@ -550,6 +560,15 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   }
   .notes .prose {
     margin-top: 18px;
+  }
+  .v-more {
+    margin-top: clamp(48px, 6vw, 80px);
+  }
+  .oneline {
+    margin-top: 24px;
+  }
+  .oneline .meta {
+    margin: 0 0 8px;
   }
   .v-head {
     grid-column: 1 / span 4;
