@@ -1,6 +1,6 @@
 {
   "repo": "obstinix/PyxForge",
-  "generatedAt": "2026-12-01T19:43:20.755Z",
+  "generatedAt": "2026-12-01T20:12:05.235Z",
   "releases": [
     {
       "tag": "v3.0.0-dev.9237c75",
@@ -54,7 +54,7 @@
           "format": "zip",
           "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 3,
+          "downloads": 4,
           "listed": true
         },
         {
@@ -84,7 +84,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 2
+          "downloads": 4
         }
       ],
       "platforms": [
@@ -119,7 +119,7 @@
           "format": "zip",
           "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 0,
+          "downloads": 1,
           "listed": true
         },
         {
@@ -134,7 +134,7 @@
           "format": "exe",
           "label": "Installer for your user, no administrator rights",
           "recommended": true,
-          "downloads": 1,
+          "downloads": 2,
           "listed": true
         },
         {
@@ -149,7 +149,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 1
+          "downloads": 4
         }
       ],
       "platforms": [
