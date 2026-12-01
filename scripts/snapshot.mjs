@@ -74,8 +74,10 @@ try {
   const releases = [];
   for (const r of sortReleases(raw.map(normalizeRelease).filter(Boolean))) releases.push(await validate(r));
   for (const r of releases) console.log(`  ${r.verified ? 'verified  ' : 'NOT READY '} ${r.tag} [${r.channel}]${r.issues.length ? ': ' + r.issues.join('; ') : ''}`);
-  const same = prev && JSON.stringify(prev.releases) === JSON.stringify(releases);
-  const snap = { repo: SOURCE_REPO, generatedAt: same ? prev.generatedAt : new Date().toISOString(), releases };
+  // Download counters change all the time; they alone are not a reason to commit and redeploy.
+  const sig = (rs) => JSON.stringify(rs, (k, v) => (k === 'downloads' ? undefined : v));
+  const same = prev && sig(prev.releases) === sig(releases);
+  const snap = same ? prev : { repo: SOURCE_REPO, generatedAt: new Date().toISOString(), releases };
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, JSON.stringify(snap, null, 2) + '\n');
   console.log(`snapshot: ${releases.length} releases${same ? ' (unchanged)' : ''}`);
