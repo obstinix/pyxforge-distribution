@@ -1,0 +1,284 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import workbench from '../assets/screenshots/workbench.png';
+import terminal from '../assets/screenshots/terminal.png';
+import graph from '../assets/screenshots/graph.png';
+import machine from '../assets/screenshots/settings-machine.png';
+import welcome from '../assets/screenshots/welcome.png';
+import themes from '../assets/screenshots/themes.png';
+import { current, blob } from '../lib/site';
+
+const sections = [
+  {
+    id: 'edit',
+    n: '01',
+    t: 'Edit',
+    lead: 'PyxForge’s own code editor, built for the files systems work is made of.',
+    img: workbench,
+    alt: 'The editor with a NASM boot sector, its outline and the terminal below',
+    items: [
+      'Tabs, up to three groups side by side, find and replace, go to line, folding, comment toggling, bracket matching and auto-indent.',
+      'Syntax highlighting for every common language, and language servers for completion, hover, go to definition, find references, symbols, rename and formatting. clangd is tested in CI; Go, Rust, Python, TypeScript and others are configured.',
+      'Files keep their encoding (UTF-8, UTF-16) and line endings. Binary files open read-only, and a file changed on disk under unsaved edits asks before anything is lost.',
+      'Forge Notes: Markdown notes kept in the project, linked to files, lines and symbols ([[boot.asm]], [[main.c:42]]), with backlinks and a live preview.',
+    ],
+  },
+  {
+    id: 'run',
+    n: '02',
+    t: 'Run and debug',
+    lead: 'From a build profile to a stopped machine, without leaving the window.',
+    img: machine,
+    alt: 'Settings, Machine: the project machine, QEMU accelerator and window settings',
+    items: [
+      'Build profiles from pyxforge.toml, with streamed output; errors from GCC, Clang, Cargo and SARIF gathered in Problems.',
+      'Run Current File (Ctrl+Shift+F9) and Debug Current File for C, C++, Go, Rust, Python, JavaScript, TypeScript, Java and NASM boot sectors, with breakpoints set by F9 or a click in the gutter.',
+      'Run and Debug in QEMU: boot a boot sector or a kernel, stop at a breakpoint, read the registers with decoded flags, memory, real-mode disassembly, the call stack and the boot-sector map; save and restore machine snapshots. Set Up Machine… writes the configuration for you.',
+      'Binary inspection: boot-sector checks, a paged hex view, x86 disassembly, ELF headers, sections and symbols, also from the command line (pyxforge inspect).',
+    ],
+  },
+  {
+    id: 'terminal',
+    n: '03',
+    t: 'Terminal',
+    lead: 'A terminal emulator of its own, that knows where each command begins and ends.',
+    img: terminal,
+    alt: 'The terminal with command blocks showing exit status and duration, QEMU serial output and the session rail',
+    items: [
+      'xterm emulation with 256 and 24-bit colour, mouse and bracketed paste, on Windows’ ConPTY or a Unix pseudo-terminal.',
+      'Command blocks: each command with its exit status and how long it took, with Copy, Rerun and Send to Problems (PowerShell, bash, zsh and fish).',
+      'Sessions in a rail, two side by side, WSL and Git Bash profiles, and QEMU’s serial port and GDB’s console as sessions you can type into.',
+      'A file:line in the output opens the editor there.',
+    ],
+  },
+  {
+    id: 'git',
+    n: '04',
+    t: 'Git',
+    lead: 'The whole everyday Git loop, including the uncomfortable parts.',
+    items: [
+      'Status, side-by-side diffs, staging, commits, branches, stash, merge and rebase with conflict handling, worktrees, fetch, pull and push.',
+      'Password and passphrase prompts in the window, not a stray console.',
+      'Your name, email and first branch in Settings › Source Control, kept in Git’s own settings; optional fetching in the background.',
+      'On Windows the installer includes MinGit, so the Git tab works on a PC with nothing else installed.',
+    ],
+  },
+  {
+    id: 'graph',
+    n: '05',
+    t: 'See the project',
+    lead: 'A map drawn from what your sources actually state.',
+    img: graph,
+    alt: 'The project graph of PyxForge’s own repository with symbol nodes',
+    items: [
+      'A project graph from the includes and imports in your sources, and the notes that link them.',
+      'Filter it, colour it by folder or extension, and switch on symbols to see which function lives where and which file calls it.',
+      'Linker scripts show how the image is put together: includes, inputs, objects and entry.',
+    ],
+  },
+  {
+    id: 'workbench',
+    n: '06',
+    t: 'Workbench and themes',
+    lead: 'Arranged by you, readable in every theme.',
+    img: themes,
+    alt: 'All 24 themes: the same workbench in each, from Smoked Kraft to Carbonfox',
+    items: [
+      'A ribbon that opens any panel; panels you can move between the left sidebar, the right sidebar and the bottom dock, and save as named layouts. A new workspace opens with the editor alone.',
+      'The command palette (Ctrl+Shift+P) reaches every command, panel, theme and setting. Keys can be changed in Settings › Hotkeys.',
+      '24 themes with their own terminal colours, and System, which follows Windows or your Linux desktop. Every text and accent colour is checked for contrast in CI (WCAG 4.5:1 for body text), including over the glass.',
+      'Neutral frosted glass by default, or Flat. Inter for the interface, JetBrains Mono for code, Geist for titles. Reduce Motion stills everything that moves.',
+    ],
+  },
+  {
+    id: 'setup',
+    n: '07',
+    t: 'Set up',
+    lead: 'The first start finds your tools, and installs the missing ones you ask for.',
+    img: welcome,
+    alt: 'The Welcome page: the PyxForge mark with a Beta label, six actions as cards, next steps and recent projects',
+    items: [
+      'A setup wizard: say what you build, see which tools are already here, and install the missing ones.',
+      'On Windows PyxForge installs GCC, GDB, NASM, binutils, Git, Python, a JDK and Go itself, each pinned to a version and checked against its publisher’s SHA-256, in %LOCALAPPDATA%\\PyxForge\\toolchains, without touching PATH.',
+      'Other tools are installed by their own installer (winget, npm, go install, rustup, cargo, pip, apt-get) in a terminal tab you can watch.',
+      'Doctor shows every tool, its version and where it was found, and lets you point at another copy. Workspace trust: a project’s builds, machine and Git hooks run only after you trust its folder.',
+    ],
+  },
+];
+---
+
+<Base title="Features" description="What PyxForge does: its own editor and terminal, build profiles, Run and Debug in QEMU with GDB, binary inspection, Git, a project graph, 24 themes and a setup wizard.">
+  <section class="f-hero">
+    <div class="wrap grid">
+      <div class="f-title">
+        <p class="label eyebrow">§01 · Features</p>
+        <h1 class="h1">What it does, <span class="dim">and what proves it.</span></h1>
+      </div>
+      <div class="f-intro">
+        <p class="lede">Every claim in PyxForge’s <a href={blob('docs/FEATURES.md')}>FEATURES.md</a> names the automated test that proves it, on each platform. This page follows that list.</p>
+        <p class="note">
+          <strong>Which build?</strong> This page describes PyxForge 3.1, the Beta on main. The newest published download{current && <> ({current.version})</>} is older: it predates parts of this list, and the 3.0 builds still bundled Neovim as their editor, which 3.1 replaced with its own. The <a href="/releases">release notes</a> say what each build contains.
+        </p>
+        <nav class="toc" aria-label="On this page">
+          {sections.map((s) => <a href={`#${s.id}`}><span class="label">{s.n}</span>{s.t}</a>)}
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  {
+    sections.map((s, i) => (
+      <section class:list={['section', 'feat', { flip: i % 2 === 1, noimg: !s.img }]} id={s.id}>
+        <div class="wrap grid">
+          <div class="feat-text" data-reveal>
+            <p class="section-index">{s.n}</p>
+            <h2 class="h2">{s.t}</h2>
+            <p class="lede">{s.lead}</p>
+            <ul class="items">
+              {s.items.map((it) => (
+                <li>{it}</li>
+              ))}
+            </ul>
+          </div>
+          {s.img && (
+            <figure class="feat-img" data-reveal>
+              <Image src={s.img} alt={s.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 720px" loading="lazy" />
+              <figcaption class="label">{s.alt}</figcaption>
+            </figure>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="not">
+        <p class="section-index">Not planned</p>
+        <h2 class="h2">No AI agents, no coding assistant.</h2>
+        <p class="lede">PyxForge stays a tool you drive. Its roadmap names what comes next: code signing, the Microsoft Store, more language servers tested in CI, a call stack and variables for host programs, and macOS.</p>
+        <a class="link-arrow" href={blob('docs/ROADMAP.md')}>The roadmap</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .f-hero {
+    padding-block: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 48px);
+  }
+  .f-title {
+    grid-column: 1 / span 6;
+  }
+  .f-intro {
+    grid-column: 8 / span 5;
+    align-self: end;
+  }
+  .h1 {
+    font-size: var(--t-1);
+    letter-spacing: -0.05em;
+    font-weight: 700;
+  }
+  .h2 {
+    font-size: var(--t-2);
+    letter-spacing: -0.04em;
+    font-weight: 650;
+    margin: 10px 0 14px;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 12px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--graphite);
+    display: inline-flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .toc a:hover {
+    color: var(--chalk);
+  }
+  .toc .label {
+    color: var(--crimson);
+  }
+  .feat .grid {
+    align-items: center;
+  }
+  .feat-text {
+    grid-column: 1 / span 5;
+  }
+  .feat-img {
+    grid-column: 7 / span 6;
+    margin: 0;
+  }
+  .flip .feat-text {
+    grid-column: 8 / span 5;
+    grid-row: 1;
+  }
+  .flip .feat-img {
+    grid-column: 1 / span 6;
+    grid-row: 1;
+  }
+  .noimg .feat-text {
+    grid-column: 1 / span 7;
+  }
+  .feat-img :global(img) {
+    border: 1px solid var(--rule-2);
+    border-radius: 6px;
+    box-shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.9);
+  }
+  .feat-img figcaption {
+    margin-top: 12px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .items {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    border-top: 1px solid var(--rule-2);
+  }
+  .items li {
+    padding: 14px 0 14px 28px;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+    color: var(--graphite);
+    font-size: 0.98rem;
+  }
+  .items li::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1.25em;
+    width: 8px;
+    height: 8px;
+    background: var(--crimson);
+    transform: rotate(45deg);
+  }
+  .not {
+    grid-column: 1 / span 8;
+  }
+  @media (max-width: 960px) {
+    .f-title,
+    .f-intro,
+    .feat-text,
+    .feat-img,
+    .flip .feat-text,
+    .flip .feat-img,
+    .noimg .feat-text,
+    .not {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    .feat-img {
+      margin-top: 32px;
+    }
+    .f-intro {
+      margin-top: 24px;
+    }
+  }
+</style>

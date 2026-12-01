@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { blob, REPO_URL, ISSUES_URL } from '../lib/site';
+
+const principles = [
+  ['One loop, one window', 'Change a line, build, boot the machine, stop at the instruction that misbehaved, read the registers and the bytes, change the line again. PyxForge exists to keep that loop in one place, around one small project file.'],
+  ['No web technology', 'A single Go program drawn with Fyne: no Electron, no browser engine, no plug-in runtime. Contributions keep it that way; it is one of the rules CONTRIBUTING.md calls not negotiable.'],
+  ['Offline first, private by default', 'No account and no telemetry. Nothing uses the network unless you ask for an update check, a toolchain download or a Git fetch. The whole test suite runs in CI with the network cut.'],
+  ['No fake data', 'Screenshots are drawn by the application’s own code; every feature claim names the test that proves it. This website follows the same rule: it shows only releases and files that exist.'],
+];
+---
+
+<Base title="About" description="Why PyxForge exists, the rules it is built by, and how it relates to PyxisOS and Aegis.">
+  <section class="ab-hero">
+    <div class="wrap grid">
+      <div class="ab-mark" aria-hidden="true"><Mark size={240} /></div>
+      <div class="ab-title">
+        <p class="label eyebrow">§07 · About</p>
+        <h1 class="h1">A forge, <span class="dim">not a platform.</span></h1>
+        <p class="lede">PyxForge is a native development environment for systems work, built in the open by <a href="https://github.com/obstinix">@obstinix</a> under the Apache License 2.0. Version 3 is a native rewrite, in Go and Fyne, of the 2.x desktop app and VS Code extension.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="section-index">Principles</p>
+      <ol class="principles">
+        {
+          principles.map(([t, d], i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <span class="num mono">0{i + 1}</span>
+              <h2 class="pt">{t}</h2>
+              <p class="muted">{d}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section paper">
+    <div class="wrap grid">
+      <div class="fam-head">
+        <p class="section-index">The family</p>
+        <h2 class="h2">Built alongside an operating system.</h2>
+      </div>
+      <div class="fam">
+        <article>
+          <h3 class="h3"><a href="https://github.com/obstinix/PyxisOS">PyxisOS</a></h3>
+          <p>An experimental x86-64 operating system by the same maintainer. It has been built, booted and debugged with PyxForge (<a href={blob('docs/cross-project/pyxisos-integration.md')}>how</a>), which is where the loop PyxForge is shaped around comes from.</p>
+        </article>
+        <article>
+          <h3 class="h3"><a href="https://github.com/obstinix/Aegis">Aegis</a></h3>
+          <p>A hypervisor research project, also by the same maintainer.</p>
+        </article>
+        <p class="note"><strong>PyxForge depends on neither.</strong> It works on any project that a compiler, QEMU and GDB can build, run and debug, and on everyday C, C++, Rust, Go, Python, JavaScript and Java code.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="status">
+        <p class="section-index">Where it stands</p>
+        <h2 class="h2">In Beta, and saying so.</h2>
+        <p class="lede">PyxForge 3.1 is used for real work and tested on every change, on Windows and Ubuntu, but it is not yet a stable release. The next steps on its roadmap are the Beta used on real projects and its reports fixed, code signing, the Microsoft Store, more language servers tested in CI, a call stack and variables for host programs, and macOS.</p>
+        <div class="links">
+          <a class="link-arrow" href={blob('docs/ROADMAP.md')}>Roadmap</a>
+          <a class="link-arrow" href={blob('CHANGELOG.md')}>Changelog</a>
+          <a class="link-arrow" href={blob('CONTRIBUTING.md')}>Contributing</a>
+          <a class="link-arrow" href={blob('SECURITY.md')}>Security policy</a>
+          <a class="link-arrow" href={blob('PRIVACY.md')}>Privacy policy</a>
+        </div>
+      </div>
+      <div class="thanks">
+        <p class="label">Stands on</p>
+        <p class="muted">Fyne; Chroma and Pygments’ lexers; creack/pty and Microsoft’s ConPTY; Inter, Geist and JetBrains Mono; the Lucide icons; the palettes of Catppuccin, Rosé Pine, Tokyo Night, Kanagawa, Gruvbox Material, Everforest, Nord, Oxocarbon and Nightfox; and QEMU, GDB, NASM, Git and the language servers it drives. Contributions by <a href="https://github.com/t7-rehan">@t7-rehan</a>.</p>
+        <p class="label" style="margin-top:24px">This website</p>
+        <p class="muted">Set in Bricolage Grotesque and Forge Mono, a renamed subset of GitHub’s Monaspace Neon, both under the SIL Open Font License. Found a mistake? <a href={ISSUES_URL}>Tell us</a>.</p>
+        <a class="btn" href={REPO_URL}>PyxForge on GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ab-hero {
+    padding-block: clamp(48px, 7vw, 104px);
+  }
+  .ab-hero .grid {
+    align-items: center;
+  }
+  .ab-mark {
+    grid-column: 1 / span 4;
+    color: var(--chalk);
+    opacity: 0.95;
+  }
+  .ab-mark :global(svg) {
+    width: 100%;
+    height: auto;
+    max-width: 300px;
+  }
+  .ab-title {
+    grid-column: 6 / span 7;
+  }
+  .h1 {
+    font-size: var(--t-1);
+    letter-spacing: -0.05em;
+    font-weight: 700;
+    margin-bottom: 22px;
+  }
+  .h2 {
+    font-size: var(--t-2);
+    letter-spacing: -0.04em;
+    font-weight: 650;
+    margin: 10px 0 20px;
+  }
+  .h3 {
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+  .principles {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 clamp(24px, 4vw, 64px);
+  }
+  .principles li {
+    border-top: 1px solid var(--rule-2);
+    padding: 28px 0 32px;
+  }
+  .num {
+    color: var(--crimson);
+    font-size: 0.8rem;
+  }
+  .pt {
+    font-size: var(--t-2);
+    letter-spacing: -0.04em;
+    font-weight: 650;
+    margin: 12px 0 14px;
+  }
+  .fam-head {
+    grid-column: 1 / span 5;
+  }
+  .fam {
+    grid-column: 7 / span 6;
+    display: grid;
+    gap: 28px;
+  }
+  .fam p {
+    color: var(--graphite);
+  }
+  .status {
+    grid-column: 1 / span 7;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-top: 12px;
+  }
+  .thanks {
+    grid-column: 9 / span 4;
+  }
+  .thanks .btn {
+    margin-top: 12px;
+  }
+  @media (max-width: 960px) {
+    .ab-mark,
+    .ab-title,
+    .fam-head,
+    .fam,
+    .status,
+    .thanks {
+      grid-column: 1 / -1;
+    }
+    .ab-mark :global(svg) {
+      max-width: 160px;
+    }
+    .ab-title {
+      margin-top: 28px;
+    }
+    .thanks {
+      margin-top: 48px;
+    }
+    .principles {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

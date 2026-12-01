@@ -1,0 +1,330 @@
+---
+import Base from '../layouts/Base.astro';
+import { releases, CHANNEL_INFO, fmtDate, RELEASES_URL, snapshot } from '../lib/site';
+import { CHANNELS, formatBytes, installableAssets } from '../lib/releases';
+import { renderNotes } from '../lib/markdown';
+
+const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) => r.channel === c).length]));
+---
+
+<Base title="Releases" description="Every published PyxForge release: version, channel, date, files, sizes, SHA-256 checksums and release notes, read from GitHub Releases.">
+  <section class="r-hero">
+    <div class="wrap grid">
+      <div class="r-title">
+        <p class="label eyebrow">§04 · Releases</p>
+        <h1 class="h1">Every build, <span class="dim">on the record.</span></h1>
+      </div>
+      <div class="r-intro">
+        <p class="lede">{releases.length} published {releases.length === 1 ? 'release' : 'releases'}, read from <a href={RELEASES_URL}>GitHub Releases</a> and checked against their own checksum lists on {fmtDate(snapshot.generatedAt)}. Drafts are never shown.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap timeline-wrap" data-timeline>
+    <fieldset class="filters">
+      <legend class="sr-only">Show releases from</legend>
+      <label><input type="radio" name="f" value="all" id="f-all" checked /><span>All <b>{releases.length}</b></span></label>
+      {
+        CHANNELS.map((c) => (
+          <label class:list={{ off: !counts[c] }}>
+            <input type="radio" name="f" value={c} id={`f-${c}`} disabled={!counts[c]} />
+            <span>
+              {CHANNEL_INFO[c].name} <b>{counts[c]}</b>
+            </span>
+          </label>
+        ))
+      }
+    </fieldset>
+
+    <ol class="timeline">
+      {
+        releases.map((r, i) => {
+          const files = installableAssets(r);
+          const total = files.reduce((n, a) => n + a.size, 0);
+          return (
+            <li class="rel" id={r.tag} data-channel={r.channel} data-reveal>
+              <div class="when">
+                <time datetime={r.publishedAt} class="mono tnum">{fmtDate(r.publishedAt, 'short')}</time>
+                {i === 0 && <span class="label newest">newest</span>}
+              </div>
+              <span class="node" aria-hidden="true" />
+              <article class="card">
+                <header class="card-head">
+                  <div>
+                    <h2 class="ver mono">{r.version}</h2>
+                    <p class="label meta">
+                      <span class={`chip chip-${r.channel}`}>{r.channel}</span>
+                      <span>{r.platforms.map((p) => `${p.os} ${p.arch}`).join(', ') || 'no platform files'}</span>
+                      <span>{files.length} files · {formatBytes(total)}</span>
+                    </p>
+                  </div>
+                  <p class:list={['status', r.verified ? 'ok' : 'bad']}>
+                    {r.verified ? '✓ Checksums verified' : `Not advertised: ${r.issues.join('; ')}`}
+                  </p>
+                </header>
+                <details class="files">
+                  <summary>Files and SHA-256</summary>
+                  <ul>
+                    {r.assets.map((a) => (
+                      <li>
+                        <a class="mono" href={a.url}>{a.name}</a>
+                        <span class="dim mono tnum">{formatBytes(a.size)}</span>
+                        <code class="hash">{a.sha256 ?? '—'}</code>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+                <details class="notes" open={i < 2}>
+                  <summary>Release notes</summary>
+                  <div class="prose" set:html={renderNotes(r.notes)} />
+                </details>
+                <a class="link-arrow" href={r.url}>{r.tag} on GitHub</a>
+              </article>
+            </li>
+          );
+        })
+      }
+    </ol>
+    {releases.length === 0 && <p class="lede">No release has been published yet.</p>}
+  </section>
+</Base>
+
+<style>
+  .r-hero {
+    padding-block: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 56px);
+  }
+  .r-hero .grid {
+    align-items: end;
+  }
+  .r-title {
+    grid-column: 1 / span 7;
+  }
+  .r-intro {
+    grid-column: 8 / span 5;
+  }
+  .h1 {
+    font-size: var(--t-1);
+    letter-spacing: -0.05em;
+    font-weight: 700;
+  }
+  .filters {
+    border: 0;
+    padding: 0;
+    margin: 0 0 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filters label {
+    position: relative;
+    cursor: pointer;
+  }
+  .filters input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: inherit;
+  }
+  .filters span {
+    display: inline-flex;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+  .filters b {
+    font: 500 0.75rem/1.4 var(--font-mono);
+    color: var(--outline);
+  }
+  .filters input:checked + span {
+    background: var(--chalk);
+    color: var(--ink-2);
+    border-color: var(--chalk);
+  }
+  .filters input:focus-visible + span {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+  .filters .off {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  [data-timeline]:has(#f-stable:checked) .rel:not([data-channel='stable']),
+  [data-timeline]:has(#f-beta:checked) .rel:not([data-channel='beta']),
+  [data-timeline]:has(#f-dev:checked) .rel:not([data-channel='dev']) {
+    display: none;
+  }
+
+  .timeline-wrap {
+    padding-bottom: clamp(72px, 10vw, 140px);
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 150px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(var(--rule-2), var(--rule-2) 85%, transparent);
+  }
+  .rel {
+    display: grid;
+    grid-template-columns: 130px 40px minmax(0, 1fr);
+    margin-bottom: 40px;
+    align-items: start;
+  }
+  .when {
+    text-align: right;
+    padding-top: 26px;
+    display: grid;
+    gap: 6px;
+    justify-items: end;
+  }
+  .when time {
+    font-size: 0.85rem;
+    color: var(--graphite);
+  }
+  .newest {
+    color: var(--crimson);
+  }
+  .node {
+    width: 11px;
+    height: 11px;
+    margin: 30px 0 0 15px;
+    background: var(--ink-2);
+    border: 2px solid var(--crimson);
+    transform: rotate(45deg);
+    position: relative;
+    z-index: 1;
+  }
+  .rel[data-channel='dev'] .node {
+    border-color: var(--outline);
+  }
+  .card {
+    border: 1px solid var(--rule-2);
+    border-radius: 6px;
+    background: var(--ink-1);
+    padding: clamp(20px, 2.6vw, 32px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    justify-items: start;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .ver {
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+    letter-spacing: -0.04em;
+    font-weight: 600;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin-top: 10px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .status {
+    font: 500 0.78rem/1.4 var(--font-mono);
+    margin: 0;
+    max-width: 40ch;
+  }
+  .status.ok {
+    color: var(--sage);
+  }
+  .status.bad {
+    color: var(--amber);
+  }
+  details {
+    width: 100%;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .files ul {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+  }
+  .files li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.88rem;
+  }
+  .files a {
+    word-break: break-all;
+  }
+  .hash {
+    grid-column: 1 / -1;
+    font-size: 0.72rem;
+    color: var(--outline);
+    background: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    word-break: break-all;
+  }
+  .notes .prose {
+    margin-top: 14px;
+    font-size: 0.96rem;
+  }
+  .notes .prose :global(h2) {
+    font-size: 1.3rem;
+    margin: 1.4em 0 0.5em;
+  }
+  .notes .prose :global(h3) {
+    font-size: 1.08rem;
+  }
+  @media (max-width: 860px) {
+    .r-title,
+    .r-intro {
+      grid-column: 1 / -1;
+    }
+    .r-intro {
+      margin-top: 18px;
+    }
+    .timeline::before {
+      left: 5px;
+    }
+    .rel {
+      grid-template-columns: 24px minmax(0, 1fr);
+    }
+    .when {
+      grid-column: 2;
+      grid-row: 1;
+      justify-items: start;
+      text-align: left;
+      padding: 0 0 8px;
+      display: flex;
+      gap: 10px;
+    }
+    .node {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      margin: 4px 0 0 0;
+    }
+    .card {
+      grid-column: 2;
+    }
+  }
+</style>

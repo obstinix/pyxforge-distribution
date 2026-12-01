@@ -1,0 +1,31 @@
+---
+// A command people copy. `{origin}` in a line becomes this site's address: the configured
+// PUBLIC_SITE_URL, else the page's own origin once the page loads, else (without JavaScript)
+// the script's copy in the distribution repository on GitHub.
+interface Props {
+  lines: string[];
+  prompt?: string;
+  label?: string;
+}
+const { lines, prompt = '', label } = Astro.props;
+const id = `cmd-${Math.random().toString(36).slice(2, 9)}`;
+const fallback = Astro.site ? Astro.site.origin : 'https://raw.githubusercontent.com/obstinix/pyxforge-distribution/main/public';
+const parts = (l: string) => l.split('{origin}');
+---
+
+<div class="cmd" role="group" aria-label={label ?? 'Command'}>
+  <pre id={id}><code>{lines.map((l, i) => (
+    <>{i > 0 && '\n'}{prompt && <span class="prompt" aria-hidden="true">{prompt}</span>}{l.startsWith('#') ? <span class="c">{l}</span> : parts(l).map((s, j) => <>{j > 0 && <span data-origin>{fallback}</span>}{s}</>)}</>
+  ))}</code></pre>
+  <button class="copy" type="button" data-copy={id} aria-label="Copy the command"><span data-copy-label>Copy</span></button>
+</div>
+
+<script>
+  // Served from a real host: use it. Opened from a file or a preview with no fixed address: keep
+  // the fallback, which always works.
+  if (/^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.origin)) {
+    document.querySelectorAll('[data-origin]').forEach((s) => {
+      if (!document.documentElement.dataset.siteUrl) s.textContent = location.origin;
+    });
+  }
+</script>

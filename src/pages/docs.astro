@@ -1,0 +1,240 @@
+---
+import Base from '../layouts/Base.astro';
+import Cmd from '../components/Cmd.astro';
+import { blob, ISSUES_URL } from '../lib/site';
+
+const toc = [
+  ['getting-started', 'Getting started'],
+  ['requirements', 'System requirements'],
+  ['installing', 'Installing'],
+  ['first-launch', 'First launch'],
+  ['configuration', 'Configuration'],
+  ['keys', 'Keys'],
+  ['themes', 'Themes'],
+  ['updating', 'Updating'],
+  ['uninstalling', 'Uninstalling'],
+  ['files', 'Where PyxForge keeps things'],
+  ['safety', 'Safety'],
+  ['troubleshooting', 'Troubleshooting'],
+  ['build-from-source', 'Building from source'],
+];
+---
+
+<Base title="Documentation" description="Get started with PyxForge: requirements, installing, the first launch, pyxforge.toml, keys, themes, updating, uninstalling, where it keeps its files, and troubleshooting.">
+  <section class="d-hero">
+    <div class="wrap">
+      <p class="label eyebrow">§05 · Documentation</p>
+      <h1 class="h1">The practical guide.</h1>
+      <p class="lede">Short and current. The full references live with the source: <a href={blob('docs/INSTALL.md')}>INSTALL.md</a>, <a href={blob('docs/reference/pyxforge-toml.md')}>the pyxforge.toml reference</a> and <a href={blob('docs/architecture/KEYMAP.md')}>the keymap</a>.</p>
+    </div>
+  </section>
+
+  <div class="wrap docs">
+    <nav class="toc" aria-label="On this page">
+      <p class="label">On this page</p>
+      <ol>
+        {toc.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <h2 id="getting-started">Getting started</h2>
+      <ol>
+        <li><strong>Start PyxForge.</strong> The setup wizard opens on the first start: choose what you build, see which tools are here, install what is missing, or skip it; everything else works.</li>
+        <li><strong>Open a folder</strong>, or <strong>New Project</strong> on the Welcome page: an empty folder, a boot sector that builds and boots in QEMU, or a C program, each with a <code>pyxforge.toml</code> that works as it is.</li>
+        <li><strong>Build</strong> with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>; problems open in Problems and in the editor.</li>
+        <li><strong>Run</strong> the file you are in with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>, or the whole machine with <strong>Run › Run in QEMU</strong>.</li>
+        <li><strong>Debug</strong>: set a breakpoint with <kbd>F9</kbd>, then <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> (Debug in QEMU). Registers, memory and disassembly open in the right sidebar when the machine stops.</li>
+      </ol>
+      <p>The repository’s <a href={blob('examples/boot-sector')}>examples/boot-sector</a> is a 512-byte boot sector to try it with; it needs NASM and QEMU, which the setup wizard installs.</p>
+      <Cmd prompt="$ " label="Try the boot-sector example" lines={['pyxforge build                   # nasm -f bin ... -> build/boot.bin', 'pyxforge inspect build/boot.bin  # sections, the boot signature, disassembly', 'pyxforge run                     # the serial console prints "PyxForge boot sector OK"']} />
+
+      <h2 id="requirements">System requirements</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th></th><th>Windows</th><th>Linux</th></tr></thead>
+          <tbody>
+            <tr><td>Status</td><td><strong>Supported</strong>, tested in CI on every change</td><td><strong>Supported</strong>, tested in CI on Ubuntu 24.04</td></tr>
+            <tr><td>Version</td><td>Windows 10 version 1809 or newer, Windows 11; x64</td><td>x64 with X11 or Wayland</td></tr>
+            <tr><td>Graphics</td><td>OpenGL 2.1 (any current GPU driver)</td><td>OpenGL 2.1 (Mesa or the GPU vendor’s driver)</td></tr>
+            <tr><td>Disk</td><td>About 165 MB installed, with Git</td><td>The program and your tools</td></tr>
+            <tr><td>Optional tools</td><td>NASM, GCC or Clang, QEMU, GDB, language servers; the setup wizard installs most</td><td>The same, from your package manager</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>macOS compiles in CI but has never been run, so it is <strong>not supported</strong> yet.</p>
+
+      <h2 id="installing">Installing</h2>
+      <p>The <a href="/install">installation guide</a> has the one-command install for Windows and Linux and everything it changes. To install by hand, take the files from the <a href="/download">download center</a>:</p>
+      <ul>
+        <li><code>PyxForge-Setup-&lt;version&gt;.exe</code>: installs for your user only, without administrator rights, into <code>%LOCALAPPDATA%\Programs\PyxForge</code>, with a Start menu entry and an uninstaller.</li>
+        <li><code>PyxForge-Portable-&lt;version&gt;.zip</code>: unzip anywhere and run <code>PyxForge.exe</code>; delete the folder to remove it.</li>
+        <li><code>PyxForge-&lt;version&gt;.exe</code> and <code>pyxforge-&lt;version&gt;.com</code>: the program on its own, windowed or as a console app for <code>pyxforge build</code>, <code>run</code> and <code>doctor</code>.</li>
+      </ul>
+      <p>The installer and the archive include Git (MinGit). Compilers, QEMU, GDB and language servers are found on your computer, or installed by the setup wizard.</p>
+
+      <h2 id="first-launch">First launch</h2>
+      <p>Windows may show <em>Windows protected your PC</em>: the programs are not code-signed yet. Check the file’s SHA-256 against the release’s <code>SHA256SUMS.txt</code>, then choose <strong>More info › Run anyway</strong>. From a terminal:</p>
+      <Cmd prompt="$ " label="First run from a terminal" lines={['pyxforge doctor                 # which tools were found, and how to get the rest', 'pyxforge doctor --commands      # the install commands for this platform, to review and run', 'pyxforge path/to/project        # the desktop app on a project']} />
+      <p>Nothing here uses the network. Syntax highlighting is built in; completion, diagnostics and navigation come from the language servers you have installed.</p>
+
+      <h2 id="configuration">Configuration</h2>
+      <p>A project is a folder with a <code>pyxforge.toml</code>. Build profiles name a tool and its arguments; the <code>[qemu]</code> table describes the machine. A minimal one:</p>
+      <pre><code>[project]
+name = "boot"
+
+[profiles.boot]
+tool = "nasm"
+args = ["-f", "bin", "boot.asm", "-o", "boot.bin"]
+
+[qemu]
+boot_image = "boot.bin"   # QEMU, the machine and its memory have defaults</code></pre>
+      <p>Every key is in the <a href={blob('docs/reference/pyxforge-toml.md')}>pyxforge.toml reference</a>. Your own settings (theme, editor, terminal, hotkeys, toolchains, trusted folders) are in <strong>Settings</strong>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>,</kbd>, with search.</p>
+
+      <h2 id="keys">Keys</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Key</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td>Command palette: every action</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Go to file</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd></td><td>Build</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd></td><td>Run current file</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>Debug in QEMU</td></tr>
+            <tr><td><kbd>F9</kbd> / <kbd>F12</kbd> / <kbd>F2</kbd></td><td>Breakpoint / go to definition / rename</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>`</kbd></td><td>Show or hide the terminal</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>,</kbd></td><td>Settings</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Change any command’s key in <strong>Settings › Hotkeys</strong>; the editor’s own keys, such as <kbd>F9</kbd>, stay.</p>
+
+      <h2 id="themes">Themes</h2>
+      <p>24 themes, each with its own terminal colours, and <strong>System</strong>, which follows Windows or your Linux desktop between light and dark. The house themes are Smoked Kraft (dark, the default), Ink &amp; Paper (light), Verdigris Forge and Monochrome; there are three contrast themes and community palettes from Catppuccin, Rosé Pine, Tokyo Night, Kanagawa, Gruvbox Material, Everforest, Nord, Oxocarbon and Carbonfox.</p>
+      <p>Choose <strong>Glass</strong> (neutral frosted glass, the default) or <strong>Flat</strong>, an accent (each theme’s own, a named one, or your own colour, fitted to keep its contrast), and the fonts. <strong>Reduce Motion</strong> stills everything that moves.</p>
+
+      <h2 id="updating">Updating</h2>
+      <p><strong>Help › Check for Updates…</strong> (or <code>pyxforge update</code>) asks GitHub Releases whether a newer version is out, shows its notes, and can download its installer, checked against the release’s SHA-256; it runs it only when you say so. PyxForge contacts nothing on its own unless you turn on <strong>Settings › General › Check for updates automatically</strong>, which then asks at start-up, at most weekly, and only notifies.</p>
+      <p>Or run the <a href="/install">install command</a> again, or the new installer: settings, toolchains and projects are kept. A portable copy is replaced by unzipping the new one.</p>
+
+      <h2 id="uninstalling">Uninstalling</h2>
+      <p><strong>Settings › Apps › PyxForge › Uninstall</strong> on Windows, or <code>install.ps1 -Uninstall</code>. It removes the program files and shortcuts, then asks whether to delete your settings, caches and editor data too (the answer defaults to No). Projects are never removed. A portable copy: delete its folder, and the folders below to remove every trace.</p>
+
+      <h2 id="files">Where PyxForge keeps things</h2>
+      <p>PyxForge writes nothing into your projects except what your build tools write. The user config folder is <code>%AppData%</code> on Windows and <code>~/.config</code> on Linux; the user cache folder is <code>%LocalAppData%</code> and <code>~/.cache</code>.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>What</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td>Workspace layout and open files</td><td>config folder <code>PyxForge/workspaces</code></td></tr>
+            <tr><td>Tool paths chosen in Doctor</td><td>config folder <code>PyxForge/tools.json</code></td></tr>
+            <tr><td>Theme and preferences</td><td><code>%AppData%\fyne\io.github.obstinix.pyxforge</code> on Windows</td></tr>
+            <tr><td>QEMU snapshot overlays</td><td>cache folder <code>PyxForge/qemu/&lt;workspace&gt;</code></td></tr>
+            <tr><td>Programs compiled by Run Current File</td><td>cache folder <code>PyxForge/run</code></td></tr>
+            <tr><td>Toolchains PyxForge installed</td><td><code>%LocalAppData%\PyxForge\toolchains</code>, or <code>~/.local/share/pyxforge/toolchains</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="safety">Safety</h2>
+      <p>Opening a project runs nothing from it: PyxForge reads <code>pyxforge.toml</code>, lists files and runs <code>git status</code> with the repository’s hooks and filters disabled. Build, Run and Debug run the tools <code>pyxforge.toml</code> names, with their arguments passed directly, never through a shell, and only when you ask; a project’s builds, machine and Git hooks run only after you trust its folder.</p>
+
+      <h2 id="troubleshooting">Troubleshooting</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr><td>The window does not open on Windows, or closes at once</td><td>No OpenGL 2.1 driver (typical of virtual machines and some remote sessions): install the GPU vendor’s driver, or put Mesa’s <code>opengl32.dll</code> beside <code>PyxForge.exe</code>.</td></tr>
+            <tr><td>The window does not open on Linux</td><td>No OpenGL: install Mesa (<code>libgl1-mesa-dri</code>); under WSL use WSLg.</td></tr>
+            <tr><td>SmartScreen blocks the installer</td><td>It is not code-signed yet: <strong>More info</strong>, then <strong>Run anyway</strong> after checking <code>SHA256SUMS.txt</code>.</td></tr>
+            <tr><td>A tool is installed but Doctor says missing</td><td>It is not on <code>PATH</code> or in its usual folder: <strong>Choose…</strong> in Doctor and pick it.</td></tr>
+            <tr><td><code>pyxforge</code> in a terminal does nothing</td><td>You ran <code>PyxForge.exe</code>, which has no console: run <code>pyxforge.com</code>, or put the install folder on <code>PATH</code>.</td></tr>
+            <tr><td>QEMU is installed but not found</td><td>The QEMU installer does not add itself to <code>PATH</code>; PyxForge also looks in <code>C:\Program Files\qemu</code>, or choose it in Doctor.</td></tr>
+            <tr><td>Debug says the GDB port is in use</td><td>Another QEMU holds <code>gdb_port</code> (1234 by default): stop it, or set another port under <code>[qemu.debug]</code>.</td></tr>
+            <tr><td>No completion or diagnostics in a file</td><td>Its language server is not installed; <strong>Tools › Doctor…</strong> lists them and how to get them.</td></tr>
+            <tr><td>Something else went wrong</td><td>The <strong>Log</strong> tab in the bottom dock has the details; a crash writes a log to <code>%APPDATA%\PyxForge\logs</code>. Attach it to <a href={ISSUES_URL}>an issue</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="build-from-source">Building from source</h2>
+      <p>You need <strong>Go 1.27.4 or newer</strong> and a <strong>C compiler</strong> for cgo.</p>
+      <h3>Ubuntu or Debian</h3>
+      <Cmd prompt="$ " label="Build on Ubuntu or Debian" lines={['sudo apt-get install gcc libgl1-mesa-dev libx11-dev xorg-dev libwayland-dev libxkbcommon-dev', 'git clone https://github.com/obstinix/PyxForge.git', 'cd PyxForge', 'go build -o pyxforge ./cmd/pyxforge', './pyxforge']} />
+      <h3>Windows</h3>
+      <p>With MinGW-w64 GCC or LLVM-MinGW on <code>PATH</code>:</p>
+      <Cmd prompt="PS> " label="Build on Windows" lines={['git clone https://github.com/obstinix/PyxForge.git', 'cd PyxForge', 'go build -ldflags "-H=windowsgui" -o PyxForge.exe ./cmd/pyxforge', '.\\PyxForge.exe']} />
+      <p>The release packages are built with <code>go run ./tools/winpkg -version &lt;version&gt;</code> (Windows, needs Inno Setup) and <code>go run ./tools/linuxpkg</code>; the checks CI runs are in <a href={blob('CONTRIBUTING.md')}>CONTRIBUTING.md</a>.</p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .d-hero {
+    padding-block: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 48px);
+  }
+  .h1 {
+    font-size: var(--t-1);
+    letter-spacing: -0.05em;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .docs {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 96px);
+    padding-bottom: clamp(72px, 10vw, 140px);
+    align-items: start;
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    border-left: 1px solid var(--rule-2);
+    padding-left: 18px;
+  }
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    display: grid;
+    gap: 8px;
+    counter-reset: t;
+  }
+  .toc li {
+    counter-increment: t;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--graphite);
+    font-size: 0.92rem;
+  }
+  .toc a::before {
+    content: counter(t, decimal-leading-zero) ' ';
+    font: 0.68rem var(--font-mono);
+    color: var(--dim);
+  }
+  .toc a:hover {
+    color: var(--chalk);
+  }
+  .prose {
+    max-width: 74ch;
+  }
+  .prose h2:first-child {
+    margin-top: 0;
+  }
+  .prose h2 {
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+  .prose :global(.cmd) {
+    margin: 0 0 1.4em;
+  }
+  @media (max-width: 900px) {
+    .docs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .toc {
+      position: static;
+    }
+  }
+</style>

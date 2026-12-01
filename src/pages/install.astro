@@ -1,0 +1,256 @@
+---
+import Base from '../layouts/Base.astro';
+import Cmd from '../components/Cmd.astro';
+import InstallTabs from '../components/InstallTabs.astro';
+import { current, DIST_REPO_URL } from '../lib/site';
+
+const ch = current && current.channel !== 'stable' ? current.channel : null;
+const steps = [
+  ['Checks the system', 'Windows 10 1809+ x64, or Linux on x86-64 with curl or wget, tar and sha256sum.'],
+  ['Asks GitHub Releases', 'Reads obstinix/PyxForge’s published releases from api.github.com and picks the newest in your channel. Channels are never mixed; drafts are ignored.'],
+  ['Picks the file by its exact name', 'PyxForge-Setup-<version>.exe, PyxForge-Portable-<version>.zip, or on Linux PyxForge-Portable-<version>-linux-x64.tar.gz or the .deb.'],
+  ['Reads the checksum list', 'SHA256SUMS.txt (SHA256SUMS-linux.txt on Linux) from the same release. On Windows it must also agree with the digest GitHub reports for the file.'],
+  ['Downloads and verifies', 'Over HTTPS into a new temporary folder. A file whose SHA-256 does not match is deleted, and nothing is run.'],
+  ['Installs, then confirms', 'Runs the installer silently for your user, or unpacks the archive; then reads back the installed version and removes the temporary folder.'],
+];
+---
+
+<Base title="Install" description="Install, upgrade or remove PyxForge with one command: PowerShell on Windows, sh on Linux. Every download is checked against the release's SHA-256 before anything runs.">
+  <section class="i-hero">
+    <div class="wrap grid">
+      <div class="i-title">
+        <p class="label eyebrow">§03 · Installation</p>
+        <h1 class="h1">One command. <span class="dim">Checked before it runs.</span></h1>
+        <p class="lede">The scripts install the official release files and nothing else. Read them first: they are short, and <a href={`${DIST_REPO_URL}/tree/main/public`}>their source</a> is the file you download.</p>
+      </div>
+      <div class="i-cmd">
+        <InstallTabs />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="section-index">What the scripts do</p>
+      <h2 class="h2">Six steps, in this order.</h2>
+      <ol class="steps">
+        {
+          steps.map(([t, d], i) => (
+            <li data-reveal style={`--d:${i % 3}`}>
+              <span class="label">0{i + 1}</span>
+              <strong>{t}</strong>
+              <span class="muted">{d}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="grid effects">
+        <div class="eff">
+          <h3 class="h3">What changes on Windows</h3>
+          <ul>
+            <li><code>%LOCALAPPDATA%\Programs\PyxForge</code>: the program, MinGit, licences (the installer’s own work).</li>
+            <li>A Start menu entry, and an entry in Settings › Apps for uninstalling.</li>
+            <li>With <code>-Portable</code>: only the folder you name (default <code>%LOCALAPPDATA%\Programs\PyxForge-Portable</code>).</li>
+            <li>Nothing else: no PATH edits, services, scheduled tasks or administrator rights.</li>
+          </ul>
+        </div>
+        <div class="eff">
+          <h3 class="h3">What changes on Linux</h3>
+          <ul>
+            <li><code>~/.local/share/pyxforge/&lt;version&gt;</code> and a <code>current</code> link to it.</li>
+            <li><code>~/.local/bin/pyxforge</code>, a link; the desktop entry and icon in <code>~/.local/share/applications</code> and <code>icons</code>.</li>
+            <li>With <code>--deb</code>: the package, through <code>sudo apt-get install</code>, which asks for your password.</li>
+            <li>Nothing else: no shell profile or PATH edits. Settings in <code>~/.config/PyxForge</code> are never touched.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="opts">
+        <p class="section-index">Options</p>
+        <h2 class="h2">Every flag.</h2>
+        <h3 class="h3">install.ps1</h3>
+        <div class="table-scroll">
+          <table class="table">
+            <thead><tr><th>Parameter</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>-Channel stable|beta|dev</code></td><td>Which channel; stable by default. <code>$env:PYXFORGE_CHANNEL</code> does the same, for the one-line form.</td></tr>
+              <tr><td><code>-Version v3.0.0-rc.2</code></td><td>A specific release instead of the newest.</td></tr>
+              <tr><td><code>-Portable</code></td><td>Unpack the zip instead of running the installer. <code>-InstallDir</code> chooses where.</td></tr>
+              <tr><td><code>-Check</code></td><td>Show what is installed and what is available. Changes nothing.</td></tr>
+              <tr><td><code>-DownloadOnly</code></td><td>Download and verify, then stop and say where the file is.</td></tr>
+              <tr><td><code>-Uninstall</code></td><td>Run PyxForge’s own uninstaller silently (with <code>-Portable</code>: delete the portable folder).</td></tr>
+              <tr><td><code>-Force</code></td><td>Reinstall the same version, or install an older one.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="h3">install.sh</h3>
+        <div class="table-scroll">
+          <table class="table">
+            <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>--channel stable|beta|dev</code></td><td>Which channel; stable by default (or <code>PYXFORGE_CHANNEL</code>).</td></tr>
+              <tr><td><code>--version v3.1.0</code></td><td>A specific release.</td></tr>
+              <tr><td><code>--deb</code></td><td>Install the Debian package system-wide with <code>sudo apt-get</code>.</td></tr>
+              <tr><td><code>--prefix DIR</code>, <code>--bin-dir DIR</code></td><td>Where the portable copy and the <code>pyxforge</code> link go.</td></tr>
+              <tr><td><code>--check</code>, <code>--download-only</code>, <code>--uninstall</code>, <code>--force</code></td><td>As on Windows.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="dim small">Both scripts read <code>GITHUB_TOKEN</code> if set, which raises GitHub’s limit of 60 anonymous API requests an hour per network.</p>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h3 class="h3">Upgrading</h3>
+          <p class="muted">Run the same command again. It installs a newer version over the old one, keeping settings, toolchains and projects; it says so and stops if you already have the newest. It never downgrades without <code>-Force</code>.</p>
+          <p class="muted">PyxForge can also check by itself: <b>Help › Check for Updates…</b> or <code>pyxforge update</code>, and an optional weekly check in Settings › General.</p>
+        </div>
+        <div class="card">
+          <h3 class="h3">Uninstalling</h3>
+          <Cmd prompt="PS> " label="Uninstall on Windows" lines={['powershell -ExecutionPolicy Bypass -File .\\install.ps1 -Uninstall']} />
+          <Cmd prompt="$ " label="Uninstall on Linux" lines={['sh install.sh --uninstall']} />
+          <p class="muted small">Or Settings › Apps › PyxForge › Uninstall on Windows. Settings, caches and projects stay unless you delete them yourself.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="section-index">Troubleshooting</p>
+      <h2 class="h2">When it does not work.</h2>
+      <div class="table-scroll">
+        <table class="table trouble">
+          <thead><tr><th>What you see</th><th>Why, and what to do</th></tr></thead>
+          <tbody>
+            <tr><td>“no stable release has been published yet”</td><td>True for now. Add <code>{ch ? `-Channel ${ch}` : '-Channel beta'}</code> (Windows) or <code>{ch ? `--channel ${ch}` : '--channel beta'}</code> (Linux).</td></tr>
+            <tr><td>“… has no Linux build”</td><td>The release carries no Linux files yet. <a href="/docs#build-from-source">Build from source</a> meanwhile.</td></tr>
+            <tr><td>“would not be an upgrade”</td><td>You have a newer build than the one asked for. Keep it, or pass <code>-Force</code> / <code>--force</code>.</td></tr>
+            <tr><td>“GitHub’s rate limit … is used up”</td><td>Your network asked GitHub more than 60 times this hour. Wait, or set <code>GITHUB_TOKEN</code>.</td></tr>
+            <tr><td>“running scripts is disabled on this system”</td><td>Windows’ execution policy. Run the script as shown, with <code>powershell -ExecutionPolicy Bypass -File</code>, which lifts it for that one process only.</td></tr>
+            <tr><td>“SHA-256 … is not the release’s”</td><td>The file was damaged or altered on the way. It was deleted; try again, and report it if it repeats.</td></tr>
+            <tr><td>“PyxForge is installed for all users”</td><td>An earlier copy lives in Program Files. Run the installer yourself as an administrator, or remove that copy first.</td></tr>
+            <tr><td>The window does not open after installing</td><td>PyxForge needs OpenGL 2.1: install your GPU vendor’s driver (Mesa on Linux). See <a href="/docs#troubleshooting">troubleshooting</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .i-hero {
+    padding-block: clamp(48px, 7vw, 104px);
+  }
+  .i-hero .grid {
+    align-items: end;
+    row-gap: 40px;
+  }
+  .i-title {
+    grid-column: 1 / span 6;
+  }
+  .i-cmd {
+    grid-column: 7 / span 6;
+  }
+  .h1 {
+    font-size: var(--t-1);
+    letter-spacing: -0.05em;
+    font-weight: 700;
+    margin-bottom: 22px;
+  }
+  .h2 {
+    font-size: var(--t-2);
+    letter-spacing: -0.04em;
+    font-weight: 650;
+    margin: 10px 0 28px;
+  }
+  .h3 {
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    margin: 28px 0 12px;
+  }
+  .small {
+    font-size: 0.86rem;
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule-2);
+  }
+  .steps li {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 22px 24px 26px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .steps .label {
+    color: var(--crimson);
+  }
+  .steps strong {
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+  }
+  .effects {
+    margin-top: 48px;
+  }
+  .eff {
+    grid-column: span 6;
+  }
+  .eff ul {
+    padding-left: 1.1em;
+    color: var(--graphite);
+  }
+  .eff li {
+    margin-bottom: 8px;
+  }
+  .eff li::marker {
+    color: var(--crimson);
+  }
+  .opts {
+    grid-column: 1 / span 7;
+  }
+  .side {
+    grid-column: 9 / span 4;
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+  .card {
+    border: 1px solid var(--rule-2);
+    border-radius: 6px;
+    padding: 22px;
+    background: var(--ink-1);
+    display: grid;
+    gap: 10px;
+  }
+  .card .h3 {
+    margin-top: 0;
+  }
+  .card p {
+    margin: 0;
+  }
+  .trouble td:first-child {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    width: 38%;
+  }
+  @media (max-width: 960px) {
+    .i-title,
+    .i-cmd,
+    .opts,
+    .side,
+    .eff {
+      grid-column: 1 / -1;
+    }
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,143 @@
+---
+// The one-command install, per platform, as tabs. The channel flag follows the release the site
+// recommends (no flag once a stable release exists).
+import Cmd from './Cmd.astro';
+import { current } from '../lib/site';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const ch = current && current.channel !== 'stable' ? current.channel : null;
+const psFlag = ch ? ` -Channel ${ch}` : '';
+const shFlag = ch ? ` --channel ${ch}` : '';
+const hasLinux = !!current?.platforms.some((p) => p.os === 'linux');
+const uid = Math.random().toString(36).slice(2, 7);
+---
+
+<div class="tabs" data-tabs>
+  <div class="tablist" role="tablist" aria-label="Your system">
+    <button role="tab" id={`t-win-${uid}`} aria-controls={`p-win-${uid}`} aria-selected="true" data-tab="windows">Windows · PowerShell</button>
+    <button role="tab" id={`t-lin-${uid}`} aria-controls={`p-lin-${uid}`} aria-selected="false" tabindex="-1" data-tab="linux">Linux · sh</button>
+  </div>
+  <div role="tabpanel" id={`p-win-${uid}`} aria-labelledby={`t-win-${uid}`} data-panel="windows">
+    <p class="step label">Download the script, read it, run it</p>
+    <Cmd prompt="PS> " label="Windows install" lines={['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\\install.ps1${psFlag}`]} />
+    {
+      !compact && (
+        <>
+          <p class="step label">Or in one line</p>
+          <Cmd prompt="PS> " label="Windows install in one line" lines={[`& ([scriptblock]::Create((irm {origin}/install.ps1)))${psFlag}`]} />
+        </>
+      )
+    }
+    <p class="fine">Installs for your user, without administrator rights. Checks the SHA-256 against the release’s <code>SHA256SUMS.txt</code> and GitHub’s digest before running anything.</p>
+  </div>
+  <div role="tabpanel" id={`p-lin-${uid}`} aria-labelledby={`t-lin-${uid}`} data-panel="linux" hidden>
+    <p class="step label">Download the script, read it, run it</p>
+    <Cmd prompt="$ " label="Linux install" lines={['curl -fsSLo install.sh {origin}/install.sh', `sh install.sh${shFlag}`]} />
+    {
+      !compact && (
+        <>
+          <p class="step label">Or in one line</p>
+          <Cmd prompt="$ " label="Linux install in one line" lines={[`curl -fsSL {origin}/install.sh | sh -s --${shFlag}`]} />
+        </>
+      )
+    }
+    {
+      hasLinux ? (
+        <p class="fine">Unpacks into <code>~/.local/share/pyxforge</code> with no root, or <code>--deb</code> for the Debian package.</p>
+      ) : (
+        <p class="fine warn">
+          <strong>No Linux package is attached to {current ? current.tag : 'a release'} yet.</strong> The script is ready and says so when it runs; until a release carries Linux files, <a href="/docs#build-from-source">build from source</a>.
+        </p>
+      )
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const select = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        const panel = root.querySelector<HTMLElement>(`#${x.getAttribute('aria-controls')}`);
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) select(tabs[(i + d + tabs.length) % tabs.length], true);
+      });
+    });
+    // Open on the visitor's own system.
+    const ua = navigator.userAgent;
+    if (/Linux|X11/.test(ua) && !/Android|Windows/.test(ua)) {
+      const lin = tabs.find((t) => t.dataset.tab === 'linux');
+      if (lin) select(lin);
+    }
+  });
+</script>
+
+<style>
+  .tabs {
+    width: 100%;
+  }
+  .tablist {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--rule-2);
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+  [role='tab'] {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--outline);
+    font: 500 0.92rem/1 var(--font-sans);
+    padding: 12px 16px 12px 0;
+    margin-right: 18px;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+  }
+  [role='tab'][aria-selected='true'] {
+    color: var(--chalk);
+  }
+  :global(.paper) [role='tab'][aria-selected='true'] {
+    color: var(--paper-ink);
+  }
+  [role='tab'][aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 16px;
+    bottom: -1px;
+    height: 2px;
+    background: var(--crimson);
+  }
+  .step {
+    margin: 18px 0 8px;
+  }
+  .step:first-child {
+    margin-top: 0;
+  }
+  .fine {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--graphite);
+  }
+  .warn strong {
+    color: var(--amber);
+  }
+  :global(.paper) .warn strong {
+    color: #8a5a17;
+  }
+</style>

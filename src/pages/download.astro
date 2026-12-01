@@ -1,0 +1,649 @@
+---
+import Base from '../layouts/Base.astro';
+import Cmd from '../components/Cmd.astro';
+import { latest, current, CHANNEL_INFO, fmtDate, RELEASES_URL, blob, snapshot } from '../lib/site';
+import { CHANNELS, formatBytes, primaryAsset, type Channel, type Release, type Asset } from '../lib/releases';
+import { renderNotes } from '../lib/markdown';
+
+const OSES = [
+  { id: 'windows', name: 'Windows', sub: '10 (1809+) and 11, x64' },
+  { id: 'linux', name: 'Linux', sub: 'x64, X11 or Wayland' },
+  { id: 'macos', name: 'macOS', sub: 'not supported yet' },
+] as const;
+type OsId = (typeof OSES)[number]['id'];
+
+const defaultChannel: Channel = current?.channel ?? 'beta';
+const kindOrder = ['installer', 'portable', 'msix', 'deb', 'appimage', 'program', 'cli', 'checksums', 'sbom', 'other'];
+const files = (r: Release) => [...r.assets].sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind));
+const others = (r: Release, os: OsId, main: Asset | null) => r.assets.filter((a) => a.os === os && a !== main);
+const verifyCmd = (os: OsId, a: Asset) => (os === 'windows' ? `(Get-FileHash .\\${a.name} -Algorithm SHA256).Hash` : `sha256sum ${a.name}`);
+const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: latest[c]!.tag, publishedAt: latest[c]!.publishedAt } : null]));
+---
+
+<Base title="Download" description="Download PyxForge for Windows: the installer, the portable archive or the programs on their own, each with its SHA-256. Stable, beta and development channels, kept apart.">
+  <section class="dl-hero">
+    <div class="wrap">
+      <p class="label eyebrow">§02 · Download center</p>
+      <h1 class="h1">Download PyxForge</h1>
+      <p class="lede">Every file comes from PyxForge’s GitHub Releases and is listed here only after its SHA-256 matched the release’s checksum list.</p>
+      <p class="live label" data-live aria-live="polite">Release data checked against GitHub on {fmtDate(snapshot.generatedAt, 'short')}</p>
+    </div>
+  </section>
+
+  <section class="dl wrap" data-dl>
+    <form class="controls" aria-label="Choose a release" onsubmit="return false">
+      <fieldset>
+        <legend class="label">Channel</legend>
+        <div class="seg">
+          {
+            CHANNELS.map((c) => (
+              <label class:list={['opt', { empty: !latest[c] }]}>
+                <input type="radio" name="channel" value={c} id={`ch-${c}`} checked={c === defaultChannel} />
+                <span class="opt-t">
+                  <span class={`chip chip-${c}`}>{CHANNEL_INFO[c].name}</span>
+                  <span class="opt-v mono">{latest[c]?.version ?? 'none yet'}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+        <p class="hint" data-ch-hint>{CHANNEL_INFO[defaultChannel].blurb}</p>
+      </fieldset>
+      <fieldset>
+        <legend class="label">System</legend>
+        <div class="seg">
+          {
+            OSES.map((o) => (
+              <label class="opt">
+                <input type="radio" name="os" value={o.id} id={`os-${o.id}`} checked={o.id === 'windows'} />
+                <span class="opt-t">
+                  <b>{o.name}</b>
+                  <span class="dim">{o.sub}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+        <p class="hint" data-detected hidden></p>
+      </fieldset>
+      <div class="side-links">
+        <a class="link-arrow" href="/install">One-command install</a>
+        <a class="link-arrow" href="/releases">Every earlier version</a>
+      </div>
+    </form>
+
+    <div class="panels">
+      {
+        CHANNELS.map((c) => {
+          const r = latest[c];
+          return OSES.map((o) => {
+            const main = r ? primaryAsset(r, o.id) : null;
+            return (
+              <article class="panel" data-panel={`${c}-${o.id}`} aria-label={`${CHANNEL_INFO[c].name}, ${o.name}`}>
+                {!r ? (
+                  <div class="empty-state">
+                    <p class="label">{CHANNEL_INFO[c].name}</p>
+                    <h2 class="h2">No {c} release yet.</h2>
+                    <p class="muted">{CHANNEL_INFO[c].blurb} {latest.beta && c === 'stable' && <>Until there is one, the Beta is the newest build meant for use.</>}</p>
+                    {latest.beta && c !== 'beta' && <label class="btn" for="ch-beta">Show the Beta</label>}
+                  </div>
+                ) : !main ? (
+                  <div class="empty-state">
+                    <p class="label">{r.name} · {o.name}</p>
+                    {o.id === 'linux' ? (
+                      <>
+                        <h2 class="h2">No Linux file in {r.version}.</h2>
+                        <p class="muted">PyxForge supports Linux, and its <code>.deb</code>, AppImage and portable archive are built and tested in CI on Ubuntu 24.04, but no published release carries them yet. Build it from source in a few minutes, or run <code>install.sh</code> once a release has Linux files.</p>
+                        <Cmd prompt="$ " label="Build from source on Ubuntu" lines={['sudo apt-get install gcc libgl1-mesa-dev libx11-dev xorg-dev libwayland-dev libxkbcommon-dev', 'git clone https://github.com/obstinix/PyxForge.git && cd PyxForge', 'go build -o pyxforge ./cmd/pyxforge && ./pyxforge']} />
+                        <p class="dim small">Needs Go 1.27.4 or newer. <a href="/docs#build-from-source">More on building</a>.</p>
+                      </>
+                    ) : (
+                      <>
+                        <h2 class="h2">macOS is not supported yet.</h2>
+                        <p class="muted">PyxForge compiles for macOS in CI and passes <code>go vet</code>, but it has never been run there, so there is no download. Follow <a href="https://github.com/obstinix/PyxForge/issues/89">issue #89</a>.</p>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <header class="panel-head">
+                      <div>
+                        <p class="label">
+                          <span class={`chip chip-${c}`}>{c}</span> &nbsp;Published {fmtDate(r.publishedAt)}
+                        </p>
+                        <h2 class="h2">
+                          PyxForge <span class="mono ver">{r.version}</span>
+                        </h2>
+                        <p class="muted">{o.name} x64 · {main.label}</p>
+                      </div>
+                      <a class="btn btn-primary big" href={main.url} data-download={main.name} data-os={o.id} data-kind={main.kind}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" /></svg>
+                        <span>
+                          Download {main.format}
+                          <small>{formatBytes(main.size)}</small>
+                        </span>
+                      </a>
+                    </header>
+                    <dl class="facts">
+                      <div>
+                        <dt class="label">File</dt>
+                        <dd class="mono">{main.name}</dd>
+                      </div>
+                      <div class="sha">
+                        <dt class="label">SHA-256 {main.listed ? <span class="ok">· in {r.checksumsFile}</span> : <span class="dim">· GitHub digest</span>}</dt>
+                        <dd>
+                          <code class="mono" id={`sha-${c}-${o.id}`}>{main.sha256 ?? 'see the checksum list'}</code>
+                          {main.sha256 && (
+                            <button class="copy-sm" type="button" data-copy={`sha-${c}-${o.id}`} aria-label="Copy the SHA-256">
+                              <span data-copy-label>Copy</span>
+                            </button>
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div class="after" data-after hidden>
+                      <p class="label">Your download has started</p>
+                      <ol>
+                        <li>
+                          Check it before running it: the result must be the SHA-256 above.
+                          <Cmd prompt={o.id === 'windows' ? 'PS> ' : '$ '} label="Verify the download" lines={[verifyCmd(o.id, main)]} />
+                        </li>
+                        {main.kind === 'installer' && <li>Run it. It installs for your account only, with no administrator rights, and keeps settings and projects when upgrading.</li>}
+                        {main.kind === 'portable' && <li>Unzip it anywhere and run <code>PyxForge.exe</code>. Nothing is installed.</li>}
+                        {o.id === 'windows' && (
+                          <li>
+                            Windows may say it <em>protected your PC</em>: the programs are not code-signed yet. Choose <b>More info › Run anyway</b> once the checksum matched.
+                          </li>
+                        )}
+                        <li>The first start opens the setup wizard, which finds or installs your compilers, QEMU and GDB.</li>
+                      </ol>
+                    </div>
+                    {others(r, o.id, main).length > 0 && (
+                      <div class="alts">
+                        <p class="label">Other {o.name} files in {r.version}</p>
+                        <ul>
+                          {others(r, o.id, main).map((a) => (
+                            <li>
+                              <a href={a.url} data-download={a.name} data-os={o.id} data-kind={a.kind}>
+                                <span class="mono">{a.name}</span>
+                              </a>
+                              <span class="muted">{a.label}</span>
+                              <span class="dim mono tnum">{formatBytes(a.size)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </>
+                )}
+              </article>
+            );
+          });
+        })
+      }
+    </div>
+  </section>
+
+  {
+    CHANNELS.map((c) => {
+      const r = latest[c];
+      return (
+        r && (
+          <section class="section files-sec" data-files={c}>
+            <div class="wrap">
+              <div class="files-head">
+                <h2 class="h2">Every file in {r.version}</h2>
+                <a class="link-arrow" href={r.url}>The release on GitHub</a>
+              </div>
+              <div class="table-scroll">
+                <table class="table files">
+                  <thead>
+                    <tr>
+                      <th scope="col">File</th>
+                      <th scope="col">For</th>
+                      <th scope="col">Size</th>
+                      <th scope="col">SHA-256</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {files(r).map((a) => (
+                      <tr>
+                        <td>
+                          <a class="mono" href={a.url}>{a.name}</a>
+                          <div class="dim small">{a.label}</div>
+                        </td>
+                        <td>{a.os === 'any' ? 'All' : `${a.os === 'windows' ? 'Windows' : 'Linux'} ${a.arch}`}</td>
+                        <td class="tnum mono">{formatBytes(a.size)}</td>
+                        <td>
+                          <code class="hash mono" title={a.sha256 ?? ''}>{a.sha256 ?? '—'}</code>
+                          <div class="dim small">{a.kind === 'checksums' ? 'the list itself' : a.listed ? `listed in ${r.checksumsFile}` : 'from GitHub’s digest; not in the checksum list'}</div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <details class="notes">
+                <summary>Release notes for {r.version}</summary>
+                <div class="prose" set:html={renderNotes(r.notes)} />
+              </details>
+            </div>
+          </section>
+        )
+      );
+    })
+  }
+
+  <section class="section verify-sec">
+    <div class="wrap grid">
+      <div class="v-head">
+        <p class="section-index">Checking a download</p>
+        <h2 class="h2">Trust the checksum, not the warning.</h2>
+      </div>
+      <div class="v-body prose">
+        <p>The programs are not code-signed yet (<a href="https://github.com/obstinix/PyxForge/issues/33">#33</a>), so Windows cannot vouch for them. The release’s <code>SHA256SUMS.txt</code> can: compare it with the file you downloaded.</p>
+        <Cmd prompt="PS> " label="Verify on Windows" lines={['Get-FileHash .\\PyxForge-Setup-<version>.exe -Algorithm SHA256']} />
+        <p>Releases that list <code>PyxForge-&lt;version&gt;.spdx.json</code> also carry signed build provenance: GitHub can confirm the file was built by PyxForge’s release workflow from the tagged commit.</p>
+        <Cmd prompt="PS> " label="Verify build provenance" lines={['gh attestation verify .\\PyxForge-Setup-<version>.exe --repo obstinix/PyxForge']} />
+        <p class="dim small">Earlier files are on the <a href="/releases">releases page</a> and on <a href={RELEASES_URL}>GitHub</a>. What changed is in the <a href={blob('CHANGELOG.md')}>changelog</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="dl-build" set:html={JSON.stringify({ live, blurbs: Object.fromEntries(CHANNELS.map((c) => [c, CHANNEL_INFO[c].blurb])) })} />
+</Base>
+
+<style>
+  .dl-hero {
+    padding-block: clamp(48px, 7vw, 96px) clamp(28px, 4vw, 48px);
+  }
+  .h1 {
+    font-size: var(--t-1);
+    letter-spacing: -0.05em;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .h2 {
+    font-size: var(--t-2);
+    letter-spacing: -0.04em;
+    font-weight: 650;
+    margin: 10px 0 12px;
+  }
+  .live {
+    margin-top: 8px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .live[data-state='live']::before {
+    content: '● ';
+    color: var(--sage);
+  }
+  .live[data-state='stale']::before {
+    content: '● ';
+    color: var(--amber);
+  }
+  .dl {
+    display: grid;
+    grid-template-columns: minmax(260px, 4fr) 8fr;
+    gap: clamp(24px, 4vw, 56px);
+    padding-bottom: clamp(56px, 8vw, 112px);
+    align-items: start;
+  }
+  .controls {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: grid;
+    gap: 28px;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  legend {
+    margin-bottom: 10px;
+  }
+  .seg {
+    display: grid;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .opt {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .opt + .opt {
+    border-top: 1px solid var(--rule);
+  }
+  .opt input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .opt-t {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    transition: background-color 0.2s var(--ease-out);
+  }
+  .opt-t b {
+    font-weight: 600;
+  }
+  .opt-t .dim {
+    font-size: 0.82rem;
+  }
+  .opt:hover .opt-t {
+    background: var(--ink-3);
+  }
+  .opt input:checked + .opt-t {
+    background: var(--ink-3);
+    box-shadow: inset 3px 0 0 var(--crimson);
+  }
+  .opt input:focus-visible + .opt-t {
+    outline: 2px solid var(--amber);
+    outline-offset: -2px;
+  }
+  .opt.empty .opt-v {
+    color: var(--dim);
+  }
+  .opt-v {
+    font-size: 0.82rem;
+    color: var(--graphite);
+  }
+  .hint {
+    font-size: 0.86rem;
+    color: var(--outline);
+    margin: 10px 0 0;
+  }
+  .side-links {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+
+  .panel {
+    display: none;
+    border: 1px solid var(--rule-2);
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--ink-1), var(--ink-2));
+    padding: clamp(22px, 3vw, 40px);
+  }
+  /* The chosen channel and system pick the panel, with or without JavaScript. */
+  .dl:has(#ch-stable:checked):has(#os-windows:checked) [data-panel='stable-windows'],
+  .dl:has(#ch-stable:checked):has(#os-linux:checked) [data-panel='stable-linux'],
+  .dl:has(#ch-stable:checked):has(#os-macos:checked) [data-panel='stable-macos'],
+  .dl:has(#ch-beta:checked):has(#os-windows:checked) [data-panel='beta-windows'],
+  .dl:has(#ch-beta:checked):has(#os-linux:checked) [data-panel='beta-linux'],
+  .dl:has(#ch-beta:checked):has(#os-macos:checked) [data-panel='beta-macos'],
+  .dl:has(#ch-dev:checked):has(#os-windows:checked) [data-panel='dev-windows'],
+  .dl:has(#ch-dev:checked):has(#os-linux:checked) [data-panel='dev-linux'],
+  .dl:has(#ch-dev:checked):has(#os-macos:checked) [data-panel='dev-macos'] {
+    display: block;
+    animation: panel-in 0.45s var(--ease-out);
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .files-sec {
+    display: none;
+  }
+  body:has(#ch-stable:checked) [data-files='stable'],
+  body:has(#ch-beta:checked) [data-files='beta'],
+  body:has(#ch-dev:checked) [data-files='dev'] {
+    display: block;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .panel-head .label {
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .ver {
+    font-size: 0.78em;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .btn.big {
+    min-height: 64px;
+    padding: 0 26px;
+    font-size: 1.05rem;
+  }
+  .btn.big span {
+    display: grid;
+    gap: 4px;
+  }
+  .facts {
+    display: grid;
+    gap: 18px;
+    margin: 24px 0 0;
+  }
+  .facts dt {
+    margin-bottom: 4px;
+  }
+  .facts dd {
+    margin: 0;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    word-break: break-all;
+  }
+  .facts .ok {
+    color: var(--sage);
+  }
+  .sha code {
+    font-size: 0.84rem;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--chalk);
+  }
+  .copy-sm {
+    border: 1px solid var(--rule-2);
+    background: transparent;
+    color: var(--graphite);
+    font: 500 var(--t-label) / 1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 6px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .copy-sm:hover {
+    color: var(--chalk);
+  }
+  .copy-sm[data-done] {
+    color: var(--sage);
+    border-color: var(--sage);
+  }
+  .after {
+    margin-top: 28px;
+    padding: 20px;
+    border: 1px solid color-mix(in srgb, var(--sage) 50%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--sage) 6%, transparent);
+  }
+  .after .label {
+    color: var(--sage);
+  }
+  .after ol {
+    margin: 10px 0 0;
+    padding-left: 1.2em;
+    display: grid;
+    gap: 12px;
+  }
+  .after :global(.cmd) {
+    margin-top: 8px;
+  }
+  .alts {
+    margin-top: 28px;
+  }
+  .alts ul {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+  }
+  .alts li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.4fr) auto;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 0.9rem;
+    align-items: baseline;
+  }
+  .alts a {
+    word-break: break-all;
+  }
+  .empty-state .btn {
+    margin-top: 12px;
+  }
+  .empty-state :global(.cmd) {
+    margin: 18px 0 10px;
+  }
+  .small {
+    font-size: 0.86rem;
+  }
+
+  .files-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .hash {
+    font-size: 0.74rem;
+    background: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    word-break: break-all;
+    color: var(--graphite);
+  }
+  .files td:first-child a {
+    word-break: break-all;
+  }
+  .notes {
+    margin-top: 28px;
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+  }
+  .notes summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .notes .prose {
+    margin-top: 18px;
+  }
+  .v-head {
+    grid-column: 1 / span 4;
+  }
+  .v-body {
+    grid-column: 6 / span 7;
+  }
+  .v-body :global(.cmd) {
+    margin-bottom: 1.4em;
+  }
+  @media (max-width: 960px) {
+    .dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .controls {
+      position: static;
+    }
+    .v-head,
+    .v-body {
+      grid-column: 1 / -1;
+    }
+    .alts li {
+      grid-template-columns: 1fr auto;
+    }
+    .alts li .muted {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const build = JSON.parse(document.getElementById('dl-build')?.textContent || '{}') as { live: Record<string, { tag: string } | null>; blurbs: Record<string, string> };
+  const root = document.querySelector<HTMLElement>('[data-dl]')!;
+  const hint = root.querySelector<HTMLElement>('[data-ch-hint]')!;
+  const radio = (name: string, value: string) => root.querySelector<HTMLInputElement>(`input[name=${name}][value=${value}]`);
+
+  // ---- choose the visitor's system, and say so ---------------------------------------------
+  type UAData = { platform?: string; getHighEntropyValues?: (h: string[]) => Promise<{ architecture?: string; bitness?: string }> };
+  const uad = (navigator as Navigator & { userAgentData?: UAData }).userAgentData;
+  const ua = navigator.userAgent;
+  const plat = (uad?.platform || navigator.platform || '').toLowerCase();
+  const os = /win/.test(plat) || /Windows/.test(ua) ? 'windows' : /mac/.test(plat) || /Macintosh/.test(ua) ? 'macos' : /linux|x11/i.test(plat + ua) && !/Android/.test(ua) ? 'linux' : null;
+  const detected = root.querySelector<HTMLElement>('[data-detected]')!;
+  const fromHash = location.hash.slice(1);
+  const pick = ['windows', 'linux', 'macos'].includes(fromHash) ? fromHash : os;
+  if (pick) {
+    const r = radio('os', pick);
+    if (r) r.checked = true;
+  }
+  if (os) {
+    detected.hidden = false;
+    detected.textContent = `This looks like ${os === 'windows' ? 'Windows' : os === 'macos' ? 'macOS' : 'Linux'}. Choose another system above if it is not.`;
+    uad?.getHighEntropyValues?.(['architecture', 'bitness']).then((v) => {
+      if (v.architecture === 'arm') detected.textContent += ' On Arm, Windows 11 runs the x64 build through emulation.';
+    }).catch(() => {});
+  }
+
+  root.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'channel') hint.textContent = build.blurbs[t.value] ?? '';
+    if (t.name === 'os') history.replaceState(null, '', `#${t.value}`);
+  });
+
+  // ---- after a click: how to check and run the file ----------------------------------------
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-download]');
+    if (!a) return;
+    const panel = a.closest('.panel');
+    const after = panel?.querySelector<HTMLElement>('[data-after]');
+    if (after) {
+      after.hidden = false;
+      after.querySelector<HTMLElement>('.label')!.textContent = `${a.dataset.download} is downloading`;
+    }
+  });
+
+  // ---- is the build's data still the newest? ---------------------------------------------------
+  const live = root.ownerDocument.querySelector<HTMLElement>('[data-live]')!;
+  const built = build.live;
+  fetch('/api/v1/releases?limit=20', { headers: { Accept: 'application/json' } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((d: { stale: boolean; fetchedAt: string; releases: { tag: string; channel: string; verified: boolean; url: string }[] }) => {
+      const newer = (['stable', 'beta', 'dev'] as const)
+        .map((c) => d.releases.find((r) => r.channel === c && r.verified))
+        .filter((r): r is NonNullable<typeof r> => !!r && built[r.channel]?.tag !== r.tag);
+      const when = new Date(d.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      live.dataset.state = d.stale ? 'stale' : 'live';
+      live.textContent = newer.length
+        ? `Newer than this page: ${newer.map((r) => r.tag).join(', ')}. Reload, or see it on GitHub.`
+        : d.stale
+          ? `GitHub could not be reached; showing the release data from ${when}`
+          : `Up to date with GitHub Releases, checked ${when}`;
+    })
+    .catch(() => {
+      /* The API is optional: the page already has the data it was built with. */
+    });
+</script>

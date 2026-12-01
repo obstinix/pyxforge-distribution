@@ -1,0 +1,377 @@
+---
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '../styles/global.css';
+import Mark from '../components/Mark.astro';
+import { NAV, current, REPO_URL, RELEASES_URL, ISSUES_URL, DIST_REPO_URL, snapshot } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's number in the navigation, shown in the footer's index. */
+  bare?: boolean;
+}
+const { title, description, bare = false } = Astro.props;
+// Pages are built as /name.html; compare them as /name.
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+const fullTitle = path === '/' ? `PyxForge: ${title}` : `${title} · PyxForge`;
+// Absolute URLs only when a site address is configured (PUBLIC_SITE_URL); see astro.config.mjs.
+const canonical = Astro.site ? new URL(path, Astro.site).href : null;
+const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
+---
+
+<!doctype html>
+<html lang="en" class="no-js" data-site-url={Astro.site?.origin}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#1c1916" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/forge-mono-var.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PyxForge" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header" data-header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="PyxForge, home">
+          <Mark size={26} />
+          <span>PyxForge</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <ul>
+            {
+              NAV.map((n) => (
+                <li>
+                  <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>
+                    <span class="n">{n.n}</span>
+                    {n.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <div class="bar-end">
+          {
+            current && (
+              <a class={`chip chip-${current.channel} release-chip`} href="/releases" title={`Newest recommended release: ${current.version}`}>
+                {current.version}
+              </a>
+            )
+          }
+          <a class="btn btn-primary btn-sm" href="/download">Download</a>
+          <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
+            <span class="sr-only">Menu</span>
+            <span class="bars" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <nav class="menu" id="menu" aria-label="Main" hidden data-menu>
+        <ul class="wrap">
+          {
+            NAV.map((n) => (
+              <li>
+                <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>
+                  <span class="n">{n.n}</span>
+                  {n.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={REPO_URL}><span class="n">↗</span>Source on GitHub</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class:list={{ bare }}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-top">
+          <div class="footer-mark">
+            <Mark size={44} />
+            <p class="footer-claim">Edit, build, boot and debug,<br />in one window.</p>
+          </div>
+          <nav class="footer-cols" aria-label="Footer">
+            <div>
+              <p class="label">Product</p>
+              <ul>
+                <li><a href="/features">Features</a></li>
+                <li><a href="/download">Download</a></li>
+                <li><a href="/install">Install</a></li>
+                <li><a href="/releases">Releases</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="label">Learn</p>
+              <ul>
+                <li><a href="/docs">Documentation</a></li>
+                <li><a href="/architecture">Architecture</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/api/v1">Release API</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="label">Source</p>
+              <ul>
+                <li><a href={REPO_URL}>PyxForge on GitHub</a></li>
+                <li><a href={RELEASES_URL}>GitHub Releases</a></li>
+                <li><a href={ISSUES_URL}>Report an issue</a></li>
+                <li><a href={DIST_REPO_URL}>This website’s source</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+        <div class="footer-base label">
+          <span>PyxForge is free software under the Apache License 2.0</span>
+          <span>No account · No telemetry · Works offline</span>
+          <span>Release data checked {new Date(snapshot.generatedAt).toISOString().slice(0, 10)}</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--ink-2) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    border-bottom: 1px solid var(--rule);
+  }
+  .bar {
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.12rem;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    color: var(--chalk);
+  }
+  .nav {
+    flex: 1;
+  }
+  .nav ul {
+    display: flex;
+    gap: clamp(10px, 1.6vw, 26px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+  }
+  .nav a,
+  .menu a {
+    text-decoration: none;
+    color: var(--graphite);
+    font-size: 0.92rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 0;
+    position: relative;
+  }
+  .nav a .n,
+  .menu a .n {
+    font: 450 0.64rem/1 var(--font-mono);
+    color: var(--dim);
+    letter-spacing: 0.04em;
+  }
+  .nav a:hover,
+  .nav a[aria-current='page'] {
+    color: var(--chalk);
+  }
+  .nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -21px;
+    height: 2px;
+    background: var(--crimson);
+  }
+  .bar-end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .release-chip {
+    text-decoration: none;
+    text-transform: none;
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 0.88rem;
+  }
+  .menu-btn {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--rule-2);
+    background: transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+    place-items: center;
+  }
+  .bars,
+  .bars::before,
+  .bars::after {
+    display: block;
+    width: 16px;
+    height: 1.5px;
+    background: var(--chalk);
+    transition: transform 0.3s var(--ease-out);
+    content: '';
+  }
+  .bars {
+    position: relative;
+  }
+  .bars::before {
+    position: absolute;
+    top: -5px;
+  }
+  .bars::after {
+    position: absolute;
+    top: 5px;
+  }
+  [aria-expanded='true'] .bars {
+    background: transparent;
+  }
+  [aria-expanded='true'] .bars::before {
+    transform: translateY(5px) rotate(45deg);
+  }
+  [aria-expanded='true'] .bars::after {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+  .menu {
+    border-top: 1px solid var(--rule);
+    background: var(--ink-2);
+    height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+  }
+  .menu ul {
+    list-style: none;
+    margin: 0;
+    padding-block: 24px;
+  }
+  .menu li {
+    border-bottom: 1px solid var(--rule);
+  }
+  .menu a {
+    font-size: 1.9rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--chalk);
+    padding: 14px 0;
+    width: 100%;
+    gap: 14px;
+  }
+  @media (max-width: 1100px) {
+    .nav {
+      display: none;
+    }
+    .bar {
+      justify-content: space-between;
+    }
+    .menu-btn {
+      display: grid;
+    }
+  }
+  @media (max-width: 480px) {
+    .release-chip {
+      display: none;
+    }
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    background: var(--ink-1);
+    padding-block: clamp(56px, 8vw, 96px) 28px;
+  }
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .footer-mark {
+    color: var(--chalk);
+  }
+  .footer-claim {
+    margin-top: 18px;
+    font-size: var(--t-3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .footer-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(140px, auto));
+    gap: clamp(24px, 5vw, 72px);
+  }
+  .footer-cols ul {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  .footer-cols li {
+    margin-bottom: 8px;
+  }
+  .footer-cols a {
+    text-decoration: none;
+    color: var(--graphite);
+  }
+  .footer-cols a:hover {
+    color: var(--chalk);
+  }
+  .footer-base {
+    margin-top: clamp(48px, 7vw, 88px);
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+    justify-content: space-between;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  @media (max-width: 640px) {
+    .footer-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

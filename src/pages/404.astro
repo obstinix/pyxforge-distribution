@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found" description="This page does not exist.">
+  <section class="nf wrap">
+    <p class="label">Error 404 · page not found</p>
+    <h1 class="h1">No such page.</h1>
+    <pre class="mono dim" aria-hidden="true">pyxforge: open {'<'}this page{'>'}: the system cannot find the file specified (exit 1)</pre>
+    <p class="lede">It may have moved. These still exist:</p>
+    <div class="links">
+      <a class="btn btn-primary" href="/download">Download</a>
+      <a class="btn" href="/">Home</a>
+      <a class="btn" href="/docs">Documentation</a>
+      <a class="btn" href="/releases">Releases</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(80px, 14vw, 200px);
+  }
+  .h1 {
+    font-size: var(--t-mega);
+    letter-spacing: -0.06em;
+    font-weight: 700;
+    margin: 16px 0 24px;
+  }
+  pre {
+    white-space: pre-wrap;
+    font-size: 0.85rem;
+    margin: 0 0 28px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

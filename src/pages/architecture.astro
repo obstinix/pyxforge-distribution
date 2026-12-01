@@ -1,0 +1,567 @@
+---
+import Base from '../layouts/Base.astro';
+import { blob, DIST_REPO_URL } from '../lib/site';
+
+const ext = {
+  ls: 'Language servers',
+  sh: 'Shells',
+  cc: 'nasm · gcc · clang · cargo · make',
+  qe: 'qemu-system-*',
+  gd: 'gdb',
+  gt: 'git',
+} as const;
+type Ext = keyof typeof ext;
+
+const layers: { name: string; mods: { id: string; t: string; pkg: string; d: string; links: Ext[]; via?: string }[] }[] = [
+  {
+    name: 'Interface',
+    mods: [
+      { id: 'shell', t: 'Shell', pkg: 'internal/ui/shell', d: 'The workbench: panels, ribbon, command palette, settings. It calls application packages and never a tool directly.', links: [] },
+      { id: 'kit', t: 'Kit and theme', pkg: 'internal/ui/kit, theme', d: 'PyxForge’s own components and design tokens, the glass material, 24 contrast-checked themes.', links: [] },
+    ],
+  },
+  {
+    name: 'Editor',
+    mods: [
+      { id: 'code', t: 'Code editor', pkg: 'codeedit, textbuf, syntax', d: 'The document model, Chroma highlighting, folding, groups. PyxForge’s own since 3.0 replaced the embedded Neovim (decisions D16, D17).', links: [] },
+      { id: 'lsp', t: 'LSP client', pkg: 'internal/lsp', d: 'A Language Server Protocol 3.17 client over JSON-RPC: completion, hover, definitions, references, rename, formatting.', links: ['ls'], via: 'JSON-RPC' },
+    ],
+  },
+  {
+    name: 'Terminal',
+    mods: [
+      { id: 'vt', t: 'Emulator', pkg: 'termview, vt', d: 'An xterm emulator of its own: 256 and 24-bit colour, mouse, bracketed paste, command blocks.', links: ['sh'] },
+      { id: 'pty', t: 'Pseudo-terminal', pkg: 'internal/pty', d: 'Windows ConPTY (golang.org/x/sys/windows) or a Unix pty (creack/pty).', links: ['sh'], via: 'ConPTY / pty' },
+    ],
+  },
+  {
+    name: 'Build, machine, Git, graph',
+    mods: [
+      { id: 'build', t: 'Build', pkg: 'build, config, runfile', d: 'Profiles from pyxforge.toml run with their arguments passed directly, never through a shell; errors parsed into Problems.', links: ['cc'], via: 'process' },
+      { id: 'qemu', t: 'Machine and debugger', pkg: 'qemu, gdb, inspect', d: 'QEMU over QMP and its serial port; GDB over GDB/MI, attached to QEMU’s remote protocol; golang.org/x/arch for x86 disassembly.', links: ['qe', 'gd'], via: 'QMP, GDB/MI' },
+      { id: 'git', t: 'Git', pkg: 'internal/git', d: 'Drives the git program; MinGit is bundled on Windows. Hooks run only in trusted folders.', links: ['gt'], via: 'process' },
+      { id: 'graph', t: 'Graph and notes', pkg: 'graph, notes, outline', d: 'The project graph from includes and imports, symbols, linker scripts, Forge Notes and backlinks.', links: [] },
+    ],
+  },
+  {
+    name: 'Tools',
+    mods: [{ id: 'tc', t: 'Toolchains', pkg: 'toolchain, managed', d: 'Doctor finds every tool; the Dependency Manager installs pinned toolchains, each checked against its publisher’s SHA-256.', links: ['cc', 'qe', 'gd', 'gt', 'ls'] }],
+  },
+];
+
+const api = [
+  ['/api/v1/releases', 'Release history, newest first. ?channel=stable|beta|dev, ?limit=1–100'],
+  ['/api/v1/releases/latest', 'The recommended release: the newest verified stable, else the newest verified beta'],
+  ['/api/v1/releases/beta', 'The newest verified release of a channel (also /stable, /dev); 404 when there is none'],
+  ['/api/v1/releases/v3.0.0-rc.2', 'One release by tag, with every file, size and SHA-256'],
+  ['/api/v1/downloads?os=windows', 'The files for a system, and the one to offer first. ?channel=, ?os=, ?arch='],
+  ['/api/v1/platforms', 'Which systems each channel has files for, and what PyxForge supports'],
+  ['/api/v1/update?current=3.0.0-rc.1', 'An update check the desktop app can make: ?current=, ?channel=, ?built='],
+  ['/api/v1/health', 'Whether the data is fresh, and where it came from'],
+];
+---
+
+<Base title="Architecture" description="How PyxForge is built (one Go program whose interface calls application packages that drive QEMU, GDB, compilers, Git and language servers) and how this distribution site works.">
+  <section class="a-hero">
+    <div class="wrap grid">
+      <div class="a-title">
+        <p class="label eyebrow">§06 · Architecture</p>
+        <h1 class="h1">One program. <span class="dim">Many tools, held at arm’s length.</span></h1>
+      </div>
+      <p class="lede a-intro">PyxForge is one Go program that is both the desktop app and a command-line tool. The interface never talks to a tool directly: it calls application packages, and those own the child processes, which end when PyxForge does, even after a forced exit.</p>
+    </div>
+  </section>
+
+  <section class="section map-sec">
+    <div class="wrap">
+      <p class="section-index">Fig. 01 · The application</p>
+      <h2 class="h2">Choose a part to see what it drives.</h2>
+      <div class="map" data-map>
+        <div class="app">
+          <p class="label app-label">cmd/pyxforge · one Go program</p>
+          {
+            layers.map((l) => (
+              <div class="layer">
+                <p class="label">{l.name}</p>
+                <div class="mods">
+                  {l.mods.map((m) => (
+                    <button type="button" class="mod" data-mod={m.id} data-links={m.links.join(' ')} aria-pressed="false" aria-describedby={`d-${m.id}`}>
+                      <b>{m.t}</b>
+                      <span class="mono">{m.pkg}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="ext">
+          <p class="label">Programs on your computer</p>
+          {
+            (Object.keys(ext) as Ext[]).map((k) => (
+              <div class="ext-item" data-ext={k}>
+                <span class="mono">{ext[k]}</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="detail" aria-live="polite" data-detail>
+          <p class="label">Selected</p>
+          <p class="detail-t">Nothing yet</p>
+          <p class="muted detail-d">Each part of PyxForge is a Go package under internal/. Choose one.</p>
+        </div>
+      </div>
+      <dl class="sr-only">
+        {
+          layers.flatMap((l) =>
+            l.mods.map((m) => (
+              <>
+                <dt>{m.t}</dt>
+                <dd id={`d-${m.id}`}>
+                  {m.d}
+                  {m.links.length > 0 && ` Drives: ${m.links.map((x) => ext[x]).join(', ')}${m.via ? ` (${m.via})` : ''}.`}
+                </dd>
+              </>
+            )),
+          )
+        }
+      </dl>
+      <script type="application/json" id="mods-data" set:html={JSON.stringify(Object.fromEntries(layers.flatMap((l) => l.mods.map((m) => [m.id, { t: m.t, d: m.d, via: m.via ?? '', links: m.links.map((x) => ext[x]) }]))))} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="stack">
+        <p class="section-index">The stack</p>
+        <h2 class="h2">Chosen for a native, quiet program.</h2>
+        <div class="table-scroll">
+          <table class="table">
+            <tbody>
+              <tr><th scope="row">Language</th><td>Go 1.27, with cgo for the graphics driver</td></tr>
+              <tr><th scope="row">Interface</th><td>Fyne 2.8, drawn with OpenGL; PyxForge’s own components and design tokens</td></tr>
+              <tr><th scope="row">Editor</th><td>PyxForge’s own, Chroma for highlighting, an LSP 3.17 client</td></tr>
+              <tr><th scope="row">Terminal</th><td>Its own xterm emulator on ConPTY or creack/pty</td></tr>
+              <tr><th scope="row">Machine, debugger</th><td>QEMU over QMP and serial; GDB over GDB/MI; golang.org/x/arch</td></tr>
+              <tr><th scope="row">Configuration</th><td>TOML (BurntSushi/toml)</td></tr>
+              <tr><th scope="row">Packaging</th><td>Inno Setup installer, portable zip, MSIX, .deb, AppImage</td></tr>
+              <tr><th scope="row">Quality</th><td>CI on Windows and Ubuntu, with the race detector and with the network cut; fuzzing; govulncheck; reproducible builds with an SBOM and signed provenance</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a class="link-arrow" href={blob('docs/ARCHITECTURE_DECISIONS.md')}>Every decision, and why</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper dist">
+    <div class="wrap">
+      <p class="section-index">Fig. 02 · This site</p>
+      <h2 class="h2">How a release reaches you.</h2>
+      <p class="lede">GitHub Releases is the only source of files and versions. This site adds no copy of a binary: it checks, describes and points.</p>
+      <div class="flow">
+        <svg viewBox="0 0 1200 300" role="img" aria-labelledby="flow-t">
+          <title id="flow-t">PyxForge's release workflow publishes files to GitHub Releases. Every three hours, or on demand, the distribution repository's Releases workflow validates each release against its SHA256SUMS and GitHub's digests and commits a snapshot. A Cloudflare Worker serves the site and the API, caching GitHub's answers and falling back to the snapshot. Visitors, the install scripts and PyxForge's own update check read from there or directly from GitHub.</title>
+          <defs>
+            <marker id="fa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#5c564e"></path></marker>
+          </defs>
+          <g font-family="var(--font-mono)" font-size="13" fill="#1c1916">
+            <g>
+              <rect x="10" y="40" width="200" height="90" fill="#fbf8f2" stroke="#1c1916"></rect>
+              <text x="24" y="66" font-weight="600">PyxForge repo</text>
+              <text x="24" y="88" fill="#5c564e">release-windows.yml</text>
+              <text x="24" y="108" fill="#5c564e">tag → build → attach</text>
+            </g>
+            <g>
+              <rect x="270" y="40" width="210" height="90" fill="#fbf8f2" stroke="#d2475a" stroke-width="2"></rect>
+              <text x="284" y="66" font-weight="600">GitHub Releases</text>
+              <text x="284" y="88" fill="#5c564e">files · SHA256SUMS</text>
+              <text x="284" y="108" fill="#5c564e">digests · notes</text>
+            </g>
+            <g>
+              <rect x="540" y="10" width="230" height="110" fill="#fbf8f2" stroke="#1c1916"></rect>
+              <text x="554" y="36" font-weight="600">Releases workflow</text>
+              <text x="554" y="58" fill="#5c564e">every 3 h · on dispatch</text>
+              <text x="554" y="80" fill="#5c564e">validate checksums</text>
+              <text x="554" y="102" fill="#5c564e">commit releases.json</text>
+            </g>
+            <g>
+              <rect x="540" y="170" width="230" height="110" fill="#1c1916" stroke="#1c1916"></rect>
+              <text x="554" y="196" font-weight="600" fill="#efe9de">Cloudflare Worker</text>
+              <text x="554" y="218" fill="#b5b0a8">static site · /api/v1</text>
+              <text x="554" y="240" fill="#b5b0a8">edge cache 5 min</text>
+              <text x="554" y="262" fill="#b5b0a8">stale → snapshot</text>
+            </g>
+            <g>
+              <rect x="840" y="40" width="160" height="50" fill="none" stroke="#1c1916" stroke-dasharray="4 3"></rect>
+              <text x="854" y="70">Visitors</text>
+              <rect x="840" y="125" width="160" height="50" fill="none" stroke="#1c1916" stroke-dasharray="4 3"></rect>
+              <text x="854" y="155">install.ps1 / .sh</text>
+              <rect x="840" y="210" width="160" height="50" fill="none" stroke="#1c1916" stroke-dasharray="4 3"></rect>
+              <text x="854" y="240">PyxForge app</text>
+            </g>
+            <g stroke="#5c564e" fill="none" stroke-width="1.4">
+              <path d="M210 85 H266" marker-end="url(#fa)"></path>
+              <path d="M480 70 H536" marker-end="url(#fa)"></path>
+              <path d="M655 120 V166" marker-end="url(#fa)"></path>
+              <path d="M480 110 C 510 110 510 225 536 225" marker-end="url(#fa)"></path>
+              <path d="M770 225 C 805 225 805 65 836 65" marker-end="url(#fa)"></path>
+              <path d="M770 235 H836" marker-end="url(#fa)"></path>
+              <path d="M375 130 V150 C 375 160 380 152 836 152" stroke-dasharray="3 4" marker-end="url(#fa)"></path>
+            </g>
+            <text x="1010" y="70" fill="#5c564e" font-size="11">pages + live check</text>
+            <text x="1010" y="150" fill="#5c564e" font-size="11">read GitHub directly,</text>
+            <text x="1010" y="166" fill="#5c564e" font-size="11">verify SHA-256</text>
+            <text x="1010" y="240" fill="#5c564e" font-size="11">/api/v1/update (future)</text>
+          </g>
+        </svg>
+      </div>
+      <div class="grid decisions">
+        <div>
+          <h3 class="h3">One Worker, not Pages plus Functions</h3>
+          <p>Cloudflare now points new projects at Workers with static assets. One Worker serves the built pages and runs first only for <code>/api/*</code>: one deploy, one config, same origin, no CORS for the site.</p>
+        </div>
+        <div>
+          <h3 class="h3">No database</h3>
+          <p>Release data is small and public. The Worker caches GitHub’s answer for five minutes, keeps the last good copy for a week, and ships a validated snapshot as the last resort, so GitHub’s 60-request limit and outages never break a page.</p>
+        </div>
+        <div>
+          <h3 class="h3">Validated before advertised</h3>
+          <p>A release becomes “latest”, a download button or an update only once its files match its SHA256SUMS and GitHub’s digests, with exactly the files that were checked. A release changed since is listed, but not offered.</p>
+        </div>
+        <div>
+          <h3 class="h3">Scripts trust GitHub, not this site</h3>
+          <p>The install scripts ask GitHub directly and check every file themselves, so a compromised or stale website cannot hand them a different binary.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section api-sec" id="api">
+    <div class="wrap grid">
+      <div class="api-head">
+        <p class="section-index">The release API</p>
+        <h2 class="h2">Versioned, read-only, cached.</h2>
+        <p class="muted">JSON, open to any origin, with 400 for bad parameters and 404 for a missing release. Every answer says where its data came from (<code>source</code>) and whether it is <code>stale</code>. The source is in <a href={`${DIST_REPO_URL}/blob/main/src/worker/index.ts`}>src/worker/index.ts</a>.</p>
+      </div>
+      <div class="api-body">
+        <ul class="routes">
+          {
+            api.map(([path, d], i) => (
+              <li>
+                <button type="button" class="route" data-route={path} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <span class="mono">GET {path}</span>
+                  <span class="dim">{d}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="console">
+          <div class="console-bar label"><span data-console-url>GET /api/v1/releases</span><span data-console-status></span></div>
+          <pre data-console aria-live="polite"><code>Choose a route to call it.</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .a-hero {
+    padding-block: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 48px);
+  }
+  .a-hero .grid {
+    align-items: end;
+  }
+  .a-title {
+    grid-column: 1 / span 7;
+  }
+  .a-intro {
+    grid-column: 8 / span 5;
+  }
+  .h1 {
+    font-size: var(--t-1);
+    letter-spacing: -0.05em;
+    font-weight: 700;
+  }
+  .h2 {
+    font-size: var(--t-2);
+    letter-spacing: -0.04em;
+    font-weight: 650;
+    margin: 10px 0 24px;
+  }
+  .h3 {
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) 48px minmax(0, 3fr);
+    grid-template-rows: auto auto;
+    gap: 0;
+    background:
+      radial-gradient(circle, var(--rule-2) 0.8px, transparent 1px) 0 0 / 16px 16px;
+    border: 1px solid var(--rule);
+    padding: clamp(16px, 2.5vw, 32px);
+  }
+  .app {
+    border: 1px solid var(--crimson);
+    background: var(--ink-1);
+    padding: 18px;
+    display: grid;
+    gap: 14px;
+  }
+  .app-label {
+    color: var(--crimson);
+    margin: 0;
+  }
+  .layer > .label {
+    margin: 0 0 6px;
+  }
+  .mods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+  }
+  .mod {
+    appearance: none;
+    text-align: left;
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    background: var(--ink-2);
+    border: 1px solid var(--rule-2);
+    border-radius: 3px;
+    color: var(--chalk);
+    cursor: pointer;
+    font: inherit;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s,
+      transform 0.25s var(--ease-out);
+  }
+  .mod b {
+    font-weight: 600;
+  }
+  .mod span {
+    font-size: 0.72rem;
+    color: var(--outline);
+  }
+  .mod:hover {
+    border-color: var(--chalk);
+  }
+  .mod[aria-pressed='true'] {
+    border-color: var(--crimson);
+    background: color-mix(in srgb, var(--crimson) 14%, var(--ink-2));
+    transform: translateY(-2px);
+  }
+  .wire {
+    background: repeating-linear-gradient(90deg, var(--rule-2) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat;
+  }
+  .ext {
+    display: grid;
+    gap: 8px;
+    align-content: center;
+  }
+  .ext > .label {
+    color: var(--amber);
+    margin: 0 0 4px;
+  }
+  .ext-item {
+    padding: 10px 12px;
+    border: 1px dashed var(--rule-2);
+    font-size: 0.8rem;
+    transition:
+      border-color 0.25s,
+      background-color 0.25s,
+      color 0.25s;
+    color: var(--graphite);
+  }
+  .ext-item.on {
+    border: 1px solid var(--amber);
+    background: color-mix(in srgb, var(--amber) 12%, transparent);
+    color: var(--chalk);
+  }
+  .detail {
+    grid-column: 1 / -1;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    min-height: 7.5em;
+  }
+  .detail-t {
+    font-size: var(--t-3);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin: 6px 0 6px;
+  }
+  .detail-d {
+    max-width: 72ch;
+  }
+  .stack {
+    grid-column: 1 / span 8;
+  }
+  .stack th {
+    width: 26%;
+  }
+  .flow {
+    margin: 40px 0;
+    overflow-x: auto;
+  }
+  .flow svg {
+    min-width: 860px;
+  }
+  .decisions > div {
+    grid-column: span 6;
+    margin-bottom: 24px;
+  }
+  .decisions p {
+    color: var(--graphite);
+  }
+  .api-head {
+    grid-column: 1 / span 4;
+  }
+  .api-body {
+    grid-column: 6 / span 7;
+    display: grid;
+    gap: 16px;
+  }
+  .routes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule-2);
+  }
+  .route {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    display: grid;
+    gap: 2px;
+    padding: 12px 10px;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--chalk);
+    cursor: pointer;
+    font: inherit;
+  }
+  .route .mono {
+    font-size: 0.84rem;
+  }
+  .route .dim {
+    font-size: 0.84rem;
+  }
+  .route:hover,
+  .route[aria-pressed='true'] {
+    background: var(--ink-3);
+  }
+  .route[aria-pressed='true'] .mono {
+    color: var(--crimson-hi);
+  }
+  .console {
+    border: 1px solid var(--rule-2);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--ink-0);
+  }
+  .console-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule);
+    text-transform: none;
+  }
+  .console pre {
+    margin: 0;
+    padding: 16px;
+    max-height: 420px;
+    overflow: auto;
+    font-size: 0.76rem;
+    line-height: 1.55;
+    color: var(--graphite);
+  }
+  @media (max-width: 960px) {
+    .a-title,
+    .a-intro,
+    .stack,
+    .api-head,
+    .api-body,
+    .decisions > div {
+      grid-column: 1 / -1;
+    }
+    .map {
+      grid-template-columns: 1fr;
+    }
+    .wire {
+      height: 28px;
+      background: repeating-linear-gradient(180deg, var(--rule-2) 0 4px, transparent 4px 8px) center / 1px 100% no-repeat;
+    }
+    .ext {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .ext > .label {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  // The module map: one part selected at a time, its outside programs lit.
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  const data = JSON.parse(document.getElementById('mods-data')?.textContent || '{}') as Record<string, { t: string; d: string; via: string; links: string[] }>;
+  if (map) {
+    const t = map.querySelector('.detail-t')!;
+    const d = map.querySelector('.detail-d')!;
+    const select = (b: HTMLButtonElement) => {
+      map.querySelectorAll('.mod').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const links = (b.dataset.links || '').split(' ').filter(Boolean);
+      map.querySelectorAll<HTMLElement>('.ext-item').forEach((e) => e.classList.toggle('on', links.includes(e.dataset.ext!)));
+      const m = data[b.dataset.mod!];
+      t.textContent = m.t;
+      d.textContent = m.d + (m.links.length ? ` It drives ${m.links.join(', ')}${m.via ? ` over ${m.via}` : ''}.` : ' It starts no outside program.');
+    };
+    map.querySelectorAll<HTMLButtonElement>('.mod').forEach((b) => b.addEventListener('click', () => select(b)));
+    const first = map.querySelector<HTMLButtonElement>('[data-mod="qemu"]');
+    if (first) select(first);
+  }
+
+  // The API console: calls this site's own API.
+  const out = document.querySelector<HTMLElement>('[data-console]');
+  const urlEl = document.querySelector<HTMLElement>('[data-console-url]');
+  const statusEl = document.querySelector<HTMLElement>('[data-console-status]');
+  const call = async (b: HTMLButtonElement) => {
+    document.querySelectorAll('.route').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const path = b.dataset.route!;
+    urlEl!.textContent = `GET ${path}`;
+    statusEl!.textContent = '…';
+    out!.textContent = '';
+    try {
+      const r = await fetch(path, { headers: { Accept: 'application/json' } });
+      const text = await r.text();
+      statusEl!.textContent = `${r.status} · ${r.headers.get('x-pyxforge-source') ?? ''}`;
+      let shown = text;
+      try {
+        const j = JSON.parse(text);
+        // Long release notes are trimmed for the console only.
+        shown = JSON.stringify(j, (k, v) => (k === 'notes' && typeof v === 'string' && v.length > 160 ? v.slice(0, 160) + ' …' : v), 2);
+      } catch {}
+      out!.textContent = shown;
+    } catch {
+      statusEl!.textContent = 'unreachable';
+      out!.textContent = 'The API is not running here (a static preview has no Worker). Run `npm run preview` to start it.';
+    }
+  };
+  document.querySelectorAll<HTMLButtonElement>('.route').forEach((b) => b.addEventListener('click', () => call(b)));
+  const firstRoute = document.querySelector<HTMLButtonElement>('.route');
+  if (firstRoute && out) {
+    new IntersectionObserver((e, o) => {
+      if (e[0].isIntersecting) {
+        o.disconnect();
+        call(firstRoute);
+      }
+    }).observe(out);
+  }
+</script>
