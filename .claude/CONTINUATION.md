@@ -21,6 +21,8 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- Architecture: the release-flow diagram is interactive: click or Enter on any box lights it, its neighbours and its wires, dims the rest, and explains that part (facts checked against release-windows.yml and internal/update). Esc clears.
+
 - Releases: "Compare two releases" (`ReleaseCompare.astro`): pick any two, see days between, channels, verification, and each file added / gone / resized / same (matched by name with the version removed). Tablet (768) pass: no overflow on home/download/releases/architecture.
 
 - QA round: Impeccable detector **0 findings on all 8 rendered pages**; Lighthouse mobile 100/100/100 (a11y, best practices, SEO) on home, download, docs; no horizontal overflow at 390px on any page; OG image redrawn (new wordmark); docs/DESIGN.md and docs/TOOLING.md rewritten (tooling table separates used vs installed-only skills honestly).
@@ -57,9 +59,8 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Architecture page: give the distribution diagram hover/focus detail; consider the diagram-design skill.
-2. Laptop (1280) screenshot pass of every page; fix composition issues.
-3. Research pass 3 (r/typography, Codrops type experiments, Godly download pages) and apply one finding.
+1. Laptop (1280) screenshot pass of every page; fix composition issues.
+2. Research pass 3 (r/typography, Codrops type experiments, Godly download pages) and apply one finding.
 
 ## Last checkpoint
 
