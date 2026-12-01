@@ -16,7 +16,7 @@ const parts = (l: string) => l.split('{origin}');
 
 <div class="cmd" role="group" aria-label={label ?? 'Command'}>
   <pre id={id}><code>{lines.map((l, i) => (
-    <>{i > 0 && '\n'}{prompt && <span class="prompt" aria-hidden="true">{prompt}</span>}{l.startsWith('#') ? <span class="c">{l}</span> : parts(l).map((s, j) => <>{j > 0 && <span data-origin>{fallback}</span>}{s}</>)}</>
+    <>{i > 0 && <span class="nl">{'\n'}</span>}<span class="ln">{prompt && <span class="prompt" aria-hidden="true">{prompt}</span>}{l.startsWith('#') ? <span class="c">{l}</span> : parts(l).map((s, j) => <>{j > 0 && <span data-origin>{fallback}</span>}{s}</>)}</span></>
   ))}</code></pre>
   <button class="copy" type="button" data-copy={id} aria-label={`Copy: ${label ?? 'command'}`}>
     <Icon name="copy" class="copy-icon" size={15} />

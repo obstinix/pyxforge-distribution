@@ -21,6 +21,8 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- Laptop (1280) pass of every page. Fixed: long install commands were cut off (now wrap with a hanging indent); **Copy included the `PS> ` / `$ ` prompt** in what it copied, which would break a pasted command (prompts now stripped; checked all four install commands). Note: screenshots in the pane can catch the 0.4s panel fade on /download mid-way; the end state is right.
+
 - Architecture: the release-flow diagram is interactive: click or Enter on any box lights it, its neighbours and its wires, dims the rest, and explains that part (facts checked against release-windows.yml and internal/update). Esc clears.
 
 - Releases: "Compare two releases" (`ReleaseCompare.astro`): pick any two, see days between, channels, verification, and each file added / gone / resized / same (matched by name with the version removed). Tablet (768) pass: no overflow on home/download/releases/architecture.
@@ -59,8 +61,7 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Laptop (1280) screenshot pass of every page; fix composition issues.
-2. Research pass 3 (r/typography, Codrops type experiments, Godly download pages) and apply one finding.
+1. Research pass 3 (r/typography, Codrops type experiments, Godly download pages) and apply one finding.
 
 ## Last checkpoint
 

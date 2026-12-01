@@ -533,6 +533,17 @@ kbd {
   color: var(--chalk);
   scrollbar-width: thin;
 }
+/* Long commands wrap with a hanging indent, so a whole line can be read before it is run. */
+.cmd .ln {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 4ch;
+  text-indent: -4ch;
+}
+.cmd .nl {
+  display: none;
+}
 .cmd .prompt {
   color: var(--crimson-text);
   user-select: none;

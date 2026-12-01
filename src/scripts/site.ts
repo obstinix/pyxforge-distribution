@@ -44,7 +44,10 @@ document.addEventListener('click', async (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
   if (!b) return;
   const src = b.dataset.copy ? document.getElementById(b.dataset.copy) : null;
-  const text = (b.dataset.copyText ?? src?.textContent ?? '').trim();
+  // Prompts (PS>, $) are shown, never copied.
+  const clone = src?.cloneNode(true) as HTMLElement | undefined;
+  clone?.querySelectorAll('.prompt').forEach((p) => p.remove());
+  const text = (b.dataset.copyText ?? clone?.textContent ?? '').trim();
   if (!text) return;
   const label = b.querySelector<HTMLElement>('[data-copy-label]');
   const before = label?.textContent ?? '';
