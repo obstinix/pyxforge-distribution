@@ -15,7 +15,6 @@
     "preview": "npm run build && wrangler dev",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.worker.json && astro check",
-    "validate:releases": "node scripts/validate-releases.mjs",
     "deploy": "npm run build && wrangler deploy",
     "og": "node scripts/og.mjs"
   },

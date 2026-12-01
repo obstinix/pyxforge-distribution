@@ -1,6 +1,6 @@
 {
   "repo": "obstinix/PyxForge",
-  "generatedAt": "2026-12-01T20:12:05.235Z",
+  "generatedAt": "2026-12-01T23:20:13.801Z",
   "releases": [
     {
       "tag": "v3.0.0-dev.9237c75",
@@ -54,7 +54,7 @@
           "format": "zip",
           "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 4,
+          "downloads": 11,
           "listed": true
         },
         {
@@ -84,7 +84,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 4
+          "downloads": 13
         }
       ],
       "platforms": [
@@ -95,7 +95,8 @@
       ],
       "checksumsFile": "SHA256SUMS.txt",
       "verified": true,
-      "issues": []
+      "issues": [],
+      "commit": "9237c7566e11c7e806a0ecdc32836e0d868d892d"
     },
     {
       "tag": "v3.0.0-rc.2",
@@ -119,7 +120,7 @@
           "format": "zip",
           "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 1,
+          "downloads": 8,
           "listed": true
         },
         {
@@ -134,7 +135,7 @@
           "format": "exe",
           "label": "Installer for your user, no administrator rights",
           "recommended": true,
-          "downloads": 2,
+          "downloads": 10,
           "listed": true
         },
         {
@@ -149,7 +150,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 4
+          "downloads": 22
         }
       ],
       "platforms": [
@@ -160,7 +161,8 @@
       ],
       "checksumsFile": "SHA256SUMS.txt",
       "verified": true,
-      "issues": []
+      "issues": [],
+      "commit": "b6aca7c9d2976d5289c26cdd6935d98da4d366d4"
     }
   ]
 }

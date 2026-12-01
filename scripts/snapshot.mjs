@@ -24,17 +24,30 @@ async function existing() {
   }
 }
 
+const headers = {
+  Accept: 'application/vnd.github+json',
+  'X-GitHub-Api-Version': '2022-11-28',
+  'User-Agent': 'pyxforge-distribution-build',
+  ...(token ? { Authorization: `Bearer ${token}` } : {}),
+};
+
+// The commit a tag points to (GitHub dereferences annotated tags here). Best effort: a release
+// without it is still listed and validated.
+async function commitOf(tag) {
+  try {
+    const res = await fetch(`${api}/repos/${SOURCE_REPO}/commits/${encodeURIComponent(tag)}`, { headers });
+    if (!res.ok) return undefined;
+    const sha = (await res.json()).sha;
+    return /^[0-9a-f]{40}$/.test(sha) ? sha : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function fetchAll() {
   const all = [];
   for (let page = 1; page <= 10; page++) {
-    const res = await fetch(`${api}/repos/${SOURCE_REPO}/releases?per_page=100&page=${page}`, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'pyxforge-distribution-build',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
+    const res = await fetch(`${api}/repos/${SOURCE_REPO}/releases?per_page=100&page=${page}`, { headers });
     if (!res.ok) throw new Error(`GitHub answered ${res.status} ${res.statusText} (rate limit left: ${res.headers.get('x-ratelimit-remaining') ?? '?'})`);
     const batch = await res.json();
     all.push(...batch);
@@ -65,7 +78,8 @@ async function validate(r) {
     return { ...r, verified: false, issues: [`checksum list could not be read: ${e.message}`] };
   }
   const issues = validateRelease(r, sums);
-  return { ...r, verified: issues.length === 0, issues };
+  const commit = await commitOf(r.tag);
+  return { ...r, verified: issues.length === 0, issues, ...(commit ? { commit } : {}) };
 }
 
 const strict = process.argv.includes('--strict');

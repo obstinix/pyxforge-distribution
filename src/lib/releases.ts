@@ -59,6 +59,9 @@ export interface Release {
   // with the digest GitHub reports. Only verified releases are recommended or offered as updates.
   verified: boolean;
   issues: string[];
+  // The full commit SHA the tag points to, resolved by scripts/snapshot.mjs. Absent when GitHub
+  // could not be asked; a tag can move, the commit cannot.
+  commit?: string;
 }
 
 // ---- versions ------------------------------------------------------------------------------
@@ -287,7 +290,7 @@ export function applyVerification(live: Release[], validated: Release[]): Releas
       const was = s?.assets.find((x) => x.name === a.name && x.sha256 === a.sha256);
       return was?.listed === undefined ? a : { ...a, listed: was.listed };
     });
-    return { ...r, assets, verified: same, issues: same ? [] : s && s.verified ? ['files changed since validation'] : (s?.issues ?? ['published since the last validation']) };
+    return { ...r, assets, ...(s?.commit && same ? { commit: s.commit } : {}), verified: same, issues: same ? [] : s && s.verified ? ['files changed since validation'] : (s?.issues ?? ['published since the last validation']) };
   });
 }
 

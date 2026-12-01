@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ReleaseCompare from '../components/ReleaseCompare.astro';
-import { releases, CHANNEL_INFO, fmtDate, RELEASES_URL, snapshot } from '../lib/site';
+import { releases, CHANNEL_INFO, fmtDate, RELEASES_URL, REPO_URL, snapshot } from '../lib/site';
 import { CHANNELS, formatBytes, installableAssets } from '../lib/releases';
 import { renderNotes } from '../lib/markdown';
 
@@ -58,6 +58,11 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
                       <span class={`channel ch-${r.channel}`}>{CHANNEL_INFO[r.channel].name}</span>
                       <span>{r.platforms.map((p) => `${p.os} ${p.arch}`).join(', ') || 'no platform files'}</span>
                       <span>{files.length} files · {formatBytes(total)}</span>
+                      {r.commit && (
+                        <a class="mono commit" href={`${REPO_URL}/commit/${r.commit}`} title={`Built from commit ${r.commit}`}>
+                          {r.commit.slice(0, 7)}
+                        </a>
+                      )}
                     </p>
                   </div>
                   <p class:list={['status', r.verified ? 'ok' : 'bad']}>

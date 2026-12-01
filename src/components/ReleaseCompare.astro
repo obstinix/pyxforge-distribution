@@ -1,7 +1,7 @@
 ---
 // Compare two published releases: time between them, channel, verification, and what happened to
 // each file (added, removed, resized). Built from the same release data as the timeline.
-import { releases, CHANNEL_INFO } from '../lib/site';
+import { releases, CHANNEL_INFO, REPO_URL } from '../lib/site';
 import Icon from './Icon.astro';
 
 // Files are matched across versions by their name with the version taken out.
@@ -12,6 +12,7 @@ const data = releases.map((r) => ({
   channelName: CHANNEL_INFO[r.channel].name,
   publishedAt: r.publishedAt,
   verified: r.verified,
+  commit: r.commit ?? '',
   files: r.assets.map((a) => ({ key: a.name.split(r.version).join('{v}'), name: a.name, size: a.size, label: a.label })),
 }));
 const enough = data.length >= 2;
@@ -51,19 +52,20 @@ const enough = data.length >= 2;
         </div>
       </div>
       <div class="c-out" data-out aria-live="polite" />
-      <script type="application/json" data-releases set:html={JSON.stringify(data)} />
+      <script type="application/json" data-releases data-repo={REPO_URL} set:html={JSON.stringify(data)} />
     </section>
   )
 }
 
 <script>
   type F = { key: string; name: string; size: number; label: string };
-  type R = { tag: string; version: string; channelName: string; channel: string; publishedAt: string; verified: boolean; files: F[] };
+  type R = { commit: string; tag: string; version: string; channelName: string; channel: string; publishedAt: string; verified: boolean; files: F[] };
   document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
     const rs = JSON.parse(root.querySelector('[data-releases]')!.textContent || '[]') as R[];
     const from = root.querySelector<HTMLSelectElement>('[data-from]')!;
     const to = root.querySelector<HTMLSelectElement>('[data-to]')!;
     const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const repo = root.querySelector<HTMLElement>('[data-releases]')!.dataset.repo!;
     const mb = (n: number) => (n < 1048576 ? `${n < 1024 ? n : (n / 1024).toFixed(1)} ${n < 1024 ? 'B' : 'KB'}` : `${(n / 1048576).toFixed(1)} MB`);
     const el = (tag: string, cls: string, text: string) => {
       const e = document.createElement(tag);
@@ -112,7 +114,15 @@ const enough = data.length >= 2;
         list.append(li);
       }
       out.append(list);
-      out.append(el('p', 'meta', 'Files are matched by name with the version taken out. Sizes only: what changed inside is in the release notes below.'));
+      out.append(el('p', 'meta', 'Files are matched by name with the version taken out. Sizes only: what changed inside is in the release notes below, and in the code.'));
+      // GitHub's own comparison of the two tags, older first: every commit and changed file.
+      const [old, neu] = days >= 0 ? [a, b] : [b, a];
+      const link = el('a', 'link-arrow', `Code changes from ${old.version} to ${neu.version} on GitHub`) as HTMLAnchorElement;
+      link.href = `${repo}/compare/${encodeURIComponent(old.tag)}...${encodeURIComponent(neu.tag)}`;
+      const p = el('p', 'c-code', '');
+      p.append(link);
+      if (old.commit && neu.commit) p.append(el('span', 'mono dim', `  ${old.commit.slice(0, 7)} → ${neu.commit.slice(0, 7)}`));
+      out.append(p);
     };
     from.addEventListener('change', render);
     to.addEventListener('change', render);
@@ -203,6 +213,9 @@ const enough = data.length >= 2;
   }
   .c-out :global(p) {
     margin: 0;
+  }
+  .c-out :global(.c-code) {
+    margin-top: 10px;
   }
   @media (max-width: 640px) {
     .c-out :global(.c-list li) {

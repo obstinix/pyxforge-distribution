@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Cmd from '../components/Cmd.astro';
 import Icon from '../components/Icon.astro';
 import Verifier from '../components/Verifier.astro';
-import { latest, current, CHANNEL_INFO, fmtDate, RELEASES_URL, blob, snapshot } from '../lib/site';
+import { latest, current, CHANNEL_INFO, fmtDate, RELEASES_URL, REPO_URL, blob, snapshot } from '../lib/site';
 import { CHANNELS, formatBytes, primaryAsset, type Channel, type Release, type Asset } from '../lib/releases';
 import { renderNotes } from '../lib/markdown';
 
@@ -112,6 +112,11 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                         <p class="meta head-meta">
                           <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
                           <span>Published {fmtDate(r.publishedAt)}</span>
+                          {r.commit && (
+                            <a class="mono" href={`${REPO_URL}/commit/${r.commit}`} title={`Built from commit ${r.commit}`}>
+                              commit {r.commit.slice(0, 7)}
+                            </a>
+                          )}
                         </p>
                         <h2 class="h2">
                           PyxForge <span class="mono ver">{r.version}</span>

@@ -147,7 +147,8 @@ describe('validation', () => {
     expect(dev.assets.filter((a) => a.listed === false).map((a) => a.kind).sort()).toEqual(['cli', 'program']);
   });
   it('reads sha256sum lists, binary marker and CRLF included', () => {
-    const m = parseSums(`${'a'.repeat(64)} *one.exe
+    const m = parseSums(`${'a'.repeat(64)} *one.exe
+
 ${'B'.repeat(64)}  two files.zip
 not a line
 `);
@@ -169,6 +170,14 @@ not a line
     const after = applyVerification(tampered, releases);
     expect(after.every((r) => !r.verified)).toBe(true);
     expect(after[0].issues).toEqual(['files changed since validation']);
+  });
+  it('carries the tag commit from validation only while the files are unchanged', () => {
+    const live = (raw as GitHubRelease[]).map(normalizeRelease).filter((r): r is Release => r !== null);
+    const sha = 'b6aca7c9d2976d5289c26cdd6935d98da4d366d4';
+    const validated = releases.map((r) => ({ ...r, commit: sha }));
+    expect(applyVerification(live, validated).find((r) => r.verified)?.commit).toBe(sha);
+    const tampered = live.map((r) => ({ ...r, assets: r.assets.map((a) => (a.kind === 'installer' ? { ...a, sha256: 'f'.repeat(64) } : a)) }));
+    expect(applyVerification(tampered, validated).some((r) => r.commit)).toBe(false);
   });
 });
 

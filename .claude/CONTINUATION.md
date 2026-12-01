@@ -21,6 +21,8 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- Research pass 3 → applied: each release now records the **commit its tag points to** (`commit` in releases.json, resolved by `scripts/snapshot.mjs` via GitHub's commits API, checked against local `git rev-parse`; carried by `applyVerification` only while files are unchanged; test added). Shown on /releases, /download, and the compare box links GitHub's tag comparison. Removed the dead `validate:releases` npm script (its file never existed).
+
 - Laptop (1280) pass of every page. Fixed: long install commands were cut off (now wrap with a hanging indent); **Copy included the `PS> ` / `$ ` prompt** in what it copied, which would break a pasted command (prompts now stripped; checked all four install commands). Note: screenshots in the pane can catch the 0.4s panel fade on /download mid-way; the end state is right.
 
 - Architecture: the release-flow diagram is interactive: click or Enter on any box lights it, its neighbours and its wires, dims the rest, and explains that part (facts checked against release-windows.yml and internal/update). Esc clears.
@@ -61,8 +63,15 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Research pass 3 (r/typography, Codrops type experiments, Godly download pages) and apply one finding.
+1. Pick the next improvement from a fresh critique (Impeccable `critique`) of home and download at 1440 and 390.
 
 ## Last checkpoint
 
 See `git log -1`; updated with each milestone.
+
+## Research pass 3 (2 December 2026)
+
+- Go's download page (via a JuliaLang redesign thread): featured download, visible SHA-256, archive. Already here.
+- Same thread: auto-detection is resented when it is wrong (Win64 seen as Win32, unknown Linux distros). Here, the detected system is named and changing it is one click: kept.
+- dev.to, "The Download Page Is a Lie" (Oct 2026): checks the exact commit behind a tag before the version; the checksum list is the contract. → commit hashes added.
+- Codrops, Exat microsite (Apr 2026): "one text block, one axis at a time" for variable-font demos; motion pauses off-screen. Noted for any type specimen; not applied.
