@@ -1,0 +1,234 @@
+---
+// An interactive terminal over the boot-sector example. It runs in the page: PyxForge's output
+// is replayed from a recorded session, and the shell's own messages begin with "demo:".
+// Without JavaScript the panel shows the recorded build and run, unchanged.
+import Icon from './Icon.astro';
+import { BUILD_OUT, RUN_OUT } from '../lib/demo-session';
+---
+
+<section class="term" data-termdemo aria-label="Interactive terminal demonstration">
+  <header class="bar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="title">~/examples/boot-sector</span>
+    <span class="badge">Demo in your browser</span>
+    <span class="tools">
+      <button type="button" class="tool" data-copy-transcript aria-label="Copy the transcript">
+        <Icon name="copy" size={14} /><span data-copy-label>Copy</span>
+      </button>
+      <button type="button" class="tool" data-reset aria-label="Reset the demonstration">Reset</button>
+    </span>
+  </header>
+  <div class="screen mono" data-out role="log" aria-live="polite" aria-label="Terminal output" tabindex="0">
+    <div class="ln aside">A demonstration of PyxForge’s command line, running in this page. Output is replayed from a real session on Windows 11; nothing is built or run here.</div>
+    <div class="ln aside">Type a command, or pick one below. Try <b>pyxforge build</b>.</div>
+    <noscript>
+      <div class="ln in"><span class="ps">PS&gt; </span>pyxforge build</div>
+      <pre class="ln">{BUILD_OUT}</pre>
+      <div class="ln in"><span class="ps">PS&gt; </span>pyxforge run</div>
+      <pre class="ln run">{RUN_OUT}</pre>
+    </noscript>
+  </div>
+  <form class="prompt mono" data-form autocomplete="off">
+    <label for="term-input" class="ps">PS&gt;</label>
+    <input id="term-input" data-input type="text" spellcheck="false" autocapitalize="off" placeholder="pyxforge build" aria-describedby="term-hint" />
+    <button type="submit" class="enter" aria-label="Run the command"><Icon name="arrow-right" size={15} /></button>
+  </form>
+  <footer class="foot">
+    <div class="chips" data-chips aria-label="Suggested commands"></div>
+    <p class="meta" id="term-hint"><kbd>Tab</kbd> completes · <kbd>↑</kbd> <kbd>↓</kbd> history · <span data-status>not built</span></p>
+  </footer>
+</section>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-termdemo]');
+  if (el) import('../scripts/term-demo').then((m) => m.mount(el));
+</script>
+
+<style>
+  .term {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    background: var(--ink-0);
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-panel);
+    overflow: hidden;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px 9px 14px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--ink-1);
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink-4);
+  }
+  .title {
+    font: 400 var(--t-meta) / 1 var(--mono);
+    color: var(--graphite);
+  }
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--amber);
+    border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+    border-radius: var(--r-control);
+    padding: 3px 7px;
+  }
+  .tools {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+  }
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-control);
+    background: transparent;
+    color: var(--graphite);
+    font: 500 var(--t-meta) / 1 var(--sans);
+    cursor: pointer;
+  }
+  .tool:hover {
+    color: var(--chalk);
+    border-color: var(--rule-3);
+  }
+  .tool[data-done] {
+    color: var(--sage);
+  }
+  .screen {
+    height: 23rem;
+    overflow: auto;
+    padding: 14px 16px;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--chalk);
+    scrollbar-width: thin;
+    cursor: text;
+  }
+  .screen :global(.ln) {
+    white-space: pre;
+    margin: 0;
+  }
+  .screen :global(.in) {
+    margin-top: 0.7em;
+  }
+  .screen :global(.ps),
+  .prompt .ps {
+    color: var(--crimson-text);
+  }
+  .screen :global(.aside) {
+    color: var(--graphite);
+    white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+  .screen :global(.demo) {
+    color: var(--amber);
+    white-space: pre-wrap;
+  }
+  .screen :global(.err) {
+    color: var(--crimson-text);
+  }
+  .screen :global(.run:last-child),
+  .screen :global(.src) {
+    color: var(--graphite);
+  }
+  .prompt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 0 16px;
+    border-top: 1px solid var(--rule);
+    background: var(--ink-1);
+    font-size: 0.88rem;
+  }
+  .prompt input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    border: 0;
+    background: transparent;
+    color: var(--chalk);
+    font: inherit;
+    caret-color: var(--amber);
+  }
+  .prompt input:focus {
+    outline: none;
+  }
+  .prompt:focus-within {
+    box-shadow: inset 0 0 0 2px var(--amber);
+  }
+  .prompt input::placeholder {
+    color: var(--outline);
+  }
+  .enter {
+    width: 36px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-control);
+    background: transparent;
+    color: var(--graphite);
+    cursor: pointer;
+  }
+  .enter:hover {
+    color: var(--chalk);
+    border-color: var(--rule-3);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chips :global(.chip) {
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-control);
+    background: transparent;
+    color: var(--chalk);
+    font: 400 var(--t-meta) / 1 var(--mono);
+    cursor: pointer;
+    transition:
+      border-color 0.18s var(--ease),
+      background-color 0.18s var(--ease);
+  }
+  .chips :global(.chip:hover) {
+    border-color: var(--crimson);
+    background: color-mix(in srgb, var(--crimson) 9%, transparent);
+  }
+  .foot .meta {
+    margin: 0;
+  }
+  @media (max-width: 520px) {
+    .badge {
+      display: none;
+    }
+    .screen {
+      height: 20rem;
+      font-size: 0.78rem;
+    }
+  }
+</style>

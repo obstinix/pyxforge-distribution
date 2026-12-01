@@ -21,7 +21,11 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
-- Round 2 (in progress): Impeccable 4.12.1 installed project-locally (`.claude/skills/impeccable`, agents in `.claude/agents`, hooks in gitignored `.claude/settings.local.json`); PRODUCT.md written via its init; design system rewritten (`src/styles/global.css`); Instrument Sans + JetBrains Mono (to be replaced, see Next); own wordmark (`src/components/Logo.astro`, outlines from `scripts`-free fonttools run); new header/footer; forge hero driven by the real 512 bytes of `boot.bin` (`src/lib/bootbin.ts`, `ForgeHero.astro`, `scripts/forge-steps.ts`, `scripts/forge-scene.ts`); eyebrows/section numbers/one-sided bars removed site-wide; detector findings 189 → ~4.
+- Typography round 2 (owner rejected generic sans): **Sprat Condensed** (Collletttivo, OFL; display, wedge serifs = stamped foundry type), **Ronzino** (Collletttivo, OFL; text/UI), **Sligoil** (Velvetyne, OFL; mono with ink traps; unmodified because its name is reserved). Ronzino/Sprat subset to Latin. Files + licences in `public/fonts`. Wordmark redrawn from Sprat Condensed Black (`Logo.astro`). Compared in browser against Sinistre, Halibut, Anybody, Big Shoulders, Syne, Handjet, Instrument Sans, General Sans, Space Grotesk, Manrope, IBM Plex Sans.
+- Interactive terminal (`TermDemo.astro`, `scripts/term-demo.ts`, data in `lib/demo-session.ts`): typed commands, Tab completion, ↑/↓ history, suggestion chips that advance with state, copy transcript, reset, Ctrl+L; recorded outputs only, own messages prefixed `demo:`. Old replay `Terminal.astro` removed.
+- Critique round 1 (Impeccable, 2 sub-agents) fixes: hero states it shows 3.1 vs the 3.0 download; anvil shaded and fully framed, plate 4:3; step panel not announced during autoplay + visible pause/play; phone download shows the file before the choices; tighter sections; Go list beside its heading; prose measure 38em; no 11px text; text-wrap pretty on li/dd.
+
+- Round 2 (in progress): Impeccable 4.12.1 installed project-locally (`.claude/skills/impeccable`, agents in `.claude/agents`, hooks in gitignored `.claude/settings.local.json`); PRODUCT.md written via its init; design system rewritten (`src/styles/global.css`); (fonts later replaced, see above); own wordmark (`src/components/Logo.astro`, outlines from `scripts`-free fonttools run); new header/footer; forge hero driven by the real 512 bytes of `boot.bin` (`src/lib/bootbin.ts`, `ForgeHero.astro`, `scripts/forge-steps.ts`, `scripts/forge-scene.ts`); eyebrows/section numbers/one-sided bars removed site-wide; detector findings 189 → ~4.
 - Round 1: Astro site (9 pages), Worker API `/api/v1`, validation gate, install.ps1/install.sh (tested: Windows CI clean runner full install/uninstall; WSL with real linuxpkg packages), CI + releases workflows, docs. Lighthouse 100/100/100 (round-1 design).
 
 ## Skills installed (project-local, verified discovered by Claude Code)
@@ -43,8 +47,10 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Typography round 2: specimen-compare expressive OFL families (e.g. Velvetyne, Collletttivo, Google experimental) in the browser; pick display + text + mono; regenerate wordmark.
-2. Interactive terminal component (typed commands, history, suggestions, reset, copy), replacing the replay-only `Terminal.astro`.
+1. Interactive Go architecture explorer on the homepage/architecture page (verified facts only).
+2. Download center: per-platform install command beside the file, architecture note (x64 only; Windows on Arm via emulation), clearer phone flow.
+3. Research pass 2 (Godly, SiteInspire, Codrops, r/typography): footer, docs navigation, download UIs; record in this file.
+4. Visual QA at 1440/1280/768/390, Lighthouse, then OG image with new wordmark, docs/DESIGN.md + docs/TOOLING.md refresh.
 
 ## Last checkpoint
 

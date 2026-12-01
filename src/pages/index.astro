@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ForgeHero from '../components/ForgeHero.astro';
-import Terminal from '../components/Terminal.astro';
+import TermDemo from '../components/TermDemo.astro';
 import InstallTabs from '../components/InstallTabs.astro';
 import Icon from '../components/Icon.astro';
 import workbench from '../assets/screenshots/workbench.png';
@@ -63,6 +63,13 @@ const limits = [
               <span class="mono">{current.version}</span>
               <span>Windows x64 · Linux from source</span>
               <span>{fmtDate(current.publishedAt, 'short')}</span>
+            </p>
+          )
+        }
+        {
+          current && (
+            <p class="meta shown">
+              This page shows PyxForge 3.1, in development on main. The newest download, {current.version}, predates parts of it; its <a href={`/releases#${current.tag}`}>release notes</a> say what it contains.
             </p>
           )
         }
@@ -135,7 +142,7 @@ const limits = [
     <div class="wrap grid">
       <div class="cli-head">
         <h2 class="h1">The command line is the same program.</h2>
-        <p class="lede">One small project file, <code>pyxforge.toml</code>, drives the build, the machine and the debugger from the window or from a terminal.</p>
+        <p class="lede">One small project file, <code>pyxforge.toml</code>, drives the build, the machine and the debugger from the window or from a terminal. Try the commands on the right: they run against the boot-sector example, in this page.</p>
         <pre class="toml"><code><span class="k">[project]</span>
 name = <span class="s">"boot"</span>
 
@@ -148,7 +155,7 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
         <p class="meta">Every key: <a href={blob('docs/reference/pyxforge-toml.md')}>the pyxforge.toml reference</a>.</p>
       </div>
       <div class="cli-term">
-        <Terminal />
+        <TermDemo />
       </div>
     </div>
   </section>
@@ -254,6 +261,10 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
     gap: 12px;
     margin: 32px 0 24px;
   }
+  .shown {
+    margin: 14px 0 0;
+    max-width: 44ch;
+  }
   .hero-meta {
     display: flex;
     flex-wrap: wrap;
@@ -283,22 +294,26 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
   }
 
   .go-head {
-    grid-column: 1 / span 6;
+    grid-column: 1 / span 5;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
   }
   .go-head .h1 {
     margin-bottom: 24px;
   }
   .go-list {
-    grid-column: 1 / -1;
+    grid-column: 7 / span 6;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: clamp(40px, 5vw, 72px) 0 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
     border-top: 1px solid var(--rule-2);
   }
   .go-list > div {
-    padding: 24px 24px 0 0;
+    padding: 24px 24px 28px 0;
+    border-bottom: 1px solid var(--rule);
   }
-  .go-list > div + div {
+  .go-list > div:nth-child(2n) {
     padding-left: 24px;
     border-left: 1px solid var(--rule);
   }
@@ -307,8 +322,8 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
     font-size: var(--t-small);
   }
   .go-honest {
-    grid-column: 1 / span 8;
-    max-width: 72ch;
+    grid-column: 7 / span 6;
+    max-width: 38em;
     margin: 40px 0 0;
     font-size: var(--t-small);
   }
@@ -387,6 +402,7 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
   .cli-head {
     grid-column: 1 / span 5;
   }
+
   .cli-head .h1 {
     margin-bottom: 20px;
   }

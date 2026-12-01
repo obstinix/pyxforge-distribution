@@ -10,6 +10,15 @@ export function steps(root: HTMLElement, { animate }: { animate: boolean }) {
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
   const copies = [...root.querySelectorAll<HTMLElement>('[data-copy-step]')];
   const anno = root.querySelector<HTMLElement>('[data-anno]');
+  const panel = root.querySelector<HTMLElement>('[data-panel]');
+  const playBtn = root.querySelector<HTMLButtonElement>('[data-play]');
+  const playLabel = root.querySelector<HTMLElement>('[data-play-label]');
+  // The panel is announced only for steps the visitor chose, never while the loop plays.
+  const announce = (on: boolean) => panel?.setAttribute('aria-live', on ? 'polite' : 'off');
+  const showPlaying = (on: boolean) => {
+    playBtn?.setAttribute('aria-pressed', String(!on));
+    if (playLabel) playLabel.textContent = on ? 'Pause the loop' : 'Play the loop';
+  };
   let timer = 0;
   let current: Step = (root.dataset.step as Step) ?? 'boot';
 
@@ -32,6 +41,8 @@ export function steps(root: HTMLElement, { animate }: { animate: boolean }) {
     clearTimeout(timer);
     timer = 0;
     root.classList.remove('playing');
+    showPlaying(false);
+    announce(true);
   };
   const next = () => {
     const s = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
@@ -42,12 +53,18 @@ export function steps(root: HTMLElement, { animate }: { animate: boolean }) {
     root.classList.add('playing');
     timer = window.setTimeout(next, DWELL[s]);
   };
-  const play = () => {
-    if (timer) return;
-    set('edit');
+  const play = (from: Step = 'edit') => {
+    if (timer > 0) return;
+    announce(false);
+    showPlaying(true);
+    set(from);
     root.classList.add('playing');
-    timer = window.setTimeout(next, DWELL.edit);
+    timer = window.setTimeout(next, DWELL[from]);
   };
+  playBtn?.addEventListener('click', () => {
+    if (timer > 0) stop();
+    else play(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]);
+  });
 
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => {
@@ -65,6 +82,7 @@ export function steps(root: HTMLElement, { animate }: { animate: boolean }) {
 
   set(current);
   if (!animate) return;
+  if (playBtn) playBtn.hidden = false;
   let started = false;
   const io = new IntersectionObserver(
     ([e]) => {

@@ -39,6 +39,7 @@ const cell = 12;
     <p class="anno a-br meta mono" data-anno>0x1FE: 55 AA</p>
   </div>
   <figcaption class="steps">
+    <div class="tabs-row">
     <div class="tabs" role="tablist" aria-label="The loop, step by step">
       {
         steps.map((s, i) => (
@@ -50,7 +51,13 @@ const cell = 12;
         ))
       }
     </div>
-    <div class="panel" id="step-panel" role="tabpanel" aria-live="polite" data-panel>
+    <button class="play" type="button" data-play aria-pressed="false" hidden>
+      <svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+      <svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8z" /></svg>
+      <span class="sr-only" data-play-label>Pause the loop</span>
+    </button>
+    </div>
+    <div class="panel" id="step-panel" role="tabpanel" aria-live="off" data-panel>
       {
         steps.map((s) => (
           <div class="step-copy" data-copy-step={s.id} hidden={s.id !== 'boot'}>
@@ -81,7 +88,7 @@ const cell = 12;
   }
   .plate {
     position: relative;
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 4 / 3;
     display: grid;
     place-items: center;
   }
@@ -182,10 +189,36 @@ const cell = 12;
   .steps {
     border-top: 1px solid var(--rule-2);
   }
+  .tabs-row {
+    display: flex;
+    border-bottom: 1px solid var(--rule);
+  }
   .tabs {
+    flex: 1;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    border-bottom: 1px solid var(--rule);
+  }
+  .play {
+    flex: none;
+    width: 46px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-left: 1px solid var(--rule);
+    background: transparent;
+    color: var(--graphite);
+    cursor: pointer;
+  }
+  .play:hover {
+    color: var(--chalk);
+    background: rgba(236, 233, 226, 0.03);
+  }
+  .play .i-play,
+  .play[aria-pressed='true'] .i-pause {
+    display: none;
+  }
+  .play[aria-pressed='true'] .i-play {
+    display: block;
   }
   [role='tab'] {
     position: relative;

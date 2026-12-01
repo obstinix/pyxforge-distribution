@@ -64,7 +64,3 @@ if (stage) {
     else setTimeout(start, 300);
   }
 }
-
-// ---- the terminal ----------------------------------------------------------------------------
-const term = document.querySelector<HTMLElement>('[data-term]');
-if (term) import('./terminal').then((m) => m.play(term));

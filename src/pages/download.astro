@@ -419,8 +419,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   }
   .ver {
     font-size: 0.8em;
-    font-weight: 500;
-    font-stretch: 100%;
+    font-family: var(--mono);
+    font-weight: 120;
   }
   .facts {
     display: grid;
@@ -563,6 +563,10 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   @media (max-width: 960px) {
     .dl {
       grid-template-columns: minmax(0, 1fr);
+    }
+    /* On a phone the recommended file comes first; the choices that change it follow. */
+    .panels {
+      order: -1;
     }
     .controls {
       position: static;

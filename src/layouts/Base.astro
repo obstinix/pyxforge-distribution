@@ -1,6 +1,4 @@
 ---
-import '@fontsource-variable/instrument-sans/standard.css';
-import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
@@ -29,6 +27,8 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#1c1916" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Sprat-CondensedBlack.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Ronzino-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PyxForge" />
     <meta property="og:title" content={fullTitle} />
@@ -304,10 +304,10 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     align-items: center;
     justify-content: space-between;
     padding: 18px 0;
-    font-size: 1.9rem;
-    font-weight: 600;
-    font-stretch: 84%;
-    letter-spacing: -0.015em;
+    font-family: var(--display);
+    font-size: 2.1rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
     text-decoration: none;
     color: var(--chalk);
   }

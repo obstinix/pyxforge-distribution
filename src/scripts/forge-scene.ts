@@ -94,7 +94,7 @@ export function mount(root: HTMLElement, { animate }: { animate: boolean }) {
   // A true isometric view: 45 degrees around, arctan(1/sqrt 2) down.
   const ISO = new Vector3(1, 0.82, 1).normalize().multiplyScalar(10);
   camera.position.copy(ISO);
-  camera.lookAt(0, 0.35, 0);
+  camera.lookAt(0, -0.55, 0);
 
   const world = new Group();
   scene.add(world);
@@ -104,10 +104,11 @@ export function mount(root: HTMLElement, { animate }: { animate: boolean }) {
   const SC = 0.028;
   const anvilGeo = new ExtrudeGeometry(anvilShape(SC, 157, 104), { depth: 3.5, bevelEnabled: false, curveSegments: 6 });
   anvilGeo.translate(0, 0, -1.75);
-  // Drawn, not modelled: near-ground faces and crisp hairline edges, so the anvil reads as a
-  // technical drawing and the ingot of bytes carries the colour.
-  const anvil = new Mesh(anvilGeo, new MeshStandardMaterial({ color: new Color('#211d19'), metalness: 0.1, roughness: 0.95, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
-  anvil.add(new LineSegments(new EdgesGeometry(anvilGeo, 20), new LineBasicMaterial({ color: C.chalk, transparent: true, opacity: 0.5 })));
+  // Low-poly, flat-shaded faces a few steps above the ground (so its planes read as a forged
+  // object, not a void), with hairline edges that keep it a technical drawing. The ingot of
+  // bytes still carries the colour.
+  const anvil = new Mesh(anvilGeo, new MeshStandardMaterial({ color: new Color('#5a5047'), metalness: 0.15, roughness: 0.8, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  anvil.add(new LineSegments(new EdgesGeometry(anvilGeo, 20), new LineBasicMaterial({ color: C.chalk, transparent: true, opacity: 0.38 })));
   anvil.rotation.y = Math.PI / 2; // horn points left in the view
   world.add(anvil);
   const TOP = 0; // the anvil's face is y = 0 after the translate above
@@ -213,7 +214,7 @@ export function mount(root: HTMLElement, { animate }: { animate: boolean }) {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    const viewH = 5.3;
+    const viewH = 6.9;
     camera.left = (-viewH * w) / h / 2;
     camera.right = (viewH * w) / h / 2;
     camera.top = viewH / 2;
