@@ -23,7 +23,7 @@
   --chalk: #ece9e2;
   --graphite: #b5b0a8;
   --outline: #969088;
-  --dim: #6e6961;
+  --dim: #939087;
   /* paper: Ink & Paper */
   --paper: #efe9de;
   --paper-2: #e4dccd;
@@ -32,6 +32,9 @@
   /* the mark */
   --crimson: #d2475a;
   --crimson-hi: #e2687a;
+  /* filled buttons: white text needs 4.5:1 (5.08 here, 6.06 on hover) */
+  --crimson-btn: #c43d50;
+  --crimson-btn-hi: #b2334a;
   --amber: #d9a05b;
   --sage: #8a9a7b;
   --clay: #d4685a;
@@ -260,7 +263,7 @@ kbd {
 .section-index {
   font-family: var(--font-mono);
   font-size: var(--t-label);
-  color: var(--crimson);
+  color: var(--crimson-hi);
   letter-spacing: 0.08em;
 }
 
@@ -319,17 +322,17 @@ kbd {
   transform: translateY(1px);
 }
 .btn-primary {
-  --bg: var(--crimson);
-  --bd: var(--crimson);
+  --bg: var(--crimson-btn);
+  --bd: var(--crimson-btn);
   --fg: #fff;
 }
 .btn-primary:hover {
-  --bg: var(--crimson-hi);
-  --bd: var(--crimson-hi);
+  --bg: var(--crimson-btn-hi);
+  --bd: var(--crimson-btn-hi);
+  color: #fff;
 }
 .btn small {
   font: 450 0.72rem/1 var(--font-mono);
-  opacity: 0.8;
   letter-spacing: 0.02em;
 }
 .btn svg {
@@ -426,7 +429,7 @@ kbd {
   scrollbar-width: thin;
 }
 .cmd pre .prompt {
-  color: var(--crimson);
+  color: var(--crimson-hi);
   user-select: none;
 }
 .cmd pre .c {
@@ -484,7 +487,7 @@ kbd {
   margin-bottom: 0.4em;
 }
 .prose li::marker {
-  color: var(--crimson);
+  color: var(--crimson-hi);
 }
 .prose pre {
   background: var(--ink-1);
@@ -598,4 +601,10 @@ kbd {
 .prose a,
 .prose code {
   overflow-wrap: anywhere;
+}
+
+/* Small crimson text on paper needs a deeper crimson for 4.5:1. */
+.paper .section-index,
+.paper .cmd pre .prompt {
+  color: #a8293c;
 }
