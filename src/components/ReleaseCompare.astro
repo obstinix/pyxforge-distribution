@@ -1,0 +1,215 @@
+---
+// Compare two published releases: time between them, channel, verification, and what happened to
+// each file (added, removed, resized). Built from the same release data as the timeline.
+import { releases, CHANNEL_INFO } from '../lib/site';
+import Icon from './Icon.astro';
+
+// Files are matched across versions by their name with the version taken out.
+const data = releases.map((r) => ({
+  tag: r.tag,
+  version: r.version,
+  channel: r.channel,
+  channelName: CHANNEL_INFO[r.channel].name,
+  publishedAt: r.publishedAt,
+  verified: r.verified,
+  files: r.assets.map((a) => ({ key: a.name.split(r.version).join('{v}'), name: a.name, size: a.size, label: a.label })),
+}));
+const enough = data.length >= 2;
+---
+
+{
+  enough && (
+    <section class="compare" data-compare aria-labelledby="compare-h">
+      <div class="c-head">
+        <h2 class="h3" id="compare-h">
+          Compare two releases
+        </h2>
+        <div class="c-pick">
+          <label>
+            <span class="meta">From</span>
+            <select data-from>
+              {data.map((r, i) => (
+                <option value={r.tag} selected={i === data.length - 1}>
+                  {r.version}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span class="arrow" aria-hidden="true">
+            <Icon name="arrow-right" size={16} />
+          </span>
+          <label>
+            <span class="meta">To</span>
+            <select data-to>
+              {data.map((r, i) => (
+                <option value={r.tag} selected={i === 0}>
+                  {r.version}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="c-out" data-out aria-live="polite" />
+      <script type="application/json" data-releases set:html={JSON.stringify(data)} />
+    </section>
+  )
+}
+
+<script>
+  type F = { key: string; name: string; size: number; label: string };
+  type R = { tag: string; version: string; channelName: string; channel: string; publishedAt: string; verified: boolean; files: F[] };
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
+    const rs = JSON.parse(root.querySelector('[data-releases]')!.textContent || '[]') as R[];
+    const from = root.querySelector<HTMLSelectElement>('[data-from]')!;
+    const to = root.querySelector<HTMLSelectElement>('[data-to]')!;
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const mb = (n: number) => (n < 1048576 ? `${n < 1024 ? n : (n / 1024).toFixed(1)} ${n < 1024 ? 'B' : 'KB'}` : `${(n / 1048576).toFixed(1)} MB`);
+    const el = (tag: string, cls: string, text: string) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      e.textContent = text;
+      return e;
+    };
+
+    const render = () => {
+      const a = rs.find((r) => r.tag === from.value)!;
+      const b = rs.find((r) => r.tag === to.value)!;
+      out.replaceChildren();
+      if (a.tag === b.tag) {
+        out.append(el('p', 'meta', 'Choose two different releases.'));
+        return;
+      }
+      const days = Math.round((Date.parse(b.publishedAt) - Date.parse(a.publishedAt)) / 86400000);
+      const summary = el('p', 'c-sum', '');
+      summary.append(
+        el('span', `channel ch-${a.channel}`, a.channelName),
+        ` ${a.version}  →  `,
+        el('span', `channel ch-${b.channel}`, b.channelName),
+        ` ${b.version}`,
+        el('span', 'meta', `  ·  ${Math.abs(days)} days ${days >= 0 ? 'later' : 'earlier'}  ·  ${b.verified ? 'checksums verified' : 'not verified'}`),
+      );
+      out.append(summary);
+
+      const keys = [...new Set([...a.files, ...b.files].map((f) => f.key))];
+      const list = el('ul', 'c-list', '');
+      for (const k of keys) {
+        const fa = a.files.find((f) => f.key === k);
+        const fb = b.files.find((f) => f.key === k);
+        const li = el('li', '', '');
+        const name = (fb ?? fa)!.name;
+        if (fa && fb) {
+          const d = fb.size - fa.size;
+          li.className = d === 0 ? 'same' : 'changed';
+          li.append(el('span', 'tag-s', d === 0 ? 'same' : 'resized'), el('span', 'mono', name), el('span', 'mono dim', d === 0 ? mb(fb.size) : `${mb(fa.size)} → ${mb(fb.size)} (${d > 0 ? '+' : '−'}${mb(Math.abs(d))})`));
+        } else if (fb) {
+          li.className = 'added';
+          li.append(el('span', 'tag-s', 'new'), el('span', 'mono', name), el('span', 'mono dim', mb(fb.size)));
+        } else {
+          li.className = 'removed';
+          li.append(el('span', 'tag-s', 'gone'), el('span', 'mono', name), el('span', 'mono dim', mb(fa!.size)));
+        }
+        list.append(li);
+      }
+      out.append(list);
+      out.append(el('p', 'meta', 'Files are matched by name with the version taken out. Sizes only: what changed inside is in the release notes below.'));
+    };
+    from.addEventListener('change', render);
+    to.addEventListener('change', render);
+    render();
+  });
+</script>
+
+<style>
+  .compare {
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-panel);
+    background: var(--ink-1);
+    padding: clamp(18px, 2.4vw, 28px);
+    margin-bottom: clamp(40px, 5vw, 64px);
+    display: grid;
+    gap: 16px;
+  }
+  .c-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 12px 24px;
+  }
+  .c-pick {
+    display: flex;
+    align-items: end;
+    gap: 10px;
+  }
+  .c-pick label {
+    display: grid;
+    gap: 4px;
+  }
+  .c-pick select {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-3);
+    border-radius: var(--r-control);
+    background: var(--ink-2);
+    color: var(--chalk);
+    font: 400 var(--t-meta) / 1 var(--mono);
+  }
+  .arrow {
+    padding-bottom: 9px;
+    color: var(--outline);
+  }
+  .c-out :global(.c-sum) {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 0.86rem;
+    white-space: pre-wrap;
+  }
+  .c-out :global(.c-sum .channel) {
+    font-family: var(--sans);
+  }
+  .c-out :global(.c-list) {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .c-out :global(.c-list li) {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--t-meta);
+  }
+  .c-out :global(.c-list .mono) {
+    overflow-wrap: anywhere;
+  }
+  .c-out :global(.tag-s) {
+    font-weight: 600;
+  }
+  .c-out :global(.added .tag-s) {
+    color: var(--sage);
+  }
+  .c-out :global(.removed .tag-s) {
+    color: var(--crimson-text);
+  }
+  .c-out :global(.changed .tag-s) {
+    color: var(--amber);
+  }
+  .c-out :global(.same .tag-s) {
+    color: var(--outline);
+  }
+  .c-out :global(p) {
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .c-out :global(.c-list li) {
+      grid-template-columns: 4em minmax(0, 1fr);
+    }
+    .c-out :global(.c-list li .dim) {
+      grid-column: 2;
+    }
+  }
+</style>

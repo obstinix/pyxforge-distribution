@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import ReleaseCompare from '../components/ReleaseCompare.astro';
 import { releases, CHANNEL_INFO, fmtDate, RELEASES_URL, snapshot } from '../lib/site';
 import { CHANNELS, formatBytes, installableAssets } from '../lib/releases';
 import { renderNotes } from '../lib/markdown';
@@ -21,6 +22,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
   </section>
 
   <section class="wrap timeline-wrap" data-timeline>
+    <ReleaseCompare />
     <fieldset class="filters">
       <legend class="sr-only">Show releases from</legend>
       <label><input type="radio" name="f" value="all" id="f-all" checked /><span>All <b>{releases.length}</b></span></label>
