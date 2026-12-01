@@ -84,7 +84,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          function Invoke-Installer { & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 @args; $LASTEXITCODE }
+          function Invoke-Installer { & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 @args | Out-Host; return $LASTEXITCODE }
           if ((Invoke-Installer -Channel stable) -eq 0) { throw 'stable has no release yet; the script should have failed' }
           if ((Invoke-Installer -Channel beta) -ne 0) { throw 'install failed' }
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{9737575F-C03A-42D7-AD71-EE54622C28BC}_is1'

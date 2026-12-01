@@ -50,7 +50,7 @@ APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
 APP_ID="io.github.obstinix.pyxforge"
 
-if [ -t 1 ]; then B="$(printf '\033[1m')"; D="$(printf '\033[2m')"; G="$(printf '\033[32m')"; R="$(printf '\033[31m')"; Y="$(printf '\033[33m')"; N="$(printf '\033[0m')"; else B= D= G= R= Y= N=; fi
+if [ -t 1 ]; then B="$(printf '\033[1m')"; D="$(printf '\033[2m')"; G="$(printf '\033[32m')"; R="$(printf '\033[31m')"; Y="$(printf '\033[33m')"; N="$(printf '\033[0m')"; else B='' D='' G='' R='' Y='' N=''; fi
 step() { printf '  %s> %s%s\n' "$D" "$1" "$N"; }
 ok() { printf '  %sok%s %s\n' "$G" "$N" "$1"; }
 note() { printf '  %s%s%s\n' "$Y" "$1" "$N"; }
