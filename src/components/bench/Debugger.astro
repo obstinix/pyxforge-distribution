@@ -58,6 +58,14 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
     const flags = root.querySelector<HTMLElement>('[data-flags]')!;
     const said = root.querySelector<HTMLElement>('[data-said]')!;
     const h4 = (n: number) => n.toString(16).padStart(4, '0');
+    // Keep a row in view inside the code list only: scrolling the page from here would move it.
+    const dis = root.querySelector<HTMLElement>('[data-dis]')!;
+    const reveal = (li: HTMLElement | null | undefined) => {
+      if (!li) return;
+      const top = li.offsetTop - dis.offsetTop;
+      if (top < dis.scrollTop) dis.scrollTop = top;
+      else if (top + li.offsetHeight > dis.scrollTop + dis.clientHeight) dis.scrollTop = top + li.offsetHeight - dis.clientHeight;
+    };
     let prev: Record<string, number> = {};
     machine.subscribe((c, last) => {
       for (const r of ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 'ss', 'ip'] as const) {
@@ -70,7 +78,7 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
       flags.textContent = `ZF ${+c.zf} · SF ${+c.sf} · IF ${+c.intr}`;
       for (const li of rows) li.classList.toggle('pc', Number(li.dataset.at) === c.ip);
       const cur = rows.find((li) => Number(li.dataset.at) === c.ip);
-      cur?.scrollIntoView({ block: 'nearest' });
+      reveal(cur);
       steps.textContent = `${c.steps} step${c.steps === 1 ? '' : 's'}`;
       state.textContent = c.fault ? c.fault : c.halted ? `Halted at 0x${c.ip.toString(16)}` : machine.running ? 'Running' : breakpoints.has(c.ip) ? `Stopped at 0x${c.ip.toString(16)} (breakpoint)` : `Stopped at 0x${c.ip.toString(16)}`;
       said.textContent = last ? `ran ${last.text}` : 'BIOS jumped here: 0000:7c00';
@@ -108,7 +116,7 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
       if (!b) return;
       breakpoints.add(at);
       b.setAttribute('aria-pressed', 'true');
-      b.closest('li')?.scrollIntoView({ block: 'nearest' });
+      reveal(b.closest('li'));
     });
   }
 </script>
@@ -128,13 +136,13 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
     padding: 6px 0;
     overflow: auto;
     scrollbar-width: thin;
-    font-size: 0.68rem;
-    line-height: 1.85;
+    font-size: 0.74rem;
+    line-height: 1.8;
     border-right: 1px solid var(--rule);
   }
   .dis li {
     display: grid;
-    grid-template-columns: 22px 3.6em 6.2em minmax(0, 1fr);
+    grid-template-columns: 26px 3.6em 6.2em minmax(0, 1fr);
     align-items: center;
     padding-right: 10px;
     white-space: nowrap;
@@ -146,8 +154,8 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
     color: var(--chalk);
   }
   .bp {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     padding: 0;
     border: 0;
     background: none;
@@ -173,7 +181,7 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
     color: var(--outline);
   }
   .by {
-    color: var(--ink-4);
+    color: var(--outline);
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -189,7 +197,7 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px 14px;
     margin: 0;
-    font-size: 0.68rem;
+    font-size: 0.74rem;
   }
   .regs div {
     display: flex;
@@ -211,7 +219,7 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
   .flags,
   .said {
     margin: 10px 0 0;
-    font-size: 0.66rem;
+    font-size: 0.72rem;
     color: var(--graphite);
   }
   .said {

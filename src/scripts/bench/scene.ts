@@ -657,7 +657,8 @@ export function mount(stage: HTMLElement, tier: Tier) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - t0) / 1000);
     t0 = now;
-    const sec = now / 1000;
+    // Reduced motion: no idle drift; the bench holds still until the visitor moves it.
+    const sec = tier === 'still' ? 0 : now / 1000;
     storyAt();
 
     // Scrolling hands the camera back to the story.
