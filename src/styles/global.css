@@ -1,43 +1,36 @@
 /* PyxForge distribution: design system.
 
-   World: the forge floor drawn as a technical sheet. Smoked-kraft dark ground, a measured
-   drafting grid registered to the layout, the mark's crimson (the piece being worked) used
-   sparingly, amber (the spark) for focus and signals. Type: Sprat Condensed for display,
-   Ronzino for reading and the interface, Sligoil only for code, data and annotations. */
+   World: PyxForge's workbench in space. Smoked-kraft dark ground, the drafting grid as the floor,
+   faceted forged steel, panels of smoked glass, the mark's crimson (the piece being worked) used
+   sparingly, amber (the spark) for focus and signals. Type: Anybody, one variable family from
+   50% to 150% width, set as machined nameplates that narrow rather than shrink on small
+   screens; Martian Mono for code, data and the panels' small print. */
 
-/* Fonts, all SIL Open Font License, self-hosted (licences beside them in /fonts):
-   Sprat Condensed (Collletttivo) for display: wedge serifs like stamped foundry type.
-   Ronzino (Collletttivo) for text and interface: a grotesk with quirks, readable at size.
-   Sligoil (Velvetyne) for code, data and annotations: a monospace with deep ink traps.
-   Ronzino and Sprat are subset to Latin; Sligoil is unmodified (its name is reserved). */
+/* Fonts, both SIL Open Font License, self-hosted (licences beside them in /fonts), subset to
+   Latin with every axis kept:
+   Anybody (Etcetera Type Co.): wdth 50-150, wght 100-900, roman and italic.
+   Martian Mono (Evil Martians): wdth 75-112.5, wght 100-800. */
 @font-face {
-  font-family: 'Sprat Condensed';
-  src: url('/fonts/Sprat-CondensedBold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Anybody';
+  src: url('/fonts/Anybody-VF.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Sprat Condensed';
-  src: url('/fonts/Sprat-CondensedBlack.woff2') format('woff2');
-  font-weight: 900;
+  font-family: 'Anybody';
+  src: url('/fonts/Anybody-Italic-VF.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-style: italic;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Ronzino';
-  src: url('/fonts/Ronzino-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ronzino';
-  src: url('/fonts/Ronzino-Medium.woff2') format('woff2');
-  font-weight: 500 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Sligoil';
-  src: url('/fonts/SligoilVF.woff2') format('woff2-variations');
-  font-weight: 90 120;
+  font-family: 'Martian Mono';
+  src: url('/fonts/MartianMono-VF.woff2') format('woff2-variations');
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
   font-display: swap;
 }
 
@@ -76,9 +69,12 @@
   --rule-3: rgba(236, 233, 226, 0.34);
 
   /* type */
-  --display: 'Sprat Condensed', 'Rockwell Condensed', Georgia, serif;
-  --sans: 'Ronzino', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
-  --mono: 'Sligoil', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --display: 'Anybody', 'Arial Black', ui-sans-serif, sans-serif;
+  --sans: 'Anybody', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --mono: 'Martian Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  /* Nameplate widths: display type runs panoramic on wide screens and narrows on small ones. */
+  --w-display: clamp(78%, 52% + 6vw, 150%);
+  --w-head: clamp(88%, 70% + 3.4vw, 128%);
 
   --t-display: clamp(3.25rem, 1.6rem + 6.6vw, 6rem);
   --t-1: clamp(2.3rem, 1.5rem + 2.8vw, 3.6rem);
@@ -191,7 +187,8 @@ kbd,
 pre,
 samp {
   font-family: var(--mono);
-  font-size: 0.86em;
+  font-size: 0.8em;
+  font-stretch: 87.5%;
   font-variant-ligatures: none;
 }
 :not(pre) > code {
@@ -303,24 +300,29 @@ kbd {
 .display {
   font-family: var(--display);
   font-size: var(--t-display);
-  font-weight: 900;
-  line-height: 0.92;
-  letter-spacing: 0.005em;
+  font-weight: 860;
+  font-stretch: var(--w-display);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
 }
 .h1 {
   font-family: var(--display);
   font-size: var(--t-1);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
+  font-weight: 800;
+  font-stretch: var(--w-head);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 .h2 {
   font-family: var(--display);
   font-size: var(--t-2);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: 0.005em;
+  font-weight: 760;
+  font-stretch: 112%;
+  line-height: 1.04;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
 }
 .h3 {
   font-size: var(--t-3);
@@ -347,6 +349,7 @@ kbd {
 }
 .mono {
   font-family: var(--mono);
+  font-stretch: 87.5%;
   font-variant-ligatures: none;
 }
 .tnum {
@@ -598,7 +601,7 @@ kbd {
 .prose {
   max-width: 48em;
 }
-/* Reading lines stay under about 75 characters of Ronzino; tables and code may run wider. */
+/* Reading lines stay under about 75 characters of Anybody; tables and code may run wider. */
 .prose > p,
 .prose > ul,
 .prose > ol,

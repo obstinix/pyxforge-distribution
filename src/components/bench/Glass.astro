@@ -1,0 +1,158 @@
+---
+// A panel of PyxForge's workbench, in smoked glass: a title bar (the panel's icon, name and where
+// it is), its working body, and a status line. In the page flow by default; on devices that run the
+// 3D bench, the bench lifts it into space (data-lift names its place there).
+interface Props {
+  id: string;
+  title: string;
+  where?: string;
+  lift?: string;
+  class?: string;
+  label: string;
+}
+const { id, title, where, lift, class: cls, label } = Astro.props;
+---
+
+<section class:list={['glass', cls]} id={id} data-glass data-lift={lift} aria-label={label}>
+  <header class="glass-bar">
+    <span class="glass-t">{title}</span>
+    {where && <span class="glass-w">{where}</span>}
+    <span class="glass-act"><slot name="actions" /></span>
+  </header>
+  <div class="glass-body"><slot /></div>
+  {Astro.slots.has('status') && <footer class="glass-status"><slot name="status" /></footer>}
+</section>
+
+<style is:global>
+  .glass {
+    --g-bg: color-mix(in srgb, var(--ink-1) 72%, transparent);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--g-bg);
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-panel);
+    box-shadow:
+      0 1px 0 rgba(236, 233, 226, 0.06) inset,
+      0 24px 48px -18px rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    backdrop-filter: blur(14px) saturate(1.05);
+    color: var(--chalk);
+    overflow: hidden;
+  }
+  .glass-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 0 6px 0 12px;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-stretch: 87.5%;
+    color: var(--graphite);
+  }
+  .glass-t {
+    color: var(--chalk);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .glass-w {
+    color: var(--outline);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .glass-act {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+  .glass-body {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+  }
+  .glass-status {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 12px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-stretch: 87.5%;
+    color: var(--outline);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  /* A small machined button for panel actions. */
+  .g-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-control);
+    background: color-mix(in srgb, var(--ink-3) 70%, transparent);
+    color: var(--chalk);
+    font: 500 0.72rem/1 var(--mono);
+    font-stretch: 87.5%;
+    cursor: pointer;
+    transition:
+      background-color 0.15s var(--ease),
+      border-color 0.15s var(--ease);
+  }
+  .g-btn:hover {
+    border-color: var(--rule-3);
+    background: var(--ink-4);
+  }
+  .g-btn:active {
+    translate: 0 1px;
+  }
+  .g-btn[aria-pressed='true'],
+  .g-btn.on {
+    border-color: var(--amber);
+  }
+  .g-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .g-btn kbd {
+    font-size: 0.62rem;
+    color: var(--outline);
+  }
+  /* Code tokens, shared by every panel that shows source. */
+  .t-com {
+    color: #8d877e;
+  }
+  .t-label {
+    color: var(--amber);
+  }
+  .t-op {
+    color: #e8d9c4;
+    font-weight: 600;
+  }
+  .t-reg {
+    color: #b8c7a7;
+  }
+  .t-num {
+    color: #d9a8a0;
+  }
+  .t-str {
+    color: #c9d6a3;
+  }
+  .t-dir {
+    color: var(--crimson-text);
+  }
+  .t-ref,
+  .t-key {
+    color: #c8c2b8;
+  }
+  .t-dim {
+    color: var(--outline);
+  }
+</style>

@@ -82,6 +82,7 @@ const NET_PKGS = new Set(['managed', 'update']);
 const maxFiles = Math.max(...groups.map((g) => g.pkgs.reduce((m, p) => m + p.f, 0)));
 ---
 
+<script type="application/json" id="gobin-data" set:html={JSON.stringify(groups.flatMap((g) => g.pkgs.map((p) => ({ n: p.n, f: p.f, g: g.id, t: g.t, net: NET_PKGS.has(p.n) }))))} />
 <figure class="gobin" data-gobin>
   <figcaption class="cap">
     <h3 class="h3">Inside the binary</h3>

@@ -1,0 +1,148 @@
+---
+// The QEMU window: the screen the BIOS teletype writes to and the serial port (COM1), as PyxForge's
+// QEMU tab shows them. Booting runs the example's real 512 bytes in an emulator in this page (the
+// same machine the debugger steps), labelled as such: nothing here is QEMU itself.
+import Glass from './Glass.astro';
+import { RUN_OUT } from '../../lib/demo-session';
+---
+
+<Glass id="machine" title="QEMU" where="pc · 16M · boot.bin" lift="machine" class="machine" label="The machine: the boot sector's screen and serial port">
+  <Fragment slot="actions">
+    <button type="button" class="g-btn" data-boot>Boot</button>
+    <button type="button" class="g-btn" data-mreset>Reset</button>
+  </Fragment>
+  <div class="m-body">
+    <div class="screen" aria-label="Screen" role="img">
+      <pre class="mono" data-screen aria-live="polite">PyxForge boot sector OK</pre>
+      <span class="cursor" aria-hidden="true"></span>
+    </div>
+    <div class="serial">
+      <p class="s-h">Serial · COM1 <span>-serial stdio</span></p>
+      <pre class="mono" data-serial>{RUN_OUT}</pre>
+    </div>
+  </div>
+  <Fragment slot="status">
+    <span data-mstate>Halted at 0x7c2e (hlt)</span>
+    <span class="st-r">Emulated in this page from the real 512 bytes</span>
+  </Fragment>
+</Glass>
+
+<script>
+  import { machine } from '../../scripts/bench/machine';
+  const root = document.getElementById('machine');
+  if (root) {
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    const serial = root.querySelector<HTMLElement>('[data-serial]')!;
+    const state = root.querySelector<HTMLElement>('[data-mstate]')!;
+    const head = 'QEMU: -machine pc -m 16M -drive format=raw,file=build\\boot.bin -serial stdio -display none\nCtrl+C stops QEMU.\n';
+    machine.subscribe((c) => {
+      screen.textContent = c.screen.replace(/\r/g, '');
+      serial.textContent = head + c.serial.replace(/\r/g, '');
+      state.textContent = c.fault ? c.fault : c.halted ? `Halted at 0x${c.ip.toString(16)} (hlt)` : machine.running ? 'Running' : c.steps ? `Paused at 0x${c.ip.toString(16)}` : 'Reset: CS:IP = 0000:7c00';
+      root.classList.toggle('on', c.steps > 0 && !c.halted);
+    });
+    root.querySelector('[data-boot]')?.addEventListener('click', () => {
+      machine.reset();
+      machine.run({ stopAtBreakpoints: false, pace: 14 });
+    });
+    root.querySelector('[data-mreset]')?.addEventListener('click', () => machine.reset());
+    // Clicking the disk on the bench boots it again.
+    addEventListener('bench:boot', () => {
+      machine.reset();
+      machine.run({ stopAtBreakpoints: false, pace: 14 });
+    });
+    let booted = false;
+    addEventListener('bench:chapter', (e) => {
+      if ((e as CustomEvent<string>).detail === 'boot' && !booted) {
+        booted = true;
+        machine.reset();
+        machine.run({ stopAtBreakpoints: false, pace: 14 });
+      }
+    });
+  }
+</script>
+
+<style>
+  :global(.machine) {
+    width: 100%;
+  }
+  .m-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    min-height: 15rem;
+  }
+  .screen {
+    position: relative;
+    margin: 12px;
+    padding: 14px 16px;
+    background: #0b0a08;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    min-height: 12rem;
+  }
+  .screen pre {
+    margin: 0;
+    color: #e4e0d6;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    display: inline;
+  }
+  .cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 2px;
+    background: #e4e0d6;
+    vertical-align: -0.2em;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      animation: none;
+    }
+  }
+  .serial {
+    padding: 12px 14px 12px 4px;
+    min-width: 0;
+  }
+  .s-h {
+    margin: 0 0 6px;
+    font: 600 0.66rem var(--mono);
+    font-stretch: 87.5%;
+    color: var(--graphite);
+  }
+  .s-h span {
+    color: var(--outline);
+    font-weight: 400;
+  }
+  .serial pre {
+    margin: 0;
+    font-size: 0.66rem;
+    line-height: 1.6;
+    color: var(--graphite);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .st-r {
+    margin-left: auto;
+  }
+  :global(.machine.on) .screen {
+    border-color: color-mix(in srgb, var(--amber) 50%, var(--rule));
+  }
+  @media (max-width: 760px) {
+    .m-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .serial {
+      padding: 0 14px 12px;
+    }
+    .st-r {
+      display: none;
+    }
+  }
+</style>

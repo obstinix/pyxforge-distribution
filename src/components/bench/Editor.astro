@@ -1,0 +1,482 @@
+---
+// The boot-sector example as PyxForge shows it: an Explorer of its real files and an Editor with
+// tabs. Every file opens: boot.asm, pyxforge.toml and README.md as written, build/boot.lst as NASM
+// wrote it, and build/boot.bin as a hex view of the real 512 bytes. Clicking a line moves the caret
+// (the status bar follows). When the bench reaches "edit", boot.asm types itself in once.
+import Glass from './Glass.astro';
+import { highlight, type Lang } from '../../lib/highlight';
+import { ASM, TOML } from '../../lib/demo-session';
+import { BOOT_BIN, hex } from '../../lib/bootbin';
+import README from '../../data/boot-sector/README.md?raw';
+import LST from '../../data/boot-sector/boot.lst?raw';
+
+interface F {
+  id: string;
+  name: string;
+  path: string;
+  lang: Lang | 'hex';
+  src?: string;
+  size: string;
+}
+const files: F[] = [
+  { id: 'asm', name: 'boot.asm', path: 'boot.asm', lang: 'nasm', src: ASM, size: `${ASM.split('\n').length} lines` },
+  { id: 'toml', name: 'pyxforge.toml', path: 'pyxforge.toml', lang: 'toml', src: TOML, size: `${TOML.split('\n').length} lines` },
+  { id: 'readme', name: 'README.md', path: 'README.md', lang: 'md', src: README, size: `${README.split('\n').length} lines` },
+  { id: 'lst', name: 'boot.lst', path: 'build/boot.lst', lang: 'lst', src: LST, size: `${LST.trimEnd().split('\n').length} lines` },
+  { id: 'bin', name: 'boot.bin', path: 'build/boot.bin', lang: 'hex', size: '512 bytes' },
+];
+const hexRows = Array.from({ length: 32 }, (_, r) => {
+  const off = r * 16;
+  const bytes = Array.from(BOOT_BIN.slice(off, off + 16));
+  return {
+    off,
+    bytes,
+    ascii: bytes.map((b) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '.')).join(''),
+  };
+});
+const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x31 ? 'msg' : 'code');
+---
+
+<div class="ide" data-ide>
+  <Glass id="explorer" title="Explorer" where="examples/boot-sector" lift="files" class="ide-files" label="Explorer: the boot-sector example's files">
+    <ul class="tree" role="tree" aria-label="examples/boot-sector">
+      <li role="treeitem" aria-expanded="true" class="dir">
+        <button type="button" class="row" data-dir>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l4 3-4 3z" fill="currentColor" /></svg>
+          boot-sector
+        </button>
+        <ul role="group">
+          {
+            files
+              .filter((f) => !f.path.startsWith('build/'))
+              .map((f) => (
+                <li role="treeitem" aria-selected={f.id === 'asm' ? 'true' : 'false'}>
+                  <button type="button" class="row file" data-open={f.id}>
+                    <span class={`ft ft-${f.lang}`} aria-hidden="true" />
+                    {f.name}
+                    <span class="sz">{f.size}</span>
+                  </button>
+                </li>
+              ))
+          }
+          <li role="treeitem" aria-expanded="true" class="dir">
+            <button type="button" class="row" data-dir>
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l4 3-4 3z" fill="currentColor" /></svg>
+              build
+            </button>
+            <ul role="group">
+              {
+                files
+                  .filter((f) => f.path.startsWith('build/'))
+                  .map((f) => (
+                    <li role="treeitem" aria-selected="false">
+                      <button type="button" class="row file" data-open={f.id}>
+                        <span class={`ft ft-${f.lang}`} aria-hidden="true" />
+                        {f.name}
+                        <span class="sz">{f.size}</span>
+                      </button>
+                    </li>
+                  ))
+              }
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <p slot="status">5 files · no Git changes</p>
+  </Glass>
+
+  <Glass id="editor" title="Editor" where="boot-sector" lift="editor" class="ide-editor" label="Editor">
+    <div class="tabs" role="tablist" aria-label="Open files" data-tabs>
+      {
+        files.map((f) => (
+          <button type="button" role="tab" class="tab" id={`tab-${f.id}`} aria-controls={`pane-${f.id}`} aria-selected={f.id === 'asm' ? 'true' : 'false'} tabindex={f.id === 'asm' ? 0 : -1} hidden={f.id !== 'asm'} data-tab={f.id}>
+            {f.name}
+            <span class="x" data-close={f.id} aria-hidden="true">×</span>
+          </button>
+        ))
+      }
+    </div>
+    {
+      files.map((f) => (
+        <div class="pane" role="tabpanel" id={`pane-${f.id}`} aria-labelledby={`tab-${f.id}`} hidden={f.id !== 'asm'} data-pane={f.id} data-path={f.path} data-lang={f.lang} tabindex="0">
+          {f.lang === 'hex' ? (
+            <div class="hexv mono">
+              {hexRows.map((r) => (
+                <div class="hl" data-off={r.off}>
+                  <span class="t-dim">{r.off.toString(16).padStart(8, '0')}</span>
+                  <span class="hb">
+                    {r.bytes.map((b, i) => (
+                      <span class={`b k-${kindOf(r.off + i)}`} data-o={r.off + i}>
+                        {hex(b).toLowerCase()}
+                      </span>
+                    ))}
+                  </span>
+                  <span class="ha">{r.ascii}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <ol class="code mono">
+              {highlight(f.src!, f.lang as Lang).map((h) => (
+                <li>
+                  <span class="ln-c" set:html={h} />
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      ))
+    }
+    <Fragment slot="status">
+      <span data-st-pos>Ln 1, Col 1</span>
+      <span data-st-lang>NASM</span>
+      <span>UTF-8 · LF</span>
+      <span class="st-r" data-st-note>Its own editor (PyxForge 3.1)</span>
+    </Fragment>
+  </Glass>
+</div>
+
+<script>
+  // The bench may lift the Explorer and the Editor out of this wrapper into 3D, so everything is
+  // found from the document and each panel listens for itself.
+  const root = document;
+  const panels = [document.getElementById('explorer'), document.getElementById('editor')].filter(Boolean) as HTMLElement[];
+  if (panels.length === 2) {
+    const LANG: Record<string, string> = { nasm: 'NASM', toml: 'TOML', md: 'Markdown', lst: 'NASM listing', hex: 'Binary, 512 bytes' };
+    const tabs = () => [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const pos = root.querySelector<HTMLElement>('[data-st-pos]')!;
+    const lang = root.querySelector<HTMLElement>('[data-st-lang]')!;
+    const where = root.querySelector<HTMLElement>('#editor .glass-w');
+    const open = (id: string, focus = false) => {
+      for (const t of tabs()) {
+        const on = t.dataset.tab === id;
+        if (on) t.hidden = false;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      }
+      root.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== id));
+      root.querySelectorAll('[data-open]').forEach((b) => b.parentElement?.setAttribute('aria-selected', String((b as HTMLElement).dataset.open === id)));
+      const pane = document.querySelector<HTMLElement>(`[data-pane="${id}"]`);
+      if (!pane) return;
+      lang.textContent = LANG[pane.dataset.lang ?? ''] ?? '';
+      if (where) where.textContent = `boot-sector/${pane.dataset.path}`;
+      pos.textContent = pane.dataset.lang === 'hex' ? 'Offset 0x000' : 'Ln 1, Col 1';
+      if (focus) root.querySelector<HTMLElement>(`[data-tab="${id}"]`)?.focus();
+    };
+    const onClick = (e: Event) => {
+      const t = e.target as HTMLElement;
+      const close = t.closest<HTMLElement>('[data-close]');
+      if (close) {
+        e.stopPropagation();
+        const id = close.dataset.close!;
+        const open1 = tabs().filter((x) => !x.hidden);
+        if (open1.length > 1) {
+          const tab = root.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)!;
+          const wasOn = tab.getAttribute('aria-selected') === 'true';
+          tab.hidden = true;
+          if (wasOn) open(open1.find((x) => x !== tab)!.dataset.tab!);
+        }
+        return;
+      }
+      const o = t.closest<HTMLElement>('[data-open]');
+      if (o) return open(o.dataset.open!);
+      const tab = t.closest<HTMLElement>('[data-tab]');
+      if (tab) return open(tab.dataset.tab!);
+      const dir = t.closest<HTMLElement>('[data-dir]');
+      if (dir) {
+        const li = dir.parentElement!;
+        li.setAttribute('aria-expanded', String(li.getAttribute('aria-expanded') !== 'true'));
+        return;
+      }
+      const li = t.closest<HTMLElement>('.code li');
+      if (li) {
+        root.querySelectorAll('.code li.cur').forEach((x) => x.classList.remove('cur'));
+        li.classList.add('cur');
+        const n = [...li.parentElement!.children].indexOf(li) + 1;
+        const sel = getSelection();
+        const col = sel && sel.anchorNode && li.contains(sel.anchorNode) ? sel.anchorOffset + 1 : 1;
+        pos.textContent = `Ln ${n}, Col ${col}`;
+        return;
+      }
+      const b = t.closest<HTMLElement>('.hexv .b');
+      if (b) {
+        root.querySelectorAll('.hexv .b.cur').forEach((x) => x.classList.remove('cur'));
+        b.classList.add('cur');
+        const o2 = Number(b.dataset.o);
+        pos.textContent = `Offset 0x${o2.toString(16).padStart(3, '0')} = 0x${(0x7c00 + o2).toString(16)} · ${b.textContent}`;
+      }
+    };
+    panels.forEach((p) => p.addEventListener('click', onClick));
+    // Arrow keys move between tabs, as a tablist should.
+    root.querySelector('[data-tabs]')?.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+      const vis = tabs().filter((x) => !x.hidden);
+      const i = vis.findIndex((x) => x.getAttribute('aria-selected') === 'true');
+      const n = vis[(i + (k === 'ArrowRight' ? 1 : -1) + vis.length) % vis.length];
+      open(n.dataset.tab!, true);
+    });
+
+    // Typing boot.asm in once, when the bench reaches the editor. Lines are already in the page
+    // (readable without JavaScript); they are hidden and revealed character by character.
+    let typed = false;
+    const type = () => {
+      if (typed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      typed = true;
+      open('asm');
+      const lines = [...root.querySelectorAll<HTMLElement>('[data-pane="asm"] .code li')];
+      lines.forEach((l) => l.classList.add('unwritten'));
+      let i = 0;
+      const next = () => {
+        if (i >= lines.length) return;
+        const l = lines[i++];
+        l.classList.remove('unwritten');
+        l.classList.add('writing');
+        root.querySelectorAll('.code li.cur').forEach((x) => x.classList.remove('cur'));
+        l.classList.add('cur');
+        pos.textContent = `Ln ${i}, Col ${(l.textContent ?? '').length + 1}`;
+        l.scrollIntoView({ block: 'nearest' });
+        setTimeout(() => l.classList.remove('writing'), 380);
+        setTimeout(next, (l.textContent ?? '').trim() ? 70 : 30);
+      };
+      next();
+    };
+    addEventListener('bench:chapter', (e) => {
+      if ((e as CustomEvent<string>).detail === 'edit') type();
+    });
+    addEventListener('bench:open', (e) => open((e as CustomEvent<string>).detail));
+  }
+</script>
+
+<style>
+  .ide {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 12px;
+  }
+  :global(.ide-editor) {
+    height: 26rem;
+  }
+  .tree,
+  .tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tree {
+    padding: 8px 0;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-stretch: 87.5%;
+  }
+  .tree ul {
+    padding-left: 14px;
+  }
+  .tree [aria-expanded='false'] > ul {
+    display: none;
+  }
+  .tree [aria-expanded] > .row svg {
+    transition: rotate 0.15s var(--ease);
+  }
+  .tree [aria-expanded='true'] > .row svg {
+    rotate: 90deg;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 30px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--graphite);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .row:hover {
+    background: color-mix(in srgb, var(--chalk) 6%, transparent);
+    color: var(--chalk);
+  }
+  [aria-selected='true'] > .row {
+    background: color-mix(in srgb, var(--crimson) 16%, transparent);
+    color: var(--chalk);
+  }
+  .sz {
+    margin-left: auto;
+    color: var(--outline);
+    font-size: 0.62rem;
+  }
+  .ft {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background: var(--outline);
+  }
+  .ft-nasm {
+    background: var(--crimson);
+  }
+  .ft-toml {
+    background: var(--amber);
+  }
+  .ft-hex {
+    background: var(--sage);
+  }
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 10px 0 14px;
+    border: 0;
+    border-right: 1px solid var(--rule);
+    background: none;
+    color: var(--outline);
+    font: 0.72rem var(--mono);
+    font-stretch: 87.5%;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tab[hidden] {
+    display: none;
+  }
+  .tab[aria-selected='true'] {
+    color: var(--chalk);
+    background: color-mix(in srgb, var(--ink-0) 50%, transparent);
+    box-shadow: inset 0 -2px 0 var(--crimson);
+  }
+  .x {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 2px;
+    color: var(--outline);
+  }
+  .x:hover {
+    background: var(--ink-4);
+    color: var(--chalk);
+  }
+  .pane {
+    position: absolute;
+    inset: 35px 0 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .pane:focus-visible {
+    outline-offset: -2px;
+  }
+  .code {
+    margin: 0;
+    padding: 8px 0 24px;
+    font-size: 0.72rem;
+    line-height: 1.75;
+    counter-reset: ln;
+    list-style: none;
+    white-space: pre;
+  }
+  .code li {
+    counter-increment: ln;
+    padding-right: 16px;
+    cursor: text;
+  }
+  .code li::before {
+    content: counter(ln);
+    display: inline-block;
+    width: 3.2em;
+    padding-right: 1.2em;
+    text-align: right;
+    color: var(--ink-4);
+    user-select: none;
+  }
+  .code li.cur {
+    background: color-mix(in srgb, var(--chalk) 5%, transparent);
+  }
+  .code li.cur::before {
+    color: var(--graphite);
+  }
+  .code li.unwritten .ln-c {
+    visibility: hidden;
+  }
+  .code li.writing .ln-c {
+    display: inline-block;
+    animation: write 0.36s steps(18, end) both;
+  }
+  @keyframes write {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  .code li.cur.writing::after {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 1.1em;
+    vertical-align: -0.2em;
+    background: var(--amber);
+  }
+  .hexv {
+    padding: 8px 12px 24px;
+    font-size: 0.7rem;
+    line-height: 1.8;
+  }
+  .hl {
+    display: flex;
+    gap: 14px;
+    white-space: pre;
+  }
+  .hb {
+    display: flex;
+    gap: 0.6ch;
+  }
+  .b {
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .b:hover,
+  .b.cur {
+    background: var(--ink-4);
+    color: var(--chalk);
+  }
+  .k-code {
+    color: #e8d9c4;
+  }
+  .k-msg {
+    color: #c9d6a3;
+  }
+  .k-pad {
+    color: var(--ink-4);
+  }
+  .k-sig {
+    color: var(--amber);
+    font-weight: 700;
+  }
+  .ha {
+    color: var(--outline);
+  }
+  .st-r {
+    margin-left: auto;
+  }
+  @media (max-width: 760px) {
+    .ide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :global(.ide-files .glass-status) {
+      display: none;
+    }
+    :global(.ide-editor) {
+      height: 22rem;
+    }
+  }
+</style>

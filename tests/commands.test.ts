@@ -15,7 +15,8 @@ describe('copyable Windows commands', () => {
       const src = readFileSync(f, 'utf8');
       // Script parts only: the frontmatter and {expressions}; strings in quotes or backticks.
       for (const m of src.matchAll(/(`[^`]*`|'[^'\n]*')/g)) {
-        if (/(^|[^\\])\.\\[A-Za-z]/.test(m[0])) bad.push(`${f}: ${m[0].slice(0, 80)}`);
+        // only file-like paths count (.\name.ext), so a sentence ending before a \n escape is not one
+        if (/(^|[^\\])\.\\[A-Za-z][\w-]*\.[A-Za-z0-9]/.test(m[0])) bad.push(`${f}: ${m[0].slice(0, 80)}`);
       }
     }
     expect(bad).toEqual([]);

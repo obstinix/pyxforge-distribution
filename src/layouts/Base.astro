@@ -28,8 +28,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#1c1916" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/Sprat-CondensedBlack.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Ronzino-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Anybody-VF.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PyxForge" />
     <meta property="og:title" content={fullTitle} />
@@ -200,6 +199,15 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     padding: 6px 0;
     text-decoration: none;
     flex: none;
+  }
+  @media (max-width: 480px) {
+    .home :global(.wordmark) {
+      width: auto;
+      height: 11px;
+    }
+    .home :global(.logo) {
+      gap: 8px;
+    }
   }
   .nav {
     flex: 1;
@@ -399,7 +407,8 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   }
   /* The nameplate, cast large and cropped by the status bar beneath it. */
   .plate {
-    height: clamp(46px, 7.2vw, 104px);
+    /* the panoramic wordmark at the container's width, its lower part cropped by the status bar */
+    height: calc(min(92vw, 1320px) / 13.07 * 0.74);
     overflow: hidden;
     display: flex;
     justify-content: center;
@@ -410,9 +419,12 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   .plate :global(.logo) {
     gap: clamp(14px, 2vw, 28px);
   }
-  .plate :global(svg) {
-    width: auto;
-    height: clamp(64px, 10vw, 140px);
+  .plate :global(.logo > svg:first-child) {
+    display: none;
+  }
+  .plate :global(.wordmark) {
+    width: min(92vw, 1320px);
+    height: auto;
   }
   .statusbar {
     border-top: 1px solid var(--rule-2);

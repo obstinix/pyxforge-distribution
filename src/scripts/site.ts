@@ -71,20 +71,6 @@ document.addEventListener('click', async (e) => {
   }, 1800);
 });
 
-// ---- the hero scene, only where it can run well ------------------------------------------------
-const stage = document.querySelector<HTMLElement>('[data-forge]');
-if (stage) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const weak = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 4;
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  import('./forge-steps').then((m) => m.steps(stage, { animate: !reduce }));
-  if (!weak && !saveData) {
-    const start = () => import('./forge-scene').then((m) => m.mount(stage, { animate: !reduce })).catch(() => {});
-    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1200 });
-    else setTimeout(start, 300);
-  }
-}
-
 // ---- Windows-only details -------------------------------------------------------------------
 // A size that belongs to the Windows installer is shown only to visitors on Windows.
 if (!/Windows/i.test(navigator.userAgent)) document.querySelectorAll<HTMLElement>('[data-win-only]').forEach((e) => (e.hidden = true));
