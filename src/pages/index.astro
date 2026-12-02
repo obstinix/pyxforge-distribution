@@ -55,11 +55,9 @@ const rail = [
 ---
 
 <Base title="A native development environment, built with Go" description="PyxForge is a native development environment built with Go: edit, build, run and debug in one window, with QEMU and GDB for systems work. No Electron, no account, no telemetry. Works offline.">
-  <!-- The headline's first line, drawn again beneath the bench so the anvil stands in front of it;
-       the real h1 below holds the same line (transparent where the bench draws) and the second line,
-       which stands in front of the anvil. -->
-  <div class="hero-back" aria-hidden="true"><p class="display hl hl-1">Edit, build,</p></div>
-  <div class="bench" data-bench aria-hidden="true"></div>
+  <div class="bench" data-bench aria-hidden="true">
+    <svg class="leaders" data-leaders><line data-leader="billet" /><line data-leader="hammer" /></svg>
+  </div>
   <div class="bench-tip" data-bench-tip hidden aria-hidden="true">
     <p class="mono" data-tip-h></p>
     <p class="mono" data-tip-b></p>
@@ -92,11 +90,22 @@ const rail = [
 
   <div class="story">
     <section class="ch ch-forge" data-ch="forge" id="top">
-      <div class="forge-top wrap">
-        <p class="label">The bench · the boot-sector example, 512 bytes</p>
-        <p class="label hint" data-bench-hint>Drag to turn it · click the anvil to strike<span class="kb"> · B throws the hammer</span></p>
+      <!-- The headline sits above the anvil, never over it. Each letter is its own span so it can
+           turn toward the pointer (Tilt Warp's XROT and YROT axes); screen readers get the line. -->
+      <h1 class="hero-h" aria-label="Edit, build, boot, debug." data-tilt>
+        {
+          ['Edit,', 'build,', 'boot,', 'debug.'].map((w) => (
+            <span class="hw" aria-hidden="true">{[...w].map((c) => <span class="g">{c}</span>)}</span>
+          ))
+        }
+      </h1>
+      <!-- The anvil's stage: the bench is framed into this box. Two annotations point into the scene
+           (scene.ts draws their leaders to the billet and the hammer as the bench turns). -->
+      <div class="anvil-stage" data-anvil-stage>
+        <p class="call call-bytes label" data-call="billet"><b>512 bytes, forged</b>boot.bin from boot.asm, still hot</p>
+        <p class="call call-hammer label" data-call="hammer"><b>The hammer</b>Careful. Don’t drop it unless you’re ready to break something.</p>
+        <p class="stage-hint label" data-bench-hint>Drag to turn the bench<span class="kb"> · B drops the hammer</span></p>
       </div>
-      <h1 class="hero-h"><span class="display hl hl-1">Edit, build,</span> <span class="display hl hl-2">boot, debug.</span></h1>
       <div class="forge-foot wrap">
         <div class="forge-copy">
           <p class="claim">Built with Go. Engineered for developers. <span>Your entire development workflow, in one native environment.</span></p>
@@ -302,6 +311,66 @@ const rail = [
 
 <script>
   import '../scripts/bench/index';
+
+  // The headline's letters turn toward the pointer, on Tilt Warp's XROT/YROT axes. Positions are
+  // measured once (and on resize), so a frame only writes; it stops when everything has settled.
+  {
+    const h = document.querySelector<HTMLElement>('[data-tilt]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (h && !still && matchMedia('(pointer: fine)').matches) {
+      const gs = [...h.querySelectorAll<HTMLElement>('.g')];
+      let at: { x: number; y: number }[] = [];
+      const measure = () => {
+        at = gs.map((g) => {
+          const r = g.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 + scrollY };
+        });
+      };
+      measure();
+      document.fonts?.ready.then(measure);
+      addEventListener('resize', measure);
+      const cur = gs.map(() => ({ x: 0, y: 0 }));
+      let px = -1e4;
+      let py = -1e4;
+      let raf = 0;
+      const clamp = (v: number) => Math.max(-42, Math.min(42, v));
+      const tick = () => {
+        raf = 0;
+        let moving = false;
+        gs.forEach((g, i) => {
+          const dx = px - at[i].x;
+          const dy = py - (at[i].y - scrollY);
+          const k = Math.max(0, 1 - Math.hypot(dx, dy) / 520);
+          const gx = clamp(-dy * 0.22) * k;
+          const gy = clamp(dx * 0.22) * k;
+          const c = cur[i];
+          c.x += (gx - c.x) * 0.16;
+          c.y += (gy - c.y) * 0.16;
+          if (Math.abs(gx - c.x) > 0.2 || Math.abs(gy - c.y) > 0.2) moving = true;
+          g.style.setProperty('--rx', c.x.toFixed(1));
+          g.style.setProperty('--ry', c.y.toFixed(1));
+        });
+        if (moving) raf = requestAnimationFrame(tick);
+      };
+      const kick = () => {
+        if (!raf) raf = requestAnimationFrame(tick);
+      };
+      addEventListener(
+        'pointermove',
+        (e) => {
+          if (scrollY > innerHeight) return;
+          px = e.clientX;
+          py = e.clientY;
+          kick();
+        },
+        { passive: true },
+      );
+      document.documentElement.addEventListener('pointerleave', () => {
+        px = py = -1e4;
+        kick();
+      });
+    }
+  }
 
   // The header's counter names the chapter the bench is on, in the order of the work.
   const NAMES: Record<string, string> = { forge: 'Forge', edit: 'Edit', build: 'Build', boot: 'Boot', debug: 'Debug', go: 'Go', cli: 'CLI', limits: 'Limits', get: 'Get it' };
@@ -596,84 +665,99 @@ const rail = [
     display: none;
   }
 
-  /* forge: the anvil dead centre; the headline set in depth around it, its first line behind the
-     bench (hero-back, under the canvas), its second in front; the frame's corners carry labels. */
+  /* forge: the headline across the top, the anvil alone on its stage below it, two annotations
+     pointing into the scene, the claim and the release data at the foot. Nothing sits on the anvil. */
   .ch-forge {
     position: relative;
     min-height: calc(100svh - var(--header-h));
     display: grid;
-    grid-template-rows: auto auto 1fr auto auto;
-    padding: 0 0 clamp(20px, 3.4vh, 36px);
-  }
-  .forge-top {
-    grid-row: 1;
-    display: flex;
-    justify-content: space-between;
-    gap: 24px;
-    max-width: none;
-    padding-block: 16px 0;
-  }
-  .forge-top p {
-    margin: 0;
-  }
-  .hint {
-    color: var(--graphite);
-  }
-  @media (pointer: coarse) {
-    .hint .kb {
-      display: none;
-    }
-  }
-  :global(html[data-bench-tier='none']) .hint {
-    visibility: hidden;
-  }
-  .hero-h,
-  .hero-back {
-    font-size: var(--t-display);
+    grid-template-rows: auto minmax(300px, 1fr) auto;
+    padding: clamp(20px, 4vh, 44px) 0 clamp(20px, 3.4vh, 36px);
   }
   .hero-h {
-    display: contents;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.26em;
     margin: 0;
-  }
-  .hl {
-    display: block;
-    margin: 0;
-    padding-inline: calc(var(--gutter) - 0.04em);
-    white-space: nowrap;
-    pointer-events: none;
+    padding-inline: var(--gutter);
+    font-family: var(--hero);
+    font-size: clamp(2.5rem, 0.2rem + 6.6vw, 7.4rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
     user-select: none;
   }
-  .hero-h .hl-1 {
+  .hw {
+    display: inline-flex;
+    white-space: nowrap;
+  }
+  /* Each letter turns toward the pointer on the face's own rotation axes (set by the script). */
+  .hero-h .g {
+    display: inline-block;
+    font-variation-settings:
+      'XROT' var(--rx, 0),
+      'YROT' var(--ry, 0);
+  }
+  .anvil-stage {
     grid-row: 2;
-    padding-top: clamp(4px, 1.5vh, 18px);
+    position: relative;
   }
-  .hero-h .hl-2 {
-    grid-row: 4;
-    text-align: right;
-    margin-bottom: clamp(14px, 3vh, 34px);
-  }
-  /* Where the bench draws, the h1's first line gives way to its copy beneath the canvas. */
-  .hero-back {
+  /* Annotations, like the callouts on a technical drawing: the leader is drawn by the bench. */
+  .call {
     position: absolute;
-    top: var(--header-h);
-    left: 0;
-    right: 0;
-    z-index: 0;
-    padding-top: calc(16px + var(--t-label) * 1.45);
+    max-width: 17rem;
+    margin: 0;
+    color: var(--graphite);
+    pointer-events: auto;
+  }
+  .call b {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 400;
+    color: var(--chalk);
+  }
+  .call-bytes {
+    left: var(--gutter);
+    top: 52%;
+  }
+  .call-hammer {
+    right: var(--gutter);
+    top: 18%;
+    text-align: right;
+  }
+  .stage-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    margin: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  :global(html[data-bench-tier='none']) .stage-hint,
+  :global(html[data-bench-tier='none']) .call-hammer {
+    visibility: hidden;
+  }
+  .bench :global(.leaders) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
   }
-  .hero-back .hl-1 {
-    padding-top: clamp(4px, 1.5vh, 18px);
+  .bench:global(.has-bench)[data-ch='forge'] :global(.leaders) {
+    opacity: 1;
   }
-  :global(html[data-bench-tier='none']) .hero-back,
-  :global(html.no-js) .hero-back {
-    display: none;
-  }
-  :global(html:not([data-bench-tier='none'])) .hero-h .hl-1 {
-    color: transparent;
+  .bench :global(.leaders line) {
+    stroke: var(--rule-3);
+    stroke-width: 1;
   }
   .forge-foot {
-    grid-row: 5;
+    grid-row: 3;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -738,12 +822,31 @@ const rail = [
       justify-content: flex-start;
     }
   }
-  @media (max-width: 620px) {
-    .forge-top .label:first-child {
+  /* Phones: the headline in two lines, the anvil between it and the claim, one annotation only. */
+  @media (max-width: 760px) {
+    .ch-forge {
+      grid-template-rows: auto minmax(260px, 46svh) auto;
+    }
+    .call-bytes {
       display: none;
     }
-    .forge-top {
-      justify-content: flex-start;
+    .call-hammer {
+      top: auto;
+      bottom: 26px;
+      right: var(--gutter);
+      max-width: 13rem;
+    }
+    .stage-hint {
+      left: var(--gutter);
+      transform: none;
+    }
+    .bench :global(.leaders) {
+      display: none;
+    }
+  }
+  @media (pointer: coarse) {
+    .stage-hint .kb {
+      display: none;
     }
   }
 
@@ -873,10 +976,17 @@ const rail = [
     gap: clamp(28px, 4vw, 64px);
     align-items: end;
   }
+  /* The close answers the opening in the same voice. */
   .get-plate {
     display: block;
-    font-size: clamp(3rem, 1rem + 6vw, 7.5rem);
     margin: 0 0 22px;
+    font-family: var(--hero);
+    font-style: normal;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 1rem + 4.4vw, 5.6rem);
+    line-height: 0.95;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
   }
   .sha {
     margin: 14px 0 0;

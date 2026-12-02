@@ -45,6 +45,8 @@ import {
   Vector3,
   WebGLRenderer,
   DoubleSide,
+  ShadowMaterial,
+  PCFSoftShadowMap,
   Box3,
   PMREMGenerator,
   PointLight,
@@ -77,7 +79,7 @@ interface Pkg {
 // Camera stations, one per chapter (data-ch on the page's sections). The bench's world: the anvil's
 // face is y = 0, centred on the origin, horn to -x, feet on the floor at y = -2.2.
 const STATIONS: Record<string, Station> = {
-  forge: { at: [-0.3, -1.6, 0], az: 0.5, el: 0.2, d: 14.2 },
+  forge: { at: [-0.3, -0.95, 0], az: 0.62, el: 0.22, d: 14.2 },
   edit: { at: [-3.2, 1.2, -1.0], az: 0.55, el: 0.16, d: 10.2 },
   build: { at: [0.9, 0.45, 0.5], az: -0.34, el: 0.42, d: 10.6 },
   boot: { at: [3.6, 1.25, -1.4], az: -0.62, el: 0.2, d: 7.8 },
@@ -121,6 +123,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   }
   let dpr = Math.min(devicePixelRatio, tier === 'full' ? 2 : 1.5);
   renderer.setPixelRatio(dpr);
+  // Real shadows from the key light on wide screens; phones keep the soft contact shadow only.
+  renderer.shadowMap.enabled = tier === 'full';
+  renderer.shadowMap.type = PCFSoftShadowMap;
   renderer.domElement.className = 'bench-gl';
   stage.prepend(renderer.domElement);
 
@@ -145,12 +150,26 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const camera = new PerspectiveCamera(30, 1, 0.1, 120);
   let frameShift = 0; // share of the view the subject sits right of centre
   let distK = 1; // narrow screens stand further back, so the whole bench fits between the lines
+  // The opening shot frames the anvil into the page's stage box (between the headline and the
+  // foot): a vertical view offset puts it at the box's middle, and the distance fits it to the box.
+  const stageBox = document.querySelector<HTMLElement>('[data-anvil-stage]');
+  let stageOffset = 0;
+  let anvilCentreY = -0.95;
+  let viewOffsetNow = 0;
 
   // ---- light and floor -----------------------------------------------------------------------
   scene.add(new HemisphereLight(new Color('#f6ecdf'), new Color('#1a1512'), 0.45));
   scene.add(new AmbientLight(0xffffff, 0.12));
   const key = new DirectionalLight(new Color('#ffeedd'), 2.9);
   key.position.set(-4, 8, 7);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = key.shadow.camera.bottom = -6;
+  key.shadow.camera.right = key.shadow.camera.top = 6;
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 30;
+  key.shadow.bias = -0.0008;
+  key.shadow.normalBias = 0.02;
   scene.add(key);
   const rim = new DirectionalLight(new Color('#b4c8d6'), 1.6);
   rim.position.set(6, 3.5, -7);
@@ -189,6 +208,13 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const contact = new Mesh(new PlaneGeometry(7.2, 4.2), new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
   contact.rotation.x = -Math.PI / 2;
   contact.userData.keep = true; // a shadow has no wireframe in the other dimension
+  // the floor that receives the key light's shadow: invisible itself, only the shadow shows
+  const shadowFloor = new Mesh(new PlaneGeometry(12, 9), new ShadowMaterial({ opacity: 0.42 }));
+  shadowFloor.rotation.x = -Math.PI / 2;
+  shadowFloor.position.y = FLOOR + 0.002;
+  shadowFloor.receiveShadow = true;
+  shadowFloor.userData.keep = true;
+  scene.add(shadowFloor);
   contact.visible = true;
   contact.position.set(-0.4, FLOOR + 0.004, 0);
   scene.add(contact);
@@ -220,6 +246,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       g.scene.traverse((o) => {
         const m = o as Mesh;
         if (!m.isMesh) return;
+        m.castShadow = true;
         const mats = Array.isArray(m.material) ? m.material : [m.material];
         m.material = mats.length > 1 ? mats.map((x) => matFor(x.name)) : matFor(mats[0].name);
       });
@@ -240,6 +267,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         minor.position.y = feet - 0.002;
         major.position.y = feet - 0.001;
         contact.position.y = feet;
+        shadowFloor.position.y = feet + 0.001;
+        anvilCentreY = (feet + new Box3().setFromObject(anvil).max.y) / 2;
       }
       const h = take('Hammer');
       if (h) {
@@ -506,6 +535,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   let pinned = -1;
   let bpBlock = 0;
   let dragging = false;
+  let spin = 0; // the drag's angular speed, carried on after release
   let moved = 0;
   let last = { x: 0, y: 0 };
   const pointers = new Map<number, { x: number; y: number }>();
@@ -623,6 +653,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       last = { x: e.clientX, y: e.clientY };
       // touch turns the bench sideways only, so the page still scrolls; a mouse turns it freely
       userGoal.az -= dx * 0.006;
+      spin = -dx * 0.006 * 0.6;
       if (e.pointerType !== 'touch') userGoal.el = MathUtils.clamp(userGoal.el + dy * 0.005, -0.5, 1.15);
       canvas.style.cursor = 'grabbing';
       hideTip();
@@ -738,10 +769,24 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     // Narrow screens frame the bench from further back so it fits behind the copy.
     camera.fov = w < 760 ? 40 : 30;
     frameShift = w >= 960 ? 0.19 : 0;
-    distK = w < 760 ? 1.5 : w < 1100 ? 1.12 : 1;
-    // On phones the anvil rides a little above centre, between the headline's two lines.
-    if (w < 760) camera.setViewOffset(w, h, 0, h * 0.08, w, h);
-    else camera.clearViewOffset();
+    distK = 1;
+    if (stageBox) {
+      const r = stageBox.getBoundingClientRect();
+      const top = r.top + scrollY;
+      const sh = Math.max(220, r.height);
+      // the screen y of the stage's middle when the page is at its top
+      stageOffset = h / 2 - (top + sh / 2);
+      // fit a sphere about the anvil and hammer (radius ~3.1 world units) into the stage's height,
+      // and into its width on narrow screens
+      const half = MathUtils.degToRad(camera.fov / 2);
+      const byH = 2.35 / Math.sin(Math.atan(Math.tan(half) * (sh / h)));
+      const byW = 3.0 / Math.sin(Math.atan(Math.tan(half) * camera.aspect * ((Math.min(w, 1240) * 0.7) / w)));
+      STATIONS.forge.d = Math.max(byH, w < 760 ? byW : 0);
+      STATIONS.forge.at[1] = anvilCentreY;
+      // the fog starts behind the anvil wherever the camera stands, so it never greys the object
+      (scene.fog as Fog).near = STATIONS.forge.d + 4;
+      (scene.fog as Fog).far = STATIONS.forge.d + 30;
+    }
     camera.updateProjectionMatrix();
     measure();
     if (tier === 'full' && w < 1100) dropPanels();
@@ -751,6 +796,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     }
   };
   addEventListener('resize', resize);
+  // the headline's real height arrives with its font, and moves the stage
+  document.fonts?.ready.then(resize);
   const ro = new ResizeObserver(() => measure());
   ro.observe(document.body);
   resize();
@@ -764,6 +811,38 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const camTo = new Vector3();
   const atFrom = new Vector3();
   const atTo = new Vector3();
+  // Annotations: each label's leader ends on its object, projected from the scene every frame.
+  const leaders = [...document.querySelectorAll<SVGLineElement>('[data-leader]')].map((line) => ({
+    line,
+    label: document.querySelector<HTMLElement>(`[data-call="${line.dataset.leader}"]`),
+    key: line.dataset.leader!,
+  }));
+  const lp = new Vector3();
+  const hb = new Box3();
+  const drawLeaders = () => {
+    const boxes = leaders.map((l) => l.label?.getBoundingClientRect());
+    leaders.forEach((l, i) => {
+      const b = boxes[i];
+      if (!b || !b.width) return;
+      if (l.key === 'billet') lp.set(-0.35, 0.1, 0.55);
+      else {
+        hb.setFromObject(hammer);
+        if (hb.isEmpty()) return; // the model has not arrived yet
+        hb.getCenter(lp);
+      }
+      lp.project(camera);
+      const x2 = (lp.x * 0.5 + 0.5) * innerWidth;
+      const y2 = (-lp.y * 0.5 + 0.5) * innerHeight;
+      const right = l.key === 'billet';
+      const x1 = right ? b.right + 14 : b.left - 14;
+      const y1 = b.top + 8;
+      l.line.setAttribute('x1', x1.toFixed(1));
+      l.line.setAttribute('y1', y1.toFixed(1));
+      l.line.setAttribute('x2', x2.toFixed(1));
+      l.line.setAttribute('y2', y2.toFixed(1));
+    });
+  };
+
   // The camera leans a little toward a mouse pointer, so the bench answers before it is touched.
   const par = { x: 0, y: 0, gx: 0, gy: 0 };
   addEventListener(
@@ -800,6 +879,23 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     user.az += (userGoal.az - user.az) * ease;
     user.el += (userGoal.el - user.el) * ease;
     user.zoom += (userGoal.zoom - user.zoom) * ease;
+
+    // the drag's spin carries on a little after release
+    if (!dragging && Math.abs(spin) > 0.0002) {
+      userGoal.az += spin;
+      spin *= Math.pow(0.9, dt * 60);
+    }
+    // the opening's frame offset fades out as the story leaves the forge
+    const forgeW = blendFrom === 'forge' ? 1 - blendW : blendTo === 'forge' ? blendW : 0;
+    const vo = stageOffset * forgeW;
+    if (Math.abs(vo - viewOffsetNow) > 0.25) {
+      viewOffsetNow = vo;
+      const w = innerWidth;
+      const h = innerHeight;
+      if (Math.abs(vo) < 0.5) camera.clearViewOffset();
+      // a positive y starts the view lower, which lifts the subject toward the stage above centre
+      else camera.setViewOffset(w, h, 0, vo, w, h);
+    }
 
     // camera: blend the two stations, then orbit the visitor's offset about the target
     const A = STATIONS[blendFrom];
@@ -1010,6 +1106,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const on = FOCUS[chapterName] ?? [];
       for (const l of lifted) if (!l.loose) l.el.classList.toggle('near', on.includes(l.key));
     }
+
+    // the opening's annotations: leaders from each label to the billet and the hammer head
+    if (leaders.length && forgeW > 0.5) drawLeaders();
 
     renderer.render(scene, camera);
     if (cssRenderer) cssRenderer.render(cssScene, camera);

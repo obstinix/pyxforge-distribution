@@ -1,8 +1,8 @@
 ---
 // The website's lockup: PyxForge's anvil mark (kept from the app) and a wordmark drawn for the
-// site: PYXFORGE in Big Shoulders Stencil, stamped like the marking on a tool. The letters are
+// site: PyxForge in Bodoni Moda Italic, the one place the site signs its name. The letters are
 // outlines (src/assets/brand/wordmark.svg, made by scripts/brand/wordmark.py), so the wordmark never
-// depends on a font loading, and it shares no face with the headline.
+// depends on a font loading, and it shares no face with the hero.
 import Mark from './Mark.astro';
 import word from '../assets/brand/wordmark.svg?raw';
 interface Props {
@@ -18,7 +18,7 @@ const ratio = vw / vh;
 ---
 
 <span class:list={['logo', cls, { mono }]}>
-  <Mark size={Math.round(height * 1.6)} mono={mono} />
+  <Mark size={Math.round(height * 1.05)} mono={mono} />
   <svg class="wordmark" width={Math.round(height * ratio)} height={height} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true"><path fill="currentColor" d={d}></path></svg>
 </span>
 

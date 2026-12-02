@@ -46,7 +46,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap bar">
-        <a class="home" href="/" aria-label="PyxForge, home"><Logo height={17} /></a>
+        <a class="home" href="/" aria-label="PyxForge, home"><Logo height={27} /></a>
         <nav class="nav" aria-label="Main">
           <ul>
             {
@@ -120,7 +120,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
       <div class="wrap">
         <div class="footer-top">
           <div class="footer-id">
-            <Logo height={18} />
+            <Logo height={28} />
             <p class="footer-claim">Built with Go. Engineered for developers. Your entire development workflow, in one native environment.</p>
           </div>
           <nav class="footer-cols" aria-label="Footer">
@@ -214,7 +214,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   @media (max-width: 480px) {
     .home :global(.wordmark) {
       width: auto;
-      height: 14px;
+      height: 23px;
     }
     .home :global(.logo) {
       gap: 8px;
@@ -459,7 +459,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   /* The nameplate, cast large and cropped by the status bar beneath it. */
   .plate {
     /* the panoramic wordmark at the container's width, its lower part cropped by the status bar */
-    height: calc(min(92vw, 1320px) / 4.77 * 0.7);
+    height: calc(min(92vw, 1320px) / 4.26 * 0.62);
     overflow: hidden;
     display: flex;
     justify-content: center;
