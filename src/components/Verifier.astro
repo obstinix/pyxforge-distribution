@@ -117,7 +117,10 @@ const known = releases.flatMap((r) =>
     padding: 28px 20px;
     border: 1px dashed var(--rule-3);
     border-radius: var(--r-panel);
-    background: var(--ink-1);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
     text-align: center;
     cursor: pointer;
     color: var(--graphite);

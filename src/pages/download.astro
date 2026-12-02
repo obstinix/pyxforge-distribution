@@ -27,7 +27,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
 <Base title="Download" description="Download PyxForge for Windows: the installer, the portable archive or the programs on their own, each with its SHA-256. Stable, beta and development channels, kept apart.">
   <section class="dl-hero sheet">
     <div class="wrap">
-      <h1 class="h1">Download PyxForge</h1>
+      <h1 class="h1"><span class="plate">Download PyxForge</span></h1>
       <p class="lede">Every file comes from PyxForge’s GitHub Releases and is listed here only after its SHA-256 matched the release’s checksum list.</p>
       <p class="live meta" data-live aria-live="polite">Release data checked against GitHub on {fmtDate(snapshot.generatedAt, 'short')}</p>
     </div>
@@ -395,7 +395,10 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     display: none;
     border: 1px solid var(--rule-2);
     border-radius: var(--r-panel);
-    background: var(--ink-1);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
     padding: clamp(22px, 3vw, 40px);
   }
   /* The chosen channel and system pick the panel, with or without JavaScript. */

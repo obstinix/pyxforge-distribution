@@ -19,7 +19,7 @@ const steps = [
   <section class="i-hero sheet">
     <div class="wrap grid">
       <div class="i-title">
-        <h1 class="h1">One command. <span class="dim">Checked before it runs.</span></h1>
+        <h1 class="h1"><span class="plate">One command.</span> <span class="dim">Checked before it runs.</span></h1>
         <p class="lede">The scripts install the official release files and nothing else. Read them first: they are short, and <a href={`${DIST_REPO_URL}/tree/main/public`}>their source</a> is the file you download.</p>
       </div>
       <div class="i-cmd">
@@ -210,7 +210,10 @@ const steps = [
     border: 1px solid var(--rule-2);
     border-radius: 6px;
     padding: 22px;
-    background: var(--ink-1);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
     display: grid;
     gap: 10px;
   }

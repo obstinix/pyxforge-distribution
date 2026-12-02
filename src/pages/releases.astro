@@ -13,7 +13,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
   <section class="r-hero sheet">
     <div class="wrap grid">
       <div class="r-title">
-        <h1 class="h1">Every build, <span class="dim">on the record.</span></h1>
+        <h1 class="h1"><span class="plate">Every build,</span> <span class="dim">on the record.</span></h1>
       </div>
       <div class="r-intro">
         <p class="lede">{releases.length} published {releases.length === 1 ? 'release' : 'releases'}, read from <a href={RELEASES_URL}>GitHub Releases</a> and checked against their own checksum lists on {fmtDate(snapshot.generatedAt)}. Drafts are never shown.</p>
@@ -228,7 +228,10 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
   .card {
     border: 1px solid var(--rule-2);
     border-radius: 6px;
-    background: var(--ink-1);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
     padding: clamp(20px, 2.6vw, 32px);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
