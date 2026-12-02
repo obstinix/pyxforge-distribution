@@ -127,7 +127,7 @@ const limits = [
             ))
           }
         </div>
-        <figcaption class="meta">The application itself, drawn by its own code at 1440 × 900 (go run ./tools/snapshot). Theme: Smoked Kraft, the default.</figcaption>
+        <figcaption class="meta">The application itself, drawn by its own code at 1440 × 900 (go run ./tools/snapshot). Theme: Smoked Kraft, the default. Its terminal plays the app’s own staged demo session, not the example below.</figcaption>
       </figure>
       <div class="aud">
         {
@@ -149,14 +149,14 @@ const limits = [
         <h2 class="h1">The command line is the same program.</h2>
         <p class="lede">One small project file, <code>pyxforge.toml</code>, drives the build, the machine and the debugger from the window or from a terminal. Try the commands in the terminal: they run against the boot-sector example, in this page.</p>
         <pre class="toml"><code><span class="k">[project]</span>
-name = <span class="s">"boot"</span>
+name = <span class="s">"boot-sector"</span>
 
 <span class="k">[profiles.boot]</span>
 tool = <span class="s">"nasm"</span>
-args = [<span class="s">"-f"</span>, <span class="s">"bin"</span>, <span class="s">"boot.asm"</span>, <span class="s">"-o"</span>, <span class="s">"boot.bin"</span>]
+args = [<span class="s">"-f"</span>, <span class="s">"bin"</span>, <span class="s">"-l"</span>, <span class="s">"build/boot.lst"</span>, <span class="s">"boot.asm"</span>, <span class="s">"-o"</span>, <span class="s">"build/boot.bin"</span>]
 
 <span class="k">[qemu]</span>
-boot_image = <span class="s">"boot.bin"</span></code></pre>
+boot_image = <span class="s">"build/boot.bin"</span></code></pre>
         <p class="meta">Every key: <a href={blob('docs/reference/pyxforge-toml.md')}>the pyxforge.toml reference</a>.</p>
       </div>
       <div class="cli-term">

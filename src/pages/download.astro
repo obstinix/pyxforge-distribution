@@ -19,6 +19,8 @@ const kindOrder = ['installer', 'portable', 'msix', 'deb', 'appimage', 'program'
 const files = (r: Release) => [...r.assets].sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind));
 const others = (r: Release, os: OsId, main: Asset | null) => r.assets.filter((a) => a.os === os && a !== main);
 const verifyCmd = (os: OsId, a: Asset) => (os === 'windows' ? `(Get-FileHash .\\${a.name} -Algorithm SHA256).Hash` : `sha256sum ${a.name}`);
+// The verify commands name a real file: the recommended Windows installer, when there is one.
+const winName = (current && primaryAsset(current, 'windows')?.name) || 'PyxForge-Setup-<version>.exe';
 const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: latest[c]!.tag, publishedAt: latest[c]!.publishedAt } : null]));
 ---
 
@@ -74,6 +76,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     </form>
 
     <div class="panels">
+      <p class="phone-note" data-phone hidden>PyxForge is a desktop program for Windows and Linux. Open this page on the computer you will install it on, or choose its system below.</p>
       {
         CHANNELS.map((c) => {
           const r = latest[c];
@@ -162,7 +165,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                     {o.id === 'windows' && (
                       <div class="oneline">
                         <p class="meta">Or install it from PowerShell: download the script, read it, run it. It checks the files the same way and installs for your user only.</p>
-                        <Cmd prompt="PS> " label="Install from PowerShell" lines={['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\install.ps1${c === 'stable' ? '' : ` -Channel ${c}`}`]} />
+                        <Cmd prompt="PS> " label="Install from PowerShell" lines={['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\\install.ps1${c === 'stable' ? '' : ` -Channel ${c}`}`]} />
                       </div>
                     )}
                     <div class="after" data-after hidden>
@@ -219,7 +222,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                 <h2 class="h2">Every file in {r.version}</h2>
                 <a class="link-arrow" href={r.url}>The release on GitHub</a>
               </div>
-              <div class="table-scroll">
+              <div class="table-scroll" tabindex="0" role="region" aria-label={`Every file in ${r.version}`}>
                 <table class="table files">
                   <thead>
                     <tr>
@@ -268,9 +271,9 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
       </div>
       <div class="v-body prose">
         <p>The programs are not code-signed yet (<a href="https://github.com/obstinix/PyxForge/issues/33">#33</a>), so Windows cannot vouch for them. The release’s <code>SHA256SUMS.txt</code> can: the checker above compares for you, or do it in a terminal.</p>
-        <Cmd prompt="PS> " label="Verify on Windows" lines={['Get-FileHash .\\PyxForge-Setup-<version>.exe -Algorithm SHA256']} />
+        <Cmd prompt="PS> " label="Verify on Windows" lines={[`Get-FileHash .\\${winName} -Algorithm SHA256`]} />
         <p>Releases that list <code>PyxForge-&lt;version&gt;.spdx.json</code> also carry signed build provenance: GitHub can confirm the file was built by PyxForge’s release workflow from the tagged commit.</p>
-        <Cmd prompt="PS> " label="Verify build provenance" lines={['gh attestation verify .\\PyxForge-Setup-<version>.exe --repo obstinix/PyxForge']} />
+        <Cmd prompt="PS> " label="Verify build provenance" lines={[`gh attestation verify .\\${winName} --repo obstinix/PyxForge`]} />
         <p class="dim small">Earlier files are on the <a href="/releases">releases page</a> and on <a href={RELEASES_URL}>GitHub</a>. What changed is in the <a href={blob('CHANGELOG.md')}>changelog</a>.</p>
       </div>
     </div>
@@ -560,6 +563,64 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   .files td:first-child a {
     word-break: break-all;
   }
+  .files td.tnum {
+    white-space: nowrap;
+  }
+  /* On a phone each file is a short stack (name, system and size, then its hash), not a table
+     to scroll sideways with the hash out of sight. */
+  @media (max-width: 640px) {
+    .files-sec .table-scroll table {
+      min-width: 0;
+    }
+    .files thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .files tr {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      column-gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .files td {
+      display: block;
+      border: 0;
+      padding: 0;
+    }
+    .files td:first-child,
+    .files td:last-child {
+      grid-column: 1 / -1;
+    }
+    .files td:last-child {
+      margin-top: 6px;
+    }
+    .files td:nth-child(2),
+    .files td:nth-child(3) {
+      margin-top: 4px;
+      font-size: 0.86rem;
+      color: var(--graphite);
+    }
+  }
+  .dl-hero .h1 {
+    margin-bottom: 18px;
+  }
+  .empty-state .h2 {
+    margin: 6px 0 12px;
+  }
+  .v-body :global(.cmd pre) {
+    margin: 0;
+  }
+  .phone-note {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: var(--r-control);
+    background: color-mix(in srgb, var(--amber) 9%, transparent);
+    color: var(--chalk);
+  }
   .notes {
     margin-top: 28px;
     border-top: 1px solid var(--rule);
@@ -654,8 +715,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   }
   const phone = /Android|iPhone|iPad|iPod/.test(ua) || !!(navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile;
   if (phone) {
-    detected.hidden = false;
-    detected.textContent = 'PyxForge is a desktop program for Windows and Linux. Choose the system of the computer you will install it on.';
+    // Said once, above the first download button, not after it.
+    root.querySelector<HTMLElement>('[data-phone]')!.hidden = false;
   } else if (os) {
     detected.hidden = false;
     detected.textContent = `This looks like ${os === 'windows' ? 'Windows' : os === 'macos' ? 'macOS' : 'Linux'}. Choose another system above if it is not.`;

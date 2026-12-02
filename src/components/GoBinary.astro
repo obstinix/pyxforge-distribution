@@ -78,6 +78,8 @@ const groups: Group[] = [
 ];
 const total = groups.reduce((n, g) => n + g.pkgs.reduce((m, p) => m + p.f, 0), 0);
 const NET_PKGS = new Set(['managed', 'update']);
+// The largest part, so a tile on a phone can still show its share as a length.
+const maxFiles = Math.max(...groups.map((g) => g.pkgs.reduce((m, p) => m + p.f, 0)));
 ---
 
 <figure class="gobin" data-gobin>
@@ -108,6 +110,7 @@ const NET_PKGS = new Set(['managed', 'update']);
           >
             <span class="seg-t">{g.t}</span>
             <span class="seg-n mono">{files}</span>
+            <span class="seg-w" aria-hidden="true" style={`--w:${(files / maxFiles).toFixed(3)}`} />
           </button>
         );
       })
@@ -293,6 +296,9 @@ const NET_PKGS = new Set(['managed', 'update']);
     font-size: var(--t-meta);
     color: var(--outline);
   }
+  .seg-w {
+    display: none;
+  }
   .seg:hover {
     border-color: var(--rule-3);
     color: var(--chalk);
@@ -443,10 +449,29 @@ const NET_PKGS = new Set(['managed', 'update']);
   @media (max-width: 860px) {
     .bar {
       flex-wrap: wrap;
+      container-type: inline-size;
     }
     .seg {
       flex-basis: 30%;
       min-height: 64px;
+    }
+    /* Wrapped into tiles, the strip no longer shows size by width: each tile carries its
+       share of the largest part as a bar along its foot. */
+    .seg-w {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      display: block;
+      height: 3px;
+      /* One scale for every tile: the share of a two-column tile's width, wide tile or not. */
+      width: calc(var(--w) * (50cqi - 1.5px));
+      background: var(--outline);
+    }
+    .seg[aria-selected='true'] .seg-w {
+      background: var(--crimson);
+    }
+    .net-view .seg.net .seg-w {
+      background: var(--amber);
     }
     .detail,
     .outside {

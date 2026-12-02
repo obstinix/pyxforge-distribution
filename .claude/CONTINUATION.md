@@ -21,6 +21,7 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- Critique run 2 (dual-agent, 2 Dec 2026): / 29/40 (was 28), /download 27/40 (was 30; one P0). Fixed: **P0** the /download PowerShell line copied `-File .install.ps1` (single backslash in a template literal; regression test `tests/commands.test.ts` scans every .astro string); phone note now above the first download button; h1/lede and empty-state headings spaced; verify commands name the real installer instead of `<version>`; file table stacks on phones and its scroller is focusable; Explore hint no longer prints over the plate caption; plate buttons 44px on touch; binary tiles on phones carry a share bar on one scale; home TOML is now the real `examples/boot-sector/pyxforge.toml`; screenshot caption says its terminal is the app's staged demo. Not done: callouts covering code in the screenshot, three overlapping honesty blocks (merge `.go-honest`), hero density for first-timers, network toggle switching the tab, `-Channel` wrapping on phones.
 - Critique follow-ups (commit ca2b319): home now ends on the channel ledger and install ("What is not there yet" moved above it); jargon defined in place by `Glossed.astro` + `src/lib/gloss.ts` (cgo, QMP, GDB/MI: a button per term, definition on hover, focus or tap, clamped to the viewport, closed ones `display:none` so they never widen the page; tests in `tests/gloss.test.ts`); the terminal demo types and runs `pyxforge build` once when it first comes into view (stops on any interaction, reduced motion skips the typing, the replay is not announced). Detector: 0 findings on / at 1440 and 390. 43 tests.
 - 3D/scroll directive and first critique fixes: commit 2d12d7e.
 - Owner directive (2 Dec): every 3D element interactive, scroll-driven motion and parallax. Done: hero scene orbit (full turn, ±86° elevation), zoom (wheel while exploring/Ctrl, pinch, buttons, keys), hover card per block (address, bytes, ASCII), click to pin, debug breakpoint moves (instructions only, code ends at 0x31), anvil strike, keyboard (`[ ]`, arrows, +/-, 0, Enter, Esc), Explore mode for touch; CSS scroll timelines across the site (see DESIGN.md Motion). Verified in DevTools Chrome (the app's browser pane renders no frames while hidden).
@@ -67,7 +68,7 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Re-run the Impeccable critique of / and /download (1440 and 390) to measure the change; the remaining known item is home length on phones.
+1. Remaining critique items: screenshot callouts sit over the code they label (anchor them in margins); merge `.go-honest` into the binary panel's "Not in the binary" line and shorten the hero caveat; the network toggle should not switch the selected tab; keep `-Channel` from wrapping on phones; a phone-first /download (no .exe button, "open this on your computer").
 2. Interactive 3D on the architecture page: the module map as a small orthographic scene? Only if it explains more than the current map.
 3. Keep the research log going (references section below).
 
