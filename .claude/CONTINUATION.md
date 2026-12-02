@@ -78,8 +78,14 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Performance: three.module chunk 604 KB (lazy, after first paint). Measure a performance trace on / and trim imports if it helps.
-2. Re-run the Impeccable critique of / and /download (dual-agent) to score the redesign.
+1. Re-run the Impeccable critique of / and /download (dual-agent) to score the redesign.
+
+## Performance pass (2 December 2026)
+
+- Trace on / at Slow 4G, 4x CPU, mobile: LCP 2425 ms -> 1117 ms, CLS 0.
+- Cause 1: the hero letter loop read each glyph's rect after writing the previous glyph's axes (3.6 s of forced reflow). Now reads all rects first, and skips reads when no pointer is over the hero.
+- Cause 2: workbench.glb was requested only after scene.js parsed. index.ts now fetches the model and imports scene + eggs together; scene.ts parses the buffer (`mount(stage, tier, model)`). Longest chain 6.8 s -> 5.1 s, all of it after first paint.
+- The three chunk itself was not trimmed: named imports already tree-shake, and the bulk is WebGLRenderer, which the bench needs.
 
 ## Last checkpoint
 

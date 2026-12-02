@@ -316,14 +316,19 @@ const rail = [
     const tick = (now: number) => {
       raf = 0;
       let moving = false;
-      glyphs.forEach((g, i) => {
+      // Read every letter's position before writing any axis, so the frame lays out once.
+      // With no pointer over the hero nothing is near, so skip the reads entirely.
+      const away = px < -1e3;
+      const near = glyphs.map((g) => {
+        if (away) return 0;
         const r = g.getBoundingClientRect();
-        const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py);
-        const near = Math.max(0, 1 - d / 240);
+        return Math.max(0, 1 - Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py) / 240);
+      });
+      glyphs.forEach((g, i) => {
         // power-on: the CRT settles over about a second, letter by letter
         const warm = still ? 0 : Math.max(0, 1 - (now - t0 - i * 45) / 900);
-        const goalS = Math.max(near * 70, warm * 100);
-        const goalB = Math.max(near * 85, warm * 100);
+        const goalS = Math.max(near[i] * 70, warm * 100);
+        const goalB = Math.max(near[i] * 85, warm * 100);
         const c = cur[i];
         c.s += (goalS - c.s) * 0.18;
         c.b += (goalB - c.b) * 0.18;

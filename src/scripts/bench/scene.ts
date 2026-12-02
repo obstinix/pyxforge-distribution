@@ -110,7 +110,7 @@ const rand = (i: number, k: number) => {
 };
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export function mount(stage: HTMLElement, tier: Tier) {
+export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer>) {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ antialias: tier === 'full', alpha: true, powerPreference: 'high-performance' });
@@ -184,9 +184,8 @@ export function mount(stage: HTMLElement, tier: Tier) {
   const pickables: Object3D[] = [];
   const named = new Map<Object3D, string>();
   const matFor = (name: string): Material => ({ steel, face, handle: wood, disk: diskMat, shutter: shutterMat, label: labelMat } as Record<string, Material>)[name] ?? steel;
-  new GLTFLoader().load(
-    '/models/workbench.glb',
-    (g) => {
+  // The model's bytes were requested alongside this chunk (index.ts), so they arrive in parallel.
+  const onModel = (g: { scene: Object3D }) => {
       g.scene.traverse((o) => {
         const m = o as Mesh;
         if (!m.isMesh) return;
@@ -218,12 +217,11 @@ export function mount(stage: HTMLElement, tier: Tier) {
         named.set(f, 'floppy');
       }
       ready = true;
-    },
-    undefined,
-    () => {
-      ready = true; // the bytes and panels still work without the models
-    },
-  );
+  };
+  const noModel = () => {
+    ready = true; // the bytes and panels still work without the models
+  };
+  model.then((buf) => new GLTFLoader().parse(buf, '/models/', onModel, noModel), noModel);
   let ready = false;
   floppy.visible = false;
 
