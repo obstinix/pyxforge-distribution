@@ -58,7 +58,7 @@ const rail = [
     <p class="mono" data-tip-b></p>
     <p class="mono" data-tip-t></p>
   </div>
-  <nav class="bench-hud" data-bench-hud aria-label="The 3D bench">
+  <nav class="bench-hud" data-bench-hud data-on="forge" aria-label="The 3D bench">
     <ol class="rail">
       {
         rail.map((r) => (
@@ -289,6 +289,8 @@ const rail = [
   // The rail marks the chapter the bench is on.
   addEventListener('bench:chapter', (e) => {
     const ch = (e as CustomEvent<string>).detail;
+    const hud = document.querySelector<HTMLElement>('[data-bench-hud]');
+    if (hud) hud.dataset.on = ch;
     const id = ch === 'forge' ? 'top' : ['cli', 'limits'].includes(ch) ? 'go' : ch;
     document.querySelectorAll<HTMLElement>('[data-rail]').forEach((a) => {
       if (a.dataset.rail === id) a.setAttribute('aria-current', 'step');
@@ -332,6 +334,9 @@ const rail = [
     transition:
       opacity 0.45s var(--ease),
       visibility 0s linear 0.45s;
+  }
+  .bench[data-ch='forge'] :global(.bench-css .glass.near) {
+    opacity: 0.78 !important;
   }
   .bench :global(.bench-css .glass.near) {
     pointer-events: auto;
@@ -406,10 +411,19 @@ const rail = [
     opacity: 0;
     transition: opacity 0.6s var(--ease);
   }
-  :global(html[data-bench-tier='full']) .bench-hud,
-  :global(html[data-bench-tier='lite']) .bench-hud,
-  :global(html[data-bench-tier='still']) .bench-hud {
+  /* The HUD shows in the chapters the bench leads (forge to debug), never over the full-width
+     content after them; on phones only in the opening, where nothing sits beneath it. */
+  :global(html[data-bench-tier='full']) .bench-hud:is([data-on='forge'], [data-on='edit'], [data-on='build'], [data-on='boot'], [data-on='debug']),
+  :global(html[data-bench-tier='still']) .bench-hud:is([data-on='forge'], [data-on='edit'], [data-on='build'], [data-on='boot'], [data-on='debug']),
+  :global(html[data-bench-tier='lite']) .bench-hud[data-on='forge'] {
     opacity: 1;
+  }
+  .bench-hud:not([data-on='forge']):not([data-on='edit']):not([data-on='build']):not([data-on='boot']):not([data-on='debug']) > *,
+  :global(html[data-bench-tier='lite']) .bench-hud:not([data-on='forge']) > * {
+    pointer-events: none;
+  }
+  .bench-hud {
+    transition: opacity 0.35s var(--ease);
   }
   .bench-hud > * {
     pointer-events: auto;
@@ -434,8 +448,8 @@ const rail = [
     padding: 0 8px;
     border-radius: 2px;
     color: var(--outline);
-    font: 500 0.72rem var(--mono);
-    font-stretch: 87.5%;
+    font: 600 0.78rem var(--sans);
+    font-stretch: 112%;
     text-decoration: none;
   }
   .rail a:hover {
@@ -544,12 +558,13 @@ const rail = [
   .forge-copy {
     max-width: min(46rem, 58vw);
   }
+  /* The headline is four machined plates, one word each, stacked. */
   .nameplate {
     display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.22em;
+    flex-direction: column;
     margin: 0 0 26px;
-    font-size: clamp(2.9rem, 1rem + 6.2vw, 6.6rem);
+    font-size: clamp(2.6rem, 0.9rem + 4.4vw, 5.4rem);
+    line-height: 0.84;
   }
   .nameplate span {
     display: block;
@@ -614,7 +629,7 @@ const rail = [
     padding-top: clamp(96px, 16vh, 180px);
   }
   .go-head {
-    max-width: 52rem;
+    max-width: 40rem;
     margin-bottom: 40px;
   }
   .go-head .h1 {

@@ -8,7 +8,7 @@ const code = listing(makeMemory());
 const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 'ss', 'ip'];
 ---
 
-<Glass id="debugger" title="Debug" where="GDB · i8086 · break *0x7c00" lift="debugger" class="dbg" label="Debugger for the boot sector">
+<Glass id="debugger" title="Debug" where="i8086 · break *0x7c00" lift="debugger" class="dbg" label="Debugger for the boot sector">
   <Fragment slot="actions">
     <button type="button" class="g-btn" data-step title="Step one instruction (F10)">Step <kbd>F10</kbd></button>
     <button type="button" class="g-btn" data-cont title="Continue to the next breakpoint (F5)">Continue <kbd>F5</kbd></button>
@@ -45,6 +45,7 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
   <Fragment slot="status">
     <span data-dstate>Stopped at 0x7c00 (breakpoint)</span>
     <span data-dsteps>0 steps</span>
+    <span class="st-r">Emulated in this page from the real 512 bytes</span>
   </Fragment>
 </Glass>
 
@@ -122,6 +123,14 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
 </script>
 
 <style>
+  .st-r {
+    margin-left: auto;
+  }
+  @media (max-width: 760px) {
+    .st-r {
+      display: none;
+    }
+  }
   .d-body {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);

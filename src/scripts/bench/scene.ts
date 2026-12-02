@@ -70,11 +70,11 @@ interface Pkg {
 // face is y = 0, centred on the origin, horn to -x, feet on the floor at y = -2.2.
 const STATIONS: Record<string, Station> = {
   forge: { at: [-0.5, 0.2, 0], az: 0.62, el: 0.34, d: 13 },
-  edit: { at: [-4.4, 1.5, -1.6], az: 0.62, el: 0.1, d: 9.2 },
+  edit: { at: [-3.2, 1.2, -1.0], az: 0.55, el: 0.16, d: 10.2 },
   build: { at: [0.9, 0.45, 0.5], az: -0.34, el: 0.42, d: 10.6 },
   boot: { at: [3.6, 1.25, -1.4], az: -0.62, el: 0.2, d: 7.8 },
   debug: { at: [0.7, 1.45, -2.5], az: 0.08, el: 0.3, d: 8.4 },
-  go: { at: [-0.6, 0.4, 0], az: 0.25, el: 0.62, d: 15.5 },
+  go: { at: [-3.1, 0.0, 0], az: 0.25, el: 0.58, d: 21 },
   cli: { at: [-0.6, 0.4, 0], az: -0.7, el: 0.3, d: 14 },
   limits: { at: [-0.6, 0.4, 0], az: -1.5, el: 0.2, d: 15 },
   get: { at: [-0.6, 0, 0], az: 0.0, el: 1.05, d: 15.5 },
@@ -84,9 +84,18 @@ const camOf = (s: Station): V3 => [s.at[0] + s.d * Math.cos(s.el) * Math.sin(s.a
 // subject (x right, y down), dz toward the camera in world units, a turn about y added to the
 // camera's own, and its CSS width. Panels are scaled to show at about 95% of their CSS size when
 // their chapter holds, so their text stays crisp and readable at any viewport.
+// In the forge's opening shot the four bench panels wait in a half-ring around the anvil, small and
+// recessed (offsets in the forge camera's screen pixels, and a scale); each flies to its own place as
+// its chapter arrives.
+const RING: Record<string, { x: number; y: number; dz: number; k: number }> = {
+  files: { x: -290, y: -110, dz: -2.4, k: 0.42 },
+  editor: { x: -20, y: -175, dz: -3.4, k: 0.42 },
+  build: { x: 250, y: -165, dz: -1.6, k: 0.42 },
+  machine: { x: 265, y: -5, dz: -2.2, k: 0.4 },
+};
 const PLACES: Record<string, { ch: string; x: number; y: number; dz: number; ry?: number; w: number }> = {
-  files: { ch: 'edit', x: -300, y: -150, dz: -1.1, ry: 0.32, w: 250 },
-  editor: { ch: 'edit', x: 40, y: 10, dz: 0, w: 620 },
+  files: { ch: 'edit', x: -230, y: -175, dz: -1.4, ry: 0.22, w: 250 },
+  editor: { ch: 'edit', x: 95, y: -20, dz: 0, w: 620 },
   build: { ch: 'build', x: 110, y: -190, dz: 0.8, w: 540 },
   machine: { ch: 'boot', x: 40, y: -30, dz: 0.4, w: 640 },
   debugger: { ch: 'debug', x: 50, y: -20, dz: 0.4, w: 640 },
@@ -255,7 +264,7 @@ export function mount(stage: HTMLElement, tier: Tier) {
       return P(-2.2 + col * 0.2 + (b.kind === 'pad' ? 0.35 : 0), 0.35 + (7 - row) * 0.17, -0.6, 0.16, 0.035, 0.12);
     },
     ingot: (i) => ingot(i),
-    disk: (i) => P(2.0 + ((i % 8) - 3.5) * 0.02, 1.0, -2.5 + (Math.floor(i / 8) - 3.5) * 0.02, 0.012, 0.012, 0.012),
+    disk: (i) => P(2.6 + ((i % 8) - 3.5) * 0.02, 0.6, -2.1 + (Math.floor(i / 8) - 3.5) * 0.02, 0.012, 0.012, 0.012),
     debug: (i) => ingot(i, 0.18 + Math.floor(i / 8) * 0.07),
   };
   const poseFor: Record<string, string> = { forge: 'ore', edit: 'lines', build: 'ingot', boot: 'disk', debug: 'debug', go: 'ingot', cli: 'ingot', limits: 'ingot', get: 'ingot' };
@@ -329,7 +338,7 @@ export function mount(stage: HTMLElement, tier: Tier) {
 
   // ---- CSS3D: the IDE panels in the same space ---------------------------------------------------
   let cssRenderer: CSS3DRenderer | null = null;
-  const lifted: { obj: CSS3DObject; el: HTMLElement; home: Comment; key: string }[] = [];
+  const lifted: { obj: CSS3DObject; el: HTMLElement; home: Comment; key: string; own?: Object3D; ring?: Object3D }[] = [];
   const cssScene = new Scene();
   const liftPanels = () => {
     if (tier !== 'full' || cssRenderer) return;
@@ -352,17 +361,32 @@ export function mount(stage: HTMLElement, tier: Tier) {
     placePanels();
     document.documentElement.classList.add('bench-lifted');
   };
+  // Places an object in a station's shot: screen-pixel offsets from the subject, depth toward the
+  // camera, facing it; returns world units per pixel there.
+  const inShot = (o: Object3D, st: Station, x: number, y: number, dz: number, ry = 0) => {
+    const pxPerUnit = innerHeight / (2 * (st.d - dz) * Math.tan(MathUtils.degToRad(15)));
+    const fwd = new Vector3(Math.sin(st.az), 0, Math.cos(st.az));
+    const rgt = new Vector3(Math.cos(st.az), 0, -Math.sin(st.az));
+    o.position.set(...st.at).addScaledVector(rgt, x / pxPerUnit).addScaledVector(fwd, dz);
+    o.position.y -= y / pxPerUnit;
+    o.rotation.set(-st.el * 0.85, st.az + ry, 0, 'YXZ');
+    return pxPerUnit;
+  };
   const placePanels = () => {
     for (const l of lifted) {
       const place = PLACES[l.key];
-      const st = STATIONS[place.ch];
-      const pxPerUnit = innerHeight / (2 * (st.d + place.dz * -1) * Math.tan(MathUtils.degToRad(15)));
-      const fwd = new Vector3(Math.sin(st.az), 0, Math.cos(st.az));
-      const rgt = new Vector3(Math.cos(st.az), 0, -Math.sin(st.az));
-      l.obj.position.set(...st.at).addScaledVector(rgt, place.x / pxPerUnit).addScaledVector(fwd, place.dz);
-      l.obj.position.y -= place.y / pxPerUnit;
-      l.obj.rotation.set(-st.el * 0.85, st.az + (place.ry ?? 0), 0, 'YXZ');
-      l.obj.scale.setScalar(0.95 / pxPerUnit);
+      l.own ??= new Object3D();
+      const ppu = inShot(l.own, STATIONS[place.ch], place.x, place.y, place.dz, place.ry);
+      l.own.scale.setScalar(0.95 / ppu);
+      const r = RING[l.key];
+      if (r) {
+        l.ring ??= new Object3D();
+        const rp = inShot(l.ring, STATIONS.forge, r.x, r.y, r.dz);
+        l.ring.scale.setScalar(r.k / rp);
+      }
+      l.obj.position.copy(l.own.position);
+      l.obj.quaternion.copy(l.own.quaternion);
+      l.obj.scale.copy(l.own.scale);
     }
   };
   const dropPanels = () => {
@@ -377,7 +401,7 @@ export function mount(stage: HTMLElement, tier: Tier) {
     document.documentElement.classList.remove('bench-lifted');
   };
   // Which panel each chapter is about: it is drawn at full strength, the others recede.
-  const FOCUS: Record<string, string[]> = { edit: ['files', 'editor'], build: ['build'], boot: ['machine'], debug: ['debugger', 'machine'] };
+  const FOCUS: Record<string, string[]> = { forge: ['files', 'editor', 'build', 'machine'], edit: ['files', 'editor'], build: ['build'], boot: ['machine'], debug: ['debugger'] };
 
   // ---- chapters and the camera -------------------------------------------------------------------
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-ch]')].filter((s) => STATIONS[s.dataset.ch!]);
@@ -742,7 +766,8 @@ export function mount(stage: HTMLElement, tier: Tier) {
     // The hammer belongs to the forge: it steps out of the shots that look back across it.
     const hammerOn = ['forge', 'build', 'go', 'cli', 'limits', 'get'].includes(blendW > 0.5 ? blendTo : blendFrom);
     hammerPivot.visible = hammerOn || strikeT >= 0;
-    heat = Math.max(0, heat - dt * 0.35);
+    piece.visible = spark.visible = hammerOn;
+    heat = Math.max(chapterName === 'build' ? 0.28 : 0, heat - dt * 0.14);
 
     // sparks
     const sm = sparks.material as PointsMaterial;
@@ -780,7 +805,7 @@ export function mount(stage: HTMLElement, tier: Tier) {
       blocks.setMatrixAt(i, tmp.matrix);
       const b0 = BLOCK_LIST[i];
       const c = col[i];
-      const goalC = b0.kind === 'sig' ? C.amber : b0.kind === 'pad' ? C.pad : chapterName === 'debug' && i === bpBlock ? C.crimson : chapterName === 'edit' ? C.chalk : C.steel.clone().lerp(C.hot, heat);
+      const goalC = b0.kind === 'sig' ? C.amber : b0.kind === 'pad' ? C.pad : chapterName === 'debug' && i === bpBlock ? C.crimson : chapterName === 'edit' ? C.chalk : C.steel.clone().lerp(C.crimson, heat);
       c.lerp(goalC, bk);
       if (i === hoverBlock || i === pinned) blocks.setColorAt(i, c.clone().lerp(C.amber, 0.45));
       else blocks.setColorAt(i, c);
@@ -804,9 +829,9 @@ export function mount(stage: HTMLElement, tier: Tier) {
     floppy.visible = ready && diskOn;
     if (floppy.visible) {
       const w = blendFrom === 'boot' ? 1 - blendW : blendW;
-      floppy.position.set(2.0, 0.85 + (1 - w) * 0.6, -2.5);
+      floppy.position.set(2.6, 0.45 + (1 - w) * 0.6, -2.1);
       floppy.rotation.set(1.22, STATIONS.boot.az + Math.sin(sec * 0.6) * 0.35, 0, 'YXZ');
-      floppy.scale.setScalar(Math.max(0.001, w * 0.9));
+      floppy.scale.setScalar(Math.max(0.001, w * 0.55));
     }
 
     // packages in the "go" chapter and after: a ring of shards around the bench
@@ -824,7 +849,7 @@ export function mount(stage: HTMLElement, tier: Tier) {
         tmp.scale.setScalar(h0.s * goW * (1 + hov * 0.35 + focus * 0.2));
         tmp.updateMatrix();
         shards.setMatrixAt(i, tmp.matrix);
-        const c = netView && pkgs[i].net ? C.amber : focus ? C.crimson : C.steel;
+        const c = pkgs[i].net ? C.amber : focus ? C.crimson : netView ? C.pad : C.steel;
         shards.setColorAt(i, hov ? c.clone().lerp(C.chalk, 0.4) : c);
       }
       shards.instanceMatrix.needsUpdate = true;
@@ -832,6 +857,21 @@ export function mount(stage: HTMLElement, tier: Tier) {
       shardMat.opacity = Math.min(1, goW * 1.4);
     }
 
+    // panels: from the forge's half-ring to their own places as the story leaves the forge
+    const fromRing = blendFrom === 'forge' ? 1 - smooth(blendW) : 0;
+    for (const l of lifted) {
+      if (!l.own) continue;
+      const k = l.ring ? fromRing : 0;
+      if (l.ring && k > 0) {
+        l.obj.position.lerpVectors(l.own.position, l.ring.position, k);
+        l.obj.quaternion.slerpQuaternions(l.own.quaternion, l.ring.quaternion, k);
+        l.obj.scale.lerpVectors(l.own.scale, l.ring.scale, k);
+      } else {
+        l.obj.position.copy(l.own.position);
+        l.obj.quaternion.copy(l.own.quaternion);
+        l.obj.scale.copy(l.own.scale);
+      }
+    }
     // panels: the chapter's own at full strength, the rest recede
     if (lifted.length) {
       const on = FOCUS[chapterName] ?? [];

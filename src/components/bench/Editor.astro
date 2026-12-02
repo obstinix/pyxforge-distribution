@@ -4,6 +4,7 @@
 // wrote it, and build/boot.bin as a hex view of the real 512 bytes. Clicking a line moves the caret
 // (the status bar follows). When the bench reaches "edit", boot.asm types itself in once.
 import Glass from './Glass.astro';
+import Icon from '../Icon.astro';
 import { highlight, type Lang } from '../../lib/highlight';
 import { ASM, TOML } from '../../lib/demo-session';
 import { BOOT_BIN, hex } from '../../lib/bootbin';
@@ -92,7 +93,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
         files.map((f) => (
           <button type="button" role="tab" class="tab" id={`tab-${f.id}`} aria-controls={`pane-${f.id}`} aria-selected={f.id === 'asm' ? 'true' : 'false'} tabindex={f.id === 'asm' ? 0 : -1} hidden={f.id !== 'asm'} data-tab={f.id}>
             {f.name}
-            <span class="x" data-close={f.id} aria-hidden="true">×</span>
+            <span class="x" data-close={f.id} aria-hidden="true"><Icon name="close" size={11} /></span>
           </button>
         ))
       }
@@ -468,6 +469,11 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
   }
   .ha {
     color: var(--outline);
+  }
+  @media (max-width: 760px) {
+    .st-r {
+      display: none;
+    }
   }
   .st-r {
     margin-left: auto;
