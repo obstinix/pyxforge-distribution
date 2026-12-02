@@ -94,7 +94,7 @@ const RING: Record<string, { x: number; y: number; dz: number; k: number }> = {
   machine: { x: 265, y: -5, dz: -2.2, k: 0.4 },
 };
 const PLACES: Record<string, { ch: string; x: number; y: number; dz: number; ry?: number; w: number }> = {
-  files: { ch: 'edit', x: -230, y: -175, dz: -1.4, ry: 0.22, w: 250 },
+  files: { ch: 'edit', x: -265, y: -215, dz: -1.4, ry: 0.22, w: 250 },
   editor: { ch: 'edit', x: 95, y: -20, dz: 0, w: 620 },
   build: { ch: 'build', x: 110, y: -190, dz: 0.8, w: 540 },
   machine: { ch: 'boot', x: 40, y: -30, dz: 0.4, w: 640 },
@@ -175,7 +175,7 @@ export function mount(stage: HTMLElement, tier: Tier) {
   world.add(anvil, hammerPivot, floppy);
   hammerPivot.add(hammer);
   hammerPivot.position.set(2.05, 0.12, 0.05);
-  const HAMMER_REST = 0.12;
+  const HAMMER_REST = 1.22; // lying across the anvil's face, as a smith leaves it
   const HAMMER_UP = -0.5;
   const HAMMER_HIT = Math.PI / 2 - 0.04;
   hammerPivot.rotation.z = HAMMER_REST;

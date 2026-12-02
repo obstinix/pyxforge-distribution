@@ -133,7 +133,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
       <span data-st-pos>Ln 1, Col 1</span>
       <span data-st-lang>NASM</span>
       <span>UTF-8 · LF</span>
-      <span class="st-r" data-st-note>Its own editor (PyxForge 3.1)</span>
+      <span class="st-r" data-st-note><span class="long">Its own editor (PyxForge 3.1)</span><span class="short">PyxForge 3.1</span></span>
     </Fragment>
   </Glass>
 </div>
@@ -470,9 +470,15 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
   .ha {
     color: var(--outline);
   }
+  .st-r .short {
+    display: none;
+  }
   @media (max-width: 760px) {
-    .st-r {
+    .st-r .long {
       display: none;
+    }
+    .st-r .short {
+      display: inline;
     }
   }
   .st-r {

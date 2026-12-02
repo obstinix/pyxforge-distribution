@@ -45,7 +45,7 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
   <Fragment slot="status">
     <span data-dstate>Stopped at 0x7c00 (breakpoint)</span>
     <span data-dsteps>0 steps</span>
-    <span class="st-r">Emulated in this page from the real 512 bytes</span>
+    <span class="st-r"><span class="long">Emulated in this page, real bytes</span><span class="short">Emulated in page</span></span>
   </Fragment>
 </Glass>
 
@@ -126,9 +126,15 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
   .st-r {
     margin-left: auto;
   }
+  .st-r .short {
+    display: none;
+  }
   @media (max-width: 760px) {
-    .st-r {
+    .st-r .long {
       display: none;
+    }
+    .st-r .short {
+      display: inline;
     }
   }
   .d-body {
