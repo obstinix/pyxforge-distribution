@@ -621,7 +621,8 @@ const rail = [
     color: var(--amber);
   }
   /* Lifted into the bench, a panel's place in the page stays empty. */
-  :global(html.bench-lifted) .ch-panel:not(:has(.glass:not(.lifted))) {
+  /* Only panels that held lifted glass; the CLI chapter's terminal is never lifted and stays. */
+  :global(html.bench-lifted) .ch-panel:has(.glass.lifted):not(:has(.glass:not(.lifted))) {
     display: none;
   }
 

@@ -52,7 +52,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
               .filter((f) => !f.path.startsWith('build/'))
               .map((f) => (
                 <li role="treeitem" aria-selected={f.id === 'asm' ? 'true' : 'false'}>
-                  <button type="button" class="row file" data-open={f.id}>
+                  <button type="button" class="row file" data-fopen={f.id}>
                     <span class={`ft ft-${f.lang}`} aria-hidden="true" />
                     {f.name}
                     <span class="sz">{f.size}</span>
@@ -71,7 +71,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
                   .filter((f) => f.path.startsWith('build/'))
                   .map((f) => (
                     <li role="treeitem" aria-selected="false">
-                      <button type="button" class="row file" data-open={f.id}>
+                      <button type="button" class="row file" data-fopen={f.id}>
                         <span class={`ft ft-${f.lang}`} aria-hidden="true" />
                         {f.name}
                         <span class="sz">{f.size}</span>
@@ -88,19 +88,19 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
   </Glass>
 
   <Glass id="editor" title="Editor" where="boot-sector" lift="editor" class="ide-editor" label="Editor">
-    <div class="tabs" role="tablist" aria-label="Open files" data-tabs>
+    <div class="tabs" role="tablist" aria-label="Open files" data-ftabs>
       {
         files.map((f) => (
-          <button type="button" role="tab" class="tab" id={`tab-${f.id}`} aria-controls={`pane-${f.id}`} aria-selected={f.id === 'asm' ? 'true' : 'false'} tabindex={f.id === 'asm' ? 0 : -1} hidden={f.id !== 'asm'} data-tab={f.id}>
+          <button type="button" role="tab" class="tab" id={`tab-${f.id}`} aria-controls={`pane-${f.id}`} aria-selected={f.id === 'asm' ? 'true' : 'false'} tabindex={f.id === 'asm' ? 0 : -1} hidden={f.id !== 'asm'} data-ftab={f.id}>
             {f.name}
-            <span class="x" data-close={f.id} aria-hidden="true"><Icon name="close" size={11} /></span>
+            <span class="x" data-fclose={f.id} aria-hidden="true"><Icon name="close" size={11} /></span>
           </button>
         ))
       }
     </div>
     {
       files.map((f) => (
-        <div class="pane" role="tabpanel" id={`pane-${f.id}`} aria-labelledby={`tab-${f.id}`} hidden={f.id !== 'asm'} data-pane={f.id} data-path={f.path} data-lang={f.lang} tabindex="0">
+        <div class="pane" role="tabpanel" id={`pane-${f.id}`} aria-labelledby={`tab-${f.id}`} hidden={f.id !== 'asm'} data-fpane={f.id} data-path={f.path} data-lang={f.lang} tabindex="0">
           {f.lang === 'hex' ? (
             <div class="hexv mono">
               {hexRows.map((r) => (
@@ -145,45 +145,45 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
   const panels = [document.getElementById('explorer'), document.getElementById('editor')].filter(Boolean) as HTMLElement[];
   if (panels.length === 2) {
     const LANG: Record<string, string> = { nasm: 'NASM', toml: 'TOML', md: 'Markdown', lst: 'NASM listing', hex: 'Binary, 512 bytes' };
-    const tabs = () => [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const tabs = () => [...root.querySelectorAll<HTMLButtonElement>('[data-ftab]')];
     const pos = root.querySelector<HTMLElement>('[data-st-pos]')!;
     const lang = root.querySelector<HTMLElement>('[data-st-lang]')!;
     const where = root.querySelector<HTMLElement>('#editor .glass-w');
     const open = (id: string, focus = false) => {
       for (const t of tabs()) {
-        const on = t.dataset.tab === id;
+        const on = t.dataset.ftab === id;
         if (on) t.hidden = false;
         t.setAttribute('aria-selected', String(on));
         t.tabIndex = on ? 0 : -1;
       }
-      root.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== id));
-      root.querySelectorAll('[data-open]').forEach((b) => b.parentElement?.setAttribute('aria-selected', String((b as HTMLElement).dataset.open === id)));
-      const pane = document.querySelector<HTMLElement>(`[data-pane="${id}"]`);
+      root.querySelectorAll<HTMLElement>('[data-fpane]').forEach((p) => (p.hidden = p.dataset.fpane !== id));
+      root.querySelectorAll('[data-fopen]').forEach((b) => b.parentElement?.setAttribute('aria-selected', String((b as HTMLElement).dataset.fopen === id)));
+      const pane = document.querySelector<HTMLElement>(`[data-fpane="${id}"]`);
       if (!pane) return;
       lang.textContent = LANG[pane.dataset.lang ?? ''] ?? '';
       if (where) where.textContent = `boot-sector/${pane.dataset.path}`;
       pos.textContent = pane.dataset.lang === 'hex' ? 'Offset 0x000' : 'Ln 1, Col 1';
-      if (focus) root.querySelector<HTMLElement>(`[data-tab="${id}"]`)?.focus();
+      if (focus) root.querySelector<HTMLElement>(`[data-ftab="${id}"]`)?.focus();
     };
     const onClick = (e: Event) => {
       const t = e.target as HTMLElement;
-      const close = t.closest<HTMLElement>('[data-close]');
+      const close = t.closest<HTMLElement>('[data-fclose]');
       if (close) {
         e.stopPropagation();
-        const id = close.dataset.close!;
+        const id = close.dataset.fclose!;
         const open1 = tabs().filter((x) => !x.hidden);
         if (open1.length > 1) {
-          const tab = root.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)!;
+          const tab = root.querySelector<HTMLButtonElement>(`[data-ftab="${id}"]`)!;
           const wasOn = tab.getAttribute('aria-selected') === 'true';
           tab.hidden = true;
-          if (wasOn) open(open1.find((x) => x !== tab)!.dataset.tab!);
+          if (wasOn) open(open1.find((x) => x !== tab)!.dataset.ftab!);
         }
         return;
       }
-      const o = t.closest<HTMLElement>('[data-open]');
-      if (o) return open(o.dataset.open!);
-      const tab = t.closest<HTMLElement>('[data-tab]');
-      if (tab) return open(tab.dataset.tab!);
+      const o = t.closest<HTMLElement>('[data-fopen]');
+      if (o) return open(o.dataset.fopen!);
+      const tab = t.closest<HTMLElement>('[data-ftab]');
+      if (tab) return open(tab.dataset.ftab!);
       const dir = t.closest<HTMLElement>('[data-dir]');
       if (dir) {
         const li = dir.parentElement!;
@@ -210,13 +210,13 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
     };
     panels.forEach((p) => p.addEventListener('click', onClick));
     // Arrow keys move between tabs, as a tablist should.
-    root.querySelector('[data-tabs]')?.addEventListener('keydown', (e) => {
+    root.querySelector('[data-ftabs]')?.addEventListener('keydown', (e) => {
       const k = (e as KeyboardEvent).key;
       if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
       const vis = tabs().filter((x) => !x.hidden);
       const i = vis.findIndex((x) => x.getAttribute('aria-selected') === 'true');
       const n = vis[(i + (k === 'ArrowRight' ? 1 : -1) + vis.length) % vis.length];
-      open(n.dataset.tab!, true);
+      open(n.dataset.ftab!, true);
     });
 
     // Typing boot.asm in once, when the bench reaches the editor. Lines are already in the page
@@ -226,7 +226,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
       if (typed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       typed = true;
       open('asm');
-      const lines = [...root.querySelectorAll<HTMLElement>('[data-pane="asm"] .code li')];
+      const lines = [...root.querySelectorAll<HTMLElement>('[data-fpane="asm"] .code li')];
       lines.forEach((l) => l.classList.add('unwritten'));
       let i = 0;
       const next = () => {
@@ -238,7 +238,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
         l.classList.add('cur');
         pos.textContent = `Ln ${i}, Col ${(l.textContent ?? '').length + 1}`;
         // follow the caret inside the editor pane only, never the page
-        const pane = l.closest<HTMLElement>('[data-pane]');
+        const pane = l.closest<HTMLElement>('[data-fpane]');
         if (pane && l.offsetTop + l.offsetHeight > pane.scrollTop + pane.clientHeight) pane.scrollTop = l.offsetTop + l.offsetHeight - pane.clientHeight;
         setTimeout(() => l.classList.remove('writing'), 380);
         setTimeout(next, (l.textContent ?? '').trim() ? 70 : 30);
