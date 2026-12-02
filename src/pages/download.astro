@@ -25,7 +25,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
 ---
 
 <Base title="Download" description="Download PyxForge for Windows: the installer, the portable archive or the programs on their own, each with its SHA-256. Stable, beta and development channels, kept apart.">
-  <section class="dl-hero sheet">
+  <section class="dl-hero">
     <div class="wrap">
       <h1 class="h1"><span class="plate">Download PyxForge</span></h1>
       <p class="lede">Every file comes from PyxForge’s GitHub Releases and is listed here only after its SHA-256 matched the release’s checksum list.</p>
@@ -34,6 +34,56 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   </section>
 
   <section class="dl wrap" data-dl>
+    <aside class="choose-rail">
+      <details class="choose" data-choose>
+        <summary>
+          <span class="label">Showing</span>
+          <span class="sum"><b data-sum-os>Windows</b> · <span data-sum-ch>{CHANNEL_INFO[defaultChannel].name}</span></span>
+          <span class="chg">Change<Icon name="chevron-down" size={16} /></span>
+        </summary>
+      <form class="controls" aria-label="Choose a release">
+      <fieldset>
+        <legend class="meta">Channel</legend>
+        <div class="seg">
+          {
+            CHANNELS.map((c) => (
+              <label class:list={['opt', { empty: !latest[c] }]}>
+                <input type="radio" name="channel" value={c} id={`ch-${c}`} checked={c === defaultChannel} />
+                <span class="opt-t">
+                  <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
+                  <span class="opt-v mono">{latest[c]?.version ?? 'none yet'}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+        <p class="hint" data-ch-hint>{CHANNEL_INFO[defaultChannel].blurb}</p>
+      </fieldset>
+      <fieldset>
+        <legend class="meta">System</legend>
+        <div class="seg">
+          {
+            OSES.map((o) => (
+              <label class="opt">
+                <input type="radio" name="os" value={o.id} id={`os-${o.id}`} checked={o.id === 'windows'} />
+                <span class="opt-t">
+                  <b>{o.name}</b>
+                  <span class="dim">{o.sub}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div class="side-links">
+        <a class="link-arrow" href="/install">One-command install<Icon name="arrow-right" /></a>
+        <a class="link-arrow" href="/releases">Every earlier version<Icon name="arrow-right" /></a>
+      </div>
+    </form>
+
+      </details>
+      <p class="hint" data-detected hidden></p>
+    </aside>
     <div class="panels">
       <p class="phone-note" data-phone hidden>PyxForge is a desktop program for Windows and Linux. Open this page on the computer you will install it on, or choose its system below.</p>
       {
@@ -173,56 +223,6 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
         })
       }
     </div>
-    <aside class="choose-rail">
-      <details class="choose" data-choose>
-        <summary>
-          <span class="label">Showing</span>
-          <span class="sum"><b data-sum-os>Windows</b> · <span data-sum-ch>{CHANNEL_INFO[defaultChannel].name}</span></span>
-          <span class="chg">Change<Icon name="chevron-down" size={16} /></span>
-        </summary>
-      <form class="controls" aria-label="Choose a release">
-      <fieldset>
-        <legend class="meta">Channel</legend>
-        <div class="seg">
-          {
-            CHANNELS.map((c) => (
-              <label class:list={['opt', { empty: !latest[c] }]}>
-                <input type="radio" name="channel" value={c} id={`ch-${c}`} checked={c === defaultChannel} />
-                <span class="opt-t">
-                  <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
-                  <span class="opt-v mono">{latest[c]?.version ?? 'none yet'}</span>
-                </span>
-              </label>
-            ))
-          }
-        </div>
-        <p class="hint" data-ch-hint>{CHANNEL_INFO[defaultChannel].blurb}</p>
-      </fieldset>
-      <fieldset>
-        <legend class="meta">System</legend>
-        <div class="seg">
-          {
-            OSES.map((o) => (
-              <label class="opt">
-                <input type="radio" name="os" value={o.id} id={`os-${o.id}`} checked={o.id === 'windows'} />
-                <span class="opt-t">
-                  <b>{o.name}</b>
-                  <span class="dim">{o.sub}</span>
-                </span>
-              </label>
-            ))
-          }
-        </div>
-      </fieldset>
-      <div class="side-links">
-        <a class="link-arrow" href="/install">One-command install<Icon name="arrow-right" /></a>
-        <a class="link-arrow" href="/releases">Every earlier version<Icon name="arrow-right" /></a>
-      </div>
-    </form>
-
-      </details>
-      <p class="hint" data-detected hidden></p>
-    </aside>
   </section>
 
   {
@@ -339,9 +339,16 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     padding-bottom: clamp(56px, 8vw, 112px);
     align-items: start;
   }
+  /* First in the reading order (phones, keyboards, screen readers); beside the file on wide screens. */
   .choose-rail {
     position: sticky;
     top: calc(var(--header-h) + 24px);
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .panels {
+    grid-column: 1;
+    grid-row: 1;
   }
   .choose {
     border: 1px solid var(--rule-2);
@@ -439,8 +446,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   }
   /* Selected: the whole edge turns crimson and the face tints, so the choice reads at a glance. */
   .opt input:checked + .opt-t {
-    border-color: var(--crimson);
-    background: color-mix(in srgb, var(--crimson) 9%, var(--ink-2));
+    border-color: var(--chalk);
+    background: var(--ink-3);
   }
   .opt input:focus-visible + .opt-t {
     outline: 2px solid var(--amber);
@@ -519,6 +526,9 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   }
   .head-meta > * {
     white-space: nowrap;
+  }
+  .panel-head:has(+ .unsigned) {
+    border-bottom: 0;
   }
   .ver {
     font-family: var(--mono);
@@ -724,6 +734,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   }
   .oneline .meta {
     margin: 0 0 8px;
+    max-width: 70ch;
   }
   .v-head {
     grid-column: 1 / span 4;
@@ -739,8 +750,11 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
       grid-template-columns: minmax(0, 1fr);
     }
     /* On a phone the recommended file comes first; the choices that change it follow. */
-    .choose-rail {
+    .choose-rail,
+    .panels {
       position: static;
+      grid-column: 1;
+      grid-row: auto;
     }
     .v-head,
     .v-body {
@@ -756,10 +770,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   /* The unsigned warning, designed as the three steps it asks for, not as small print. */
   .unsigned {
     margin: 24px 0 0;
-    padding: 16px 18px 18px;
-    border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
-    border-radius: var(--r-panel);
-    background: color-mix(in srgb, var(--amber) 6%, var(--ink-1));
+    padding: 16px 0 18px;
+    border-block: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
   }
   .unsigned .label {
     margin: 0 0 10px;
@@ -916,8 +928,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
       live.textContent = newer.length
         ? `Newer than this page: ${newer.map((r) => r.tag).join(', ')}. Reload, or see it on GitHub.`
         : d.stale
-          ? `GitHub could not be reached; showing the release data from ${when}`
-          : `Up to date with GitHub Releases, checked ${when}`;
+          ? `GitHub could not be reached; showing the release data from ${when}, your time`
+          : `Up to date with GitHub Releases, checked today at ${when}, your time`;
     })
     .catch(() => {
       /* The API is optional: the page already has the data it was built with. */

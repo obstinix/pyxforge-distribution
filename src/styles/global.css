@@ -378,6 +378,10 @@ kbd {
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
+/* A page title and the lede under it keep a clear step apart. */
+:where(.h1) + .lede {
+  margin-top: clamp(14px, 2.2vw, 24px);
+}
 .lede {
   font-size: var(--t-lede);
   line-height: 1.5;
@@ -1113,9 +1117,6 @@ html[data-dim='phosphor'] {
      the machine's own pixel mono. */
   --head: 'Departure Mono', ui-monospace, monospace;
   --display: 'Workbench', 'Departure Mono', monospace;
-}
-html[data-dim='phosphor'] body {
-  text-shadow: 0 0 6px rgba(255, 170, 60, 0.28);
 }
 html[data-dim='phosphor'] body::after {
   content: '';

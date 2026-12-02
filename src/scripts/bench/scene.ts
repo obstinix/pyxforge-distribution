@@ -101,7 +101,7 @@ const PLACES: Record<string, { ch: string; x: number; y: number; dz: number; ry?
   files: { ch: 'edit', x: -268, y: -64, dz: 0, w: 236 },
   editor: { ch: 'edit', x: 118, y: -10, dz: 0, w: 486 },
   build: { ch: 'build', x: 50, y: -150, dz: 0.8, w: 540 },
-  machine: { ch: 'boot', x: 0, y: -20, dz: 0.4, w: 620 },
+  machine: { ch: 'boot', x: -40, y: -20, dz: 0.4, w: 600 },
   debugger: { ch: 'debug', x: 10, y: -10, dz: 0.4, w: 620 },
 };
 
@@ -125,14 +125,14 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   stage.prepend(renderer.domElement);
 
   const C = {
-    chalk: new Color(css('--chalk', '#ece9e2')),
-    crimson: new Color(css('--crimson', '#d2475a')),
-    amber: new Color(css('--amber', '#d9a05b')),
-    ink: new Color(css('--ink-2', '#1c1916')),
+    chalk: new Color(css('--chalk', '#f0ebe1')),
+    crimson: new Color(css('--crimson', '#e2333f')),
+    amber: new Color(css('--amber', '#e8a343')),
+    ink: new Color(css('--ink-2', '#0d0c0b')),
     steel: new Color('#d8d2c7'),
     pad: new Color('#4a4239'),
     hot: new Color('#ff7a3d'),
-    sage: new Color(css('--sage', '#93a383')),
+    sage: new Color(css('--sage', '#9fb08c')),
   };
 
   const scene = new Scene();
@@ -1069,9 +1069,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       }
       const ls = o as LineSegments;
       if ((ls as unknown as { isLineSegments?: boolean }).isLineSegments) {
+        // edge materials are shared, so their own colour is kept on the material, not the line
         const lm = ls.material as LineBasicMaterial;
-        if (!ls.userData.col) ls.userData.col = lm.color.clone();
-        lm.color.copy(d === 'phosphor' ? phosphor : (ls.userData.col as Color));
+        if (!lm.userData.col) lm.userData.col = lm.color.clone();
+        lm.color.copy(d === 'phosphor' ? phosphor : (lm.userData.col as Color));
       }
     });
     (scene.fog as Fog).color.set(d === 'phosphor' ? '#0d0904' : C.ink);

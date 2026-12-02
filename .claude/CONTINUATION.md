@@ -84,9 +84,15 @@ Phase 2 done (/download): the recommended file leads, channel and system behind 
 
 Phase 3 done (eggs): B throws the hammer from anywhere (not while typing), Esc mends a crack, the crack is jagged radial glass, the hero hint names B on keyboards, phosphor uses pixel mono below display size and re-applies once the model loads, the footer sits above the 3D layer.
 
-Remaining, in order:
+Final pass done (3 Dec 2026): detector 0 findings on all 9 pages at 1440 and 390; Lighthouse 100/100/100; DESIGN.md and .impeccable/design.json rewritten for the new system; critique re-run: `/` 21/32 (was 19/32), `/download` 30/40. Fixed from it: bench panels solid steel (no blur), rail lists all 9 chapters, no glow in phosphor, edge colours restored after phosphor, Boot panel inside the frame, /download choices first in reading order, no drafting grid there, selection in bone not crimson.
 
-1. Final pass: every page at 1440 and 390, detector, Lighthouse, DESIGN.md rewritten by the documenter for the new system, critique re-run.
+## Next action
+
+Open items from the round-3 critique, if the owner wants another pass:
+1. `/` chapters 02-08 still share one Archivo-caps pattern; consider a Bodoni italic one-line anchor per chapter (no eyebrow labels: the craft floor bans them).
+2. Lite tier (phones): the 3D can pass behind body copy in Build; consider hiding the canvas while a chapter's copy is in view.
+3. `/download` release card: fold the full hash, PowerShell route and other files behind one "Verify or install another way" disclosure.
+4. Wordmark kerning: the stencil outlines use advance widths only.
 
 ## Performance pass (2 December 2026)
 

@@ -48,6 +48,8 @@ const rail = [
   { id: 'boot', t: 'Boot' },
   { id: 'debug', t: 'Debug' },
   { id: 'go', t: 'Go' },
+  { id: 'cli', t: 'CLI' },
+  { id: 'limits', t: 'Limits' },
   { id: 'get', t: 'Get it' },
 ];
 ---
@@ -227,7 +229,7 @@ const rail = [
       </div>
     </section>
 
-    <section class="ch ch-limits" data-ch="limits">
+    <section class="ch ch-limits" data-ch="limits" id="limits">
       <div class="wrap ch-grid">
         <div class="ch-copy">
           <h2 class="h1">What is not there yet.</h2>
@@ -314,7 +316,7 @@ const rail = [
       const n = String(order.indexOf(ch) + 1).padStart(2, '0');
       counter.innerHTML = `${n} / ${String(order.length).padStart(2, '0')} <b>${NAMES[ch]}</b>`;
     }
-    const id = ch === 'forge' ? 'top' : ['cli', 'limits'].includes(ch) ? 'go' : ch;
+    const id = ch === 'forge' ? 'top' : ch;
     document.querySelectorAll<HTMLElement>('[data-rail]').forEach((a) => {
       if (a.dataset.rail === id) a.setAttribute('aria-current', 'step');
       else a.removeAttribute('aria-current');
@@ -406,12 +408,10 @@ const rail = [
     z-index: 40;
     max-width: 22rem;
     padding: 8px 10px;
-    background: color-mix(in srgb, var(--ink-0) 88%, transparent);
+    background: var(--ink-0);
     border: 1px solid var(--rule-2);
-    border-radius: 4px;
+    border-radius: var(--r-panel);
     pointer-events: none;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
   }
   .bench-tip p {
     margin: 0;
@@ -823,7 +823,7 @@ const rail = [
   }
   .shot figcaption {
     margin-top: 12px;
-    max-width: 72ch;
+    max-width: 68ch;
   }
 
   /* limits: a ruled ledger, title left, what it means right */
