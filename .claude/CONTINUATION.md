@@ -78,7 +78,13 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Re-run the Impeccable critique of / and /download (dual-agent) to score the redesign.
+Critique of 3 December 2026 (dual-agent): `/` 19/32 (9 and 10 n/a), `/download` 30/40. P0 (CLI terminal hidden) and P1 (editor stole install-tab state) fixed in 452e7ca. Remaining, in order:
+
+1. `/` [P1] 3D collides with reading: shards over the Go copy; hero glass panel text about 6px (make them legible, or blank slabs that light up per chapter); Edit/Build panels clipped at the right edge; phone plate overlaps the anvil.
+2. `/` [P2] Pacing: chapters 175vh (index.astro ~591) leave anvil-only scroll; keep copy and panel co-visible; header's 10px top gap shows glyphs above the glass bar.
+3. `/` [P2] Back half reverts to category grids: stage Go as a bench station (51 packages orbiting, network ones amber), Limits as a ruled ledger, screenshot to /features.
+4. `/` [P3] Eggs: B at document level (not only HUD focus), Esc heals the crack, sharper radial fractures.
+5. `/download` [P2] One decision: lead with the recommended line + Download, collapse channel/OS behind "Change"; hide header Download on /download. [P2] SmartScreen 3-step flow and "Bypass applies to this one run". [P3] SHA shown 3x, loud "Every file" h2, version typography.
 
 ## Performance pass (2 December 2026)
 
