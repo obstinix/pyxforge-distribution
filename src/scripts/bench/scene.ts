@@ -679,6 +679,9 @@ export function mount(stage: HTMLElement, tier: Tier) {
       '-': () => (userGoal.zoom = Math.min(1.9, userGoal.zoom * 1.15)),
       '0': () => Object.assign(userGoal, { az: 0, el: 0, zoom: 1 }),
       Enter: () => strike(1),
+      // the keyboard's way to the hammer egg: B throws it at the middle of the screen
+      b: () => dispatchEvent(new CustomEvent('bench:hammer-drop', { detail: { x: innerWidth / 2, y: innerHeight / 2 } })),
+      B: () => dispatchEvent(new CustomEvent('bench:hammer-drop', { detail: { x: innerWidth / 2, y: innerHeight / 2 } })),
       ' ': () => strike(1),
     };
     if (turns[k]) {

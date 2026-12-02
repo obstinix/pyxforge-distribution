@@ -986,7 +986,29 @@ kbd {
   cursor: grabbing !important;
 }
 
-/* the glass breaking */
+/* a hard landing rings: the edge flashes amber and the panel shivers */
+.glass.clink {
+  animation: clink 0.32s var(--ease);
+}
+@keyframes clink {
+  0% {
+    border-color: var(--amber);
+    box-shadow:
+      inset 0 0 0 1px var(--amber),
+      0 30px 60px -24px rgba(0, 0, 0, 0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass.clink {
+    animation: none;
+  }
+}
+
+/* the glass breaking: a first hit leaves cracks that heal; a second shatters it */
+.shatter.cracked.healing {
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
 .shatter {
   position: fixed;
   inset: 0;

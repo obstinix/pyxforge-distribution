@@ -59,6 +59,8 @@ export function mountEggs() {
     b.el.style.removeProperty('top');
     dispatchEvent(new CustomEvent('bench:attach', { detail: b.key }));
     showTidy();
+    for (const o of bodies.values()) o.resting = false; // what lay on it falls
+    loop();
   };
   const grab = (el: HTMLElement, e: PointerEvent) => {
     let b = bodies.get(el);
@@ -129,11 +131,25 @@ export function mountEggs() {
     b.y += b.vy * dt;
     b.a += b.va * dt;
     const { hx, hy } = half(b);
-    const floor = innerHeight - 8 - hy;
+    // The floor is the foot of the screen, or the top of a panel already lying under this one:
+    // loose panels pile up instead of passing through each other.
+    let floor = innerHeight - 8 - hy;
+    for (const o of bodies.values()) {
+      if (o === b || o.held) continue;
+      const oh = half(o);
+      const overlap = Math.min(b.x + hx, o.x + oh.hx) - Math.max(b.x - hx, o.x - oh.hx);
+      if (overlap > Math.min(hx, oh.hx) * 0.35 && b.y < o.y) floor = Math.min(floor, o.y - oh.hy - hy + 6);
+    }
     let onFloor = false;
     if (b.y >= floor) {
       b.y = floor;
       onFloor = true;
+      // a hard landing rings: the panel's edge flashes
+      if (b.vy > 520) {
+        b.el.classList.remove('clink');
+        void b.el.offsetWidth;
+        b.el.classList.add('clink');
+      }
       if (b.vy > 0) b.vy *= -0.3;
       if (Math.abs(b.vy) < 70) b.vy = 0;
       b.vx *= 0.8;
@@ -202,14 +218,30 @@ export function mountEggs() {
   tidy?.addEventListener('click', () => [...bodies.values()].forEach(home));
 
   // ---- the hammer and the glass -----------------------------------------------------------------
+  // The first throw only cracks the glass (the cracks heal after a while); a second throw while it
+  // is cracked shatters it.
   let breaking = false;
+  let cracked: { root: HTMLElement; timer: number } | null = null;
   addEventListener('bench:hammer-drop', (e) => {
     if (breaking) return;
     const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+    if (!cracked) {
+      const root = crack(x, y);
+      const timer = window.setTimeout(() => {
+        root.classList.add('healing');
+        setTimeout(() => root.remove(), 900);
+        cracked = null;
+      }, 9000);
+      cracked = { root, timer };
+      return;
+    }
+    clearTimeout(cracked.timer);
+    cracked.root.remove();
+    cracked = null;
     breaking = true;
     shatter(x, y, () => {
       setDim(document.documentElement.dataset.dim === 'phosphor' ? '' : 'phosphor');
-    }).then(() => (breaking = false));
+    }, true).then(() => (breaking = false));
   });
 
   const setDim = (d: string) => {
@@ -241,19 +273,10 @@ export function mountEggs() {
 
 // Cracks run out from the hit, rings join them, then the pieces between fall away over the new
 // dimension. Shards are cut as polygons between neighbouring rays and rings.
-function shatter(cx: number, cy: number, swap: () => void): Promise<void> {
+// The geometry of a break: rays out from the hit, rings across them, a little jitter.
+function breakAt(cx: number, cy: number) {
   const W = innerWidth;
   const H = innerHeight;
-  const ns = 'http://www.w3.org/2000/svg';
-  const root = document.createElement('div');
-  root.className = 'shatter';
-  root.setAttribute('aria-hidden', 'true');
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('width', String(W));
-  svg.setAttribute('height', String(H));
-  root.append(svg);
-  document.body.append(root);
   const R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 40;
   const rnd = (i: number, k: number) => {
     const v = Math.sin(i * 91.7 + k * 37.3 + cx * 0.013 + cy * 0.007) * 43758.5453;
@@ -267,7 +290,6 @@ function shatter(cx: number, cy: number, swap: () => void): Promise<void> {
     const r = rings[ri] * (0.85 + rnd(i, ri) * 0.3);
     return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
   };
-  // crack lines: rays with a jagged path, and ring segments
   const lines: string[] = [];
   for (let i = 0; i < RAYS; i++) {
     const p = [[cx, cy], ...rings.map((_, ri) => pt(i, ri))];
@@ -281,20 +303,44 @@ function shatter(cx: number, cy: number, swap: () => void): Promise<void> {
       lines.push(`M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)}`);
     }
   }
-  const crack = document.createElementNS(ns, 'path');
-  crack.setAttribute('d', lines.join(' '));
-  crack.setAttribute('class', 'crack');
-  svg.append(crack);
+  return { W, H, RAYS, rings, pt, rnd, d: lines.join(' ') };
+}
+
+// Draws the cracks and the flash of a hit, and returns the layer that holds them.
+function crack(cx: number, cy: number) {
+  const g = breakAt(cx, cy);
+  const ns = 'http://www.w3.org/2000/svg';
+  const root = document.createElement('div');
+  root.className = 'shatter cracked';
+  root.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
+  svg.setAttribute('width', String(g.W));
+  svg.setAttribute('height', String(g.H));
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', g.d);
+  path.setAttribute('class', 'crack');
+  svg.append(path);
+  root.append(svg);
   const flash = document.createElement('div');
   flash.className = 'shatter-flash';
   flash.style.setProperty('--x', `${cx}px`);
   flash.style.setProperty('--y', `${cy}px`);
   root.append(flash);
+  document.body.append(root);
   document.documentElement.classList.add('struck');
   setTimeout(() => document.documentElement.classList.remove('struck'), 400);
+  return root;
+}
+
+function shatter(cx: number, cy: number, swap: () => void, quick = false): Promise<void> {
+  const { RAYS, rings, pt, rnd } = breakAt(cx, cy);
+  const root = crack(cx, cy);
+  root.classList.remove('cracked');
+  const svg = root.querySelector('svg')!;
 
   return new Promise((resolve) => {
-    const crackTime = still ? 120 : 650;
+    const crackTime = still ? 120 : quick ? 220 : 650;
     setTimeout(() => {
       // pieces: a cell between ray i and i+1, ring r and r+1
       const shards: { el: HTMLElement; vx: number; vy: number; va: number; x: number; y: number; a: number }[] = [];
