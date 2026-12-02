@@ -188,6 +188,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   })();
   const contact = new Mesh(new PlaneGeometry(7.2, 4.2), new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
   contact.rotation.x = -Math.PI / 2;
+  contact.userData.keep = true; // a shadow has no wireframe in the other dimension
+  contact.visible = true;
   contact.position.set(-0.4, FLOOR + 0.004, 0);
   scene.add(contact);
 
@@ -252,6 +254,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         pickables.push(f);
         named.set(f, 'floppy');
       }
+      // a visitor already inside the machine sees the model arrive as phosphor too
+      if (document.documentElement.dataset.dim === 'phosphor') setDimension('phosphor');
       ready = true;
   };
   const noModel = () => {
@@ -715,9 +719,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       '-': () => (userGoal.zoom = Math.min(1.9, userGoal.zoom * 1.15)),
       '0': () => Object.assign(userGoal, { az: 0, el: 0, zoom: 1 }),
       Enter: () => strike(1),
-      // the keyboard's way to the hammer egg: B throws it at the middle of the screen
-      b: () => dispatchEvent(new CustomEvent('bench:hammer-drop', { detail: { x: innerWidth / 2, y: innerHeight / 2 } })),
-      B: () => dispatchEvent(new CustomEvent('bench:hammer-drop', { detail: { x: innerWidth / 2, y: innerHeight / 2 } })),
+      // (B, the hammer egg, is heard page-wide in eggs.ts)
       ' ': () => strike(1),
     };
     if (turns[k]) {
@@ -1052,6 +1054,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const setDimension = (d: string) => {
     scene.traverse((o) => {
       const m = o as Mesh;
+      if (m.userData.keep) {
+        m.visible = d !== 'phosphor';
+        return;
+      }
       if (m.isMesh) {
         if (d === 'phosphor') {
           if (!m.userData.mat) m.userData.mat = m.material;

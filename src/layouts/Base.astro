@@ -408,7 +408,10 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     }
   }
 
+  /* The footer closes the page over the bench: it sits above the fixed 3D layer. */
   .site-footer {
+    position: relative;
+    z-index: 2;
     border-top: 1px solid var(--rule);
     background: var(--ink-1);
     padding-block: clamp(56px, 8vw, 96px) 0;

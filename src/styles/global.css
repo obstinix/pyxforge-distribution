@@ -1109,7 +1109,9 @@ html[data-dim='phosphor'] {
   --rule-2: rgba(255, 181, 77, 0.26);
   --rule-3: rgba(255, 181, 77, 0.4);
   --sans: 'Departure Mono', ui-monospace, monospace;
-  --head: 'Workbench', 'Departure Mono', monospace;
+  /* Workbench's scanlines only read large: the display and page titles; everything smaller is
+     the machine's own pixel mono. */
+  --head: 'Departure Mono', ui-monospace, monospace;
   --display: 'Workbench', 'Departure Mono', monospace;
 }
 html[data-dim='phosphor'] body {
@@ -1123,6 +1125,9 @@ html[data-dim='phosphor'] body::after {
   pointer-events: none;
   background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
   mix-blend-mode: multiply;
+}
+html[data-dim='phosphor'] .h1 {
+  font-family: var(--display);
 }
 html[data-dim='phosphor'] .display,
 html[data-dim='phosphor'] .h1,

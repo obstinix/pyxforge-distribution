@@ -92,7 +92,7 @@ const rail = [
     <section class="ch ch-forge" data-ch="forge" id="top">
       <div class="forge-top wrap">
         <p class="label">The bench · the boot-sector example, 512 bytes</p>
-        <p class="label hint" data-bench-hint>Drag to turn it · click the anvil to strike</p>
+        <p class="label hint" data-bench-hint>Drag to turn it · click the anvil to strike<span class="kb"> · B throws the hammer</span></p>
       </div>
       <h1 class="hero-h"><span class="display hl hl-1">Edit, build,</span> <span class="display hl hl-2">boot, debug.</span></h1>
       <div class="forge-foot wrap">
@@ -453,6 +453,10 @@ const rail = [
   .bench-hud > * {
     pointer-events: auto;
   }
+  /* In the other dimension the way back is always at hand; the opening's foot makes room for it. */
+  :global(html[data-dim='phosphor']) .ch-forge {
+    padding-bottom: 92px;
+  }
   /* In the other dimension the way back is always at hand. */
   :global(html[data-dim='phosphor']) .bench-hud {
     opacity: 1 !important;
@@ -614,6 +618,11 @@ const rail = [
   }
   .hint {
     color: var(--graphite);
+  }
+  @media (pointer: coarse) {
+    .hint .kb {
+      display: none;
+    }
   }
   :global(html[data-bench-tier='none']) .hint {
     visibility: hidden;

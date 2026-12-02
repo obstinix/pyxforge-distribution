@@ -82,10 +82,11 @@ Round 3, art direction (owner request, 3 Dec 2026): direction contract in `.impe
 
 Phase 2 done (/download): the recommended file leads, channel and system behind one "Showing … Change" line, the header Download hidden there, the unsigned warning as three steps, Bypass explained, file table digests shortened with copy.
 
+Phase 3 done (eggs): B throws the hammer from anywhere (not while typing), Esc mends a crack, the crack is jagged radial glass, the hero hint names B on keyboards, phosphor uses pixel mono below display size and re-applies once the model loads, the footer sits above the 3D layer.
+
 Remaining, in order:
 
-1. `/` [P3] Eggs: B at document level (not only HUD focus), Esc heals the crack, sharper radial fractures; phosphor dimension checked against the new type.
-2. Final pass: every page at 1440 and 390, detector, Lighthouse, DESIGN.md rewritten by the documenter for the new system, critique re-run.
+1. Final pass: every page at 1440 and 390, detector, Lighthouse, DESIGN.md rewritten by the documenter for the new system, critique re-run.
 
 ## Performance pass (2 December 2026)
 

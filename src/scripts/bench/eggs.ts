@@ -222,16 +222,36 @@ export function mountEggs() {
   // is cracked shatters it.
   let breaking = false;
   let cracked: { root: HTMLElement; timer: number } | null = null;
+  const heal = () => {
+    if (!cracked) return;
+    const { root, timer } = cracked;
+    clearTimeout(timer);
+    root.classList.add('healing');
+    setTimeout(() => root.remove(), 900);
+    cracked = null;
+  };
+  // B throws the hammer at the middle of the screen from anywhere on the page (not while typing);
+  // Escape mends a crack at once.
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target instanceof Element ? e.target : null;
+    if (t?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
+    if (e.key === 'Escape' && cracked) {
+      heal();
+      return;
+    }
+    if (e.key === 'b' || e.key === 'B') {
+      if (!document.querySelector('[data-bench] canvas')) return;
+      e.preventDefault();
+      dispatchEvent(new CustomEvent('bench:hammer-drop', { detail: { x: innerWidth / 2, y: innerHeight / 2 } }));
+    }
+  });
   addEventListener('bench:hammer-drop', (e) => {
     if (breaking) return;
     const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
     if (!cracked) {
       const root = crack(x, y);
-      const timer = window.setTimeout(() => {
-        root.classList.add('healing');
-        setTimeout(() => root.remove(), 900);
-        cracked = null;
-      }, 9000);
+      const timer = window.setTimeout(heal, 9000);
       cracked = { root, timer };
       return;
     }
@@ -282,7 +302,7 @@ function breakAt(cx: number, cy: number) {
     const v = Math.sin(i * 91.7 + k * 37.3 + cx * 0.013 + cy * 0.007) * 43758.5453;
     return v - Math.floor(v);
   };
-  const RAYS = 13;
+  const RAYS = 17;
   const rings = [0.07, 0.17, 0.33, 0.58, 1].map((f) => f * R);
   const ang = Array.from({ length: RAYS }, (_, i) => ((i + rnd(i, 1) * 0.6) / RAYS) * Math.PI * 2);
   const pt = (i: number, ri: number) => {
@@ -291,16 +311,29 @@ function breakAt(cx: number, cy: number) {
     return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
   };
   const lines: string[] = [];
+  const f = (q: number[]) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+  // Glass breaks in radial cracks that wander a little, and only a few short links between them
+  // near the hit; most rays stop before the edge.
   for (let i = 0; i < RAYS; i++) {
-    const p = [[cx, cy], ...rings.map((_, ri) => pt(i, ri))];
-    lines.push('M' + p.map((q) => q.map((n) => n.toFixed(1)).join(' ')).join(' L'));
+    const reach = rnd(i, 40) < 0.35 ? rings.length - 2 : rings.length;
+    let prev = [cx, cy];
+    let d = `M${f(prev)}`;
+    for (let ri = 0; ri < reach; ri++) {
+      const next = pt(i, ri);
+      for (let k = 1; k <= 3; k++) {
+        const t = k / 3;
+        const jx = k < 3 ? (rnd(i * 7 + k, ri + 50) - 0.5) * (next[0] - prev[0] + next[1] - prev[1]) * 0.08 : 0;
+        const jy = k < 3 ? (rnd(i * 5 + k, ri + 60) - 0.5) * (next[1] - prev[1] - next[0] + prev[0]) * 0.08 : 0;
+        d += ` L${f([prev[0] + (next[0] - prev[0]) * t + jx, prev[1] + (next[1] - prev[1]) * t + jy])}`;
+      }
+      prev = next;
+    }
+    lines.push(d);
   }
-  for (let ri = 0; ri < rings.length - 1; ri++) {
+  for (let ri = 0; ri < 2; ri++) {
     for (let i = 0; i < RAYS; i++) {
-      if (rnd(i, ri + 20) < 0.25) continue;
-      const a = pt(i, ri);
-      const b = pt(i + 1, ri);
-      lines.push(`M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)}`);
+      if (rnd(i, ri + 20) < (ri === 0 ? 0.3 : 0.65)) continue;
+      lines.push(`M${f(pt(i, ri))} L${f(pt(i + 1, ri))}`);
     }
   }
   return { W, H, RAYS, rings, pt, rnd, d: lines.join(' ') };
