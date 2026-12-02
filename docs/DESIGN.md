@@ -53,7 +53,10 @@ wide). Functional text never goes below 13px; reading lines stay under about 75 
   address, bytes and text, click to pin it (in Debug, to move the breakpoint, only onto
   instructions), click or Enter to strike the anvil, `[ ]` to step through blocks, `0` to reset.
   Taking the camera stops the loop.
-- **Terminal**: typed commands, Tab completion, history, suggestion chips, copy, reset.
+- **Terminal**: typed commands, Tab completion, history, suggestion chips, copy, reset. The first
+  time it comes into view it types and runs `pyxforge build` once, unless the visitor got there first.
+- **Gloss**: a dotted amber underline on a term (cgo, QMP, GDB/MI); hover, focus or tap shows a
+  one-line definition on the raised ink surface. Definitions live in `src/lib/gloss.ts`.
 - **Inside the binary**: one strip sized by real file counts, tabs per part, network view.
 - **SHA-256 checker**: drop a file, hashed in the browser, named against every release file.
 - **Command palette**: Ctrl+Shift+P (as in the app) or Ctrl+K, a native dialog.

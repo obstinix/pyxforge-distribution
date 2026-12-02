@@ -1,0 +1,117 @@
+---
+// Text with its jargon defined in place: each term is a button that shows its definition on
+// hover, keyboard focus or tap. The definition is in the page, so it reads without JavaScript.
+import { glossSplit } from '../lib/gloss';
+interface Props {
+  text: string;
+}
+const parts = glossSplit(Astro.props.text);
+const uid = Math.random().toString(36).slice(2, 7);
+---
+
+{
+  parts.map((p, i) =>
+    p.def ? (
+      <span class="gl">
+        <button type="button" class="gl-t" aria-describedby={`gl-${uid}-${i}`}>{p.text}</button>
+        <span class="gl-d" role="tooltip" id={`gl-${uid}-${i}`}>{p.def}</span>
+      </span>
+    ) : (
+      p.text
+    ),
+  )
+}
+
+<style is:global>
+  .gl {
+    position: relative;
+    display: inline;
+  }
+  .gl-t {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: help;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--amber);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1.5px;
+  }
+  .gl-d {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: calc(50% + var(--gl-shift, 0px));
+    translate: -50% 4px;
+    width: max-content;
+    max-width: min(30ch, calc(100vw - 32px));
+    padding: 8px 10px;
+    background: var(--ink-3);
+    box-shadow: 0 0 0 1px var(--rule-2);
+    color: var(--chalk);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    font-weight: 400;
+    text-align: left;
+    white-space: normal;
+    /* Closed definitions take no space, so one near the edge cannot widen the page. */
+    display: none;
+    pointer-events: none;
+    transition: opacity 0.14s ease, translate 0.14s ease;
+  }
+  .gl:hover .gl-d,
+  .gl-t:focus-visible + .gl-d,
+  .gl.open .gl-d {
+    display: block;
+    opacity: 1;
+    translate: -50% 0;
+  }
+  @starting-style {
+    .gl:hover .gl-d,
+    .gl-t:focus-visible + .gl-d,
+    .gl.open .gl-d {
+      opacity: 0;
+      translate: -50% 4px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gl-d {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Keep each definition inside the viewport, and let a tap open and close it.
+  const fit = (g: HTMLElement) => {
+    const d = g.querySelector<HTMLElement>('.gl-d');
+    if (!d) return;
+    g.style.removeProperty('--gl-shift');
+    const r = d.getBoundingClientRect();
+    const m = 16;
+    const vw = document.documentElement.clientWidth;
+    let s = 0;
+    if (r.left < m) s = m - r.left;
+    else if (r.right > vw - m) s = vw - m - r.right;
+    if (s) g.style.setProperty('--gl-shift', `${Math.round(s)}px`);
+  };
+  document.querySelectorAll<HTMLElement>('.gl').forEach((g) => {
+    const b = g.querySelector('button')!;
+    g.addEventListener('pointerenter', () => fit(g));
+    b.addEventListener('focus', () => fit(g));
+    b.addEventListener('click', () => {
+      const open = !g.classList.contains('open');
+      document.querySelectorAll('.gl.open').forEach((o) => o.classList.remove('open'));
+      g.classList.toggle('open', open);
+      if (open) fit(g);
+    });
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!(e.target as Element).closest?.('.gl')) document.querySelectorAll('.gl.open').forEach((o) => o.classList.remove('open'));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.gl.open').forEach((o) => o.classList.remove('open'));
+  });
+</script>

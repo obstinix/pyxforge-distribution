@@ -212,4 +212,50 @@ export function mount(root: HTMLElement) {
   });
 
   suggest('start');
+
+  // The first time the panel is mostly in view, and only if the visitor has not started typing,
+  // it types and runs `pyxforge build` once, so the screen shows a real result instead of an
+  // empty pane. Reduced motion skips the typing. The replay is not announced; what the visitor
+  // runs is. Any key, click or focus in the prompt stops it.
+  const AUTO = 'pyxforge build';
+  let auto = 0;
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+    clearTimeout(auto);
+  };
+  input.addEventListener('focus', stop, { once: true });
+  root.addEventListener('pointerdown', stop, { once: true });
+  const play = () => {
+    if (stopped || state.history.length) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = still ? AUTO.length : 0;
+    const step = () => {
+      if (stopped) return void (input.value = '');
+      input.value = AUTO.slice(0, i);
+      if (i++ < AUTO.length) {
+        auto = window.setTimeout(step, 55 + Math.random() * 45);
+        return;
+      }
+      auto = window.setTimeout(() => {
+        if (stopped) return void (input.value = '');
+        out.setAttribute('aria-live', 'off');
+        run(AUTO);
+        window.setTimeout(() => out.setAttribute('aria-live', 'polite'), 600);
+      }, still ? 0 : 380);
+    };
+    step();
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          auto = window.setTimeout(play, 450);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(root);
+  }
 }

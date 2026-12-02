@@ -21,6 +21,8 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- Critique follow-ups (commit after 2d12d7e): home now ends on the channel ledger and install ("What is not there yet" moved above it); jargon defined in place by `Glossed.astro` + `src/lib/gloss.ts` (cgo, QMP, GDB/MI: a button per term, definition on hover, focus or tap, clamped to the viewport, closed ones `display:none` so they never widen the page; tests in `tests/gloss.test.ts`); the terminal demo types and runs `pyxforge build` once when it first comes into view (stops on any interaction, reduced motion skips the typing, the replay is not announced). Detector: 0 findings on / at 1440 and 390. 43 tests.
+- 3D/scroll directive and first critique fixes: commit 2d12d7e.
 - Owner directive (2 Dec): every 3D element interactive, scroll-driven motion and parallax. Done: hero scene orbit (full turn, ±86° elevation), zoom (wheel while exploring/Ctrl, pinch, buttons, keys), hover card per block (address, bytes, ASCII), click to pin, debug breakpoint moves (instructions only, code ends at 0x31), anvil strike, keyboard (`[ ]`, arrows, +/-, 0, Enter, Esc), Explore mode for touch; CSS scroll timelines across the site (see DESIGN.md Motion). Verified in DevTools Chrome (the app's browser pane renders no frames while hidden).
 - Impeccable critique of / and /download (dual-agent): / 28/40, /download 30/40. Fixed: Go facts half-width below 1100px; SmartScreen note under every Windows download; /download now gives the read-first install command (as home does); binary strip shows 5 packages + "more", network parts marked with an amber square (selection keeps crimson); callout markers hidden with their labels on small screens; "on the right" copy; Windows-only size hidden elsewhere; channel kept in the URL (`#linux-dev`); detection note clears once the visitor chooses; phone visitors told it is a desktop program; hashbox no longer a nested card; terminal input labelled; status bar shows the real path; InstallTabs 1px scrollbar. Also found: the header blur never worked in Chrome (minifier kept only `-webkit-backdrop-filter`); the compare box caused CLS 0.23 (now rendered at build time, `src/lib/compare.ts`, tests added).
 
@@ -60,15 +62,14 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Known issues / pending
 
-- Impeccable critique (two isolated sub-agents) was interrupted by a usage limit and resumed; synthesize its findings when they arrive.
 - OG image still uses the app's old wordmark (`scripts/og.mjs`).
 - `docs/DESIGN.md` and `docs/TOOLING.md` describe round 1; update after typography settles.
 
 ## Next action
 
-1. Remaining critique items: home page length (~11 phone screens): consider moving "What is not there yet" next to the get section and ending on the checksum ledger; jargon glosses for audience 3 (cgo, QMP, GDB/MI) as hover/tap definitions; the terminal panel's empty first 180px.
+1. Re-run the Impeccable critique of / and /download (1440 and 390) to measure the change; the remaining known item is home length on phones.
 2. Interactive 3D on the architecture page: the module map as a small orthographic scene? Only if it explains more than the current map.
-3. Re-run the critique to measure the change.
+3. Keep the research log going (references section below).
 
 ## Last checkpoint
 

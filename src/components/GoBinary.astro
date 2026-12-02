@@ -3,6 +3,7 @@
 // sized by how many Go files each group compiles for windows/amd64, measured at PyxForge commit
 // f0d9256 with `go list -f '{{.ImportPath}} {{len .GoFiles}}' ./...`. The network view marks the
 // only two packages that import net/http, also measured, not asserted.
+import Glossed from './Glossed.astro';
 interface Pkg {
   n: string;
   f: number;
@@ -118,9 +119,9 @@ const NET_PKGS = new Set(['managed', 'update']);
       <div class="detail" role="tabpanel" id={`gp-${g.id}`} aria-labelledby={`gb-${g.id}`} hidden={i !== 0} data-panel={g.id}>
         <div class="d-copy">
           <h4 class="h3">{g.t}</h4>
-          <p class="muted">{g.d}</p>
+          <p class="muted"><Glossed text={g.d} /></p>
           <p class="meta">
-            <b>Drives:</b> {g.drives}
+            <b>Drives:</b> <Glossed text={g.drives} />
           </p>
           {g.net && <p class="net-note meta">{g.net}</p>}
         </div>

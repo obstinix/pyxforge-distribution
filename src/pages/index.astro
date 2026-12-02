@@ -6,6 +6,7 @@ import TermDemo from '../components/TermDemo.astro';
 import GoBinary from '../components/GoBinary.astro';
 import InstallTabs from '../components/InstallTabs.astro';
 import Icon from '../components/Icon.astro';
+import Glossed from '../components/Glossed.astro';
 import workbench from '../assets/screenshots/workbench.png';
 import { current, latest, CHANNEL_INFO, fmtDate, ISSUES_URL, blob } from '../lib/site';
 import { formatBytes, primaryAsset, CHANNELS } from '../lib/releases';
@@ -92,7 +93,7 @@ const limits = [
           goPoints.map((p) => (
             <div>
               <dt class="h3">{p.t}</dt>
-              <dd class="muted">{p.d}</dd>
+              <dd class="muted"><Glossed text={p.d} /></dd>
             </div>
           ))
         }
@@ -164,6 +165,26 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
     </div>
   </section>
 
+  <section class="section">
+    <div class="wrap grid">
+      <div class="limits-head">
+        <h2 class="h1">What is not there yet.</h2>
+        <p class="lede">PyxForge is in Beta: used for real work and tested on every change, not yet a stable release.</p>
+      </div>
+      <ul class="limits">
+        {
+          limits.map((l) => (
+            <li>
+              <a href={l.href}>
+                <strong>{l.t}</strong>
+                <span class="muted">{l.d}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
   <section class="section paper get" id="get">
     <div class="wrap grid">
       <div class="get-head">
@@ -207,26 +228,6 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap grid">
-      <div class="limits-head">
-        <h2 class="h1">What is not there yet.</h2>
-        <p class="lede">PyxForge is in Beta: used for real work and tested on every change, not yet a stable release.</p>
-      </div>
-      <ul class="limits">
-        {
-          limits.map((l) => (
-            <li>
-              <a href={l.href}>
-                <strong>{l.t}</strong>
-                <span class="muted">{l.d}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
 </Base>
 
 <style>
