@@ -386,6 +386,8 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
     white-space: pre;
   }
   .code li {
+    /* the global li text-wrap would wrap code; source lines never wrap */
+    white-space: pre;
     counter-increment: ln;
     padding-right: 16px;
     cursor: text;
