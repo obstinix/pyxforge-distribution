@@ -33,6 +33,8 @@ import {
   MeshStandardMaterial,
   Object3D,
   OctahedronGeometry,
+  Euler,
+  Quaternion,
   PerspectiveCamera,
   Points,
   PointsMaterial,
@@ -69,7 +71,7 @@ interface Pkg {
 // Camera stations, one per chapter (data-ch on the page's sections). The bench's world: the anvil's
 // face is y = 0, centred on the origin, horn to -x, feet on the floor at y = -2.2.
 const STATIONS: Record<string, Station> = {
-  forge: { at: [-0.5, 0.2, 0], az: 0.62, el: 0.34, d: 13 },
+  forge: { at: [-0.45, -1.05, 0], az: 0.62, el: 0.3, d: 15 },
   edit: { at: [-3.2, 1.2, -1.0], az: 0.55, el: 0.16, d: 10.2 },
   build: { at: [0.9, 0.45, 0.5], az: -0.34, el: 0.42, d: 10.6 },
   boot: { at: [3.6, 1.25, -1.4], az: -0.62, el: 0.2, d: 7.8 },
@@ -88,10 +90,10 @@ const camOf = (s: Station): V3 => [s.at[0] + s.d * Math.cos(s.el) * Math.sin(s.a
 // recessed (offsets in the forge camera's screen pixels, and a scale); each flies to its own place as
 // its chapter arrives.
 const RING: Record<string, { x: number; y: number; dz: number; k: number }> = {
-  files: { x: -290, y: -110, dz: -2.4, k: 0.42 },
-  editor: { x: -20, y: -175, dz: -3.4, k: 0.42 },
-  build: { x: 250, y: -165, dz: -1.6, k: 0.42 },
-  machine: { x: 265, y: -5, dz: -2.2, k: 0.4 },
+  files: { x: -470, y: -70, dz: -2.6, k: 0.42 },
+  build: { x: -440, y: 125, dz: -1.4, k: 0.4 },
+  editor: { x: 440, y: -150, dz: -3.2, k: 0.42 },
+  machine: { x: 470, y: 30, dz: -2.0, k: 0.4 },
 };
 const PLACES: Record<string, { ch: string; x: number; y: number; dz: number; ry?: number; w: number }> = {
   files: { ch: 'edit', x: -265, y: -215, dz: -1.4, ry: 0.22, w: 250 },
@@ -338,7 +340,22 @@ export function mount(stage: HTMLElement, tier: Tier) {
 
   // ---- CSS3D: the IDE panels in the same space ---------------------------------------------------
   let cssRenderer: CSS3DRenderer | null = null;
-  const lifted: { obj: CSS3DObject; el: HTMLElement; home: Comment; key: string; own?: Object3D; ring?: Object3D }[] = [];
+  const lifted: { obj: CSS3DObject; el: HTMLElement; home: Comment; key: string; own?: Object3D; ring?: Object3D; loose?: boolean }[] = [];
+  // eggs.ts takes a panel off the bench (it falls to the foot of the screen) and puts it back.
+  addEventListener('bench:detach', (e) => {
+    const l = lifted.find((x) => x.key === (e as CustomEvent<string>).detail);
+    if (!l) return;
+    l.loose = true;
+    cssScene.remove(l.obj);
+    l.el.classList.remove('lifted', 'near');
+  });
+  addEventListener('bench:attach', (e) => {
+    const l = lifted.find((x) => x.key === (e as CustomEvent<string>).detail);
+    if (!l) return;
+    l.loose = false;
+    l.el.classList.add('lifted');
+    cssScene.add(l.obj);
+  });
   const cssScene = new Scene();
   const liftPanels = () => {
     if (tier !== 'full' || cssRenderer) return;
@@ -493,6 +510,12 @@ export function mount(stage: HTMLElement, tier: Tier) {
     return [`0x${hex(0x7c00 + b.offset, 4)} · ${kindOf(i)}`, b.bytes.map((x) => hex(x)).join(' '), ascii] as const;
   };
 
+  // Carrying the hammer: a drag that starts on it lifts it toward the viewer; letting go throws it
+  // at the screen (bench:hammer-drop, handled by eggs.ts). A plain click still strikes the anvil.
+  let carry: 'no' | 'maybe' | 'yes' = 'no';
+  const carryAt = { x: 0, y: 0 };
+  let carryBack = 0; // seconds left of the hammer's way home after a throw
+  const hammerHome = new Vector3();
   let strikeT = -1; // seconds into a strike, or -1
   let strikes = 0; // strikes still to come in a forge sequence
   let heat = 0;
@@ -525,6 +548,7 @@ export function mount(stage: HTMLElement, tier: Tier) {
     dragging = true;
     moved = 0;
     last = { x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'mouse' && pointers.size === 1 && pick(e.clientX, e.clientY).name === 'hammer') carry = 'maybe';
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       pinch = Math.hypot(a.x - b.x, a.y - b.y);
@@ -537,6 +561,19 @@ export function mount(stage: HTMLElement, tier: Tier) {
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (pinch) userGoal.zoom = MathUtils.clamp(userGoal.zoom * (pinch / d), 0.45, 1.9);
       pinch = d;
+      return;
+    }
+    if (dragging && carry !== 'no') {
+      moved += Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y);
+      last = { x: e.clientX, y: e.clientY };
+      if (carry === 'maybe' && moved > 10) {
+        carry = 'yes';
+        hammerHome.copy(hammerPivot.position);
+        stage.classList.add('carrying');
+      }
+      carryAt.x = e.clientX;
+      carryAt.y = e.clientY;
+      hideTip();
       return;
     }
     if (dragging) {
@@ -572,6 +609,15 @@ export function mount(stage: HTMLElement, tier: Tier) {
     if (!dragging || pointers.size) return;
     dragging = false;
     canvas.style.cursor = 'grab';
+    if (carry === 'yes') {
+      carry = 'no';
+      stage.classList.remove('carrying');
+      carryBack = 0.7;
+      dispatchEvent(new CustomEvent('bench:hammer-drop', { detail: { x: e.clientX, y: e.clientY } }));
+      engaged();
+      return;
+    }
+    carry = 'no';
     if (moved < 5) {
       const h = pick(e.clientX, e.clientY);
       if (h.block >= 0) {
@@ -724,13 +770,16 @@ export function mount(stage: HTMLElement, tier: Tier) {
     }
     // Frame the subject right of centre on wide screens, where the copy holds the left: look at a
     // point to the subject's left (works for the CSS3D panels too, unlike a view offset).
-    if (frameShift > 0) {
+    // The opening holds the anvil dead centre, framed by the headline; the shift grows in as the
+    // story leaves the forge.
+    const shiftNow = frameShift * (blendFrom === 'forge' ? smooth(blendW) : 1);
+    if (shiftNow > 0) {
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       camera.lookAt(view.at);
       camera.updateMatrixWorld();
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       const span = 2 * r * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-      look.copy(view.at).addScaledVector(right, -span * frameShift);
+      look.copy(view.at).addScaledVector(right, -span * shiftNow);
       camera.lookAt(look);
     } else camera.lookAt(view.at);
 
@@ -761,11 +810,30 @@ export function mount(stage: HTMLElement, tier: Tier) {
           if (strikeT < 0) hammerPivot.rotation.z = HAMMER_REST;
         }
       }
-    } else hammerPivot.rotation.z += (HAMMER_REST - hammerPivot.rotation.z) * ease;
+    } else if (carry !== 'yes' && carryBack === 0) hammerPivot.rotation.z += (HAMMER_REST - hammerPivot.rotation.z) * ease;
+    if (carry === 'yes') {
+      // held up toward the viewer under the pointer, head first, swaying with the hand
+      const r2 = renderer.domElement.getBoundingClientRect();
+      ndc.set(((carryAt.x - r2.left) / r2.width) * 2 - 1, -((carryAt.y - r2.top) / r2.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const goal = ray.ray.at(4.2, v.clone());
+      hammerPivot.position.lerp(goal.addScaledVector(camera.up, -1.1), 1 - Math.pow(0.0005, dt));
+      hammerPivot.quaternion.slerp(camera.quaternion.clone().multiply(new Quaternion().setFromEuler(new Euler(-0.55, 0, 0.35 + Math.sin(sec * 3) * 0.05))), 1 - Math.pow(0.002, dt));
+      hammerPivot.visible = true;
+    } else if (carryBack > 0) {
+      carryBack = Math.max(0, carryBack - dt);
+      const k = 1 - Math.pow(0.001, dt);
+      hammerPivot.position.lerp(hammerHome, k);
+      hammerPivot.quaternion.slerp(new Quaternion().setFromEuler(new Euler(0, 0, HAMMER_REST)), k);
+      if (carryBack === 0) {
+        hammerPivot.position.copy(hammerHome);
+        hammerPivot.rotation.set(0, 0, HAMMER_REST);
+      }
+    }
     anvil.position.x = shake > 0 ? Math.sin(sec * 70) * 0.015 * shake : 0;
     // The hammer belongs to the forge: it steps out of the shots that look back across it.
     const hammerOn = ['forge', 'build', 'go', 'cli', 'limits', 'get'].includes(blendW > 0.5 ? blendTo : blendFrom);
-    hammerPivot.visible = hammerOn || strikeT >= 0;
+    hammerPivot.visible = hammerOn || strikeT >= 0 || carry === 'yes' || carryBack > 0;
     piece.visible = spark.visible = hammerOn;
     heat = Math.max(chapterName === 'build' ? 0.28 : 0, heat - dt * 0.14);
 
@@ -875,7 +943,7 @@ export function mount(stage: HTMLElement, tier: Tier) {
     // panels: the chapter's own at full strength, the rest recede
     if (lifted.length) {
       const on = FOCUS[chapterName] ?? [];
-      for (const l of lifted) l.el.classList.toggle('near', on.includes(l.key));
+      for (const l of lifted) if (!l.loose) l.el.classList.toggle('near', on.includes(l.key));
     }
 
     renderer.render(scene, camera);
@@ -905,6 +973,42 @@ export function mount(stage: HTMLElement, tier: Tier) {
   vis();
   stage.classList.add('has-bench');
   dispatchEvent(new CustomEvent('bench:chapter', { detail: chapterName }));
+
+  // The other dimension (eggs.ts): inside the machine, everything is drawn as amber phosphor
+  // wireframe on a darker ground; coming back restores every material.
+  const phosphor = new Color('#ffb54d');
+  const wireMats = new Map<Material, Material>();
+  const wireOf = (m: Material) => {
+    let w = wireMats.get(m);
+    if (!w) {
+      w = new MeshBasicMaterial({ color: phosphor, wireframe: true, transparent: true, opacity: 0.75 });
+      wireMats.set(m, w);
+    }
+    return w;
+  };
+  const setDimension = (d: string) => {
+    scene.traverse((o) => {
+      const m = o as Mesh;
+      if (m.isMesh) {
+        if (d === 'phosphor') {
+          if (!m.userData.mat) m.userData.mat = m.material;
+          m.material = Array.isArray(m.userData.mat) ? (m.userData.mat as Material[]).map(wireOf) : wireOf(m.userData.mat as Material);
+        } else if (m.userData.mat) {
+          m.material = m.userData.mat;
+          delete m.userData.mat;
+        }
+      }
+      const ls = o as LineSegments;
+      if ((ls as unknown as { isLineSegments?: boolean }).isLineSegments) {
+        const lm = ls.material as LineBasicMaterial;
+        if (!ls.userData.col) ls.userData.col = lm.color.clone();
+        lm.color.copy(d === 'phosphor' ? phosphor : (ls.userData.col as Color));
+      }
+    });
+    (scene.fog as Fog).color.set(d === 'phosphor' ? '#0d0904' : C.ink);
+  };
+  addEventListener('bench:dimension', (e) => setDimension((e as CustomEvent<string>).detail));
+  if (document.documentElement.dataset.dim === 'phosphor') setDimension('phosphor');
 
   // debug: a block click sets a breakpoint on the first instruction that starts in it
   addEventListener('bench:breakpoint-block', (e) => {

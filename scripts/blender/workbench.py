@@ -79,11 +79,12 @@ def P(x, y):
     return ((x - CX) * SC, -(y - CY) * SC)
 
 
-prof = [(40, 118), (98, 104), (216, 104), (216, 132), (178, 132)]
-prof += cubic((178, 132), (164, 132), (154, 142), (154, 156), 4)
+# The body is the mark's profile without its horn; the horn is turned as a real cone below and
+# fused on, so it reads round from every side instead of as a squashed extrusion.
+prof = [(98, 104), (216, 104), (216, 132), (178, 132)]
+prof += cubic((178, 132), (164, 132), (154, 142), (154, 156), 5)
 prof += [(154, 166), (188, 180), (188, 204), (68, 204), (68, 180), (102, 166), (102, 156)]
-prof += cubic((102, 156), (102, 144), (94, 136), (82, 134), 3)
-prof += cubic((82, 134), (66, 131), (52, 126), (40, 118), 4)[:-1]
+prof += cubic((102, 156), (102, 147), (100, 141), (98, 137), 2)
 
 bm = bmesh.new()
 front = [bm.verts.new((*P(x, y), DEPTH / 2)) for x, y in prof]
@@ -97,7 +98,7 @@ for i in range(n):
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 
 # Cross-section loops so the horn can taper and the waist can narrow.
-for sx in (46, 54, 62, 70, 78, 86, 94, 104, 205):
+for sx in (104, 205):
     x, _ = P(sx, 0)
     geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
     bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(x, 0, 0), plane_no=(1, 0, 0))
@@ -109,15 +110,12 @@ for sy in (150, 172, 188):
 x_horn0, _ = P(40, 0)
 x_face0, _ = P(98, 0)
 x_heel, _ = P(205, 0)
-_, y_waist_top = P(0, 140)
+_, y_waist_top = P(0, 147)
 _, y_waist_bot = P(0, 178)
 _, y_feet = P(0, 186)
 for v in bm.verts:
     x, y, z = v.co
     k = 1.0
-    if x < x_face0:  # the horn: a cone that comes to a blunt point
-        t = min(1.0, max(0.0, (x - x_horn0) / (x_face0 - x_horn0)))
-        k *= 0.1 + 0.9 * (t ** 1.15)
     if x > x_heel:  # the heel narrows a little
         k *= 0.9
     if y_waist_bot < y < y_waist_top:  # the waist
@@ -129,6 +127,30 @@ bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
 anvil = obj_from_bm('Anvil', bm, [M_STEEL, M_FACE])
 
+# The horn: a 12-sided cone from inside the body's front out to the mark's horn tip, flattened a
+# little top to bottom as forged horns are, its top line just under the face.
+tip_x, tip_y = P(40, 118)
+base_x = x_face0 + 0.7
+L = base_x - tip_x
+bm = bmesh.new()
+cone = bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=1.0, radius2=0.035, depth=L)['verts']
+bmesh.ops.rotate(bm, verts=cone, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-90), 3, 'Y'))
+for v in cone:
+    v.co.y *= 0.56
+    v.co.z *= 0.66
+    # the horn droops a touch toward its tip
+    t = (base_x - (v.co.x + (base_x + tip_x) / 2)) / L
+    v.co.y += -0.61 + 0.13 * t
+bmesh.ops.translate(bm, verts=cone, vec=((base_x + tip_x) / 2, 0, 0))
+horn = obj_from_bm('Horn', bm, [])
+fuse = anvil.modifiers.new('horn', 'BOOLEAN')
+fuse.operation = 'UNION'
+fuse.solver = 'EXACT'
+fuse.object = horn
+bpy.context.view_layer.objects.active = anvil
+bpy.ops.object.modifier_apply(modifier='horn')
+bpy.data.objects.remove(horn)
+
 # The working face gets its own material: a polished strip on the forged body.
 for poly in anvil.data.polygons:
     c = poly.center
@@ -137,8 +159,9 @@ for poly in anvil.data.polygons:
 
 # Chamfer the hard edges so the facets catch light like forged metal.
 bev = anvil.modifiers.new('chamfer', 'BEVEL')
-bev.width = 0.045
-bev.segments = 1
+bev.width = 0.05
+bev.segments = 2
+bev.profile = 0.7
 bev.limit_method = 'ANGLE'
 bev.angle_limit = math.radians(35)
 
@@ -176,27 +199,29 @@ for c in (hardy, pritchel):
 
 # ---- hammer ----------------------------------------------------------------------------------
 # Cross-peen forging hammer. Head along x, handle down -y from the eye; pivot at the handle's end
-# so the page can swing it from the wrist.
+# so the page can swing it from the wrist. An octagonal head (a striking face on +x, a wedge peen
+# on -x) on an eight-sided handle that swells a little toward the eye.
 bm = bmesh.new()
-head = bmesh.ops.create_cube(bm, size=1)['verts']
+head = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.19, radius2=0.19, depth=0.98)['verts']
+bmesh.ops.rotate(bm, verts=head, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
 for v in head:
-    v.co = Vector((v.co.x * 0.95, v.co.y * 0.34, v.co.z * 0.34))
-# the peen: the -x end narrows to a wedge
-for v in head:
-    if v.co.x < 0:
-        v.co.y *= 0.35
-        v.co.x -= 0.12
+    if v.co.x < -0.2:  # the peen: the head narrows to a blunt wedge across the handle
+        k = min(1.0, (-v.co.x - 0.2) / 0.29)
+        v.co.y *= 1.0 - 0.72 * k
+        v.co.x -= 0.06 * k
+    if v.co.x > 0.38:  # the striking face, slightly crowned
+        v.co.x += 0.02 * (1 - abs(v.co.y) / 0.19)
 bmesh.ops.translate(bm, verts=head, vec=(0, 2.0, 0))
-handle = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.07, radius2=0.095, depth=2.0)['verts']
-bmesh.ops.translate(bm, verts=handle, vec=(0, 1.0, 0))
-bmesh.ops.rotate(bm, verts=handle, cent=(0, 1.0, 0), matrix=Matrix.Rotation(math.radians(-90), 3, 'X'))
+handle = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.062, radius2=0.09, depth=2.0)['verts']
+bmesh.ops.translate(bm, verts=handle, vec=(0, 0, 1.0))
+bmesh.ops.rotate(bm, verts=handle, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(-90), 3, 'X'))
 hammer = obj_from_bm('Hammer', bm, [M_STEEL, M_WOOD])
 for poly in hammer.data.polygons:
-    if poly.center.y < 1.82:
+    if poly.center.y < 1.8:
         poly.material_index = 1
 hb = hammer.modifiers.new('chamfer', 'BEVEL')
-hb.width = 0.03
-hb.segments = 1
+hb.width = 0.022
+hb.segments = 2
 hb.limit_method = 'ANGLE'
 bpy.context.view_layer.objects.active = hammer
 bpy.ops.object.modifier_apply(modifier='chamfer')

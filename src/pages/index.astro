@@ -40,6 +40,11 @@ const limits = [
   { t: 'Screen readers cannot read the window', d: 'Fyne has no accessibility API yet; everything is reachable by keyboard and the command line.', href: blob('docs/ACCESSIBILITY.md') },
 ];
 
+const plates = [
+  ['Edit.', 'Build.'],
+  ['Boot.', 'Debug.'],
+];
+
 const rail = [
   { id: 'top', t: 'Forge' },
   { id: 'edit', t: 'Edit' },
@@ -77,42 +82,53 @@ const rail = [
       </button>
       <button type="button" class="hud-b" data-hud="in" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14" /></svg></button>
       <button type="button" class="hud-b" data-hud="out" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 12h14" /></svg></button>
+      <button type="button" class="hud-b hud-word" data-hud="tidy" hidden>Tidy the bench</button>
+      <button type="button" class="hud-b hud-word" data-hud="dim" hidden>Back to the forge</button>
       <button type="button" class="hud-b" data-hud="reset" aria-label="Reset the view"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg></button>
     </div>
   </nav>
 
   <div class="story">
     <section class="ch ch-forge" data-ch="forge" id="top">
-      <div class="wrap">
+      <h1 class="sr-only">Edit. Build. Boot. Debug.</h1>
+      <!-- The headline is set twice over the bench, framing the anvil: one line top left, one low
+           right. Each letter is its own span so the pointer can work its phosphor. -->
+      <div class="plate-row plate-top display" aria-hidden="true" data-plate>
+        {plates[0].map((w) => (
+          <span class="w">{[...w].map((c) => <span class="g">{c}</span>)}</span>
+        ))}
+      </div>
+      <div class="plate-row plate-low display" aria-hidden="true" data-plate>
+        {plates[1].map((w, i) => (
+          <span class:list={['w', { hot: i === 0 }]}>{[...w].map((c) => <span class="g">{c}</span>)}</span>
+        ))}
+      </div>
+      <div class="forge-foot wrap">
         <div class="forge-copy">
-          <h1 class="display nameplate">
-            <span>Edit.</span>
-            <span>Build.</span>
-            <span class="hot">Boot.</span>
-            <span>Debug.</span>
-          </h1>
           <p class="claim">Built with Go. Engineered for developers. <span>Your entire development workflow, in one native environment.</span></p>
           <div class="cta">
             <a class="btn btn-primary btn-lg" href="/download">
               <span><Icon name="download" class="nudge-down" />Download PyxForge</span>
               {win && <span class="seg" data-win-only title="The Windows installer">{formatBytes(win.size)}</span>}
             </a>
-            <a class="btn btn-lg" href="/features">
+            <a class="btn btn-lg btn-ghost" href="/features">
               <span>What it does<Icon name="arrow-right" class="nudge-right" /></span>
             </a>
           </div>
-          {
-            current && (
+        </div>
+        {
+          current && (
+            <div class="forge-meta">
               <p class="meta hero-meta">
                 <span class={`channel ch-${current.channel}`}>{CHANNEL_INFO[current.channel].name}</span>
                 <span class="mono">{current.version}</span>
                 <span>Windows x64 · Linux from source</span>
                 <span>{fmtDate(current.publishedAt, 'short')}</span>
               </p>
-            )
-          }
-          {current && <p class="meta shown">This page shows PyxForge 3.1 (main); the download is {current.version}. <a href={`/releases#${current.tag}`}>What it contains</a>.</p>}
-        </div>
+              <p class="meta shown">This page shows PyxForge 3.1 (main); the download is {current.version}. <a href={`/releases#${current.tag}`}>What it contains</a>.</p>
+            </div>
+          )
+        }
       </div>
     </section>
 
@@ -286,6 +302,52 @@ const rail = [
 
 <script>
   import '../scripts/bench/index';
+
+  // The headline's phosphor: each letter's scanlines (SCAN) and bleed (BLED) swell under the
+  // pointer and settle when it leaves. On load the plates power on like a cold CRT warming up.
+  {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const glyphs = [...document.querySelectorAll<HTMLElement>('[data-plate] .g')];
+    let px = -1e4;
+    let py = -1e4;
+    let raf = 0;
+    const cur = glyphs.map(() => ({ s: still ? 0 : 100, b: still ? 0 : 100 }));
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      raf = 0;
+      let moving = false;
+      glyphs.forEach((g, i) => {
+        const r = g.getBoundingClientRect();
+        const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py);
+        const near = Math.max(0, 1 - d / 240);
+        // power-on: the CRT settles over about a second, letter by letter
+        const warm = still ? 0 : Math.max(0, 1 - (now - t0 - i * 45) / 900);
+        const goalS = Math.max(near * 70, warm * 100);
+        const goalB = Math.max(near * 85, warm * 100);
+        const c = cur[i];
+        c.s += (goalS - c.s) * 0.18;
+        c.b += (goalB - c.b) * 0.18;
+        if (warm > 0 || Math.abs(goalS - c.s) > 0.4 || Math.abs(goalB - c.b) > 0.4) moving = true;
+        g.style.setProperty('--scan', c.s.toFixed(1));
+        g.style.setProperty('--bled', c.b.toFixed(1));
+      });
+      if (moving) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const hero = document.getElementById('top');
+    hero?.addEventListener('pointermove', (e) => {
+      px = e.clientX;
+      py = e.clientY;
+      kick();
+    });
+    hero?.addEventListener('pointerleave', () => {
+      px = py = -1e4;
+      kick();
+    });
+    if (glyphs.length) kick();
+  }
   // The rail marks the chapter the bench is on.
   addEventListener('bench:chapter', (e) => {
     const ch = (e as CustomEvent<string>).detail;
@@ -428,6 +490,20 @@ const rail = [
   .bench-hud > * {
     pointer-events: auto;
   }
+  /* In the other dimension the way back is always at hand. */
+  :global(html[data-dim='phosphor']) .bench-hud {
+    opacity: 1 !important;
+  }
+  :global(html[data-dim='phosphor']) .bench-hud > * {
+    pointer-events: auto !important;
+  }
+  .hud-word {
+    font-weight: 600;
+    color: var(--amber) !important;
+  }
+  .hud-b[hidden] {
+    display: none;
+  }
   .rail {
     display: flex;
     gap: 2px;
@@ -544,41 +620,65 @@ const rail = [
     display: none;
   }
 
-  /* forge */
+  /* forge: the bench centred, the headline framing it as two slanted plates */
   .ch-forge {
+    position: relative;
     min-height: 100svh;
-    display: flex;
-    align-items: flex-end;
-    padding-top: calc(var(--header-h) + 40px);
-    padding-bottom: clamp(40px, 8vh, 88px);
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    padding: calc(var(--header-h) + 18px) 0 clamp(28px, 5vh, 56px);
   }
-  .ch-forge .wrap {
+  .plate-row {
+    display: flex;
+    gap: 0.32em;
+    font-size: clamp(2.6rem, 0.8rem + 5vw, 6.4rem);
+    line-height: 0.9;
+    padding-inline: var(--gutter);
+    pointer-events: auto;
+    user-select: none;
+  }
+  .plate-top {
+    grid-row: 1;
+    justify-content: flex-start;
+  }
+  .plate-low {
+    grid-row: 3;
+    justify-content: flex-end;
+    margin-bottom: clamp(18px, 3vh, 36px);
+  }
+  .plate-row .w {
+    display: inline-block;
+    transform: skewX(-11deg);
+  }
+  .plate-row .hot {
+    color: var(--crimson);
+  }
+  /* Each letter's scanlines and phosphor bleed are set from the pointer (see the script). */
+  .plate-row .g {
+    display: inline-block;
+    font-variation-settings:
+      'SCAN' var(--scan, 0),
+      'BLED' var(--bled, 0);
+  }
+  .forge-foot {
+    grid-row: 4;
+    display: grid;
+    gap: 18px;
     width: 100%;
   }
   .forge-copy {
-    max-width: min(46rem, 58vw);
+    max-width: 34rem;
   }
-  /* The headline is four machined plates, one word each, stacked. */
-  .nameplate {
-    display: flex;
-    flex-direction: column;
-    margin: 0 0 26px;
-    font-size: clamp(2.6rem, 0.9rem + 4.4vw, 5.4rem);
-    line-height: 0.84;
-  }
-  .nameplate span {
-    display: block;
-  }
-  .nameplate .hot {
-    color: var(--crimson);
+  .forge-meta {
+    max-width: 40rem;
   }
   .claim {
-    margin: 0 0 28px;
-    max-width: 32rem;
+    margin: 0 0 24px;
+    font-family: var(--head);
     font-size: var(--t-lede);
-    font-weight: 600;
-    font-stretch: 112%;
-    line-height: 1.35;
+    font-weight: 650;
+    font-stretch: 118%;
+    line-height: 1.3;
   }
   .claim span {
     display: block;
@@ -590,17 +690,38 @@ const rail = [
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 22px;
   }
   .hero-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 16px;
-    margin: 0 0 6px;
+    margin: 0 0 4px;
   }
   .shown {
     margin: 0;
+  }
+  @media (max-width: 960px) {
+    .forge-foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .forge-meta {
+      text-align: left;
+    }
+    .hero-meta {
+      justify-content: flex-start;
+    }
+  }
+  @media (max-width: 620px) {
+    .plate-row {
+      flex-direction: column;
+      gap: 0;
+      font-size: clamp(2.6rem, 14vw, 4.2rem);
+    }
+    .plate-low {
+      align-items: flex-end;
+    }
   }
 
   /* edit */
@@ -716,6 +837,8 @@ const rail = [
     align-items: end;
   }
   .get-plate {
+    transform: skewX(-11deg);
+    transform-origin: left bottom;
     display: block;
     font-size: clamp(2.4rem, 1rem + 4.6vw, 5.4rem);
     margin: 0 0 22px;
@@ -759,6 +882,10 @@ const rail = [
     }
   }
   @media (max-width: 760px) {
+    /* on phones the bench is turned by touch; the HUD would sit on the copy */
+    .bench-hud:not(:has(.hud-word:not([hidden]))) {
+      display: none;
+    }
     .rail,
     .hud-b[data-hud='in'],
     .hud-b[data-hud='out'] {
@@ -776,10 +903,6 @@ const rail = [
     }
     .go-list {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .ch-forge {
-      align-items: flex-start;
-      padding-top: calc(var(--header-h) + 34vh);
     }
   }
 </style>

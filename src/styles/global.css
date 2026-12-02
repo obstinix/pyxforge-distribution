@@ -8,6 +8,8 @@
 
 /* Fonts, both SIL Open Font License, self-hosted (licences beside them in /fonts), subset to
    Latin with every axis kept:
+   Workbench (Jens Kutilek): the display face for the big plates and the wordmark, a home-computer
+   face with two axes, SCAN (scanlines) and BLED (phosphor bleed), driven by the pointer.
    Anybody (Etcetera Type Co.): wdth 50-150, wght 100-900, roman and italic.
    Martian Mono (Evil Martians): wdth 75-112.5, wght 100-800. */
 @font-face {
@@ -24,6 +26,12 @@
   font-weight: 100 900;
   font-stretch: 50% 150%;
   font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Workbench';
+  src: url('/fonts/Workbench-VF.woff2') format('woff2-variations');
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
@@ -69,7 +77,8 @@
   --rule-3: rgba(236, 233, 226, 0.34);
 
   /* type */
-  --display: 'Anybody', 'Arial Black', ui-sans-serif, sans-serif;
+  --display: 'Workbench', 'Anybody', ui-monospace, monospace;
+  --head: 'Anybody', ui-sans-serif, system-ui, sans-serif;
   --sans: 'Anybody', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
   --mono: 'Martian Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
   /* Nameplate widths: display type runs panoramic on wide screens and narrows on small ones.
@@ -326,14 +335,14 @@ kbd {
 .display {
   font-family: var(--display);
   font-size: var(--t-display);
-  font-weight: 860;
-  font-stretch: var(--w-display);
-  line-height: 0.86;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  font-variation-settings: 'SCAN' 0, 'BLED' 0;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .h1 {
-  font-family: var(--display);
+  font-family: var(--head);
   font-size: var(--t-1);
   font-weight: 800;
   font-stretch: var(--w-head);
@@ -342,7 +351,7 @@ kbd {
   text-wrap: balance;
 }
 .h2 {
-  font-family: var(--display);
+  font-family: var(--head);
   font-size: var(--t-2);
   font-weight: 760;
   font-stretch: 112%;
@@ -450,14 +459,87 @@ kbd {
   cursor: not-allowed;
   transform: none;
 }
+/* The primary action is a machined key: crimson with a darker lower edge, lit from above; it
+   lifts toward the pointer with a sweep of light across it and sinks when pressed. */
 .btn-primary {
   --bg: var(--crimson-fill);
-  --bd: var(--crimson-fill);
+  --bd: color-mix(in srgb, var(--crimson-fill) 70%, #000);
   --fg: #fff;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22),
+    0 10px 24px -14px rgba(0, 0, 0, 0.9);
+  transition:
+    background-color 0.18s var(--ease),
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.26) 46%, transparent 62%);
+  translate: -110% 0;
+  transition: translate 0.6s var(--ease);
 }
 .btn-primary:hover {
   --bg: var(--crimson-fill-hi);
-  --bd: var(--crimson-fill-hi);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.26),
+    0 16px 30px -14px rgba(0, 0, 0, 0.95);
+}
+.btn-primary:hover::before {
+  translate: 110% 0;
+}
+.btn-primary:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 4px 10px -8px rgba(0, 0, 0, 0.9);
+}
+.btn-primary:hover .nudge-down {
+  animation: drop 0.55s var(--ease);
+}
+@keyframes drop {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::before {
+    display: none;
+  }
+  .btn-primary:hover {
+    transform: none;
+  }
+  .btn-primary:hover .nudge-down {
+    animation: none;
+  }
+}
+/* The secondary action is a pane of the same glass as the header: blurred, rim-lit; on hover
+   its edge brightens and its arrow travels. */
+.btn-ghost {
+  --bg: color-mix(in srgb, var(--ink-1) 55%, transparent);
+  --bd: var(--rule-2);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(236, 233, 226, 0.08);
+}
+.btn-ghost:hover {
+  --bg: color-mix(in srgb, var(--ink-3) 70%, transparent);
+  --bd: var(--chalk);
 }
 .btn-sm {
   --h: 38px;
@@ -635,7 +717,7 @@ kbd {
   max-width: 32em;
 }
 .prose h2 {
-  font-family: var(--display);
+  font-family: var(--head);
   font-weight: 700;
   font-size: var(--t-2);
   margin: 2.4em 0 0.6em;
@@ -777,14 +859,15 @@ kbd {
         translate: 0 48px;
       }
     }
-    /* Reading progress: a crimson hairline along the header's lower edge. */
+    /* Reading progress: a crimson hairline along the glass header's lower rim. */
     .site-header::after {
       content: '';
       position: absolute;
-      left: 0;
-      right: 0;
+      left: 14px;
+      right: 14px;
       bottom: -1px;
       height: 2px;
+      border-radius: 2px;
       background: var(--crimson);
       transform-origin: left;
       animation-name: read-progress;
@@ -843,4 +926,184 @@ kbd {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---- the bench's easter eggs (src/scripts/bench/eggs.ts) ----------------------------------------- */
+.bench-loose {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+}
+.bench-loose .glass {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  transform-origin: 50% 50%;
+  box-shadow:
+    inset 0 1px 0 rgba(236, 233, 226, 0.08),
+    0 30px 60px -24px rgba(0, 0, 0, 0.85);
+}
+.glass .glass-bar {
+  cursor: grab;
+}
+.glass.held .glass-bar,
+.glass.held {
+  cursor: grabbing;
+}
+.glass.held {
+  box-shadow:
+    inset 0 1px 0 rgba(236, 233, 226, 0.1),
+    0 44px 80px -28px rgba(0, 0, 0, 0.9);
+}
+/* each grab tints the panel the next colour of the mark */
+.glass[data-tint] {
+  transition: border-color 0.3s var(--ease);
+}
+.glass[data-tint='crimson'] {
+  border-color: color-mix(in srgb, var(--crimson) 70%, transparent);
+}
+.glass[data-tint='amber'] {
+  border-color: color-mix(in srgb, var(--amber) 70%, transparent);
+}
+.glass[data-tint='sage'] {
+  border-color: color-mix(in srgb, var(--sage) 70%, transparent);
+}
+.glass[data-tint='chalk'] {
+  border-color: color-mix(in srgb, var(--chalk) 60%, transparent);
+}
+.glass[data-tint='crimson'] .glass-t {
+  color: var(--crimson-text);
+}
+.glass[data-tint='amber'] .glass-t {
+  color: var(--amber);
+}
+.glass[data-tint='sage'] .glass-t {
+  color: var(--sage);
+}
+.bench.carrying :is(canvas) {
+  cursor: grabbing !important;
+}
+
+/* the glass breaking */
+.shatter {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+.shatter svg {
+  position: absolute;
+  inset: 0;
+}
+.shatter .crack {
+  fill: none;
+  stroke: rgba(236, 233, 226, 0.85);
+  stroke-width: 1.4;
+  stroke-linejoin: bevel;
+  stroke-dasharray: 3000;
+  stroke-dashoffset: 3000;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+  animation: crack-run 0.42s cubic-bezier(0.2, 0.7, 0, 1) forwards;
+}
+@keyframes crack-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.shatter-flash {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  box-shadow: 0 0 120px 60px rgba(255, 230, 200, 0.55);
+  animation: flash-out 0.5s ease-out forwards;
+}
+@keyframes flash-out {
+  to {
+    opacity: 0;
+  }
+}
+/* a shard is a piece of the old glass: the smoked ground and its grid, lit at one edge */
+.shard {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(236, 233, 226, 0.14), transparent 40%),
+    linear-gradient(rgba(236, 233, 226, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(236, 233, 226, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+    #1c1916;
+  will-change: transform, opacity;
+}
+html.struck body {
+  animation: struck 0.34s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes struck {
+  20% {
+    translate: -7px 4px;
+  }
+  45% {
+    translate: 6px -3px;
+  }
+  70% {
+    translate: -3px 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.struck body {
+    animation: none;
+  }
+  .shatter .crack {
+    animation-duration: 0.01s;
+  }
+}
+
+/* ---- the other dimension: inside the machine ------------------------------------------------ */
+/* Behind the glass the workbench is an amber phosphor screen: the brand's amber as the only ink,
+   monospaced everything, scanlines over all, the big plates with their scanlines turned up. */
+html[data-dim='phosphor'] {
+  --ink-0: #070502;
+  --ink-1: #0d0904;
+  --ink-2: #120c05;
+  --ink-3: #1d1408;
+  --ink-4: #2b1e0d;
+  --chalk: #ffd9a1;
+  --graphite: #e0a85e;
+  --outline: #a97a3e;
+  --crimson: #ff8a3d;
+  --crimson-text: #ffa766;
+  --crimson-fill: #b85f14;
+  --crimson-fill-hi: #cf6c17;
+  --sage: #e7c46b;
+  --rule: rgba(255, 181, 77, 0.14);
+  --rule-2: rgba(255, 181, 77, 0.26);
+  --rule-3: rgba(255, 181, 77, 0.4);
+  --sans: 'Martian Mono', ui-monospace, monospace;
+  --head: 'Workbench', 'Martian Mono', monospace;
+}
+html[data-dim='phosphor'] body {
+  text-shadow: 0 0 6px rgba(255, 170, 60, 0.28);
+}
+html[data-dim='phosphor'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+html[data-dim='phosphor'] .display,
+html[data-dim='phosphor'] .h1,
+html[data-dim='phosphor'] .h2 {
+  font-variation-settings: 'SCAN' 55, 'BLED' 35;
+  text-transform: uppercase;
+}
+html[data-dim='phosphor'] .h1,
+html[data-dim='phosphor'] .h2 {
+  font-stretch: 100%;
+  letter-spacing: 0.02em;
 }

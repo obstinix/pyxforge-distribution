@@ -31,13 +31,13 @@ colors:
   code-ref: "#c8c2b8"
 typography:
   display:
-    fontFamily: "Anybody, 'Arial Black', ui-sans-serif, sans-serif"
+    fontFamily: "Workbench, Anybody, ui-monospace, monospace"
     fontSize: "clamp(3.25rem, 1.6rem + 6.6vw, 6rem)"
     fontWeight: 860
     lineHeight: 0.86
     letterSpacing: "-0.01em"
   nameplate:
-    fontFamily: "Anybody, 'Arial Black', ui-sans-serif, sans-serif"
+    fontFamily: "Workbench, Anybody, ui-monospace, monospace"
     fontSize: "clamp(2.6rem, 0.9rem + 4.4vw, 5.4rem)"
     fontWeight: 860
     lineHeight: 0.84
@@ -187,7 +187,7 @@ components:
 
 The site is PyxForge's own workbench, floated in a dark room. One forged object, the anvil from the product's mark, stands on a drafting-grid floor; the IDE's real parts (Explorer, Editor, Terminal, QEMU, Debug) are smoked-glass panels that do their actual jobs on the boot-sector example. The ground is Smoked Kraft, a warm near-black; text is chalk; steel is faceted and flat-shaded with chalk hairline edges. Crimson is the hot piece being worked and appears sparingly; amber is the spark and every signal. Everything shown is the product's own material, and anything emulated or replayed says so in place.
 
-Type is cast, not printed: Anybody, one variable family, set as machined nameplates that run panoramic on wide screens and narrow (rather than shrink) on small ones. Martian Mono carries code, measurements and the panels' chrome. Density is calm in the copy column and dense inside the panels, the way an IDE window sits beside a page of notes.
+Type has three voices that never share a role: Workbench, a home-computer face drawn in scanlines, slanted 11 degrees, for the big plates and the wordmark (its SCAN and BLED axes swell under the pointer); Anybody for headings (wide, stepped by viewport) and reading; Martian Mono for code, measurements and the panels' chrome. Density is calm in the copy column and dense inside the panels, the way an IDE window sits beside a page of notes.
 
 Motion has one clock: scroll position. The home page's 3D bench holds a camera station through most of each chapter and blends to the next near its end; the visitor can take the camera at any moment and scrolling hands it back. Everything else is state feedback. Reduced motion stills the bench and removes every scroll choreography; the page is complete without JavaScript or WebGL.
 
@@ -232,15 +232,16 @@ A warm, low-chroma dark scale with two hot accents and one cool-green verdict co
 
 ## Typography
 
-**Display Font:** Anybody (with Arial Black, ui-sans-serif)
+**Display Font:** Workbench (with Anybody, ui-monospace), slanted 11 degrees
+**Heading Font:** Anybody, wide (`--w-head`)
 **Body Font:** Anybody (with ui-sans-serif, system-ui, Segoe UI)
 **Label/Mono Font:** Martian Mono (with ui-monospace, Cascadia Mono, Menlo, Consolas)
 
 **Character:** One variable family does both voices: at 150% width and weight 860 Anybody is a stamped, machined nameplate; at 100% and 400 it is a plain, readable text face. Martian Mono, narrowed to 87.5% and without ligatures, is the instrument readout beside it. Both are OFL, self-hosted, subset to Latin with every axis kept (Anybody wdth 50-150, wght 100-900, roman and italic; Martian Mono wdth 75-112.5, wght 100-800).
 
 ### Hierarchy
-- **Display** (860, `display` size, 0.86, uppercase): the largest nameplates. Width from `--w-display`.
-- **Nameplate** (860, `nameplate` size, 0.84, uppercase): a display headline stacked as block plates, one word or line per plate ("EDIT. / BUILD. / BOOT. / DEBUG.", "TAKE IT / OFF THE ANVIL."). One plate may run crimson.
+- **Display** (Workbench 400, 0.9, uppercase, `skewX(-11deg)`): the big plates. SCAN and BLED follow the pointer; on load they power on from 100 to 0 like a cold CRT.
+- **Plates** (display): the hero headline as two plates framing the bench, "EDIT. BUILD." top left and "BOOT. DEBUG." low right (stacked on phones), and "TAKE IT / OFF THE ANVIL." at the close. One plate may run crimson.
 - **Headline** (800, `headline` size, 0.98): every page's h1 and the home chapter heads. Width from `--w-head`.
 - **Title** (760, `title` size, 1.04, 112% width): section heads.
 - **Subtitle** (500, `subtitle` size, 1.2, normal width): item heads in lists and definition grids.
@@ -259,7 +260,7 @@ Width steps, set per breakpoint on `:root` (font-stretch accepts only percentage
 | to 620px | 88% | 96% |
 | to 400px | 78% | 90% |
 
-The wordmark is PYXFORGE in Anybody at 150% width, nearly black, converted to outlines so it never waits on a font; it sits beside the anvil mark, and the footer casts it at container width, cropped by the status bar.
+The wordmark is PYXFORGE in Workbench, slanted 11 degrees, converted to outlines (5.41:1) so it never waits on a font; it sits beside the anvil mark, and the footer casts it at container width, cropped by the status bar.
 
 ### Named Rules
 **The Nameplate Rule.** Display type narrows before it shrinks. Set width through `--w-display` / `--w-head` (font-stretch), never by clamp() on font-stretch and never by dropping the display face for a system one.
@@ -278,7 +279,7 @@ Breakpoints in use: 400, 620, 760, 960, 1080 (main nav collapses to a full-heigh
 
 ## Elevation & Depth
 
-Depth comes from smoked glass and from real 3D, not from a shadow scale. Flat surfaces are tonal (ink steps and hairline rules). Glass is the one raised material: a 14px backdrop blur with slight saturation, a 1px `rule-2` edge, a 1px inner top highlight and one soft, long, dark drop. The HUD and the 3D tooltip are lighter glass on `ink-0` (10px and 8px blur); the sticky header is frosted ink at 92%. In the bench, depth is fog from 16 to 40 units, a warm key and hemisphere light, a cool rim, flat-shaded facets and chalk edge lines at 22% opacity; the grid floor is chalk at 3.5% (minor) and 9% (major).
+Depth comes from smoked glass and from real 3D, not from a shadow scale. Flat surfaces are tonal (ink steps and hairline rules). Glass is the one raised material: a 14px backdrop blur with slight saturation, a 1px `rule-2` edge, a 1px inner top highlight and one soft, long, dark drop. The HUD and the 3D tooltip are lighter glass on `ink-0` (10px and 8px blur); the header is a floating pane of the same glass (ink-1 at 58%, 18px blur, 1.35 saturation, rim highlight, 10px corners). In the bench, depth is fog from 16 to 40 units, a warm key and hemisphere light, a cool rim, flat-shaded facets and chalk edge lines at 22% opacity; the grid floor is chalk at 3.5% (minor) and 9% (major).
 
 ### Shadow Vocabulary
 - **Glass lift** (`box-shadow: 0 1px 0 rgba(236, 233, 226, 0.06) inset, 0 24px 48px -18px rgba(0, 0, 0, 0.55)`): every glass panel.
@@ -327,7 +328,7 @@ An IDE panel in smoked glass, the same component in the page and in 3D.
 - **Copy:** a full-height segment behind a hairline, icon and label; done turns sage with a check.
 
 ### Navigation
-- **Header:** sticky, 72px, frosted ink with a bottom hairline; the lockup, then nav links (graphite, 500) behind a vertical hairline. Hover draws a 2px chalk rule in from the left; the current page holds it in crimson. Under 1080px a 40px menu button opens a full-height menu of large display-face links with arrows (the current one's arrow crimson). A crimson reading-progress hairline runs along the header's lower edge, driven by scroll.
+- **Header:** a floating glass bar, sticky 10px from the top, inset to the content width with 10px corners. Nav links are 36px pills that take an 8% chalk backing on hover; the current page carries a small crimson diamond. The primary Download is a machined key (inset top light, darker lower edge, lift on hover with a sweep of light, sink on press; the arrow drops); secondary buttons are panes of the same glass. Under 1080px a 40px menu button opens a full-height menu of large display-face links with arrows (the current one's arrow crimson). A crimson reading-progress hairline runs along the header's lower edge, driven by scroll.
 - **Footer:** link columns with label-size outline heads, the cast nameplate, and a mono status bar in the manner of PyxForge's own: API light, channel and version, data date, current path, and the command palette (Ctrl+Shift+P), each field live or a link.
 - **Bench HUD (home):** fixed bottom-right glass: a chapter rail (Forge, Edit, Build, Boot, Debug, Go, Get it; `aria-current="step"` underlines the current one in crimson) and view controls (turn, zoom in, zoom out, reset). It shows only while the bench leads (forge to debug) in full and still tiers, and only in the opening on lite; under 760px only the turn and reset buttons remain; coarse pointers get 44px targets. The "Drag to turn" hint hides once the visitor has taken the camera.
 
@@ -346,6 +347,8 @@ One Three.js scene, fixed behind the story, loaded after first paint and drawn o
 - **QEMU:** Boot and Reset; boots once on arrival; clicking the disk on the bench boots again.
 - **Debug:** Step (F10), Continue (F5), Restart; click an address or a bench block for a breakpoint.
 - **Site-wide:** copy buttons, the command palette (Ctrl+Shift+P), the header menu, the footer status bar.
+- **Easter eggs (home, wide screens, mouse):** grab a lifted panel by its title bar and it comes off the bench, falls under gravity and settles at the foot of the screen at 80% scale, still working; each grab tints it the next mark colour; double-click or "Tidy the bench" sends it home. Carry the hammer (drag, not click) and let go: the screen cracks from that point, shatters, and the page lands in the other dimension.
+- **The other dimension (`html[data-dim=phosphor]`):** inside the machine. Amber phosphor tokens replace the palette, everything is monospaced, scanlines lie over the page, the plates and headings turn their scanlines up, and the bench redraws as amber wireframe. Remembered per visitor; "Back to the forge" (HUD) breaks the glass back.
 
 ### Motion
 **The Scroll Is the Clock Rule.** Story motion follows scroll position only: no timers driving the story, no scroll-jacking, reversible by scrolling back. Page CSS motion uses scroll timelines (section heads and ledes rise 40px into place, movement only and never a fade; the drafting grid drifts slower than the page; paper bands lift 48px; the reading-progress hairline; the footer nameplate's letters rise into the plate) and nothing is hidden where timelines are unsupported.

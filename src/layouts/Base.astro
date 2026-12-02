@@ -46,7 +46,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap bar">
-        <a class="home" href="/" aria-label="PyxForge, home"><Logo height={15} /></a>
+        <a class="home" href="/" aria-label="PyxForge, home"><Logo height={20} /></a>
         <nav class="nav" aria-label="Main">
           <ul>
             {
@@ -180,19 +180,31 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
 </html>
 
 <style>
+  /* The header is a pane of smoked glass floating over the page: blurred, a hairline rim lit
+     from above, its own shadow. It stays put while the bench turns beneath it. */
   .site-header {
     position: sticky;
-    top: 0;
+    top: 10px;
     z-index: 50;
-    background: color-mix(in srgb, var(--ink-2) 92%, transparent);
-    backdrop-filter: saturate(1.2) blur(10px);
-    border-bottom: 1px solid var(--rule);
+    margin: 10px auto 0;
+    width: min(calc(100% - 2 * var(--gutter)), calc(var(--max) + 24px));
+    height: calc(var(--header-h) - 14px);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ink-1) 58%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+    backdrop-filter: blur(18px) saturate(1.35);
+    border: 1px solid var(--rule-2);
+    box-shadow:
+      inset 0 1px 0 rgba(236, 233, 226, 0.09),
+      0 18px 40px -22px rgba(0, 0, 0, 0.8);
   }
   .bar {
-    height: var(--header-h);
+    height: 100%;
     display: flex;
     align-items: center;
-    gap: clamp(20px, 3vw, 44px);
+    gap: clamp(16px, 2.4vw, 36px);
+    padding: 0 8px 0 18px;
+    max-width: none;
   }
   .home {
     display: inline-flex;
@@ -203,7 +215,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   @media (max-width: 480px) {
     .home :global(.wordmark) {
       width: auto;
-      height: 9.5px;
+      height: 15px;
     }
     .home :global(.logo) {
       gap: 8px;
@@ -212,13 +224,12 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   .nav {
     flex: 1;
     height: 100%;
-    padding-left: clamp(20px, 3vw, 44px);
-    border-left: 1px solid var(--rule);
   }
   .nav ul {
     display: flex;
+    align-items: center;
     height: 100%;
-    gap: clamp(18px, 2.2vw, 30px);
+    gap: 2px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -230,36 +241,35 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     position: relative;
     display: flex;
     align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 6px;
     font-size: 0.9375rem;
     font-weight: 500;
     color: var(--graphite);
     text-decoration: none;
-  }
-  /* The rule under a link draws in from the left on hover and stays, crimson, on the current page. */
-  .nav a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: var(--chalk);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.28s var(--ease);
+    transition:
+      background-color 0.18s var(--ease),
+      color 0.18s var(--ease);
   }
   .nav a:hover {
     color: var(--chalk);
+    background: color-mix(in srgb, var(--chalk) 8%, transparent);
   }
-  .nav a:hover::after {
-    transform: scaleX(1);
+  .nav a:active {
+    background: color-mix(in srgb, var(--chalk) 12%, transparent);
   }
+  /* The current page carries the piece: a small crimson diamond before its name. */
   .nav a[aria-current='page'] {
     color: var(--chalk);
   }
-  .nav a[aria-current='page']::after {
+  .nav a[aria-current='page']::before {
+    content: '';
+    width: 6px;
+    height: 6px;
     background: var(--crimson);
-    transform: scaleX(1);
+    rotate: 45deg;
   }
   .bar-end {
     display: flex;
@@ -311,11 +321,23 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     top: 4.25px;
     transform: rotate(-45deg);
   }
+  /* The phone menu drops from the glass bar as a second, denser pane. */
   .menu {
-    border-top: 1px solid var(--rule);
-    background: var(--ink-2);
-    height: calc(100dvh - var(--header-h));
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - var(--header-h) - 28px);
     overflow-y: auto;
+    border-radius: 10px;
+    border: 1px solid var(--rule-2);
+    background: color-mix(in srgb, var(--ink-1) 94%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85);
+  }
+  .menu ul.wrap {
+    padding-inline: 20px;
   }
   .menu ul {
     list-style: none;
@@ -331,9 +353,10 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     justify-content: space-between;
     padding: 18px 0;
     font-family: var(--display);
-    font-size: 2.1rem;
-    font-weight: 900;
-    letter-spacing: 0.01em;
+    font-size: 1.9rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
     text-decoration: none;
     color: var(--chalk);
   }
@@ -408,7 +431,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   /* The nameplate, cast large and cropped by the status bar beneath it. */
   .plate {
     /* the panoramic wordmark at the container's width, its lower part cropped by the status bar */
-    height: calc(min(92vw, 1320px) / 13.07 * 0.74);
+    height: calc(min(92vw, 1320px) / 5.41 * 0.74);
     overflow: hidden;
     display: flex;
     justify-content: center;

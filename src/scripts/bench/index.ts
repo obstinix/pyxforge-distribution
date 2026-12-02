@@ -24,7 +24,11 @@ if (stage && hasGL() && !saveData) {
   const tier: Tier = still ? 'still' : fine && innerWidth >= 1100 ? 'full' : 'lite';
   document.documentElement.dataset.benchTier = tier;
   // Load after first paint, so the copy and the download button never wait for 3D.
-  const go = () => import('./scene').then((m) => m.mount(stage, tier));
+  const go = () =>
+    import('./scene').then((m) => {
+      m.mount(stage, tier);
+      import('./eggs').then((e) => e.mountEggs());
+    });
   if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1200 });
   else setTimeout(go, 200);
 } else {
