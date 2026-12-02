@@ -45,9 +45,15 @@ import {
   Vector3,
   WebGLRenderer,
   DoubleSide,
+  Box3,
+  PMREMGenerator,
+  PointLight,
+  CanvasTexture,
+  PlaneGeometry,
   type Material,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js';
 import { BLOCK_LIST, hex } from '../../lib/bootbin';
 
@@ -71,14 +77,14 @@ interface Pkg {
 // Camera stations, one per chapter (data-ch on the page's sections). The bench's world: the anvil's
 // face is y = 0, centred on the origin, horn to -x, feet on the floor at y = -2.2.
 const STATIONS: Record<string, Station> = {
-  forge: { at: [-0.45, -1.05, 0], az: 0.62, el: 0.3, d: 15 },
+  forge: { at: [-0.3, -1.6, 0], az: 0.5, el: 0.2, d: 14.2 },
   edit: { at: [-3.2, 1.2, -1.0], az: 0.55, el: 0.16, d: 10.2 },
   build: { at: [0.9, 0.45, 0.5], az: -0.34, el: 0.42, d: 10.6 },
   boot: { at: [3.6, 1.25, -1.4], az: -0.62, el: 0.2, d: 7.8 },
   debug: { at: [0.7, 1.45, -2.5], az: 0.08, el: 0.3, d: 8.4 },
-  go: { at: [-3.1, 0.0, 0], az: 0.25, el: 0.58, d: 21 },
+  go: { at: [-1.25, -0.6, 0], az: 0.35, el: 0.46, d: 19.5 },
   cli: { at: [-0.6, 0.4, 0], az: -0.7, el: 0.3, d: 14 },
-  limits: { at: [-0.6, 0.4, 0], az: -1.5, el: 0.2, d: 15 },
+  limits: { at: [-0.3, -1.2, 0], az: 0.9, el: 0.24, d: 21 },
   get: { at: [-0.6, 0, 0], az: 0.0, el: 1.05, d: 15.5 },
 };
 const camOf = (s: Station): V3 => [s.at[0] + s.d * Math.cos(s.el) * Math.sin(s.az), s.at[1] + s.d * Math.sin(s.el), s.at[2] + s.d * Math.cos(s.el) * Math.cos(s.az)];
@@ -89,18 +95,14 @@ const camOf = (s: Station): V3 => [s.at[0] + s.d * Math.cos(s.el) * Math.sin(s.a
 // In the forge's opening shot the four bench panels wait in a half-ring around the anvil, small and
 // recessed (offsets in the forge camera's screen pixels, and a scale); each flies to its own place as
 // its chapter arrives.
-const RING: Record<string, { x: number; y: number; dz: number; k: number }> = {
-  files: { x: -470, y: -70, dz: -2.6, k: 0.42 },
-  build: { x: -440, y: 125, dz: -1.4, k: 0.4 },
-  editor: { x: 440, y: -150, dz: -3.2, k: 0.42 },
-  machine: { x: 470, y: 30, dz: -2.0, k: 0.4 },
-};
+const RING: Record<string, { x: number; y: number; dz: number; k: number }> = {};
 const PLACES: Record<string, { ch: string; x: number; y: number; dz: number; ry?: number; w: number }> = {
-  files: { ch: 'edit', x: -265, y: -215, dz: -1.4, ry: 0.22, w: 250 },
-  editor: { ch: 'edit', x: 95, y: -20, dz: 0, w: 620 },
-  build: { ch: 'build', x: 110, y: -190, dz: 0.8, w: 540 },
-  machine: { ch: 'boot', x: 40, y: -30, dz: 0.4, w: 640 },
-  debugger: { ch: 'debug', x: 50, y: -20, dz: 0.4, w: 640 },
+  // the Explorer docked to the editor's left, as in the app
+  files: { ch: 'edit', x: -268, y: -64, dz: 0, w: 236 },
+  editor: { ch: 'edit', x: 118, y: -10, dz: 0, w: 486 },
+  build: { ch: 'build', x: 50, y: -150, dz: 0.8, w: 540 },
+  machine: { ch: 'boot', x: 0, y: -20, dz: 0.4, w: 620 },
+  debugger: { ch: 'debug', x: 10, y: -10, dz: 0.4, w: 620 },
 };
 
 const css = (name: string, fb: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
@@ -134,38 +136,65 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   };
 
   const scene = new Scene();
-  scene.fog = new Fog(C.ink, 16, 40);
+  scene.fog = new Fog(C.ink, 12, 30);
+  // A soft studio room for the steel to reflect: without one, metal reads as flat brown plastic.
+  const pmrem = new PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.32;
+  pmrem.dispose();
   const camera = new PerspectiveCamera(30, 1, 0.1, 120);
   let frameShift = 0; // share of the view the subject sits right of centre
+  let distK = 1; // narrow screens stand further back, so the whole bench fits between the lines
 
   // ---- light and floor -----------------------------------------------------------------------
-  scene.add(new HemisphereLight(new Color('#fff3e2'), new Color('#2a2420'), 1.1));
-  scene.add(new AmbientLight(0xffffff, 0.25));
-  const key = new DirectionalLight(new Color('#fff1e0'), 2.4);
-  key.position.set(5, 9, 4);
+  scene.add(new HemisphereLight(new Color('#f6ecdf'), new Color('#1a1512'), 0.45));
+  scene.add(new AmbientLight(0xffffff, 0.12));
+  const key = new DirectionalLight(new Color('#ffeedd'), 2.9);
+  key.position.set(-4, 8, 7);
   scene.add(key);
-  const rim = new DirectionalLight(new Color('#a9c2cf'), 0.8);
-  rim.position.set(-7, 4, -6);
+  const rim = new DirectionalLight(new Color('#b4c8d6'), 1.6);
+  rim.position.set(6, 3.5, -7);
   scene.add(rim);
+  // the hot ingot lights the anvil's face around it
+  const glow = new PointLight(new Color('#ff3b2f'), 0, 5, 1.6);
+  glow.position.set(0.25, 0.7, 0);
+  scene.add(glow);
   const FLOOR = -2.2; // the anvil's feet stand here
   // The drafting grid, laid as the floor: minor lines every quarter unit, majors every unit.
   const minor = new GridHelper(60, 240, C.chalk, C.chalk);
   (minor.material as LineBasicMaterial).transparent = true;
-  (minor.material as LineBasicMaterial).opacity = 0.035;
+  (minor.material as LineBasicMaterial).opacity = 0.018;
   minor.position.y = FLOOR;
   const major = new GridHelper(60, 60, C.chalk, C.chalk);
   (major.material as LineBasicMaterial).transparent = true;
-  (major.material as LineBasicMaterial).opacity = 0.09;
+  (major.material as LineBasicMaterial).opacity = 0.05;
   major.position.y = FLOOR + 0.001;
   scene.add(minor, major);
 
   const world = new Group();
   scene.add(world);
+  // a soft contact shadow under the anvil, so it stands on the floor instead of floating over it
+  const shadowTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d')!;
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, 'rgba(0,0,0,0.85)');
+    r.addColorStop(0.55, 'rgba(0,0,0,0.4)');
+    r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+    return new CanvasTexture(c);
+  })();
+  const contact = new Mesh(new PlaneGeometry(7.2, 4.2), new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.set(-0.4, FLOOR + 0.004, 0);
+  scene.add(contact);
 
   // ---- anvil, hammer, floppy (Blender) ------------------------------------------------------
-  const steel = new MeshStandardMaterial({ color: new Color('#5d534a'), metalness: 0.35, roughness: 0.62, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-  const face = new MeshStandardMaterial({ color: new Color('#a49d93'), metalness: 0.75, roughness: 0.3, flatShading: true });
-  const wood = new MeshStandardMaterial({ color: new Color('#6b4a30'), roughness: 0.85, flatShading: true });
+  const steel = new MeshStandardMaterial({ color: new Color('#4a4743'), metalness: 0.72, roughness: 0.46, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const face = new MeshStandardMaterial({ color: new Color('#b3aea6'), metalness: 0.9, roughness: 0.22, flatShading: true });
+  const wood = new MeshStandardMaterial({ color: new Color('#5a3a24'), roughness: 0.8, flatShading: true });
   const diskMat = new MeshStandardMaterial({ color: new Color('#26221e'), roughness: 0.6, flatShading: true });
   const shutterMat = new MeshStandardMaterial({ color: new Color('#b9b5ad'), metalness: 0.85, roughness: 0.3, flatShading: true });
   const labelMat = new MeshStandardMaterial({ color: C.crimson, roughness: 0.7, flatShading: true });
@@ -202,6 +231,13 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         });
         pickables.push(a);
         named.set(a, 'anvil');
+        // Stand the floor (and the contact shadow) at the anvil's real feet, so no part of it sinks
+        // below the drafting grid.
+        anvil.updateMatrixWorld(true);
+        const feet = new Box3().setFromObject(anvil).min.y;
+        minor.position.y = feet - 0.002;
+        major.position.y = feet - 0.001;
+        contact.position.y = feet;
       }
       const h = take('Hammer');
       if (h) {
@@ -229,9 +265,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const piece = new Mesh(new OctahedronGeometry(0.34, 0), new MeshStandardMaterial({ color: C.crimson, roughness: 0.45, metalness: 0.1, flatShading: true }));
   piece.add(new LineSegments(new EdgesGeometry(piece.geometry), new LineBasicMaterial({ color: C.chalk, transparent: true, opacity: 0.35 })));
   const spark = new Mesh(new OctahedronGeometry(0.11, 0), new MeshBasicMaterial({ color: C.amber }));
-  world.add(piece, spark);
-  pickables.push(piece);
-  named.set(piece, 'piece');
+  // Kept for the phosphor dimension's material swap only: the opening's hot piece is the ingot.
+  piece.visible = spark.visible = false;
 
   // ---- the 512 bytes ---------------------------------------------------------------------------
   const N = BLOCK_LIST.length;
@@ -264,11 +299,13 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       return P(-2.2 + col * 0.2 + (b.kind === 'pad' ? 0.35 : 0), 0.35 + (7 - row) * 0.17, -0.6, 0.16, 0.035, 0.12);
     },
     ingot: (i) => ingot(i),
+    // at rest: the 512 bytes as one flat, hot billet on the face, 8 by 8 cells of 8 bytes
+    slab: (i) => P(((i % 8) - 3.5) * cell + 0.25, 0, (Math.floor(i / 8) - 3.5) * cell, cell * 0.92, 0.075, cell * 0.92),
     disk: (i) => P(2.6 + ((i % 8) - 3.5) * 0.02, 0.6, -2.1 + (Math.floor(i / 8) - 3.5) * 0.02, 0.012, 0.012, 0.012),
     debug: (i) => ingot(i, 0.18 + Math.floor(i / 8) * 0.07),
   };
-  const poseFor: Record<string, string> = { forge: 'ore', edit: 'lines', build: 'ingot', boot: 'disk', debug: 'debug', go: 'ingot', cli: 'ingot', limits: 'ingot', get: 'ingot' };
-  const cur: Pose[] = BLOCK_LIST.map((_, i) => POSES.ore(i));
+  const poseFor: Record<string, string> = { forge: 'slab', edit: 'slab', build: 'ingot', boot: 'disk', debug: 'debug', go: 'slab', cli: 'slab', limits: 'slab', get: 'slab' };
+  const cur: Pose[] = BLOCK_LIST.map((_, i) => POSES.slab(i));
   const col = BLOCK_LIST.map(() => C.chalk.clone());
 
   const ring = new Mesh(new RingGeometry(0.11, 0.13, 32), new MeshBasicMaterial({ color: C.crimson, side: DoubleSide, transparent: true, opacity: 0 }));
@@ -309,21 +346,21 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       return [];
     }
   })();
-  const shardGeo = new OctahedronGeometry(1, 0);
+  const shardGeo = new BoxGeometry(1, 1, 1);
   const shardMat = new MeshStandardMaterial({ metalness: 0.4, roughness: 0.45, flatShading: true, transparent: true });
   const shards = new InstancedMesh(shardGeo, shardMat, Math.max(1, pkgs.length));
   shards.instanceMatrix.setUsage(DynamicDrawUsage);
   shards.count = pkgs.length;
   world.add(shards);
   const groups = [...new Set(pkgs.map((p) => p.g))];
-  const shardHome = pkgs.map((p, i) => {
+  const shardHome = pkgs.map((p) => {
     const gi = groups.indexOf(p.g);
     const inG = pkgs.filter((q) => q.g === p.g);
     const k = inG.indexOf(p);
     const a0 = (gi / groups.length) * Math.PI * 2 + 0.4;
     const a = a0 + (k - (inG.length - 1) / 2) * 0.085;
-    const r = 3.7 + (k % 2) * 0.38;
-    return { a, r, y: 0.35 + (k % 3) * 0.32 + rand(i, 9) * 0.2, s: 0.07 + Math.cbrt(p.f) * 0.05 };
+    const r = 3.25 + (k % 2) * 0.28;
+    return { a, r, s: 0.06 + Math.cbrt(p.f) * 0.045 };
   });
   let netView = false;
   let pkgFocus: string | null = null;
@@ -416,7 +453,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     document.documentElement.classList.remove('bench-lifted');
   };
   // Which panel each chapter is about: it is drawn at full strength, the others recede.
-  const FOCUS: Record<string, string[]> = { forge: ['files', 'editor', 'build', 'machine'], edit: ['files', 'editor'], build: ['build'], boot: ['machine'], debug: ['debugger'] };
+  const FOCUS: Record<string, string[]> = { forge: [], edit: ['files', 'editor'], build: ['build'], boot: ['machine'], debug: ['debugger'] };
 
   // ---- chapters and the camera -------------------------------------------------------------------
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-ch]')].filter((s) => STATIONS[s.dataset.ch!]);
@@ -430,6 +467,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const user = { az: 0, el: 0, zoom: 1 };
   const userGoal = { az: 0, el: 0, zoom: 1 };
   let chapterName = 'forge';
+  stage.dataset.ch = 'forge';
   let blendFrom = 'forge';
   let blendTo = 'forge';
   let blendW = 0;
@@ -698,6 +736,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     // Narrow screens frame the bench from further back so it fits behind the copy.
     camera.fov = w < 760 ? 40 : 30;
     frameShift = w >= 960 ? 0.19 : 0;
+    distK = w < 760 ? 1.5 : w < 1100 ? 1.12 : 1;
+    // On phones the anvil rides a little above centre, between the headline's two lines.
+    if (w < 760) camera.setViewOffset(w, h, 0, h * 0.08, w, h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     measure();
     if (tier === 'full' && w < 1100) dropPanels();
@@ -720,6 +762,17 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const camTo = new Vector3();
   const atFrom = new Vector3();
   const atTo = new Vector3();
+  // The camera leans a little toward a mouse pointer, so the bench answers before it is touched.
+  const par = { x: 0, y: 0, gx: 0, gy: 0 };
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse') return;
+      par.gx = e.clientX / innerWidth - 0.5;
+      par.gy = e.clientY / innerHeight - 0.5;
+    },
+    { passive: true },
+  );
   let t0 = performance.now();
   let raf = 0;
   let frames = 0;
@@ -759,9 +812,13 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     view.at.lerp(goalAt, k);
     view.pos.lerp(goalPos, k);
     v.copy(view.pos).sub(view.at);
-    const r = v.length() * user.zoom;
-    let az = Math.atan2(v.x, v.z) + user.az;
-    let el = Math.asin(MathUtils.clamp(v.y / v.length(), -1, 1)) + user.el;
+    const r = v.length() * user.zoom * distK;
+    if (tier !== 'still') {
+      par.x += (par.gx - par.x) * ease * 0.6;
+      par.y += (par.gy - par.y) * ease * 0.6;
+    }
+    let az = Math.atan2(v.x, v.z) + user.az - par.x * 0.1;
+    let el = Math.asin(MathUtils.clamp(v.y / v.length(), -1, 1)) + user.el + par.y * 0.05;
     el = MathUtils.clamp(el, -0.2, 1.45);
     camera.position.set(view.at.x + r * Math.cos(el) * Math.sin(az), view.at.y + r * Math.sin(el), view.at.z + r * Math.cos(el) * Math.cos(az));
     // the hammer's ring shakes the view a little
@@ -835,8 +892,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     // The hammer belongs to the forge: it steps out of the shots that look back across it.
     const hammerOn = ['forge', 'build', 'go', 'cli', 'limits', 'get'].includes(blendW > 0.5 ? blendTo : blendFrom);
     hammerPivot.visible = hammerOn || strikeT >= 0 || carry === 'yes' || carryBack > 0;
-    piece.visible = spark.visible = hammerOn;
-    heat = Math.max(chapterName === 'build' ? 0.28 : 0, heat - dt * 0.14);
+    piece.visible = spark.visible = false;
+    heat = Math.max(chapterName === 'forge' ? 0.92 : chapterName === 'build' ? 0.28 : 0, heat - dt * 0.14);
+    glow.intensity = heat * 7;
+    bmat.emissive.copy(C.crimson).multiplyScalar(heat * 0.3);
 
     // sparks
     const sm = sparks.material as PointsMaterial;
@@ -904,7 +963,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     }
 
     // packages in the "go" chapter and after: a ring of shards around the bench
-    const goW = blendFrom === 'go' ? 1 : blendTo === 'go' ? blendW : ['cli', 'limits', 'get'].includes(blendFrom) ? 0.55 : 0;
+    const goW = blendFrom === 'go' ? 1 - (blendTo !== 'go' ? blendW : 0) : blendTo === 'go' ? blendW : 0;
     shards.visible = goW > 0.01 && pkgs.length > 0;
     if (shards.visible) {
       for (let i = 0; i < pkgs.length; i++) {
@@ -913,9 +972,12 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         const focus = pkgFocus && pkgs[i].g === pkgFocus ? 1 : 0;
         const hov = i === hoverShard ? 1 : 0;
         const rr = h0.r * (0.4 + 0.6 * goW) - focus * 0.5;
-        tmp.position.set(-0.6 + Math.cos(a) * rr, h0.y + Math.sin(sec + i) * 0.05 + focus * 0.25, Math.sin(a) * rr * 0.8);
-        tmp.rotation.set(sec * 0.3 + i, sec * 0.4 + i * 0.7, 0);
-        tmp.scale.setScalar(h0.s * goW * (1 + hov * 0.35 + focus * 0.2));
+        // a billet per package, standing on the floor, its height its size, facing along the orbit
+        const s0 = h0.s * goW * (1 + hov * 0.3 + focus * 0.2);
+        const tall = s0 * 3.2 + focus * 0.25;
+        tmp.position.set(-0.4 + Math.cos(a) * rr, minor.position.y + tall / 2, Math.sin(a) * rr * 0.82);
+        tmp.rotation.set(0, -a, 0);
+        tmp.scale.set(s0 * 1.6, tall, s0);
         tmp.updateMatrix();
         shards.setMatrixAt(i, tmp.matrix);
         const c = pkgs[i].net ? C.amber : focus ? C.crimson : netView ? C.pad : C.steel;

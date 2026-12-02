@@ -28,9 +28,9 @@ const goPoints = [
 ];
 
 const audiences = [
-  { t: 'Everyday code in any language', d: 'Run and Debug Current File for C, C++, Go, Rust, Python, JavaScript, TypeScript, Java and more, with language servers, Git and a terminal that knows where each command ends.' },
-  { t: 'Embedded, firmware, C and Rust', d: 'Build profiles with GCC, Clang, Cargo and Make, errors gathered in Problems, ELF headers, sections and symbols, and a hex view of the image you ship.' },
   { t: 'Systems and OS work', d: 'Build a boot sector or a kernel, boot it in QEMU, stop at a breakpoint and read the registers with decoded flags, memory and real-mode disassembly.' },
+  { t: 'Embedded, firmware, C and Rust', d: 'Build profiles with GCC, Clang, Cargo and Make, errors gathered in Problems, ELF headers, sections and symbols, and a hex view of the image you ship.' },
+  { t: 'Everyday code in any language', d: 'Run and Debug Current File for C, C++, Go, Rust, Python, JavaScript, TypeScript, Java and more, with language servers, Git and a terminal that knows where each command ends.' },
 ];
 
 const limits = [
@@ -40,10 +40,6 @@ const limits = [
   { t: 'Screen readers cannot read the window', d: 'Fyne has no accessibility API yet; everything is reachable by keyboard and the command line.', href: blob('docs/ACCESSIBILITY.md') },
 ];
 
-const plates = [
-  ['Edit.', 'Build.'],
-  ['Boot.', 'Debug.'],
-];
 
 const rail = [
   { id: 'top', t: 'Forge' },
@@ -57,6 +53,10 @@ const rail = [
 ---
 
 <Base title="A native development environment, built with Go" description="PyxForge is a native development environment built with Go: edit, build, run and debug in one window, with QEMU and GDB for systems work. No Electron, no account, no telemetry. Works offline.">
+  <!-- The headline's first line, drawn again beneath the bench so the anvil stands in front of it;
+       the real h1 below holds the same line (transparent where the bench draws) and the second line,
+       which stands in front of the anvil. -->
+  <div class="hero-back" aria-hidden="true"><p class="display hl hl-1">Edit, build,</p></div>
   <div class="bench" data-bench aria-hidden="true"></div>
   <div class="bench-tip" data-bench-tip hidden aria-hidden="true">
     <p class="mono" data-tip-h></p>
@@ -90,19 +90,11 @@ const rail = [
 
   <div class="story">
     <section class="ch ch-forge" data-ch="forge" id="top">
-      <h1 class="sr-only">Edit. Build. Boot. Debug.</h1>
-      <!-- The headline is set twice over the bench, framing the anvil: one line top left, one low
-           right. Each letter is its own span so the pointer can work its phosphor. -->
-      <div class="plate-row plate-top display" aria-hidden="true" data-plate>
-        {plates[0].map((w) => (
-          <span class="w">{[...w].map((c) => <span class="g">{c}</span>)}</span>
-        ))}
+      <div class="forge-top wrap">
+        <p class="label">The bench · the boot-sector example, 512 bytes</p>
+        <p class="label hint" data-bench-hint>Drag to turn it · click the anvil to strike</p>
       </div>
-      <div class="plate-row plate-low display" aria-hidden="true" data-plate>
-        {plates[1].map((w, i) => (
-          <span class:list={['w', { hot: i === 0 }]}>{[...w].map((c) => <span class="g">{c}</span>)}</span>
-        ))}
-      </div>
+      <h1 class="hero-h"><span class="display hl hl-1">Edit, build,</span> <span class="display hl hl-2">boot, debug.</span></h1>
       <div class="forge-foot wrap">
         <div class="forge-copy">
           <p class="claim">Built with Go. Engineered for developers. <span>Your entire development workflow, in one native environment.</span></p>
@@ -119,13 +111,12 @@ const rail = [
         {
           current && (
             <div class="forge-meta">
-              <p class="meta hero-meta">
+              <p class="label hero-meta">
                 <span class={`channel ch-${current.channel}`}>{CHANNEL_INFO[current.channel].name}</span>
-                <span class="mono">{current.version}</span>
-                <span>Windows x64 · Linux from source</span>
+                <span>{current.version}</span>
                 <span>{fmtDate(current.publishedAt, 'short')}</span>
               </p>
-              <p class="meta shown">This page shows PyxForge 3.1 (main); the download is {current.version}. <a href={`/releases#${current.tag}`}>What it contains</a>.</p>
+              <p class="meta shown">Windows x64, Linux from source. This page shows PyxForge 3.1 (main); <a href={`/releases#${current.tag}`}>what {current.version} contains</a>.</p>
             </div>
           )
         }
@@ -137,20 +128,22 @@ const rail = [
         <div class="ch-copy">
           <h2 class="h1">It writes in its own editor.</h2>
           <p class="lede">PyxForge 3.1 draws its editor itself: tabs, groups, folding and language servers, next to an Explorer of your project. Here it has the boot-sector example open, and every file in the tree opens.</p>
-          <ul class="aud">
-            {
-              audiences.map((a) => (
-                <li>
-                  <h3 class="h3">{a.t}</h3>
-                  <p class="muted">{a.d}</p>
-                </li>
-              ))
-            }
-          </ul>
         </div>
         <div class="ch-panel">
           <Editor />
         </div>
+      </div>
+      <div class="wrap">
+        <ul class="aud" aria-label="Who it is for">
+          {
+            audiences.map((a) => (
+              <li>
+                <h3 class="h3">{a.t}</h3>
+                <p class="muted">{a.d}</p>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </section>
 
@@ -194,31 +187,31 @@ const rail = [
     </section>
 
     <section class="ch ch-window" data-ch="go" id="go">
-      <div class="wrap">
+      <div class="wrap go-grid">
         <div class="go-head">
           <h2 class="h1">One Go program. Nothing between you and your tools.</h2>
-          <p class="lede">Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser.</p>
+          <p class="lede">Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser. Around the bench: its 51 packages, the ones that touch the network lit amber.</p>
+          <dl class="go-list">
+            {
+              goPoints.map((p) => (
+                <div>
+                  <dt>{p.t}</dt>
+                  <dd class="muted">
+                    <Glossed text={p.d} />
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
         </div>
-        <dl class="go-list">
-          {
-            goPoints.map((p) => (
-              <div>
-                <dt class="h3">{p.t}</dt>
-                <dd class="muted">
-                  <Glossed text={p.d} />
-                </dd>
-              </div>
-            ))
-          }
-        </dl>
-        <div class="go-bin">
-          <GoBinary />
-        </div>
-        <figure class="shot">
-          <Image src={workbench} alt="The PyxForge workbench: a NASM boot sector in the editor, its outline on the left, the terminal's command blocks and session rail below, and the inspector on the right" widths={[720, 1080, 1440]} sizes="(max-width: 1400px) 100vw, 1240px" loading="lazy" />
-          <figcaption class="meta">The window itself, drawn by PyxForge’s own code at 1440 × 900 (<code>go run ./tools/snapshot</code>), in Smoked Kraft, the default theme. Its terminal plays the app’s staged demo session. Not everything in the box is Go: the Windows installer ships Git (MinGit), and compilers, QEMU, GDB and language servers are programs PyxForge drives. <a href="/architecture">How it fits together</a>.</figcaption>
-        </figure>
       </div>
+      <div class="wrap go-bin">
+        <GoBinary />
+      </div>
+      <figure class="wrap shot">
+        <Image src={workbench} alt="The PyxForge workbench: a NASM boot sector in the editor, its outline on the left, the terminal's command blocks and session rail below, and the inspector on the right" widths={[720, 1080, 1440]} sizes="(max-width: 1400px) 100vw, 1240px" loading="lazy" />
+        <figcaption class="meta">The window itself, drawn by PyxForge’s own code at 1440 × 900 (<code>go run ./tools/snapshot</code>), in Smoked Kraft, the default theme. Its terminal plays the app’s staged demo session. Not everything in the box is Go: the Windows installer ships Git (MinGit), and compilers, QEMU, GDB and language servers are programs PyxForge drives. <a href="/architecture">How it fits together</a>.</figcaption>
+      </figure>
     </section>
 
     <section class="ch" data-ch="cli" id="cli">
@@ -247,6 +240,7 @@ const rail = [
                 <a href={l.href}>
                   <strong>{l.t}</strong>
                   <span class="muted">{l.d}</span>
+                  <Icon name="arrow-right" class="go-arrow" />
                 </a>
               </li>
             ))
@@ -291,9 +285,13 @@ const rail = [
           </table>
           <InstallTabs compact />
           <div class="get-ctas">
-            <a class="btn btn-primary btn-lg" href="/download"><span><Icon name="download" class="nudge-down" />Download center</span></a>
+            <a class="btn btn-primary btn-lg" href="/download">
+              <span><Icon name="download" class="nudge-down" />Download PyxForge</span>
+              {win && <span class="seg" title="The Windows installer">{formatBytes(win.size)}</span>}
+            </a>
             <a class="link-arrow" href="/install">Everything the scripts do<Icon name="arrow-right" /></a>
           </div>
+          {win?.sha256 && <p class="label sha">SHA-256 <span class="sha-v">{win.sha256.slice(0, 16)}…</span> <a href="/download#verify">the full digest, and a checker</a></p>}
         </div>
       </div>
     </section>
@@ -303,61 +301,19 @@ const rail = [
 <script>
   import '../scripts/bench/index';
 
-  // The headline's phosphor: each letter's scanlines (SCAN) and bleed (BLED) swell under the
-  // pointer and settle when it leaves. On load the plates power on like a cold CRT warming up.
-  {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const glyphs = [...document.querySelectorAll<HTMLElement>('[data-plate] .g')];
-    let px = -1e4;
-    let py = -1e4;
-    let raf = 0;
-    const cur = glyphs.map(() => ({ s: still ? 0 : 100, b: still ? 0 : 100 }));
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      raf = 0;
-      let moving = false;
-      // Read every letter's position before writing any axis, so the frame lays out once.
-      // With no pointer over the hero nothing is near, so skip the reads entirely.
-      const away = px < -1e3;
-      const near = glyphs.map((g) => {
-        if (away) return 0;
-        const r = g.getBoundingClientRect();
-        return Math.max(0, 1 - Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py) / 240);
-      });
-      glyphs.forEach((g, i) => {
-        // power-on: the CRT settles over about a second, letter by letter
-        const warm = still ? 0 : Math.max(0, 1 - (now - t0 - i * 45) / 900);
-        const goalS = Math.max(near[i] * 70, warm * 100);
-        const goalB = Math.max(near[i] * 85, warm * 100);
-        const c = cur[i];
-        c.s += (goalS - c.s) * 0.18;
-        c.b += (goalB - c.b) * 0.18;
-        if (warm > 0 || Math.abs(goalS - c.s) > 0.4 || Math.abs(goalB - c.b) > 0.4) moving = true;
-        g.style.setProperty('--scan', c.s.toFixed(1));
-        g.style.setProperty('--bled', c.b.toFixed(1));
-      });
-      if (moving) raf = requestAnimationFrame(tick);
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    const hero = document.getElementById('top');
-    hero?.addEventListener('pointermove', (e) => {
-      px = e.clientX;
-      py = e.clientY;
-      kick();
-    });
-    hero?.addEventListener('pointerleave', () => {
-      px = py = -1e4;
-      kick();
-    });
-    if (glyphs.length) kick();
-  }
+  // The header's counter names the chapter the bench is on, in the order of the work.
+  const NAMES: Record<string, string> = { forge: 'Forge', edit: 'Edit', build: 'Build', boot: 'Boot', debug: 'Debug', go: 'Go', cli: 'CLI', limits: 'Limits', get: 'Get it' };
+  const order = Object.keys(NAMES);
+  const counter = document.querySelector<HTMLElement>('[data-counter]');
   // The rail marks the chapter the bench is on.
   addEventListener('bench:chapter', (e) => {
     const ch = (e as CustomEvent<string>).detail;
     const hud = document.querySelector<HTMLElement>('[data-bench-hud]');
     if (hud) hud.dataset.on = ch;
+    if (counter && NAMES[ch]) {
+      const n = String(order.indexOf(ch) + 1).padStart(2, '0');
+      counter.innerHTML = `${n} / ${String(order.length).padStart(2, '0')} <b>${NAMES[ch]}</b>`;
+    }
     const id = ch === 'forge' ? 'top' : ['cli', 'limits'].includes(ch) ? 'go' : ch;
     document.querySelectorAll<HTMLElement>('[data-rail]').forEach((a) => {
       if (a.dataset.rail === id) a.setAttribute('aria-current', 'step');
@@ -388,6 +344,10 @@ const rail = [
   .bench:global(.has-bench) :global(.bench-gl) {
     opacity: 1;
   }
+  /* Where the content leads (the terminal, the limits, the ledger), the bench steps back. */
+  .bench:global(.has-bench):is([data-ch='cli'], [data-ch='limits'], [data-ch='get']) :global(.bench-gl) {
+    opacity: 0.38;
+  }
   .bench :global(.bench-css) {
     position: absolute !important;
     inset: 0;
@@ -411,12 +371,11 @@ const rail = [
     visibility: visible;
     transition-delay: 0s;
   }
-  /* A soft scrim keeps the copy legible where it crosses the bench. */
+  /* On narrow screens the copy crosses the bench: a flat veil keeps it legible there. */
   .bench::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--ink-2) 78%, transparent) 0%, color-mix(in srgb, var(--ink-2) 30%, transparent) 34%, transparent 52%);
     pointer-events: none;
   }
   .story {
@@ -478,15 +437,14 @@ const rail = [
     opacity: 0;
     transition: opacity 0.6s var(--ease);
   }
-  /* The HUD shows in the chapters the bench leads (forge to debug), never over the full-width
-     content after them; on phones only in the opening, where nothing sits beneath it. */
-  :global(html[data-bench-tier='full']) .bench-hud:is([data-on='forge'], [data-on='edit'], [data-on='build'], [data-on='boot'], [data-on='debug']),
-  :global(html[data-bench-tier='still']) .bench-hud:is([data-on='forge'], [data-on='edit'], [data-on='build'], [data-on='boot'], [data-on='debug']),
-  :global(html[data-bench-tier='lite']) .bench-hud[data-on='forge'] {
+  /* The HUD shows in the chapters the bench leads (edit to debug), never over the opening's own
+     composition or the full-width content after them; phones turn the bench by touch. */
+  :global(html[data-bench-tier='full']) .bench-hud:is([data-on='edit'], [data-on='build'], [data-on='boot'], [data-on='debug']),
+  :global(html[data-bench-tier='still']) .bench-hud:is([data-on='edit'], [data-on='build'], [data-on='boot'], [data-on='debug']) {
     opacity: 1;
   }
-  .bench-hud:not([data-on='forge']):not([data-on='edit']):not([data-on='build']):not([data-on='boot']):not([data-on='debug']) > *,
-  :global(html[data-bench-tier='lite']) .bench-hud:not([data-on='forge']) > * {
+  .bench-hud:not([data-on='edit']):not([data-on='build']):not([data-on='boot']):not([data-on='debug']) > *,
+  :global(html[data-bench-tier='lite']) .bench-hud > * {
     pointer-events: none;
   }
   .bench-hud {
@@ -515,11 +473,9 @@ const rail = [
     margin: 0;
     padding: 4px;
     list-style: none;
-    background: color-mix(in srgb, var(--ink-0) 70%, transparent);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: var(--ink-1);
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-panel);
   }
   .rail a {
     display: grid;
@@ -529,8 +485,9 @@ const rail = [
     padding: 0 8px;
     border-radius: 2px;
     color: var(--outline);
-    font: 600 0.78rem var(--sans);
-    font-stretch: 112%;
+    font: 400 var(--t-label) var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     text-decoration: none;
   }
   .rail a:hover {
@@ -545,11 +502,9 @@ const rail = [
     display: flex;
     gap: 4px;
     padding: 4px;
-    background: color-mix(in srgb, var(--ink-0) 70%, transparent);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: var(--ink-1);
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-panel);
   }
   .hud-b {
     display: inline-flex;
@@ -563,8 +518,9 @@ const rail = [
     border-radius: 2px;
     background: none;
     color: var(--graphite);
-    font: 500 0.72rem var(--mono);
-    font-stretch: 87.5%;
+    font: 400 var(--t-label) var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     cursor: pointer;
   }
   .hud-b:hover {
@@ -587,8 +543,13 @@ const rail = [
     position: relative;
     padding-block: clamp(72px, 12vh, 140px);
   }
+  /* Each bench chapter holds for a little over a screen: the copy pins beside its panel while the
+     camera settles, then the next chapter takes over. */
   :global(html[data-bench-tier='full']) .ch:not(.ch-forge):not(.ch-window):not(.ch-get) {
-    min-height: 175vh;
+    min-height: 130vh;
+  }
+  :global(html.bench-lifted) .ch:not(.ch-forge):not(.ch-window):not(.ch-get) > .ch-grid {
+    min-height: calc(130vh - 2 * clamp(72px, 12vh, 140px));
   }
   :global(html[data-bench-tier='lite']) .ch:not(.ch-forge) {
     min-height: 120vh;
@@ -604,10 +565,15 @@ const rail = [
   }
   :global(html.bench-lifted) .ch-copy {
     position: sticky;
-    top: calc(var(--header-h) + 12vh);
+    top: calc(var(--header-h) + 10vh);
   }
   .ch-copy .h1 {
     margin: 0 0 20px;
+  }
+  /* Chapter titles: expanded caps, a step below the page titles elsewhere, so the pinned copy and
+     its panel share the frame. */
+  .story .ch:not(.ch-forge) h2.h1 {
+    font-size: clamp(1.9rem, 1.1rem + 2.3vw, 3rem);
   }
   .ch-copy .meta {
     margin-top: 18px;
@@ -626,64 +592,106 @@ const rail = [
     display: none;
   }
 
-  /* forge: the bench centred, the headline framing it as two slanted plates */
+  /* forge: the anvil dead centre; the headline set in depth around it, its first line behind the
+     bench (hero-back, under the canvas), its second in front; the frame's corners carry labels. */
   .ch-forge {
     position: relative;
-    min-height: 100svh;
+    min-height: calc(100svh - var(--header-h));
     display: grid;
-    grid-template-rows: auto 1fr auto auto;
-    padding: calc(var(--header-h) + 18px) 0 clamp(28px, 5vh, 56px);
+    grid-template-rows: auto auto 1fr auto auto;
+    padding: 0 0 clamp(20px, 3.4vh, 36px);
   }
-  .plate-row {
+  .forge-top {
+    grid-row: 1;
     display: flex;
-    gap: 0.32em;
-    font-size: clamp(2.6rem, 0.8rem + 5vw, 6.4rem);
-    line-height: 0.9;
-    padding-inline: var(--gutter);
-    pointer-events: auto;
+    justify-content: space-between;
+    gap: 24px;
+    max-width: none;
+    padding-block: 16px 0;
+  }
+  .forge-top p {
+    margin: 0;
+  }
+  .hint {
+    color: var(--graphite);
+  }
+  :global(html[data-bench-tier='none']) .hint {
+    visibility: hidden;
+  }
+  .hero-h,
+  .hero-back {
+    font-size: var(--t-display);
+  }
+  .hero-h {
+    display: contents;
+    margin: 0;
+  }
+  .hl {
+    display: block;
+    margin: 0;
+    padding-inline: calc(var(--gutter) - 0.04em);
+    white-space: nowrap;
+    pointer-events: none;
     user-select: none;
   }
-  .plate-top {
-    grid-row: 1;
-    justify-content: flex-start;
+  .hero-h .hl-1 {
+    grid-row: 2;
+    padding-top: clamp(4px, 1.5vh, 18px);
   }
-  .plate-low {
-    grid-row: 3;
-    justify-content: flex-end;
-    margin-bottom: clamp(18px, 3vh, 36px);
+  .hero-h .hl-2 {
+    grid-row: 4;
+    text-align: right;
+    margin-bottom: clamp(14px, 3vh, 34px);
   }
-  .plate-row .w {
-    display: inline-block;
-    transform: skewX(-11deg);
+  /* Where the bench draws, the h1's first line gives way to its copy beneath the canvas. */
+  .hero-back {
+    position: absolute;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    z-index: 0;
+    padding-top: calc(16px + var(--t-label) * 1.45);
+    pointer-events: none;
   }
-  .plate-row .hot {
-    color: var(--crimson);
+  .hero-back .hl-1 {
+    padding-top: clamp(4px, 1.5vh, 18px);
   }
-  /* Each letter's scanlines and phosphor bleed are set from the pointer (see the script). */
-  .plate-row .g {
-    display: inline-block;
-    font-variation-settings:
-      'SCAN' var(--scan, 0),
-      'BLED' var(--bled, 0);
+  :global(html[data-bench-tier='none']) .hero-back,
+  :global(html.no-js) .hero-back {
+    display: none;
+  }
+  :global(html:not([data-bench-tier='none'])) .hero-h .hl-1 {
+    color: transparent;
   }
   .forge-foot {
-    grid-row: 4;
-    display: grid;
-    gap: 18px;
-    width: 100%;
+    grid-row: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    max-width: none;
   }
   .forge-copy {
-    max-width: 34rem;
+    max-width: 30rem;
   }
   .forge-meta {
-    max-width: 40rem;
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    text-align: right;
+  }
+  .forge-meta p {
+    margin: 0;
+  }
+  .shown {
+    max-width: 30rem;
   }
   .claim {
-    margin: 0 0 24px;
+    margin: 0 0 20px;
     font-family: var(--head);
     font-size: var(--t-lede);
-    font-weight: 650;
-    font-stretch: 118%;
+    font-weight: 700;
+    font-stretch: 112%;
     line-height: 1.3;
   }
   .claim span {
@@ -700,12 +708,13 @@ const rail = [
   .hero-meta {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
-    gap: 6px 16px;
-    margin: 0 0 4px;
+    gap: 6px 14px;
+    color: var(--graphite);
   }
-  .shown {
-    margin: 0;
+  .hero-meta .channel {
+    font: inherit;
   }
   @media (max-width: 960px) {
     .forge-foot {
@@ -713,6 +722,7 @@ const rail = [
       align-items: flex-start;
     }
     .forge-meta {
+      justify-items: start;
       text-align: left;
     }
     .hero-meta {
@@ -720,70 +730,80 @@ const rail = [
     }
   }
   @media (max-width: 620px) {
-    .plate-row {
-      flex-direction: column;
-      gap: 0;
-      font-size: clamp(2.6rem, 14vw, 4.2rem);
+    .forge-top .label:first-child {
+      display: none;
     }
-    .plate-low {
-      align-items: flex-end;
+    .forge-top {
+      justify-content: flex-start;
     }
   }
 
-  /* edit */
+  /* edit: who it is for, a ruled row under the chapter */
   .aud {
     list-style: none;
-    margin: 28px 0 0;
+    margin: clamp(40px, 8vh, 96px) 0 0;
     padding: 0;
     display: grid;
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(20px, 3vw, 48px);
   }
   .aud li {
-    padding-top: 14px;
-    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+    border-top: 1px solid var(--rule-2);
+  }
+  .aud li:first-child {
+    border-top-color: var(--crimson);
   }
   .aud .h3 {
-    margin: 0 0 4px;
-    font-size: 1.02rem;
+    margin: 0 0 8px;
   }
   .aud p {
     margin: 0;
     font-size: var(--t-small);
   }
 
-  /* go */
+  /* go: the copy pinned on the left while the packages orbit the bench on the right */
   .ch-window {
     padding-top: clamp(96px, 16vh, 180px);
   }
+  .go-grid {
+    min-height: 120vh;
+  }
   .go-head {
-    max-width: 40rem;
-    margin-bottom: 40px;
+    max-width: 37rem;
+  }
+  :global(html.bench-lifted) .go-head {
+    position: sticky;
+    top: calc(var(--header-h) + 8vh);
   }
   .go-head .h1 {
     margin: 0 0 20px;
   }
   .go-list {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0 28px;
-    margin: 0 0 48px;
+    margin: 32px 0 0;
   }
   .go-list div {
-    padding-top: 16px;
-    border-top: 1px solid var(--rule-2);
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    gap: 18px;
+    padding: 14px 0;
+    border-top: 1px solid var(--rule);
   }
   .go-list dt {
-    margin: 0 0 8px;
+    font-weight: 700;
+    font-stretch: 112%;
+    font-size: var(--t-small);
+    line-height: 1.35;
   }
   .go-list dd {
     margin: 0;
     font-size: var(--t-small);
   }
   .go-bin {
-    margin-bottom: 56px;
+    margin-block: clamp(40px, 8vh, 96px);
   }
   .shot {
-    margin: 0;
+    margin-block: 0;
   }
   .shot :global(img) {
     display: block;
@@ -797,34 +817,36 @@ const rail = [
     max-width: 72ch;
   }
 
-  /* limits */
+  /* limits: a ruled ledger, title left, what it means right */
   .limits {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    border-bottom: 1px solid var(--rule);
   }
   .limits a {
-    display: block;
-    height: 100%;
-    padding: 18px 18px 20px;
-    background: color-mix(in srgb, var(--ink-1) 72%, transparent);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-panel);
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 20px;
+    padding: 18px 0;
+    border-top: 1px solid var(--rule);
     color: inherit;
     text-decoration: none;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    transition: border-color 0.2s var(--ease);
+    transition: background-color 0.2s var(--ease);
   }
-  .limits a:hover {
-    border-color: var(--rule-3);
+  .limits :global(.go-arrow) {
+    width: 16px;
+    height: 16px;
+    color: var(--outline);
+    align-self: center;
+    transition: transform 0.25s var(--ease), color 0.2s var(--ease);
+  }
+  .limits a:hover :global(.go-arrow) {
+    transform: translateX(4px);
+    color: var(--chalk);
   }
   .limits strong {
-    display: block;
-    margin-bottom: 6px;
     font-weight: 700;
     font-stretch: 112%;
   }
@@ -843,11 +865,17 @@ const rail = [
     align-items: end;
   }
   .get-plate {
-    transform: skewX(-11deg);
-    transform-origin: left bottom;
     display: block;
-    font-size: clamp(2.4rem, 1rem + 4.6vw, 5.4rem);
+    font-size: clamp(3rem, 1rem + 6vw, 7.5rem);
     margin: 0 0 22px;
+  }
+  .sha {
+    margin: 14px 0 0;
+  }
+  .sha-v {
+    color: var(--graphite);
+    text-transform: none;
+    letter-spacing: 0.02em;
   }
   .get-glass {
     padding: 8px 20px 22px;
@@ -863,10 +891,19 @@ const rail = [
     margin-top: 20px;
   }
 
-  @media (max-width: 1100px) {
-    .go-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px 28px;
+  @media (max-width: 960px) {
+    .aud {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+    .go-grid {
+      min-height: 0;
+    }
+    .limits a {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .limits span {
+      grid-column: 1;
     }
   }
   @media (max-width: 960px) {
@@ -880,7 +917,7 @@ const rail = [
     .limits {
       grid-template-columns: minmax(0, 1fr);
     }
-    .bench::after {
+    .bench[data-ch]:not([data-ch='forge'])::after {
       background: color-mix(in srgb, var(--ink-2) 55%, transparent);
     }
     .forge-copy {
@@ -907,8 +944,9 @@ const rail = [
     .hud-hint {
       display: none;
     }
-    .go-list {
+    .go-list div {
       grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
     }
   }
 </style>

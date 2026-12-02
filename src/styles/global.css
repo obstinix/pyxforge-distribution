@@ -1,31 +1,35 @@
 /* PyxForge distribution: design system.
 
-   World: PyxForge's workbench in space. Smoked-kraft dark ground, the drafting grid as the floor,
-   faceted forged steel, panels of smoked glass, the mark's crimson (the piece being worked) used
-   sparingly, amber (the spark) for focus and signals. Type: Anybody, one variable family from
-   50% to 150% width, set as machined nameplates that narrow rather than shrink on small
-   screens; Martian Mono for code, data and the panels' small print. */
+   World: the forge after hours. A near-black ground, one anvil lit like a product shot, the 512
+   bytes as the only hot thing in the frame (crimson), amber only for live signals and sparks.
+   Four type voices, none shared: a stencil wordmark (outlines, see Logo.astro), Bodoni Moda Italic
+   for display, Archivo for headings and reading, Departure Mono for labels, data and code. */
 
-/* Fonts, both SIL Open Font License, self-hosted (licences beside them in /fonts), subset to
-   Latin with every axis kept:
-   Workbench (Jens Kutilek): the display face for the big plates and the wordmark, a home-computer
-   face with two axes, SCAN (scanlines) and BLED (phosphor bleed), driven by the pointer.
-   Anybody (Etcetera Type Co.): wdth 50-150, wght 100-900, roman and italic.
-   Martian Mono (Evil Martians): wdth 75-112.5, wght 100-800. */
+/* Fonts, all SIL Open Font License, self-hosted (licences beside them in /fonts), subset to Latin
+   with every axis kept:
+   Bodoni Moda Italic (Owen Earl, indestructible type*): opsz 6-96, wght 400-900. Display only.
+   Archivo (Omnibus-Type): wdth 62-125, wght 100-900. Headings in expanded caps, text at 100.
+   Departure Mono (Helena Zhang): one pixel weight, sharp at multiples of 11px. Labels and code.
+   Workbench (Jens Kutilek): only inside the machine (the phosphor dimension); loads only there. */
 @font-face {
-  font-family: 'Anybody';
-  src: url('/fonts/Anybody-VF.woff2') format('woff2-variations');
+  font-family: 'Bodoni Moda';
+  src: url('/fonts/BodoniModa-Italic-VF.woff2') format('woff2-variations');
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/Archivo-VF.woff2') format('woff2-variations');
   font-weight: 100 900;
-  font-stretch: 50% 150%;
+  font-stretch: 62% 125%;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Anybody';
-  src: url('/fonts/Anybody-Italic-VF.woff2') format('woff2-variations');
-  font-weight: 100 900;
-  font-stretch: 50% 150%;
-  font-style: italic;
+  font-family: 'Departure Mono';
+  src: url('/fonts/DepartureMono.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
@@ -34,108 +38,85 @@
   font-weight: 400;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Martian Mono';
-  src: url('/fonts/MartianMono-VF.woff2') format('woff2-variations');
-  font-weight: 100 800;
-  font-stretch: 75% 112.5%;
-  font-display: swap;
-}
 
 :root {
   color-scheme: dark;
 
-  /* ground: Smoked Kraft */
-  --ink-0: #0f0d0b;
-  --ink-1: #14120f;
-  --ink-2: #1c1916;
-  --ink-3: #25201b;
-  --ink-4: #302a23;
+  /* ground: the forge after hours */
+  --ink-0: #060505;
+  --ink-1: #0a0908;
+  --ink-2: #0d0c0b;
+  --ink-3: #1a1816;
+  --ink-4: #27241f;
 
-  /* text */
-  --chalk: #ece9e2;
-  --graphite: #b9b4ac;
-  --outline: #9a948b;
+  /* text: bone, steel, iron */
+  --chalk: #f0ebe1;
+  --graphite: #bcb6ac;
+  --outline: #979187;
 
   /* paper (records) */
   --paper: #efe9de;
   --paper-2: #e3dbcc;
-  --paper-ink: #1c1916;
+  --paper-ink: #151311;
   --paper-mute: #565049;
 
-  /* the mark */
-  --crimson: #d2475a;
-  --crimson-text: #e8798a; /* small crimson text on the dark ground */
-  --crimson-fill: #c13a4d; /* filled controls under white text */
-  --crimson-fill-hi: #ad3044;
-  --amber: #d9a05b;
-  --sage: #93a383;
+  /* heat: the mark's crimson, hotter and less pink; the only hot colour */
+  --crimson: #e2333f;
+  --crimson-text: #f4707a; /* small crimson text on the dark ground */
+  --crimson-fill: #c4202d; /* filled controls under white text */
+  --crimson-fill-hi: #a61824;
+  --amber: #e8a343; /* the spark: live signals only */
+  --sage: #9fb08c;
 
   /* rules */
-  --rule: rgba(236, 233, 226, 0.1);
-  --rule-2: rgba(236, 233, 226, 0.2);
-  --rule-3: rgba(236, 233, 226, 0.34);
+  --rule: rgba(240, 235, 225, 0.1);
+  --rule-2: rgba(240, 235, 225, 0.2);
+  --rule-3: rgba(240, 235, 225, 0.36);
 
   /* type */
-  --display: 'Workbench', 'Anybody', ui-monospace, monospace;
-  --head: 'Anybody', ui-sans-serif, system-ui, sans-serif;
-  --sans: 'Anybody', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
-  --mono: 'Martian Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
-  /* Nameplate widths: display type runs panoramic on wide screens and narrows on small ones.
+  --display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --head: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Archivo', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --mono: 'Departure Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  /* Headings run expanded on wide screens and come back toward normal width on small ones.
      font-stretch takes only percentages, so the steps are set per width below, not by clamp(). */
-  --w-display: 150%;
-  --w-head: 128%;
+  --w-head: 125%;
 
-  --t-display: clamp(3.25rem, 1.6rem + 6.6vw, 6rem);
-  --t-1: clamp(2.3rem, 1.5rem + 2.8vw, 3.6rem);
-  --t-2: clamp(1.75rem, 1.3rem + 1.7vw, 2.6rem);
-  --t-3: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
-  --t-lede: clamp(1.1rem, 1rem + 0.35vw, 1.3rem);
+  --t-display: clamp(3.4rem, 0.4rem + 14.6vw, 14rem);
+  --t-1: clamp(2rem, 1.3rem + 2.6vw, 3.4rem);
+  --t-2: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem);
+  --t-3: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  --t-lede: clamp(1.1rem, 1rem + 0.35vw, 1.28rem);
   --t-body: 1.0625rem;
   --t-small: 0.9375rem;
   --t-meta: 0.8125rem; /* 13px: the floor for functional text */
+  --t-label: 0.6875rem; /* 11px: Departure Mono's own grid, for labels only */
 
   /* space and shape */
   --gutter: clamp(16px, 3.2vw, 40px);
   --max: 1320px;
   --cell: 24px; /* the drafting grid's minor cell; a major line every 4 */
-  --r-control: 3px; /* buttons, inputs: machined, not pill */
-  --r-panel: 6px; /* panels and plates */
-  --header-h: 72px;
+  --r-control: 2px; /* buttons, inputs: machined, not pill */
+  --r-panel: 4px; /* panels and plates */
+  --header-h: 64px;
 
   --ease: cubic-bezier(0.2, 0, 0, 1); /* decelerates, never overshoots */
 
-  /* smoked glass, shared by every working block (panels, cards, notes, the compare box) */
-  --glass-bg: color-mix(in srgb, var(--ink-1) 64%, transparent);
-  --glass-blur: blur(14px) saturate(1.08);
-  --glass-shadow:
-    inset 0 1px 0 rgba(236, 233, 226, 0.07),
-    0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  /* panels: solid smoked steel with a hairline edge, not frosted glass */
+  --glass-bg: color-mix(in srgb, var(--ink-1) 94%, transparent);
+  --glass-blur: none;
+  --glass-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.85);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@media (max-width: 1280px) {
-  :root {
-    --w-display: 132%;
-    --w-head: 120%;
-  }
-}
 @media (max-width: 960px) {
   :root {
-    --w-display: 112%;
-    --w-head: 108%;
+    --w-head: 112%;
   }
 }
 @media (max-width: 620px) {
   :root {
-    --w-display: 88%;
-    --w-head: 96%;
-  }
-}
-@media (max-width: 400px) {
-  :root {
-    --w-display: 78%;
-    --w-head: 90%;
+    --w-head: 100%;
   }
 }
 
@@ -229,8 +210,7 @@ kbd,
 pre,
 samp {
   font-family: var(--mono);
-  font-size: 0.8em;
-  font-stretch: 87.5%;
+  font-size: 0.86em;
   font-variant-ligatures: none;
 }
 :not(pre) > code {
@@ -347,39 +327,40 @@ kbd {
 .display {
   font-family: var(--display);
   font-size: var(--t-display);
-  font-weight: 400;
-  font-variation-settings: 'SCAN' 0, 'BLED' 0;
-  line-height: 0.9;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 96;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
 }
 .h1 {
   font-family: var(--head);
   font-size: var(--t-1);
   font-weight: 800;
   font-stretch: var(--w-head);
-  line-height: 0.98;
-  letter-spacing: -0.012em;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
   text-wrap: balance;
 }
-/* A page title's first clause is a plate: Workbench, slanted like the home page's; the dimmed
-   clause after it stays in the heading face. */
+/* A page title's first clause is set in the display italic, sentence case; the clause after it
+   stays in the heading face. */
 .h1 .plate {
   display: block;
-  margin-bottom: 0.12em;
+  margin-bottom: 0.1em;
   font-family: var(--display);
-  font-size: 1.22em;
-  font-weight: 400;
+  font-size: 1.5em;
+  font-style: italic;
+  font-weight: 500;
   font-stretch: 100%;
-  letter-spacing: 0.02em;
-  line-height: 0.95;
-  text-transform: uppercase;
-  transform: skewX(-11deg);
-  transform-origin: left center;
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  text-transform: none;
 }
 @media (max-width: 620px) {
   .h1 .plate {
-    font-size: 1.04em;
+    font-size: 1.3em;
   }
 }
 .h2 {
@@ -393,7 +374,7 @@ kbd {
 }
 .h3 {
   font-size: var(--t-3);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -416,8 +397,16 @@ kbd {
 }
 .mono {
   font-family: var(--mono);
-  font-stretch: 87.5%;
   font-variant-ligatures: none;
+}
+/* Labels: Departure Mono on its own 11px grid, tracked, upper case. Data and measurement only. */
+.label {
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  line-height: 1.45;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--outline);
 }
 .tnum {
   font-variant-numeric: tabular-nums;
@@ -491,8 +480,8 @@ kbd {
   cursor: not-allowed;
   transform: none;
 }
-/* The primary action is a machined key: crimson with a darker lower edge, lit from above; it
-   lifts toward the pointer with a sweep of light across it and sinks when pressed. */
+/* The primary action is a machined key: heat crimson with a darker lower edge, lit from above; it
+   lifts toward the pointer and sinks when pressed. */
 .btn-primary {
   --bg: var(--crimson-fill);
   --bd: color-mix(in srgb, var(--crimson-fill) 70%, #000);
@@ -508,15 +497,6 @@ kbd {
     transform 0.18s var(--ease),
     box-shadow 0.18s var(--ease);
 }
-.btn-primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.26) 46%, transparent 62%);
-  translate: -110% 0;
-  transition: translate 0.6s var(--ease);
-}
 .btn-primary:hover {
   --bg: var(--crimson-fill-hi);
   transform: translateY(-2px);
@@ -524,9 +504,6 @@ kbd {
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
     inset 0 -3px 0 rgba(0, 0, 0, 0.26),
     0 16px 30px -14px rgba(0, 0, 0, 0.95);
-}
-.btn-primary:hover::before {
-  translate: 110% 0;
 }
 .btn-primary:active {
   transform: translateY(1px);
@@ -550,9 +527,6 @@ kbd {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn-primary::before {
-    display: none;
-  }
   .btn-primary:hover {
     transform: none;
   }
@@ -560,17 +534,14 @@ kbd {
     animation: none;
   }
 }
-/* The secondary action is a pane of the same glass as the header: blurred, rim-lit; on hover
-   its edge brightens and its arrow travels. */
+/* The secondary action is a ruled outline on the ground; on hover its edge turns bone and its
+   arrow travels. */
 .btn-ghost {
-  --bg: color-mix(in srgb, var(--ink-1) 55%, transparent);
-  --bd: var(--rule-2);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 1px 0 rgba(236, 233, 226, 0.08);
+  --bg: color-mix(in srgb, var(--ink-2) 40%, transparent);
+  --bd: var(--rule-3);
 }
 .btn-ghost:hover {
-  --bg: color-mix(in srgb, var(--ink-3) 70%, transparent);
+  --bg: color-mix(in srgb, var(--chalk) 6%, transparent);
   --bd: var(--chalk);
 }
 .btn-sm {
@@ -741,7 +712,7 @@ kbd {
 .prose {
   max-width: 48em;
 }
-/* Reading lines stay under about 75 characters of Anybody; tables and code may run wider. */
+/* Reading lines stay under about 75 characters of Archivo; tables and code may run wider. */
 .prose > p,
 .prose > ul,
 .prose > ol,
@@ -894,15 +865,14 @@ kbd {
         translate: 0 48px;
       }
     }
-    /* Reading progress: a crimson hairline along the glass header's lower rim. */
+    /* Reading progress: a crimson hairline along the header's lower rule. */
     .site-header::after {
       content: '';
       position: absolute;
-      left: 14px;
-      right: 14px;
+      left: 0;
+      right: 0;
       bottom: -1px;
-      height: 2px;
-      border-radius: 2px;
+      height: 1px;
       background: var(--crimson);
       transform-origin: left;
       animation-name: read-progress;
@@ -1138,8 +1108,9 @@ html[data-dim='phosphor'] {
   --rule: rgba(255, 181, 77, 0.14);
   --rule-2: rgba(255, 181, 77, 0.26);
   --rule-3: rgba(255, 181, 77, 0.4);
-  --sans: 'Martian Mono', ui-monospace, monospace;
-  --head: 'Workbench', 'Martian Mono', monospace;
+  --sans: 'Departure Mono', ui-monospace, monospace;
+  --head: 'Workbench', 'Departure Mono', monospace;
+  --display: 'Workbench', 'Departure Mono', monospace;
 }
 html[data-dim='phosphor'] body {
   text-shadow: 0 0 6px rgba(255, 170, 60, 0.28);
@@ -1155,8 +1126,11 @@ html[data-dim='phosphor'] body::after {
 }
 html[data-dim='phosphor'] .display,
 html[data-dim='phosphor'] .h1,
+html[data-dim='phosphor'] .h1 .plate,
 html[data-dim='phosphor'] .h2 {
+  font-style: normal;
   font-variation-settings: 'SCAN' 55, 'BLED' 35;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 html[data-dim='phosphor'] .h1,
