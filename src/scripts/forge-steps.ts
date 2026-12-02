@@ -61,6 +61,10 @@ export function steps(root: HTMLElement, { animate }: { animate: boolean }) {
     root.classList.add('playing');
     timer = window.setTimeout(next, DWELL[from]);
   };
+  // The visitor took the 3D view: the loop stops, so the state does not change under them.
+  root.addEventListener('forge:engage', () => {
+    if (timer) stop();
+  });
   playBtn?.addEventListener('click', () => {
     if (timer > 0) stop();
     else play(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]);

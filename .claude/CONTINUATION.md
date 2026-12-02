@@ -21,6 +21,9 @@ Read this first in a new session, then `git status` and `git log -3 origin/main`
 
 ## Done (latest first)
 
+- Owner directive (2 Dec): every 3D element interactive, scroll-driven motion and parallax. Done: hero scene orbit (full turn, ±86° elevation), zoom (wheel while exploring/Ctrl, pinch, buttons, keys), hover card per block (address, bytes, ASCII), click to pin, debug breakpoint moves (instructions only, code ends at 0x31), anvil strike, keyboard (`[ ]`, arrows, +/-, 0, Enter, Esc), Explore mode for touch; CSS scroll timelines across the site (see DESIGN.md Motion). Verified in DevTools Chrome (the app's browser pane renders no frames while hidden).
+- Impeccable critique of / and /download (dual-agent): / 28/40, /download 30/40. Fixed: Go facts half-width below 1100px; SmartScreen note under every Windows download; /download now gives the read-first install command (as home does); binary strip shows 5 packages + "more", network parts marked with an amber square (selection keeps crimson); callout markers hidden with their labels on small screens; "on the right" copy; Windows-only size hidden elsewhere; channel kept in the URL (`#linux-dev`); detection note clears once the visitor chooses; phone visitors told it is a desktop program; hashbox no longer a nested card; terminal input labelled; status bar shows the real path; InstallTabs 1px scrollbar. Also found: the header blur never worked in Chrome (minifier kept only `-webkit-backdrop-filter`); the compare box caused CLS 0.23 (now rendered at build time, `src/lib/compare.ts`, tests added).
+
 - Research pass 3 → applied: each release now records the **commit its tag points to** (`commit` in releases.json, resolved by `scripts/snapshot.mjs` via GitHub's commits API, checked against local `git rev-parse`; carried by `applyVerification` only while files are unchanged; test added). Shown on /releases, /download, and the compare box links GitHub's tag comparison. Removed the dead `validate:releases` npm script (its file never existed).
 
 - Laptop (1280) pass of every page. Fixed: long install commands were cut off (now wrap with a hanging indent); **Copy included the `PS> ` / `$ ` prompt** in what it copied, which would break a pasted command (prompts now stripped; checked all four install commands). Note: screenshots in the pane can catch the 0.4s panel fade on /download mid-way; the end state is right.
@@ -63,7 +66,9 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 ## Next action
 
-1. Pick the next improvement from a fresh critique (Impeccable `critique`) of home and download at 1440 and 390.
+1. Remaining critique items: home page length (~11 phone screens): consider moving "What is not there yet" next to the get section and ending on the checksum ledger; jargon glosses for audience 3 (cgo, QMP, GDB/MI) as hover/tap definitions; the terminal panel's empty first 180px.
+2. Interactive 3D on the architecture page: the module map as a small orthographic scene? Only if it explains more than the current map.
+3. Re-run the critique to measure the change.
 
 ## Last checkpoint
 

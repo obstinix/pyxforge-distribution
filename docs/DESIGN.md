@@ -47,7 +47,12 @@ wide). Functional text never goes below 13px; reading lines stay under about 75 
 - **Selectors** (download, release filters): whole-edge crimson + tint when chosen; no side bars.
 - **Copy**: icon + label, turns into a check and "Copied".
 - **Forge plate** (hero): four-step tablist with a progress rule, pause/play, 3D scene with a 2D
-  byte-map fallback.
+  byte-map fallback. The scene is a 3D view you can work: drag to turn it all the way round and
+  over the top (touch turns sideways only, so the page still scrolls, until *Explore* is on),
+  wheel/pinch/+/- to zoom (the wheel only while exploring or with Ctrl), hover a block for its
+  address, bytes and text, click to pin it (in Debug, to move the breakpoint, only onto
+  instructions), click or Enter to strike the anvil, `[ ]` to step through blocks, `0` to reset.
+  Taking the camera stops the loop.
 - **Terminal**: typed commands, Tab completion, history, suggestion chips, copy, reset.
 - **Inside the binary**: one strip sized by real file counts, tabs per part, network view.
 - **SHA-256 checker**: drop a file, hashed in the browser, named against every release file.
@@ -57,10 +62,17 @@ wide). Functional text never goes below 13px; reading lines stay under about 75 
 
 ## Motion
 
-One authored moment per page: the forge loop (orthographic Three.js, blocks travel in byte
-order, a single spark burst at the strike), the hero words setting in once, and the terminal.
-Everything else is state feedback: button presses, underline draws, panel cross-fades, page
-view-transitions. Reduced motion: the loop does not play, the scene renders states instantly.
+Authored moments: the forge loop (orthographic Three.js, blocks travel in byte order, a single
+spark burst at the strike), the hero words setting in once, and the terminal. Scroll-linked
+motion, all CSS scroll timelines (no script, no scroll-jacking, reversible): section heads rise
+into place (movement only, never a fade, so contrast holds), the drafting grid drifts slower than
+the page, paper bands lift in, the binary strip is drawn left to right, the release timeline's
+spine draws as you read down it, a crimson reading-progress hairline runs under the header, the
+footer nameplate's letters rise into the plate, and the hero scene turns a little as it scrolls
+away. Everything else is state feedback. Reduced motion: no loop, no scroll motion; the 3D view
+still responds to direct input, without easing. Note for the build: write scroll animations with
+longhands (`animation-name` …), because the minifier drops an `animation` shorthand that is
+followed by `animation-timeline`.
 
 ## Rules kept from Impeccable's craft floor
 

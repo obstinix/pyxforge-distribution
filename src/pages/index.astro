@@ -51,7 +51,7 @@ const limits = [
         <div class="cta">
           <a class="btn btn-primary btn-lg" href="/download">
             <span><Icon name="download" class="nudge-down" />Download PyxForge</span>
-            {win && <span class="seg">{formatBytes(win.size)}</span>}
+            {win && <span class="seg" data-win-only title="The Windows installer">{formatBytes(win.size)}</span>}
           </a>
           <a class="btn btn-lg" href="/features">
             <span>What it does<Icon name="arrow-right" class="nudge-right" /></span>
@@ -146,7 +146,7 @@ const limits = [
     <div class="wrap grid">
       <div class="cli-head">
         <h2 class="h1">The command line is the same program.</h2>
-        <p class="lede">One small project file, <code>pyxforge.toml</code>, drives the build, the machine and the debugger from the window or from a terminal. Try the commands on the right: they run against the boot-sector example, in this page.</p>
+        <p class="lede">One small project file, <code>pyxforge.toml</code>, drives the build, the machine and the debugger from the window or from a terminal. Try the commands in the terminal: they run against the boot-sector example, in this page.</p>
         <pre class="toml"><code><span class="k">[project]</span>
 name = <span class="s">"boot"</span>
 
@@ -396,8 +396,9 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
   .aud p {
     font-size: var(--t-small);
   }
+  /* Too small to label: the markers go with their labels. */
   @media (max-width: 860px) {
-    .callout span {
+    .callout {
       display: none;
     }
   }
@@ -489,6 +490,7 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
     .hero-copy,
     .hero-plate,
     .go-head,
+    .go-list,
     .go-honest,
     .cli-head,
     .cli-term,
@@ -506,6 +508,7 @@ boot_image = <span class="s">"boot.bin"</span></code></pre>
       padding-left: 0;
       border-left: 0;
     }
+    .go-list,
     .cli-term,
     .get-install,
     .limits {

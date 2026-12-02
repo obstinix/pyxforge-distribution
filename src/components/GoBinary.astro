@@ -15,6 +15,7 @@ interface Group {
   pkgs: Pkg[];
   net?: string;
 }
+const SHOWN = 5; // packages listed before "more"
 const groups: Group[] = [
   {
     id: 'ui',
@@ -123,14 +124,21 @@ const NET_PKGS = new Set(['managed', 'update']);
           </p>
           {g.net && <p class="net-note meta">{g.net}</p>}
         </div>
-        <ul class="pkgs mono" aria-label={`Packages in ${g.t}`}>
-          {g.pkgs.map((p) => (
-            <li class:list={{ net: NET_PKGS.has(p.n) }}>
+        <ul class="pkgs mono" aria-label={`Packages in ${g.t}`} id={`pk-${g.id}`}>
+          {g.pkgs.map((p, j) => (
+            <li class:list={{ net: NET_PKGS.has(p.n), extra: j >= SHOWN }}>
               <span>{p.n}</span>
               <span class="cells" aria-hidden="true" style={`--f:${p.f}`} />
               <span class="dim">{p.f}</span>
             </li>
           ))}
+          {g.pkgs.length > SHOWN && (
+            <li class="more">
+              <button type="button" class="more-b" aria-expanded="false" aria-controls={`pk-${g.id}`} data-more={g.pkgs.length - SHOWN}>
+                {`${g.pkgs.length - SHOWN} more packages`}
+              </button>
+            </li>
+          )}
         </ul>
       </div>
     ))
@@ -171,6 +179,15 @@ const NET_PKGS = new Set(['managed', 'update']);
       net.setAttribute('aria-pressed', String(on));
       root.classList.toggle('net-view', on);
       if (on) select(tabs.find((t) => t.dataset.seg === 'tools')!);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((b) => {
+      const n = b.dataset.more;
+      b.addEventListener('click', () => {
+        const list = b.closest('.pkgs')!;
+        const open = list.classList.toggle('all');
+        b.setAttribute('aria-expanded', String(open));
+        b.textContent = open ? 'Fewer packages' : `${n} more packages`;
+      });
     });
   });
 </script>
@@ -284,11 +301,30 @@ const NET_PKGS = new Set(['managed', 'update']);
     background: color-mix(in srgb, var(--crimson) 12%, var(--ink-2));
     color: var(--chalk);
   }
-  .net-view .seg:not(.net) {
-    opacity: 0.3;
+  /* Network view: the parts that may reach the network carry an amber square (as a channel
+     badge does) and amber counts; selection keeps its crimson edge, so the two never swap. */
+  .seg {
+    position: relative;
   }
-  .net-view .seg.net {
-    border-color: var(--amber);
+  .seg::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 8px;
+    height: 8px;
+    background: var(--amber);
+    scale: 0;
+    transition: scale 0.25s var(--ease);
+  }
+  .net-view .seg.net::after {
+    scale: 1;
+  }
+  .net-view .seg.net .seg-n {
+    color: var(--amber);
+  }
+  .net-view .seg:not(.net):not([aria-selected='true']) {
+    background: var(--ink-1);
   }
 
   .detail {
@@ -337,6 +373,33 @@ const NET_PKGS = new Set(['managed', 'update']);
   }
   .pkgs .dim {
     text-align: right;
+  }
+  /* The five largest packages first; the rest on request (network ones always show in the
+     network view). */
+  .pkgs li.extra {
+    display: none;
+  }
+  .pkgs.all li.extra,
+  .net-view .pkgs li.extra.net {
+    display: grid;
+  }
+  .pkgs .more {
+    display: block;
+    margin-top: 4px;
+  }
+  .more-b {
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--graphite);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--rule-3);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .more-b:hover {
+    color: var(--chalk);
   }
   /* One cell per file, so 90 files look like 90 files. */
   .cells {
@@ -394,6 +457,26 @@ const NET_PKGS = new Set(['managed', 'update']);
     .seg {
       flex-basis: calc(50% - 2px);
       min-width: 0;
+    }
+  }
+  /* The strip is drawn left to right as it scrolls in: the binary assembled part by part. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .bar {
+        animation-name: assemble;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 40%;
+      }
+      @keyframes assemble {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
     }
   }
 </style>

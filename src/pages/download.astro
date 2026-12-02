@@ -128,6 +128,11 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                         <span class="seg">{formatBytes(main.size)}</span>
                       </a>
                     </header>
+                    {o.id === 'windows' && (
+                      <p class="unsigned meta">
+                        Not code-signed yet, so Windows SmartScreen will warn when it starts. Check the SHA-256 below first, then choose <b>More info › Run anyway</b>. <a href="#verify">Check it in this page</a>
+                      </p>
+                    )}
                     <dl class="facts">
                       <div>
                         <dt class="meta">File</dt>
@@ -156,8 +161,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                     </dl>
                     {o.id === 'windows' && (
                       <div class="oneline">
-                        <p class="meta">Or install it from PowerShell, checked the same way, for your user only</p>
-                        <Cmd prompt="PS> " label="Install from PowerShell" lines={[`& ([scriptblock]::Create((irm {origin}/install.ps1)))${c === 'stable' ? '' : ` -Channel ${c}`}`]} />
+                        <p class="meta">Or install it from PowerShell: download the script, read it, run it. It checks the files the same way and installs for your user only.</p>
+                        <Cmd prompt="PS> " label="Install from PowerShell" lines={['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\install.ps1${c === 'stable' ? '' : ` -Channel ${c}`}`]} />
                       </div>
                     )}
                     <div class="after" data-after hidden>
@@ -470,8 +475,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     display: flex !important;
     flex-wrap: nowrap !important;
     gap: 0 !important;
-    border: 1px solid var(--rule-2);
     border-radius: var(--r-control);
+    background: var(--ink-0);
     overflow: hidden;
     word-break: normal !important;
   }
@@ -607,6 +612,17 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
       display: none;
     }
   }
+  .unsigned {
+    margin: 0 0 18px;
+    padding: 10px 12px;
+    border-radius: var(--r-control);
+    background: color-mix(in srgb, var(--amber) 9%, transparent);
+    color: var(--graphite);
+  }
+  .unsigned b {
+    color: var(--chalk);
+    font-weight: 500;
+  }
 </style>
 
 <script>
@@ -622,13 +638,25 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   const plat = (uad?.platform || navigator.platform || '').toLowerCase();
   const os = /win/.test(plat) || /Windows/.test(ua) ? 'windows' : /mac/.test(plat) || /Macintosh/.test(ua) ? 'macos' : /linux|x11/i.test(plat + ua) && !/Android/.test(ua) ? 'linux' : null;
   const detected = root.querySelector<HTMLElement>('[data-detected]')!;
-  const fromHash = location.hash.slice(1);
-  const pick = ['windows', 'linux', 'macos'].includes(fromHash) ? fromHash : os;
+  // The address keeps the choice, so a link can be shared: #linux, #windows-dev, #linux-stable.
+  const [hashOs, hashCh] = location.hash.slice(1).split('-');
+  const pick = ['windows', 'linux', 'macos'].includes(hashOs) ? hashOs : os;
   if (pick) {
     const r = radio('os', pick);
     if (r) r.checked = true;
   }
-  if (os) {
+  if (hashCh) {
+    const r = radio('channel', hashCh);
+    if (r) {
+      r.checked = true;
+      hint.textContent = build.blurbs[hashCh] ?? '';
+    }
+  }
+  const phone = /Android|iPhone|iPad|iPod/.test(ua) || !!(navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile;
+  if (phone) {
+    detected.hidden = false;
+    detected.textContent = 'PyxForge is a desktop program for Windows and Linux. Choose the system of the computer you will install it on.';
+  } else if (os) {
     detected.hidden = false;
     detected.textContent = `This looks like ${os === 'windows' ? 'Windows' : os === 'macos' ? 'macOS' : 'Linux'}. Choose another system above if it is not.`;
     uad?.getHighEntropyValues?.(['architecture', 'bitness']).then((v) => {
@@ -639,7 +667,14 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   root.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
     if (t.name === 'channel') hint.textContent = build.blurbs[t.value] ?? '';
-    if (t.name === 'os') history.replaceState(null, '', `#${t.value}`);
+    if (t.name === 'os' || t.name === 'channel') {
+      // The visitor chose for themselves: the detection note has done its job.
+      if (t.name === 'os') detected.hidden = true;
+      const o = root.querySelector<HTMLInputElement>('input[name=os]:checked')?.value ?? '';
+      const ch = root.querySelector<HTMLInputElement>('input[name=channel]:checked');
+      const dflt = root.querySelector<HTMLInputElement>('input[name=channel][checked]');
+      history.replaceState(null, '', `#${o}${ch && ch !== dflt ? `-${ch.value}` : ''}`);
+    }
   });
 
   // ---- after a click: how to check and run the file ----------------------------------------

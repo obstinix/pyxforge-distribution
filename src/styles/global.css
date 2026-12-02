@@ -387,6 +387,9 @@ kbd {
   gap: 10px;
   padding: 0 18px;
 }
+.btn > .seg[hidden] {
+  display: none;
+}
 .btn > .seg {
   padding: 0 14px;
   border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent);
@@ -694,8 +697,95 @@ kbd {
 }
 
 /* ---- motion ----------------------------------------------------------------------------- */
-/* One authored moment per page (the hero scene, the terminal); content does not slide in on
-   scroll. Pages cross-fade. */
+/* Authored moments (the hero scene, the terminal), pages that cross-fade, and motion tied to
+   scroll position. The scroll motion is CSS scroll timelines only: no script, no scroll-jacking,
+   reversible by scrolling back, nothing hidden where timelines are unsupported, and none of it
+   under reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Section heads and their lede rise into place as they enter, finishing before they are read. */
+    .section :is(h2, .lede):not(.sr-only) {
+      animation-name: set-in;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    /* Movement only, never a fade: text keeps its full contrast at every scroll position. */
+    @keyframes set-in {
+      from {
+        translate: 0 40px;
+      }
+    }
+    /* The drafting grid moves slower than the page: the sheet reads as a layer underneath. */
+    .sheet {
+      overflow-y: clip;
+    }
+    .sheet::before {
+      top: calc(var(--cell) * -4); /* one major cell of grid above, for the drift to reveal */
+      animation-name: grid-drift;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @keyframes grid-drift {
+      to {
+        translate: 0 calc(var(--cell) * 4);
+      }
+    }
+    /* Paper bands lift a little as they arrive, like a sheet slid onto the bench. */
+    .paper > .wrap {
+      animation-name: band-in;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @keyframes band-in {
+      from {
+        translate: 0 48px;
+      }
+    }
+    /* Reading progress: a crimson hairline along the header's lower edge. */
+    .site-header::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--crimson);
+      transform-origin: left;
+      animation-name: read-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes read-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    /* The footer nameplate's letters rise into the plate as the footer arrives. */
+    .site-footer .plate > .logo {
+      animation-name: plate-rise;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes plate-rise {
+      from {
+        translate: 0 70%;
+      }
+    }
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {

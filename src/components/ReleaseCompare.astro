@@ -1,11 +1,13 @@
 ---
 // Compare two published releases: time between them, channel, verification, and what happened to
-// each file (added, removed, resized). Built from the same release data as the timeline.
+// each file (added, removed, resized). The default pair (oldest against newest) is rendered here,
+// so the page does not shift when it loads; picking another pair re-renders it in the browser.
 import { releases, CHANNEL_INFO, REPO_URL } from '../lib/site';
+import { compare, type CRelease } from '../lib/compare';
 import Icon from './Icon.astro';
 
 // Files are matched across versions by their name with the version taken out.
-const data = releases.map((r) => ({
+const data: CRelease[] = releases.map((r) => ({
   tag: r.tag,
   version: r.version,
   channel: r.channel,
@@ -13,13 +15,16 @@ const data = releases.map((r) => ({
   publishedAt: r.publishedAt,
   verified: r.verified,
   commit: r.commit ?? '',
-  files: r.assets.map((a) => ({ key: a.name.split(r.version).join('{v}'), name: a.name, size: a.size, label: a.label })),
+  files: r.assets.map((a) => ({ key: a.name.split(r.version).join('{v}'), name: a.name, size: a.size })),
 }));
 const enough = data.length >= 2;
+const first = enough ? compare(data[data.length - 1], data[0]) : null;
+const A = data[data.length - 1];
+const B = data[0];
 ---
 
 {
-  enough && (
+  enough && first && (
     <section class="compare" data-compare aria-labelledby="compare-h">
       <div class="c-head">
         <h2 class="h3" id="compare-h">
@@ -51,22 +56,43 @@ const enough = data.length >= 2;
           </label>
         </div>
       </div>
-      <div class="c-out" data-out aria-live="polite" />
+      <div class="c-out" data-out aria-live="polite">
+        <p class="c-sum">
+          <span class={`channel ch-${A.channel}`}>{A.channelName}</span>
+          {` ${A.version}  →  `}
+          <span class={`channel ch-${B.channel}`}>{B.channelName}</span>
+          {` ${B.version}`}
+          <span class="meta">{`  ·  ${Math.abs(first.days)} days ${first.days >= 0 ? 'later' : 'earlier'}  ·  ${B.verified ? 'checksums verified' : 'not verified'}`}</span>
+        </p>
+        <ul class="c-list">
+          {first.rows.map((r) => (
+            <li class={r.state}>
+              <span class="tag-s">{r.tag}</span>
+              <span class="mono">{r.name}</span>
+              <span class="mono dim">{r.detail}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="meta">Files are matched by name with the version taken out. Sizes only: what changed inside is in the release notes below, and in the code.</p>
+        <p class="c-code">
+          <a class="link-arrow" href={`${REPO_URL}/compare/${encodeURIComponent(first.older.tag)}...${encodeURIComponent(first.newer.tag)}`}>{`Code changes from ${first.older.version} to ${first.newer.version} on GitHub`}</a>
+          {first.older.commit && first.newer.commit && <span class="mono dim">{`  ${first.older.commit.slice(0, 7)} → ${first.newer.commit.slice(0, 7)}`}</span>}
+        </p>
+      </div>
       <script type="application/json" data-releases data-repo={REPO_URL} set:html={JSON.stringify(data)} />
     </section>
   )
 }
 
 <script>
-  type F = { key: string; name: string; size: number; label: string };
-  type R = { commit: string; tag: string; version: string; channelName: string; channel: string; publishedAt: string; verified: boolean; files: F[] };
+  import { compare, type CRelease } from '../lib/compare';
   document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
-    const rs = JSON.parse(root.querySelector('[data-releases]')!.textContent || '[]') as R[];
+    const src = root.querySelector<HTMLElement>('[data-releases]')!;
+    const rs = JSON.parse(src.textContent || '[]') as CRelease[];
+    const repo = src.dataset.repo!;
     const from = root.querySelector<HTMLSelectElement>('[data-from]')!;
     const to = root.querySelector<HTMLSelectElement>('[data-to]')!;
     const out = root.querySelector<HTMLElement>('[data-out]')!;
-    const repo = root.querySelector<HTMLElement>('[data-releases]')!.dataset.repo!;
-    const mb = (n: number) => (n < 1048576 ? `${n < 1024 ? n : (n / 1024).toFixed(1)} ${n < 1024 ? 'B' : 'KB'}` : `${(n / 1048576).toFixed(1)} MB`);
     const el = (tag: string, cls: string, text: string) => {
       const e = document.createElement(tag);
       if (cls) e.className = cls;
@@ -82,51 +108,34 @@ const enough = data.length >= 2;
         out.append(el('p', 'meta', 'Choose two different releases.'));
         return;
       }
-      const days = Math.round((Date.parse(b.publishedAt) - Date.parse(a.publishedAt)) / 86400000);
+      const c = compare(a, b);
       const summary = el('p', 'c-sum', '');
       summary.append(
         el('span', `channel ch-${a.channel}`, a.channelName),
         ` ${a.version}  →  `,
         el('span', `channel ch-${b.channel}`, b.channelName),
         ` ${b.version}`,
-        el('span', 'meta', `  ·  ${Math.abs(days)} days ${days >= 0 ? 'later' : 'earlier'}  ·  ${b.verified ? 'checksums verified' : 'not verified'}`),
+        el('span', 'meta', `  ·  ${Math.abs(c.days)} days ${c.days >= 0 ? 'later' : 'earlier'}  ·  ${b.verified ? 'checksums verified' : 'not verified'}`),
       );
       out.append(summary);
-
-      const keys = [...new Set([...a.files, ...b.files].map((f) => f.key))];
       const list = el('ul', 'c-list', '');
-      for (const k of keys) {
-        const fa = a.files.find((f) => f.key === k);
-        const fb = b.files.find((f) => f.key === k);
-        const li = el('li', '', '');
-        const name = (fb ?? fa)!.name;
-        if (fa && fb) {
-          const d = fb.size - fa.size;
-          li.className = d === 0 ? 'same' : 'changed';
-          li.append(el('span', 'tag-s', d === 0 ? 'same' : 'resized'), el('span', 'mono', name), el('span', 'mono dim', d === 0 ? mb(fb.size) : `${mb(fa.size)} → ${mb(fb.size)} (${d > 0 ? '+' : '−'}${mb(Math.abs(d))})`));
-        } else if (fb) {
-          li.className = 'added';
-          li.append(el('span', 'tag-s', 'new'), el('span', 'mono', name), el('span', 'mono dim', mb(fb.size)));
-        } else {
-          li.className = 'removed';
-          li.append(el('span', 'tag-s', 'gone'), el('span', 'mono', name), el('span', 'mono dim', mb(fa!.size)));
-        }
+      for (const r of c.rows) {
+        const li = el('li', r.state, '');
+        li.append(el('span', 'tag-s', r.tag), el('span', 'mono', r.name), el('span', 'mono dim', r.detail));
         list.append(li);
       }
       out.append(list);
       out.append(el('p', 'meta', 'Files are matched by name with the version taken out. Sizes only: what changed inside is in the release notes below, and in the code.'));
       // GitHub's own comparison of the two tags, older first: every commit and changed file.
-      const [old, neu] = days >= 0 ? [a, b] : [b, a];
-      const link = el('a', 'link-arrow', `Code changes from ${old.version} to ${neu.version} on GitHub`) as HTMLAnchorElement;
-      link.href = `${repo}/compare/${encodeURIComponent(old.tag)}...${encodeURIComponent(neu.tag)}`;
+      const link = el('a', 'link-arrow', `Code changes from ${c.older.version} to ${c.newer.version} on GitHub`) as HTMLAnchorElement;
+      link.href = `${repo}/compare/${encodeURIComponent(c.older.tag)}...${encodeURIComponent(c.newer.tag)}`;
       const p = el('p', 'c-code', '');
       p.append(link);
-      if (old.commit && neu.commit) p.append(el('span', 'mono dim', `  ${old.commit.slice(0, 7)} → ${neu.commit.slice(0, 7)}`));
+      if (c.older.commit && c.newer.commit) p.append(el('span', 'mono dim', `  ${c.older.commit.slice(0, 7)} → ${c.newer.commit.slice(0, 7)}`));
       out.append(p);
     };
     from.addEventListener('change', render);
     to.addEventListener('change', render);
-    render();
   });
 </script>
 
@@ -138,6 +147,7 @@ const enough = data.length >= 2;
     padding: clamp(18px, 2.4vw, 28px);
     margin-bottom: clamp(40px, 5vw, 64px);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
   .c-head {
@@ -218,6 +228,15 @@ const enough = data.length >= 2;
     margin-top: 10px;
   }
   @media (max-width: 640px) {
+    .c-pick {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+    .c-pick select {
+      width: 100%;
+      min-width: 0;
+    }
     .c-out :global(.c-list li) {
       grid-template-columns: 4em minmax(0, 1fr);
     }

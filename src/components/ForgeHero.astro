@@ -33,7 +33,22 @@ const cell = 12;
       }
       <rect class="bp" x="0.5" y="0.5" width={cell - 1} height={cell - 1}></rect>
     </svg>
-    <div class="stage" data-stage aria-hidden="true"></div>
+    <div class="stage" data-stage aria-hidden="true" data-label="The 512 bytes of boot.bin on the anvil. Arrow keys turn the view, plus and minus zoom, the bracket keys step through the blocks, Enter strikes the anvil, 0 resets."></div>
+    <div class="tip" data-tip hidden aria-hidden="true">
+      <p class="mono tip-h" data-tip-h></p>
+      <p class="mono tip-b" data-tip-b></p>
+      <p class="mono tip-t" data-tip-t></p>
+    </div>
+    <div class="ctl" role="toolbar" aria-label="3D view">
+      <button type="button" class="ctl-b ctl-x" data-explore aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3a9 4 0 1 1-8.6 5.2M3 4v4.4h4.4M12 7v10m-4-3 4 3 4-3" /></svg>
+        <span>Explore</span>
+      </button>
+      <button type="button" class="ctl-b" data-zoom="in" aria-label="Zoom in"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14" /></svg></button>
+      <button type="button" class="ctl-b" data-zoom="out" aria-label="Zoom out"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 12h14" /></svg></button>
+      <button type="button" class="ctl-b" data-reset aria-label="Reset the view"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg></button>
+    </div>
+    <p class="readout meta mono" id="forge-readout" data-readout aria-live="polite"></p>
     <p class="anno a-tl meta"><span class="mono">boot.bin</span> · 512 bytes</p>
     <p class="anno a-bl meta">64 blocks of 8 bytes; height is the bytes’ sum</p>
     <p class="anno a-br meta mono" data-anno>0x1FE: 55 AA</p>
@@ -103,6 +118,89 @@ const cell = 12;
   .stage {
     position: absolute;
     inset: 0;
+    outline: none;
+  }
+  .stage:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--amber);
+  }
+  .stage :global(canvas) {
+    cursor: grab;
+  }
+  /* Hover card for a block: its address, bytes and text. */
+  .tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    padding: 8px 10px;
+    border: 1px solid var(--rule-3);
+    border-radius: var(--r-control);
+    background: color-mix(in srgb, var(--ink-0) 92%, transparent);
+    pointer-events: none;
+    font-size: var(--t-meta);
+    line-height: 1.45;
+    white-space: pre;
+  }
+  .tip p {
+    margin: 0;
+  }
+  .tip-h {
+    color: var(--amber);
+  }
+  .tip-t {
+    color: var(--graphite);
+  }
+  /* View controls: shown only when the 3D scene runs. */
+  .ctl {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    display: none;
+    gap: 4px;
+  }
+  :global(.has-scene) .ctl {
+    display: flex;
+  }
+  .ctl-b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-control);
+    background: color-mix(in srgb, var(--ink-1) 88%, transparent);
+    color: var(--graphite);
+    font: 500 var(--t-meta) / 1 var(--sans);
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+  .ctl-b:hover {
+    color: var(--chalk);
+    border-color: var(--rule-3);
+  }
+  .ctl-x[aria-pressed='true'] {
+    color: var(--chalk);
+    border-color: var(--amber);
+  }
+  .readout {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 38px;
+    z-index: 2;
+    margin: 0;
+    color: var(--chalk);
+    pointer-events: none;
+    text-wrap: balance;
+  }
+  .readout:empty {
+    display: none;
   }
   .stage :global(canvas) {
     width: 100% !important;
@@ -299,6 +397,19 @@ const cell = 12;
     margin-top: 8px;
   }
   @media (max-width: 520px) {
+    /* Icon-only on phones; the word stays for assistive tech. */
+    .ctl-x span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .ctl {
+      top: 8px;
+      right: 8px;
+    }
     [role='tab'] {
       padding: 12px 10px;
       font-size: 0.875rem;

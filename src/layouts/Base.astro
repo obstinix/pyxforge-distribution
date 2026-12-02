@@ -165,7 +165,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
             )
           }
           <a href="/releases" class="sb-item hide-s">data {new Date(snapshot.generatedAt).toISOString().slice(0, 10)}</a>
-          <span class="sb-item hide-s">{path === '/' ? 'index' : path.slice(1)}.html</span>
+          <span class="sb-item hide-s">{path}</span>
           <button type="button" class="sb-item sb-cmd" data-palette-open>
             <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> commands
           </button>
@@ -187,7 +187,6 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     z-index: 50;
     background: color-mix(in srgb, var(--ink-2) 92%, transparent);
     backdrop-filter: saturate(1.2) blur(10px);
-    -webkit-backdrop-filter: saturate(1.2) blur(10px);
     border-bottom: 1px solid var(--rule);
   }
   .bar {

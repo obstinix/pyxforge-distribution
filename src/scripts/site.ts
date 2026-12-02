@@ -84,3 +84,7 @@ if (stage) {
     else setTimeout(start, 300);
   }
 }
+
+// ---- Windows-only details -------------------------------------------------------------------
+// A size that belongs to the Windows installer is shown only to visitors on Windows.
+if (!/Windows/i.test(navigator.userAgent)) document.querySelectorAll<HTMLElement>('[data-win-only]').forEach((e) => (e.hidden = true));
