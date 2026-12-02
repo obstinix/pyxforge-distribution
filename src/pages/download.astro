@@ -34,47 +34,6 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   </section>
 
   <section class="dl wrap" data-dl>
-    <form class="controls" aria-label="Choose a release">
-      <fieldset>
-        <legend class="meta">Channel</legend>
-        <div class="seg">
-          {
-            CHANNELS.map((c) => (
-              <label class:list={['opt', { empty: !latest[c] }]}>
-                <input type="radio" name="channel" value={c} id={`ch-${c}`} checked={c === defaultChannel} />
-                <span class="opt-t">
-                  <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
-                  <span class="opt-v mono">{latest[c]?.version ?? 'none yet'}</span>
-                </span>
-              </label>
-            ))
-          }
-        </div>
-        <p class="hint" data-ch-hint>{CHANNEL_INFO[defaultChannel].blurb}</p>
-      </fieldset>
-      <fieldset>
-        <legend class="meta">System</legend>
-        <div class="seg">
-          {
-            OSES.map((o) => (
-              <label class="opt">
-                <input type="radio" name="os" value={o.id} id={`os-${o.id}`} checked={o.id === 'windows'} />
-                <span class="opt-t">
-                  <b>{o.name}</b>
-                  <span class="dim">{o.sub}</span>
-                </span>
-              </label>
-            ))
-          }
-        </div>
-        <p class="hint" data-detected hidden></p>
-      </fieldset>
-      <div class="side-links">
-        <a class="link-arrow" href="/install">One-command install<Icon name="arrow-right" /></a>
-        <a class="link-arrow" href="/releases">Every earlier version<Icon name="arrow-right" /></a>
-      </div>
-    </form>
-
     <div class="panels">
       <p class="phone-note" data-phone hidden>PyxForge is a desktop program for Windows and Linux. Open this page on the computer you will install it on, or choose its system below.</p>
       {
@@ -122,9 +81,9 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                           )}
                         </p>
                         <h2 class="h2">
-                          PyxForge <span class="mono ver">{r.version}</span>
+                          PyxForge <span class="ver">{r.version}</span>
                         </h2>
-                        <p class="muted">{o.name} x64 · {main.label}</p>
+                        <p class="muted">For {o.name} {o.sub} · {main.label}</p>
                       </div>
                       <a class="btn btn-primary btn-lg" href={main.url} data-download={main.name} data-os={o.id} data-kind={main.kind}>
                         <span><Icon name="download" class="nudge-down" />Download .{main.format}</span>
@@ -132,9 +91,14 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                       </a>
                     </header>
                     {o.id === 'windows' && (
-                      <p class="unsigned meta">
-                        Not code-signed yet, so Windows SmartScreen will warn when it starts. Check the SHA-256 below first, then choose <b>More info › Run anyway</b>. <a href="#verify">Check it in this page</a>
-                      </p>
+                      <div class="unsigned">
+                        <p class="label">Not code-signed yet: three steps, once</p>
+                        <ol class="steps">
+                          <li><span><b>Download</b> the installer.</span></li>
+                          <li><span><b>Check its SHA-256</b> matches the one below: drop the file on <a href="#verify">the checker</a>, which never uploads it.</span></li>
+                          <li><span>SmartScreen warns because Windows cannot vouch for an unsigned program: choose <b>More info › Run anyway</b>.</span></li>
+                        </ol>
+                      </div>
                     )}
                     <dl class="facts">
                       <div>
@@ -164,7 +128,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                     </dl>
                     {o.id === 'windows' && (
                       <div class="oneline">
-                        <p class="meta">Or install it from PowerShell: download the script, read it, run it. It checks the files the same way and installs for your user only.</p>
+                        <p class="meta">Or install it from PowerShell: download the script, read it, run it. It checks the files the same way and installs for your user only. <code>-ExecutionPolicy Bypass</code> applies to that one run; your system’s policy does not change.</p>
                         <Cmd prompt="PS> " label="Install from PowerShell" lines={['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\\install.ps1${c === 'stable' ? '' : ` -Channel ${c}`}`]} />
                       </div>
                     )}
@@ -209,6 +173,56 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
         })
       }
     </div>
+    <aside class="choose-rail">
+      <details class="choose" data-choose>
+        <summary>
+          <span class="label">Showing</span>
+          <span class="sum"><b data-sum-os>Windows</b> · <span data-sum-ch>{CHANNEL_INFO[defaultChannel].name}</span></span>
+          <span class="chg">Change<Icon name="chevron-down" size={16} /></span>
+        </summary>
+      <form class="controls" aria-label="Choose a release">
+      <fieldset>
+        <legend class="meta">Channel</legend>
+        <div class="seg">
+          {
+            CHANNELS.map((c) => (
+              <label class:list={['opt', { empty: !latest[c] }]}>
+                <input type="radio" name="channel" value={c} id={`ch-${c}`} checked={c === defaultChannel} />
+                <span class="opt-t">
+                  <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
+                  <span class="opt-v mono">{latest[c]?.version ?? 'none yet'}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+        <p class="hint" data-ch-hint>{CHANNEL_INFO[defaultChannel].blurb}</p>
+      </fieldset>
+      <fieldset>
+        <legend class="meta">System</legend>
+        <div class="seg">
+          {
+            OSES.map((o) => (
+              <label class="opt">
+                <input type="radio" name="os" value={o.id} id={`os-${o.id}`} checked={o.id === 'windows'} />
+                <span class="opt-t">
+                  <b>{o.name}</b>
+                  <span class="dim">{o.sub}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div class="side-links">
+        <a class="link-arrow" href="/install">One-command install<Icon name="arrow-right" /></a>
+        <a class="link-arrow" href="/releases">Every earlier version<Icon name="arrow-right" /></a>
+      </div>
+    </form>
+
+      </details>
+      <p class="hint" data-detected hidden></p>
+    </aside>
   </section>
 
   {
@@ -219,7 +233,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
           <section class="section files-sec" data-files={c}>
             <div class="wrap">
               <div class="files-head">
-                <h2 class="h2">Every file in {r.version}</h2>
+                <h2 class="h3 files-title">Every file in {r.version}</h2>
                 <a class="link-arrow" href={r.url}>The release on GitHub</a>
               </div>
               <div class="table-scroll" tabindex="0" role="region" aria-label={`Every file in ${r.version}`}>
@@ -242,7 +256,18 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                         <td>{a.os === 'any' ? 'All' : `${a.os === 'windows' ? 'Windows' : 'Linux'} ${a.arch}`}</td>
                         <td class="tnum mono">{formatBytes(a.size)}</td>
                         <td>
-                          <code class="hash mono" title={a.sha256 ?? ''}>{a.sha256 ?? '—'}</code>
+                          {a.sha256 ? (
+                            <span class="hashcell">
+                              <code class="hash mono" title={a.sha256}>{a.sha256.slice(0, 16)}…</code>
+                              <button class="copy mini" type="button" data-copy="" data-copy-text={a.sha256} aria-label={`Copy the SHA-256 of ${a.name}`}>
+                                <Icon name="copy" class="copy-icon" size={13} />
+                                <Icon name="check" class="ok-icon" size={13} />
+                                <span data-copy-label>Copy</span>
+                              </button>
+                            </span>
+                          ) : (
+                            <code class="hash mono">none</code>
+                          )}
                           <div class="dim small">{a.kind === 'checksums' ? 'the list itself' : a.listed ? `listed in ${r.checksumsFile}` : 'from GitHub’s digest; not in the checksum list'}</div>
                         </td>
                       </tr>
@@ -306,18 +331,66 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   .live[data-state='stale']::before {
     background: var(--amber);
   }
+  /* The recommended file leads; the choices that change it sit beside it behind one line. */
   .dl {
     display: grid;
-    grid-template-columns: minmax(260px, 4fr) 8fr;
+    grid-template-columns: minmax(0, 8fr) minmax(260px, 4fr);
     gap: clamp(24px, 4vw, 56px);
     padding-bottom: clamp(56px, 8vw, 112px);
     align-items: start;
   }
-  .controls {
+  .choose-rail {
     position: sticky;
     top: calc(var(--header-h) + 24px);
+  }
+  .choose {
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-panel);
+    background: var(--ink-1);
+  }
+  .choose summary {
     display: grid;
-    gap: 28px;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .choose summary::-webkit-details-marker {
+    display: none;
+  }
+  .choose summary .label {
+    grid-column: 1 / -1;
+  }
+  .sum b {
+    font-weight: 700;
+  }
+  .chg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--t-meta);
+    font-weight: 600;
+    color: var(--graphite);
+  }
+  .chg :global(svg) {
+    transition: transform 0.25s var(--ease);
+  }
+  .choose summary:hover .chg {
+    color: var(--chalk);
+  }
+  .choose[open] .chg :global(svg) {
+    transform: rotate(180deg);
+  }
+  .controls {
+    display: grid;
+    gap: 24px;
+    padding: 4px 16px 18px;
+    border-top: 1px solid var(--rule);
+  }
+  .choose-rail > .hint {
+    margin-top: 10px;
   }
   fieldset {
     border: 0;
@@ -439,14 +512,21 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   }
   .head-meta {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     align-items: center;
     margin: 0 0 10px;
   }
+  .head-meta > * {
+    white-space: nowrap;
+  }
   .ver {
-    font-size: 0.8em;
     font-family: var(--mono);
-    font-weight: 120;
+    font-size: 0.62em;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--graphite);
+    vertical-align: 0.12em;
   }
   .facts {
     display: grid;
@@ -659,10 +739,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
       grid-template-columns: minmax(0, 1fr);
     }
     /* On a phone the recommended file comes first; the choices that change it follow. */
-    .panels {
-      order: -1;
-    }
-    .controls {
+    .choose-rail {
       position: static;
     }
     .v-head,
@@ -676,16 +753,76 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
       display: none;
     }
   }
+  /* The unsigned warning, designed as the three steps it asks for, not as small print. */
   .unsigned {
-    margin: 0 0 18px;
-    padding: 10px 12px;
-    border-radius: var(--r-control);
-    background: color-mix(in srgb, var(--amber) 9%, transparent);
+    margin: 24px 0 0;
+    padding: 16px 18px 18px;
+    border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+    border-radius: var(--r-panel);
+    background: color-mix(in srgb, var(--amber) 6%, var(--ink-1));
+  }
+  .unsigned .label {
+    margin: 0 0 10px;
+    color: var(--amber);
+  }
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    display: grid;
+    gap: 8px;
+  }
+  .steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 2.2ch 1fr;
+    gap: 10px;
+    font-size: var(--t-small);
     color: var(--graphite);
   }
-  .unsigned b {
+  .steps li::before {
+    content: counter(step);
+    font-family: var(--mono);
+    color: var(--amber);
+  }
+  .steps b {
     color: var(--chalk);
-    font-weight: 500;
+    font-weight: 600;
+  }
+  .files-title {
+    margin: 0;
+  }
+  .hashcell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .copy.mini {
+    height: 26px;
+    padding: 0 8px;
+    font-size: var(--t-meta);
+  }
+  .notes summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .notes summary::-webkit-details-marker {
+    display: none;
+  }
+  .notes summary::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: -45deg;
+    transition: rotate 0.2s var(--ease);
+  }
+  .notes[open] summary::before {
+    rotate: 45deg;
   }
 </style>
 
@@ -722,12 +859,24 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     root.querySelector<HTMLElement>('[data-phone]')!.hidden = false;
   } else if (os) {
     detected.hidden = false;
-    detected.textContent = `This looks like ${os === 'windows' ? 'Windows' : os === 'macos' ? 'macOS' : 'Linux'}. Choose another system above if it is not.`;
+    detected.textContent = `This looks like ${os === 'windows' ? 'Windows' : os === 'macos' ? 'macOS' : 'Linux'}. Change it above if it is not.`;
     uad?.getHighEntropyValues?.(['architecture', 'bitness']).then((v) => {
       if (v.architecture === 'arm') detected.textContent += ' On Arm, Windows 11 runs the x64 build through emulation.';
     }).catch(() => {});
   }
 
+  const sumOs = root.querySelector<HTMLElement>('[data-sum-os]');
+  const sumCh = root.querySelector<HTMLElement>('[data-sum-ch]');
+  const choose = root.querySelector<HTMLDetailsElement>('[data-choose]');
+  const summarise = () => {
+    const o = root.querySelector<HTMLInputElement>('input[name=os]:checked');
+    const ch = root.querySelector<HTMLInputElement>('input[name=channel]:checked');
+    if (sumOs && o) sumOs.textContent = o.closest('label')?.querySelector('b')?.textContent ?? o.value;
+    if (sumCh && ch) sumCh.textContent = ch.closest('label')?.querySelector('.channel')?.textContent ?? ch.value;
+  };
+  summarise();
+  if (choose && !os && !location.hash) choose.open = true;
+  root.addEventListener('change', summarise);
   root.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
     if (t.name === 'channel') hint.textContent = build.blurbs[t.value] ?? '';

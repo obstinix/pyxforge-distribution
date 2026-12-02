@@ -74,12 +74,16 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
               </a>
             )
           }
-          <a class="btn btn-primary btn-sm" href="/download">
-            <span>
-              <Icon name="download" class="nudge-down" size={15} />
-              Download
-            </span>
-          </a>
+          {
+            path !== '/download' && (
+              <a class="btn btn-primary btn-sm" href="/download">
+                <span>
+                  <Icon name="download" class="nudge-down" size={15} />
+                  Download
+                </span>
+              </a>
+            )
+          }
           <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
             <span class="sr-only">Menu</span>
             <span class="bars" aria-hidden="true"><i></i><i></i></span>

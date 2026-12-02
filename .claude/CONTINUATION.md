@@ -80,11 +80,12 @@ impeccable (4.12.1, primary review), frontend-design (Anthropic), web-design-gui
 
 Round 3, art direction (owner request, 3 Dec 2026): direction contract in `.impeccable/surfaces/src-pages-index-astro.md` (v2, "the forge after hours"). Type chosen from six rendered boards: Bodoni Moda Italic (display), Archivo (heads, text), Departure Mono (labels, code), stencil wordmark from Big Shoulders Stencil (`scripts/brand/wordmark.py`); Workbench only in the phosphor dimension. Done in phase 1 (hero, 3D staging, home P1 and P2, header): layered headline (line one under the canvas, line two in front), anvil centred with studio reflections and contact shadow, the bytes as one hot billet, floor seated at the anvil's measured feet (the base used to sink through the grid), Go packages as an orbit of billets, panels inside the viewport, copy pinned beside its panel (130vh chapters), Limits as a ledger, the close hands over Download + size + SHA-256.
 
+Phase 2 done (/download): the recommended file leads, channel and system behind one "Showing … Change" line, the header Download hidden there, the unsigned warning as three steps, Bypass explained, file table digests shortened with copy.
+
 Remaining, in order:
 
-1. `/download` [P2] One decision: lead with the recommended line + Download, collapse channel/OS behind "Change"; hide the header Download on /download. [P2] SmartScreen 3-step flow and "Bypass applies to this one run". [P3] SHA shown 3x, loud "Every file" h2, version typography.
-2. `/` [P3] Eggs: B at document level (not only HUD focus), Esc heals the crack, sharper radial fractures; phosphor dimension checked against the new type.
-3. Final pass: every page at 1440 and 390, detector, Lighthouse, DESIGN.md rewritten by the documenter for the new system, critique re-run.
+1. `/` [P3] Eggs: B at document level (not only HUD focus), Esc heals the crack, sharper radial fractures; phosphor dimension checked against the new type.
+2. Final pass: every page at 1440 and 390, detector, Lighthouse, DESIGN.md rewritten by the documenter for the new system, critique re-run.
 
 ## Performance pass (2 December 2026)
 

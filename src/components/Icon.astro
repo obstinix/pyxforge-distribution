@@ -2,7 +2,7 @@
 // One consistent icon set: 24-unit grid, 1.75 stroke, round joins, in the Lucide style
 // PyxForge's own interface uses.
 interface Props {
-  name: 'download' | 'arrow-right' | 'copy' | 'check' | 'external' | 'shield' | 'close';
+  name: 'download' | 'arrow-right' | 'copy' | 'check' | 'external' | 'shield' | 'close' | 'chevron-down';
   class?: string;
   size?: number;
 }
@@ -13,6 +13,7 @@ const paths: Record<Props['name'], string> = {
   copy: 'M9 9h10v12H9zM5 15V3h10',
   check: 'M4 12.5 9.5 18 20 6',
   close: 'M6 6l12 12M18 6 6 18',
+  'chevron-down': 'M6 9l6 6 6-6',
   external: 'M14 4h6v6m0-6L10 14M18 14v6H4V6h6',
   shield: 'M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Zm-3.5 9 2.5 2.5 4.5-5',
 };
