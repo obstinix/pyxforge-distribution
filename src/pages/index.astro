@@ -314,11 +314,18 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
       { rootMargin: '-30% 0px -30% 0px' },
     );
     document.querySelectorAll('[data-veil]').forEach((v) => veil.observe(v));
-    // the footer waits under the page (it is sticky), so watch the page's own end instead
+    // The footer waits under the page (it is sticky) and is revealed as the page lifts away. The
+    // field is cut off exactly at the page's lower edge, so no point is ever drawn behind the
+    // footer; once most of the screen is footer, it stops rendering.
     const main = document.querySelector('main');
     if (main) {
-      const end = () => stage.classList.toggle('gone', main.getBoundingClientRect().bottom < innerHeight * 0.92);
+      const end = () => {
+        const cut = Math.max(0, Math.round(innerHeight - main.getBoundingClientRect().bottom));
+        stage.style.clipPath = cut ? `inset(0 0 ${cut}px 0)` : '';
+        stage.classList.toggle('gone', cut > innerHeight * 0.6);
+      };
       addEventListener('scroll', end, { passive: true });
+      addEventListener('resize', end);
       end();
     }
   }
