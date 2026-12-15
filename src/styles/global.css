@@ -8,9 +8,23 @@
    - Display and headings: Sporting Grotesque Bold (Lucas Le Bihan, Velvetyne), wide caps. The
      hero, chapter titles, page titles and the closing call to action.
    - Reading text and UI: Instrument Sans (Instrument), wdth 75-100, wght 400-700.
-   - Labels, addresses, chapter numbers and code: Departure Mono (Helena Zhang), on its 11px grid.
+   - Labels, addresses and chapter numbers: Departure Mono (Helena Zhang), on its 11px grid.
+   - Code blocks, inline code and the editor and terminal panels: JetBrains Mono (JetBrains), the
+     face PyxForge's own editor ships; 400 and 700, Latin subset.
    The wordmark is Le Murmure (Jeremy Landes, Velvetyne) as outlines (Logo.astro, scripts/brand):
    a logo, not a typeface of the site. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Sporting Grotesque';
   src: url('/fonts/SportingGrotesque-Bold.woff2') format('woff2');
@@ -79,6 +93,7 @@
   --head: 'Sporting Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
   --sans: 'Instrument Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
   --mono: 'Departure Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --code: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
   /* Headings run expanded on wide screens and come back toward normal width on small ones.
      font-stretch takes only percentages, so the steps are set per width below, not by clamp(). */
   --w-head: 125%;
@@ -207,12 +222,15 @@ p {
 }
 
 code,
-kbd,
 pre,
 samp {
-  font-family: var(--mono);
+  font-family: var(--code);
   font-size: 0.86em;
   font-variant-ligatures: none;
+}
+kbd {
+  font-family: var(--mono);
+  font-size: 0.86em;
 }
 :not(pre) > code {
   background: var(--ink-3);
