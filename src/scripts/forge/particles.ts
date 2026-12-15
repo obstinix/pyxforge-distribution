@@ -18,6 +18,7 @@ import {
   BufferGeometry,
   Color,
   Group,
+  Matrix4,
   MathUtils,
   Mesh,
   Plane,
@@ -111,6 +112,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     s.nrm[i * 3 + 2] = nz;
   };
   const tmpC = new Color();
+  // the colour of metal at a temperature t in 0..1 (flat crimson to amber until the heat ramp)
+  const heat = (t: number) => tmpC.copy(C.heat).lerp(C.spark, t * 0.4);
 
   // a loose cloud: the field before the model arrives, and the dust of the limits chapter
   const cloud = (spread: number, flat = 1) => {
@@ -281,6 +284,38 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     if (FRAME[from].shape === 'code' || FRAME[from].shape === 'command' || FRAME[to].shape === 'code' || FRAME[to].shape === 'command') setPair(from, to, true);
   });
 
+  // The workpiece on the anvil's face: a bar (x along the face), its points spread over the six
+  // sides in proportion to their area, each with the side's normal. Colour is set by heat(), so the
+  // bar reads as metal at working temperature.
+  const BAR = { x0: -0.45, x1: 0.85, y0: 0.5, y1: 0.66, z0: -0.1, z1: 0.1 };
+  const workpiece = (s: Shape, from: number) => {
+    const { x0, x1, y0, y1, z0, z1 } = BAR;
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dz = z1 - z0;
+    const faces = [dx * dz, dx * dz, dx * dy, dx * dy, dy * dz, dy * dz];
+    const total = faces.reduce((a, b) => a + b, 0);
+    for (let i = from; i < N; i++) {
+      let f = rnd(i, 26) * total;
+      let k = 0;
+      while (f > faces[k] && k < 5) f -= faces[k++];
+      const u = rnd(i, 27);
+      const w = rnd(i, 28);
+      let x = x0 + u * dx;
+      let y = y0 + w * dy;
+      let z = z0 + w * dz;
+      let n: [number, number, number] = [0, 1, 0];
+      if (k === 0) (y = y1), (z = z0 + w * dz), (n = [0, 1, 0]);
+      else if (k === 1) (y = y0), (z = z0 + w * dz), (n = [0, -1, 0]);
+      else if (k === 2) (z = z1), (n = [0, 0, 1]);
+      else if (k === 3) (z = z0), (n = [0, 0, -1]);
+      else (x = k === 4 ? x1 : x0), (y = y0 + u * dy), (z = z0 + w * dz), (n = [k === 4 ? 1 : -1, 0, 0]);
+      // hottest along the middle of the bar, cooler toward its ends
+      const t = 1 - Math.abs((x - x0) / dx - 0.5) * 1.4;
+      put(s, i, x, y, z, heat(Math.max(0.15, t) * (0.85 + rnd(i, 29) * 0.15)), n[0], n[1], n[2]);
+    }
+  };
+
   // the anvil, from the model: surface samples, weighted toward the big faces; the hammer too
   shapes.anvil = shapes.cloud;
   const loader = new GLTFLoader();
@@ -308,21 +343,27 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         let i = 0;
         const anvilShare = parts.filter((p) => p.kind === 'anvil').length;
         const hammerShare = parts.filter((p) => p.kind === 'hammer').length;
+        // The hammer lies across the anvil's face, as a smith leaves it: the pose the model was
+        // drawn with in the 3D bench (a pivot at the face's edge, turned 1.22 rad, at 0.85 scale).
+        const HAMMER_POSE = new Matrix4().makeTranslation(2.05, 0.12, 0.05).multiply(new Matrix4().makeRotationZ(1.22)).multiply(new Matrix4().makeScale(0.85, 0.85, 0.85));
+        const world = new Matrix4();
         for (const part of parts) {
           const share = part.kind === 'anvil' ? 0.8 / anvilShare : 0.2 / hammerShare;
           const n = Math.round(share * N * 0.94);
           const sampler = new MeshSurfaceSampler(part.mesh).build();
           for (let j = 0; j < n && i < N; j++, i++) {
             sampler.sample(v, nv);
-            v.applyMatrix4(part.mesh.matrixWorld);
-            nv.transformDirection(part.mesh.matrixWorld);
+            world.copy(part.mesh.matrixWorld);
+            if (part.kind === 'hammer') world.premultiply(HAMMER_POSE);
+            v.applyMatrix4(world);
+            nv.transformDirection(world);
             const top = part.kind === 'anvil' && v.y > -0.05;
             const c = part.kind === 'hammer' ? tmpC.copy(C.iron).lerp(C.steel, rnd(i, 23)) : top ? tmpC.copy(C.bone).lerp(C.steel, rnd(i, 24) * 0.4) : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 25));
             put(s, i, v.x, v.y + 0.45, v.z, c, nv.x, nv.y, nv.z);
           }
         }
-        // the rest: a hot billet on the anvil's face
-        for (; i < N; i++) put(s, i, (rnd(i, 26) - 0.5) * 1.3 + 0.25, 0.5 + rnd(i, 27) * 0.08, (rnd(i, 28) - 0.5) * 1.3, tmpC.copy(C.heat).lerp(C.spark, rnd(i, 29) * 0.4), 0, 1, 0);
+        // the rest: the workpiece, a bar lying on the face, sampled over its surface by area
+        workpiece(s, i);
         shapes.anvil = s;
         if (intro < 1 && !still) {
           // the opening: the cloud the page started with gathers into the anvil
