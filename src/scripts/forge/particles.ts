@@ -38,7 +38,7 @@ import { BLOCK_LIST } from '../../lib/bootbin';
 
 export type Tier = 'full' | 'lite' | 'still';
 
-type Shape = { pos: Float32Array; col: Float32Array; nrm: Float32Array };
+type Shape = { pos: Float32Array; col: Float32Array; nrm: Float32Array; hot: Float32Array };
 interface Pkg {
   n: string;
   f: number;
@@ -98,9 +98,11 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
 
   // ---- shapes ----------------------------------------------------------------------------------
   const shapes: Record<string, Shape> = {};
-  const make = () => ({ pos: new Float32Array(N * 3), col: new Float32Array(N * 3), nrm: new Float32Array(N * 3) });
-  // a point: where it is, its colour, and the way its surface faces (for the light)
-  const put = (s: Shape, i: number, x: number, y: number, z: number, c: Color, nx = 0, ny = 0, nz = 1) => {
+  const make = () => ({ pos: new Float32Array(N * 3), col: new Float32Array(N * 3), nrm: new Float32Array(N * 3), hot: new Float32Array(N) });
+  // a point: where it is, its colour, the way its surface faces (for the light), and its heat
+  // (0 is cold metal under the light; above 0 it glows on the blackbody ramp in the shader)
+  const put = (s: Shape, i: number, x: number, y: number, z: number, c: Color, nx = 0, ny = 0, nz = 1, h = 0) => {
+    s.hot[i] = h;
     s.pos[i * 3] = x;
     s.pos[i * 3 + 1] = y;
     s.pos[i * 3 + 2] = z;
@@ -112,8 +114,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     s.nrm[i * 3 + 2] = nz;
   };
   const tmpC = new Color();
-  // the colour of metal at a temperature t in 0..1 (flat crimson to amber until the heat ramp)
-  const heat = (t: number) => tmpC.copy(C.heat).lerp(C.spark, t * 0.4);
+
 
   // a loose cloud: the field before the model arrives, and the dust of the limits chapter
   const cloud = (spread: number, flat = 1) => {
@@ -142,11 +143,14 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const cx = ((b % 8) - 3.5) * cell;
       const cz = (Math.floor(b / 8) - 3.5) * cell;
       const y = rnd(i, 5) * h;
-      const c = blk.kind === 'sig' ? C.spark : blk.kind === 'pad' ? C.iron : tmpC.copy(C.heat).lerp(C.spark, (y / 2.6) * 0.5);
+      const c = blk.kind === 'sig' ? C.spark : blk.kind === 'pad' ? C.iron : C.heat;
+      // the forged bytes are hot: hotter toward the top of each column; padding is cold iron and
+      // the signature stays amber (a value, not heat)
+      const hb = blk.kind === 'sig' || blk.kind === 'pad' ? 0 : 0.35 + 0.6 * Math.min(1, y / 1.6);
       const ox = (rnd(i, 6) - 0.5) * cell * 0.56;
       const oz = (rnd(i, 7) - 0.5) * cell * 0.56;
       // the top of a column faces up; its sides face out
-      put(s, i, cx + ox, y - 1.1, cz + oz, c, ox, y > h * 0.92 ? cell : cell * 0.15, oz);
+      put(s, i, cx + ox, y - 1.1, cz + oz, c, ox, y > h * 0.92 ? cell : cell * 0.15, oz, hb);
     }
     shapes.billet = s;
   }
@@ -162,7 +166,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const sector = Math.floor((a / (Math.PI * 2)) * 18);
       const lit = sector === 0 && tr > tracks - 6;
       const c = lit ? C.heat : tr % 4 === 0 ? C.bone : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 10));
-      put(s, i, Math.cos(a) * r, (rnd(i, 11) - 0.5) * 0.04, Math.sin(a) * r, c, 0, 1, 0);
+      put(s, i, Math.cos(a) * r, (rnd(i, 11) - 0.5) * 0.04, Math.sin(a) * r, c, 0, 1, 0, lit ? 0.55 + rnd(i, 31) * 0.15 : 0);
     }
     shapes.disk = s;
   }
@@ -312,7 +316,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       else (x = k === 4 ? x1 : x0), (y = y0 + u * dy), (z = z0 + w * dz), (n = [k === 4 ? 1 : -1, 0, 0]);
       // hottest along the middle of the bar, cooler toward its ends
       const t = 1 - Math.abs((x - x0) / dx - 0.5) * 1.4;
-      put(s, i, x, y, z, heat(Math.max(0.15, t) * (0.85 + rnd(i, 29) * 0.15)), n[0], n[1], n[2]);
+      put(s, i, x, y, z, C.heat, n[0], n[1], n[2], Math.max(0.2, t) * (0.85 + rnd(i, 29) * 0.15));
     }
   };
 
@@ -385,6 +389,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const colB = new BufferAttribute(new Float32Array(N * 3), 3);
   const nrmA = new BufferAttribute(new Float32Array(N * 3), 3);
   const nrmB = new BufferAttribute(new Float32Array(N * 3), 3);
+  const hotA = new BufferAttribute(new Float32Array(N), 1);
+  const hotB = new BufferAttribute(new Float32Array(N), 1);
   const seed = new BufferAttribute(new Float32Array(N), 1);
   for (let i = 0; i < N; i++) seed.array[i] = rnd(i, 30);
   geo.setAttribute('position', posA);
@@ -393,6 +399,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   geo.setAttribute('colB', colB);
   geo.setAttribute('nrmA', nrmA);
   geo.setAttribute('nrmB', nrmB);
+  geo.setAttribute('hotA', hotA);
+  geo.setAttribute('hotB', hotB);
   geo.setAttribute('seed', seed);
   const uni = {
     uMix: { value: 0 },
@@ -418,6 +426,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       attribute vec3 colB;
       attribute vec3 nrmA;
       attribute vec3 nrmB;
+      attribute float hotA;
+      attribute float hotB;
       attribute float seed;
       uniform float uMix, uTime, uScatter, uMouseR, uShockT, uPulse, uSize, uPx, uDrift;
       uniform vec3 uMouse, uShock;
@@ -454,6 +464,16 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         float back = smoothstep(-0.35, 0.15, facing);
         vec3 c = mix(colA, colB, t);
         vCol = c * (0.3 + key * 0.8 + fill * 0.12) * mix(0.32, 1.0, back) + vec3(1.0, 0.42, 0.0) * rim * 0.18;
+        // hot metal is not lit, it glows: its colour comes from its temperature on a blackbody ramp
+        // (dark red, red, orange, straw, near white), with a slow shimmer while the scene is awake
+        float h = mix(hotA, hotB, t);
+        if (h > 0.01) {
+          float hh = clamp(h * (0.94 + 0.06 * uDrift * sin(uTime * 2.3 + seed * 53.0)), 0.0, 1.0);
+          vec3 r0 = vec3(0.227, 0.020, 0.0), r1 = vec3(0.702, 0.106, 0.0), r2 = vec3(1.0, 0.416, 0.0), r3 = vec3(1.0, 0.824, 0.478), r4 = vec3(1.0, 0.965, 0.878);
+          vec3 glow = hh < 0.25 ? mix(r0, r1, hh * 4.0) : hh < 0.5 ? mix(r1, r2, (hh - 0.25) * 4.0) : hh < 0.75 ? mix(r2, r3, (hh - 0.5) * 4.0) : mix(r3, r4, (hh - 0.75) * 4.0);
+          // the far side of a hot surface still shows through the gaps, dimmer
+          vCol = glow * mix(0.45, 1.0, back);
+        }
         vCol *= 1.0 + f * 0.25 + ring * 0.4;
       }`,
     fragmentShader: /* glsl */ `
@@ -477,7 +497,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     (colB.array as Float32Array).set(sb.col);
     (nrmA.array as Float32Array).set(sa.nrm);
     (nrmB.array as Float32Array).set(sb.nrm);
-    posA.needsUpdate = posB.needsUpdate = colA.needsUpdate = colB.needsUpdate = nrmA.needsUpdate = nrmB.needsUpdate = true;
+    (hotA.array as Float32Array).set(sa.hot);
+    (hotB.array as Float32Array).set(sb.hot);
+    posA.needsUpdate = posB.needsUpdate = colA.needsUpdate = colB.needsUpdate = nrmA.needsUpdate = nrmB.needsUpdate = hotA.needsUpdate = hotB.needsUpdate = true;
   };
   let from = 'forge';
   let to = 'forge';
