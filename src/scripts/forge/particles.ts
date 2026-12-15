@@ -61,7 +61,7 @@ const FRAME: Record<string, { shape: string; x: number; ry: number; rx: number; 
   build: { shape: 'strip', x: 0.19, ry: -0.24, rx: 0.14, s: 0.62 },
   boot: { shape: 'disk', x: 0.22, ry: -1.4, rx: 1.0, s: 0.6 },
   debug: { shape: 'memory', x: 0.22, ry: -0.4, rx: 0.85, s: 0.66 },
-  go: { shape: 'cube', x: 0, ry: 0.62, rx: 0.42, s: 0.95 },
+  go: { shape: 'cube', x: 0.22, ry: 0.62, rx: 0.42, s: 0.8 },
   cli: { shape: 'command', x: 0.2, ry: -0.25, rx: 0.05, s: 0.9 },
   limits: { shape: 'outline', x: 0, ry: 0.62, rx: 0.42, s: 1.1 },
   get: { shape: 'anvilCool', x: -0.22, ry: 0.55, rx: 0.2, s: 0.8 },

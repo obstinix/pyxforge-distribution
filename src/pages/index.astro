@@ -23,11 +23,12 @@ import { formatBytes, primaryAsset, CHANNELS } from '../lib/releases';
 
 const win = current ? primaryAsset(current, 'windows') : null;
 
+// each card ends in one fact, in mono, that the claim stands on
 const goPoints = [
-  { t: 'One program, two faces', d: 'The same Go binary is the desktop app and the command line: pyxforge build, run, inspect and doctor work in any terminal, on the same project file.' },
-  { t: 'No browser in the box', d: 'The interface is drawn by Fyne through OpenGL. No Electron, no embedded Chromium, no web runtime between you and your tools; cgo is used only to reach the graphics driver.' },
-  { t: 'It owns its processes', d: 'Builds, QEMU, GDB, shells and language servers run as child processes the application packages own, and they end when PyxForge does, even after a forced exit.' },
-  { t: 'Quick to open', d: 'About 1.4 seconds to a usable window on a warm start, by the project’s own measurement; the window is built while the start-up screen holds still.' },
+  { t: 'One program, two faces', proof: '1 binary: the app and the CLI', d: 'The same Go binary is the desktop app and the command line: pyxforge build, run, inspect and doctor work in any terminal, on the same project file.' },
+  { t: 'No browser in the box', proof: '0 web runtimes', d: 'The interface is drawn by Fyne through OpenGL. No Electron, no embedded Chromium, no web runtime between you and your tools; cgo is used only to reach the graphics driver.' },
+  { t: 'It owns its processes', proof: 'Windows job object · Linux Pdeathsig', d: 'Builds, QEMU, GDB, shells and language servers run as child processes the application packages own, and they end when PyxForge does, even after a forced exit.' },
+  { t: 'Quick to open', proof: '≈1.4 s to a usable window, warm', d: 'About 1.4 seconds to a usable window on a warm start, by the project’s own measurement; the window is built while the start-up screen holds still.' },
 ];
 
 const audiences = [
@@ -155,36 +156,33 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
       </div>
     </section>
 
-    <!-- 06 · go: a horizontal run, pinned, scrubbed by the scroll on wide screens, swiped on phones -->
+    <!-- 06 · go: the claim pinned beside one program as one cube, then four facts in a row -->
     <section class="ch ch-go" data-ch="go" id="go">
-      <div class="hz" data-pin data-hz>
-        <div class="hz-in">
-          <div class="hz-track" data-hz-track>
-            <div class="hz-slide hz-intro">
-              <p class="board" data-flap>{board(6, 'Go')}</p>
-              <h2 class="h1">One Go program. Nothing between you and your tools.</h2>
-              <p class="lede">Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser. Behind this: one program as one solid cube, the share of it that can reach the network lit amber.</p>
-            </div>
-            {
-              goPoints.map((p, i) => (
-                <article class="hz-slide hz-card">
-                  <p class="label">{String(i + 1).padStart(2, '0')} / {String(goPoints.length).padStart(2, '0')}</p>
-                  <h3 class="h2">{p.t}</h3>
-                  <p class="muted">
-                    <Glossed text={p.d} />
-                  </p>
-                </article>
-              ))
-            }
-            <figure class="hz-slide hz-shot">
-              <Image src={workbench} alt="The PyxForge workbench: a NASM boot sector in the editor, its outline on the left, the terminal's command blocks and session rail below, and the inspector on the right" widths={[720, 1080, 1440]} sizes="(max-width: 760px) 90vw, 960px" loading="lazy" />
-              <figcaption class="meta">The window itself, drawn by PyxForge’s own code at 1440 × 900 (<code>go run ./tools/snapshot</code>), in Smoked Kraft, the default theme. Not everything in the box is Go: the Windows installer ships Git (MinGit), and compilers, QEMU, GDB and language servers are programs PyxForge drives. <a href="/architecture">How it fits together</a>.</figcaption>
-            </figure>
-          </div>
+      <div class="pin" data-pin>
+        <div class="pin-in wrap">
+          <p class="board" data-flap>{board(6, 'Go')}</p>
+          <h2 class="h1">One Go program. Nothing between you and your tools.</h2>
+          <p class="lede" data-words>Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser.</p>
+          <p class="meta">Beside this: the program as one solid cube, the share of its Go files that can reach the network lit amber.</p>
         </div>
       </div>
       <div class="work wrap" data-veil>
-        <GoBinary />
+        <ul class="go-cards">
+          {
+            goPoints.map((p) => (
+              <li class="go-card">
+                <h3 class="h3">{p.t}</h3>
+                <p class="muted">
+                  <Glossed text={p.d} />
+                </p>
+                <p class="go-proof mono">{p.proof}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="go-bin">
+          <GoBinary />
+        </div>
       </div>
     </section>
 
@@ -328,39 +326,6 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
       addEventListener('resize', end);
       end();
     }
-  }
-
-  // ---- the Go run: on wide screens the page's vertical scroll moves the track sideways while it
-  // is pinned; on phones and with reduced motion it is a row to swipe.
-  const hz = document.querySelector<HTMLElement>('[data-hz]');
-  const track = document.querySelector<HTMLElement>('[data-hz-track]');
-  if (hz && track && !still) {
-    const wide = matchMedia('(min-width: 961px)');
-    let dist = 0;
-    let top = 0;
-    const size = () => {
-      if (!wide.matches) {
-        hz.style.removeProperty('height');
-        track.style.removeProperty('transform');
-        hz.classList.remove('scrub');
-        return;
-      }
-      hz.classList.add('scrub');
-      dist = Math.max(0, track.scrollWidth - innerWidth);
-      hz.style.height = `${dist + innerHeight}px`;
-      top = hz.getBoundingClientRect().top + scrollY;
-      move();
-    };
-    const move = () => {
-      if (!wide.matches) return;
-      const p = Math.max(0, Math.min(1, (scrollY - top + 64) / Math.max(1, dist)));
-      track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px, 0, 0)`;
-    };
-    addEventListener('scroll', move, { passive: true });
-    addEventListener('resize', size);
-    wide.addEventListener('change', size);
-    new ResizeObserver(size).observe(track);
-    size();
   }
 </script>
 
@@ -605,96 +570,50 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
     font-size: var(--t-small);
   }
 
-  /* ---- 06 go: the horizontal run ---------------------------------------------------------------- */
-  .hz-in {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
-    padding-block: clamp(48px, 10vh, 96px);
-  }
-  .hz-in::-webkit-scrollbar {
-    display: none;
-  }
-  .hz-track {
-    display: flex;
-    align-items: center;
-    gap: clamp(16px, 2vw, 28px);
-    width: max-content;
-    padding-inline: var(--gutter);
-    will-change: transform;
-  }
-  .hz.scrub .hz-in {
-    position: sticky;
-    top: var(--header-h);
-    height: calc(100svh - var(--header-h));
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    padding-block: 0;
-  }
-  .hz.scrub .hz-track {
-    padding-inline: max(var(--gutter), calc((100vw - 1320px) / 2)) clamp(48px, 10vw, 160px);
-  }
-  .hz-slide {
-    flex: none;
-    scroll-snap-align: start;
+  /* ---- 06 go: four facts in a row, each ending in its proof ----------------------------------- */
+  .go-cards {
+    list-style: none;
     margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(14px, 1.6vw, 24px);
   }
-  .hz-intro {
-    width: min(36rem, 84vw);
-    padding-right: clamp(24px, 6vw, 120px);
-    align-self: center;
-  }
-  .hz-intro .h1 {
-    margin: 0;
-  }
-  .hz-card {
+  .go-card {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 40px;
-    width: min(23rem, 80vw);
-    height: min(27rem, 60svh);
-    padding: 24px;
-    background: color-mix(in srgb, var(--ink-1) 92%, transparent);
+    gap: 12px;
+    padding: 22px 22px 18px;
+    background: var(--ink-1);
     border: 1px solid var(--rule-2);
     border-radius: var(--r-panel);
-    transition:
-      border-color 0.25s var(--ease),
-      translate 0.35s var(--ease);
   }
-  .hz-card:hover {
-    border-color: var(--rule-3);
-    translate: 0 -6px;
-  }
-  .hz-card .label {
+  .go-card .h3 {
     margin: 0;
   }
-  .hz-card .h2 {
-    margin: auto 0 14px;
-  }
-  .hz-card p.muted {
+  .go-card p.muted {
     margin: 0;
     font-size: var(--t-small);
   }
-  .hz-shot {
-    width: min(60rem, 88vw);
-    align-self: center;
+  .go-proof {
+    margin: auto 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--t-meta);
+    color: var(--amber);
   }
-  .hz-shot :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--rule-2);
-    border-radius: var(--r-panel);
+  .go-bin {
+    margin-top: clamp(48px, 8vh, 96px);
   }
-  .hz-shot figcaption {
-    margin-top: 12px;
-    max-width: 68ch;
+  @media (max-width: 1100px) {
+    .go-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-  .ch-go .work {
-    padding-top: clamp(40px, 8vh, 96px);
+  @media (max-width: 640px) {
+    .go-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* ---- 08 limits ---------------------------------------------------------------------------------- */
