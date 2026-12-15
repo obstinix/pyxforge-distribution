@@ -81,6 +81,8 @@
   --crimson-fill: #c4202d; /* filled controls under white text */
   --crimson-fill-hi: #a61824;
   --amber: #e8a343; /* the spark: live signals only */
+  /* errors: PyxForge's own error colour (Smoked Kraft), a different red from the accent */
+  --danger: #d4685a;
   --sage: #9fb08c;
 
   /* rules */
@@ -198,7 +200,7 @@ a {
     text-decoration-color 0.2s var(--ease);
 }
 a:hover {
-  text-decoration-color: var(--crimson);
+  text-decoration-color: var(--chalk);
 }
 
 :focus-visible {
@@ -208,8 +210,8 @@ a:hover {
 }
 
 ::selection {
-  background: var(--crimson-fill);
-  color: var(--on-accent);
+  background: var(--chalk);
+  color: var(--ink-1);
 }
 
 h1,
@@ -344,6 +346,7 @@ kbd {
   --crimson-text: #a3283b;
   --amber: #8a5a17;
   --sage: #4e6040;
+  --danger: #ba1a1a;
   color-scheme: light;
 }
 .paper ::selection {
@@ -632,7 +635,7 @@ kbd {
   color: var(--amber);
 }
 .ch-dev {
-  color: var(--crimson-text);
+  color: var(--graphite);
 }
 .tag {
   display: inline-flex;
@@ -681,7 +684,7 @@ kbd {
   display: none;
 }
 .cmd .prompt {
-  color: var(--crimson-text);
+  color: var(--outline);
   user-select: none;
 }
 .cmd .c {
@@ -884,7 +887,7 @@ kbd {
         translate: 0 48px;
       }
     }
-    /* Reading progress: a crimson hairline along the header's lower rule. */
+    /* Reading progress: a chalk hairline along the header's lower rule. */
     .site-header::after {
       content: '';
       position: absolute;
@@ -892,7 +895,7 @@ kbd {
       right: 0;
       bottom: -1px;
       height: 1px;
-      background: var(--crimson);
+      background: color-mix(in srgb, var(--chalk) 55%, transparent);
       transform-origin: left;
       animation-name: read-progress;
       animation-timing-function: linear;
