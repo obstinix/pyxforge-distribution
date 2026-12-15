@@ -23,6 +23,7 @@ import {
   Mesh,
   Plane,
   PerspectiveCamera,
+  PlaneGeometry,
   Points,
   Raycaster,
   Scene,
@@ -369,6 +370,15 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         // the rest: the workpiece, a bar lying on the face, sampled over its surface by area
         workpiece(s, i);
         shapes.anvil = s;
+        // the shadow sits at the anvil's feet, under its body
+        let feet = Infinity;
+        let cx = 0;
+        for (let k = 0; k < N; k++) {
+          feet = Math.min(feet, s.pos[k * 3 + 1]);
+          cx += s.pos[k * 3];
+        }
+        shadow.position.set(cx / N, feet - 0.01, 0);
+        shadow.visible = true;
         if (intro < 1 && !still) {
           // the opening: the cloud the page started with gathers into the anvil
           upload(shapes.cloud, s);
@@ -414,6 +424,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     uSize: { value: 30 },
     uPx: { value: 1 },
     uDrift: { value: still ? 0 : 1 },
+    // the workpiece lights the metal around it (object space; weight 1 while the anvil is shown)
+    uWork: { value: 1 },
+    uWorkPos: { value: new Vector3(0.2, 0.58, 0) },
   };
   const mat = new ShaderMaterial({
     uniforms: uni,
@@ -429,7 +442,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       attribute float hotA;
       attribute float hotB;
       attribute float seed;
-      uniform float uMix, uTime, uScatter, uMouseR, uShockT, uPulse, uSize, uPx, uDrift;
+      uniform float uMix, uTime, uScatter, uMouseR, uShockT, uPulse, uSize, uPx, uDrift, uWork;
+      uniform vec3 uWorkPos;
       uniform vec3 uMouse, uShock;
       varying vec3 vCol;
       void main() {
@@ -464,6 +478,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         float back = smoothstep(-0.35, 0.15, facing);
         vec3 c = mix(colA, colB, t);
         vCol = c * (0.3 + key * 0.8 + fill * 0.12) * mix(0.32, 1.0, back) + vec3(1.0, 0.42, 0.0) * rim * 0.18;
+        // the hot workpiece is a light of its own: the face and the hammer near it take its warmth
+        float dw = length(p - uWorkPos);
+        vCol += c * vec3(1.0, 0.45, 0.12) * exp(-dw * dw * 1.6) * uWork * 0.55 * mix(0.3, 1.0, back);
         // hot metal is not lit, it glows: its colour comes from its temperature on a blackbody ramp
         // (dark red, red, orange, straw, near white), with a slow shimmer while the scene is awake
         float h = mix(hotA, hotB, t);
@@ -488,6 +505,33 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const points = new Points(geo, mat);
   points.frustumCulled = false;
   group.add(points);
+
+  // A soft contact shadow under the anvil's feet, so it has weight: a dark disc that falls off to
+  // nothing, shown only while the anvil is (it fades with the anvil's share of the morph).
+  const shadowMat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uOpacity: { value: 0 } },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec2 vUv;
+      uniform float uOpacity;
+      void main() {
+        float r = length((vUv - 0.5) * vec2(2.0, 2.0));
+        float a = pow(1.0 - smoothstep(0.0, 1.0, r), 2.0) * 0.6 * uOpacity;
+        gl_FragColor = vec4(0.0, 0.0, 0.0, a);
+      }`,
+  });
+  const shadow = new Mesh(new PlaneGeometry(5.2, 2.6), shadowMat);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.renderOrder = -1;
+  shadow.visible = false;
+  group.add(shadow);
 
   // the two formations the points travel between, uploaded once per change of chapter
   const upload = (sa: Shape, sb: Shape) => {
@@ -741,6 +785,11 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     const B = FRAME[to];
     const k = 1 - Math.pow(0.002, dt);
     const tw = intro < 1 ? 0 : mix;
+    // the anvil's share of what is shown: the shadow and the workpiece's light follow it
+    const anvilW = (FRAME[from].shape === 'anvil' ? 1 - tw : 0) + (FRAME[to].shape === 'anvil' ? tw : 0);
+    const shown = intro < 1 ? intro : anvilW;
+    uni.uWork.value = shown;
+    shadowMat.uniforms.uOpacity.value = shown;
     cur.x += (MathUtils.lerp(A.x, B.x, tw) - cur.x) * k;
     cur.ry += (MathUtils.lerp(A.ry, B.ry, tw) - cur.ry) * k;
     cur.rx += (MathUtils.lerp(A.rx, B.rx, tw) - cur.rx) * k;
