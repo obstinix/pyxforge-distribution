@@ -1081,41 +1081,29 @@ html.has-dock body {
     opacity: 0.55;
   }
 }
-/* a board: letters on dark tiles, a hairline across the middle of each (chapter boards) */
+/* a chapter label: the number in one box, the name beside it in plain tracked capitals (#11) */
 .board {
   display: inline-flex;
-  gap: 3px;
+  align-items: center;
+  gap: 14px;
   margin: 0;
-  font: 400 clamp(0.95rem, 0.85rem + 0.35vw, 1.2rem) / 1 var(--mono);
+  font: 400 0.8125rem / 1 var(--mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--chalk);
+  color: var(--graphite);
 }
-.board .flap-w {
+.board .flap-w:first-child {
   display: inline-flex;
-  gap: 3px;
-}
-.board .flap-w + .flap-w {
-  margin-left: 12px;
-}
-.board .flap {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 1.45em;
-  height: 1.75em;
+  align-items: center;
+  padding: 0.5em 0.55em 0.5em 0.63em;
+  font-size: 0.9375rem;
+  color: var(--chalk);
   background: var(--ink-0);
   border: 1px solid var(--rule-2);
   border-radius: 2px;
 }
-.board .flap::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 1px;
-  background: color-mix(in srgb, var(--ink-2) 80%, #000);
-}
-.board .accent {
-  color: var(--crimson-text);
+.board .flap-w:nth-child(n + 3) {
+  margin-left: -0.45em;
 }
 
 /* text roll: the label and its copy, one line apart; hover moves both up a line */
