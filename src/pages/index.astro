@@ -102,7 +102,7 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
         <div class="pin-in wrap">
           <p class="board" data-flap>{board(2, 'Edit')}</p>
           <h2 class="h1">It writes in its own editor.</h2>
-          <p class="lede" data-words>PyxForge 3.1 draws its editor itself: tabs, groups, folding and language servers, next to an Explorer of your project. Here it has the boot-sector example open, and every file in the tree opens.</p>
+          <p class="lede" data-fade>PyxForge 3.1 draws its editor itself: tabs, groups, folding and language servers, next to an Explorer of your project. Here it has the boot-sector example open, and every file in the tree opens.</p>
           <p class="meta pull">Grab a panel by its title bar and it comes off the page.</p>
         </div>
       </div>
@@ -126,8 +126,8 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
         <div class="pin-in wrap">
           <p class="board" data-flap>{board(3, 'Build')}</p>
           <h2 class="h1">One project file drives the build.</h2>
-          <p class="lede" data-words><code>pyxforge.toml</code> names the tools and their arguments. Build runs them as child processes PyxForge owns and gathers their errors in Problems; the same build runs from any terminal as <code>pyxforge build</code>.</p>
-          <p class="meta">Here: NASM assembles <code>boot.asm</code> into the 512 bytes of <code>build/boot.bin</code>, drawn here as a white-hot strip of 64 by 8 cells, one per byte, the signature in amber.</p>
+          <p class="lede" data-fade><code>pyxforge.toml</code> names the tools and their arguments. Build runs them as child processes PyxForge owns and gathers their errors in Problems; the same build runs from any terminal as <code>pyxforge build</code>.</p>
+          <p class="meta fig"><span class="fig-n">Fig. 03</span> Here: NASM assembles <code>boot.asm</code> into the 512 bytes of <code>build/boot.bin</code>, drawn here as a white-hot strip of 64 by 8 cells, one per byte, the signature in amber.</p>
         </div>
       </div>
       <div class="work wrap work-narrow" data-veil>
@@ -140,8 +140,8 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
         <div class="pin-in wrap">
           <p class="board" data-flap>{board(4, 'Boot')}</p>
           <h2 class="h1">Then it boots what it built.</h2>
-          <p class="lede" data-words>QEMU starts the image as a PC’s first disk sector, and its screen and serial port come back into PyxForge’s QEMU tab.</p>
-          <p class="meta">The platter drawn here has sector 0 lit: the 512 bytes the BIOS loads. Below, the same bytes run in a small emulator in this page, so you can watch them print.</p>
+          <p class="lede" data-fade>QEMU starts the image as a PC’s first disk sector, and its screen and serial port come back into PyxForge’s QEMU tab.</p>
+          <p class="meta fig"><span class="fig-n">Fig. 04</span> The platter drawn here has sector 0 lit: the 512 bytes the BIOS loads. Below, the same bytes run in a small emulator in this page, so you can watch them print.</p>
         </div>
       </div>
       <div class="work wrap work-narrow" data-veil>
@@ -154,8 +154,8 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
         <div class="pin-in wrap">
           <p class="board" data-flap>{board(5, 'Debug')}</p>
           <h2 class="h1">And stops it at <span class="mono-num">0x7C00</span>.</h2>
-          <p class="lede" data-words>PyxForge starts QEMU paused with its GDB stub, breaks where the BIOS hands over, and shows the registers with decoded flags, memory and real-mode disassembly.</p>
-          <p class="meta">In points: memory from 0x7C00, 32 bytes to a row, the instruction pointer's cell raised in crimson. Step below (Step or F10, Continue or F5) and it moves.</p>
+          <p class="lede" data-fade>PyxForge starts QEMU paused with its GDB stub, breaks where the BIOS hands over, and shows the registers with decoded flags, memory and real-mode disassembly.</p>
+          <p class="meta fig"><span class="fig-n">Fig. 05</span> In points: memory from 0x7C00, 32 bytes to a row, the instruction pointer's cell raised in crimson. Step below (Step or F10, Continue or F5) and it moves.</p>
         </div>
       </div>
       <div class="work wrap" data-veil>
@@ -208,8 +208,8 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
         <div class="pin-in wrap">
           <p class="board" data-flap>{board(6, 'Go')}</p>
           <h2 class="h1">One Go program. Nothing between you and your tools.</h2>
-          <p class="lede" data-words>Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser.</p>
-          <p class="meta">Beside this: the program as one solid cube, the share of its Go files that can reach the network lit amber.</p>
+          <p class="lede" data-fade>Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser.</p>
+          <p class="meta fig"><span class="fig-n">Fig. 06</span> Beside this: the program as one solid cube, the share of its Go files that can reach the network lit amber.</p>
         </div>
       </div>
       <div class="work wrap" data-veil>
@@ -237,7 +237,7 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
         <div class="pin-in wrap">
           <p class="board" data-flap>{board(7, 'CLI')}</p>
           <h2 class="h1">The command line is the same program.</h2>
-          <p class="lede" data-words>Build, run, inspect and doctor work in any terminal, on the same <code>pyxforge.toml</code>. Type in the one below: it answers for the boot-sector example, in this page.</p>
+          <p class="lede" data-fade>Build, run, inspect and doctor work in any terminal, on the same <code>pyxforge.toml</code>. Type in the one below: it answers for the boot-sector example, in this page.</p>
           <p class="meta">Every key of the project file: <a href={blob('docs/reference/pyxforge-toml.md')}>the pyxforge.toml reference</a>.</p>
         </div>
       </div>
@@ -557,9 +557,22 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
   .pin-in .h1 {
     margin: 0;
   }
+  /* captions: they say what the object beside them is, so they read as captioned figures (#14) */
   .pin-in .meta {
     margin-top: 20px;
     max-width: 30rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .pin-in .fig {
+    color: var(--graphite);
+  }
+  .fig-n {
+    margin-right: 0.4em;
+    font: 400 0.8125rem / 1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--outline);
   }
   .pull {
     color: var(--amber);
@@ -668,7 +681,9 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
   .shot figcaption {
     margin-top: 12px;
     max-width: 72ch;
+    font-size: 0.9375rem;
     line-height: 1.5;
+    color: var(--graphite);
   }
   .shot-key {
     list-style: none;
