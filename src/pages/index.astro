@@ -9,7 +9,6 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import TermDemo from '../components/TermDemo.astro';
 import GoBinary from '../components/GoBinary.astro';
-import InstallTabs from '../components/InstallTabs.astro';
 import Cmd from '../components/Cmd.astro';
 import Icon from '../components/Icon.astro';
 import Glossed from '../components/Glossed.astro';
@@ -18,8 +17,8 @@ import BuildLog from '../components/bench/BuildLog.astro';
 import Machine from '../components/bench/Machine.astro';
 import Debugger from '../components/bench/Debugger.astro';
 import workbench from '../assets/screenshots/workbench.png';
-import { current, latest, CHANNEL_INFO, fmtDate, ISSUES_URL, blob } from '../lib/site';
-import { formatBytes, primaryAsset, CHANNELS } from '../lib/releases';
+import { current, CHANNEL_INFO, fmtDate, ISSUES_URL, blob } from '../lib/site';
+import { formatBytes, primaryAsset } from '../lib/releases';
 
 const win = current ? primaryAsset(current, 'windows') : null;
 
@@ -275,44 +274,18 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
         <div class="get-col">
           <p class="board" data-flap>{board(9, 'Get it')}</p>
           <h2 class="display get-plate">Take it<br />off the anvil.</h2>
-          <p class="lede">Stable, beta and development builds are kept apart everywhere: here, in the API and in the install scripts. A release appears only after its files match its SHA-256 checksums.</p>
-          <div class="get-body glass">
-            <table class="table ledger">
-              <caption class="sr-only">Newest release in each channel</caption>
-              <thead>
-                <tr><th scope="col">Channel</th><th scope="col">Version</th><th scope="col">Published</th><th scope="col" class="plat">Files for</th></tr>
-              </thead>
-              <tbody>
-                {
-                  CHANNELS.map((c) => {
-                    const r = latest[c];
-                    return (
-                      <tr>
-                        <th scope="row"><span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span></th>
-                        {r ? (
-                          <>
-                            <td class="mono"><a href={`/releases#${r.tag}`}>{r.version}</a></td>
-                            <td class="tnum">{fmtDate(r.publishedAt, 'short')}</td>
-                            <td class="plat">{r.platforms.map((p) => `${p.os === 'windows' ? 'Windows' : 'Linux'} ${p.arch}`).join(', ')}</td>
-                          </>
-                        ) : (
-                          <td colspan="3" class="dim">None published yet</td>
-                        )}
-                      </tr>
-                    );
-                  })
-                }
-              </tbody>
-            </table>
-            <InstallTabs compact />
-            <div class="get-ctas">
-              <a class="btn btn-primary btn-lg" href="/download" data-magnetic>
-                <span><Icon name="download" class="nudge-down" />Download PyxForge</span>
-                {win && <span class="seg" title="The Windows installer">{formatBytes(win.size)}</span>}
-              </a>
-              <a class="link-arrow" href="/install">Everything the scripts do<Icon name="arrow-right" /></a>
+          <p class="lede">One installer for your user, no administrator rights. Every file is listed only after it matches its SHA-256 checksum.</p>
+          <div class="get-act">
+            <a class="btn btn-primary btn-lg" href="/download" data-magnetic>
+              <span><Icon name="download" class="nudge-down" />Download for Windows</span>
+              {win && <span class="seg" title="The Windows installer">{formatBytes(win.size)}</span>}
+            </a>
+            {current && win && <p class="label get-fact">{current.version} · x64{win.sha256 && <> · SHA-256 {win.sha256.slice(0, 8)}… <a href="/download#verify">check it</a></>}</p>}
+            <div class="get-cmd">
+              <p class="label">Or from PowerShell: download the script, <a href="/install">read it</a>, run it</p>
+              <Cmd prompt="PS> " label="Windows install" lines={['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\\install.ps1${heroFlag}`]} />
             </div>
-            {win?.sha256 && <p class="label sha">SHA-256 <span class="sha-v">{win.sha256.slice(0, 16)}…</span> <a href="/download#verify">the full digest, and a checker</a></p>}
+            <a class="link-arrow get-more" href="/download">Other channels and platforms, Linux included<Icon name="arrow-right" /></a>
           </div>
         </div>
       </div>
@@ -859,27 +832,34 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
     margin: 0;
     font-size: clamp(2.8rem, 1rem + 4.8vw, 6rem);
   }
-  .get-body {
-    margin-top: clamp(28px, 5vh, 48px);
-    padding: 8px 20px 22px;
+  .get-act {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    margin-top: clamp(24px, 4vh, 40px);
+    max-width: 44rem;
   }
-  .ledger {
-    margin-bottom: 22px;
-  }
-  .get-ctas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 18px;
-    margin-top: 20px;
-  }
-  .sha {
-    margin: 14px 0 0;
-  }
-  .sha-v {
+  .get-fact {
+    margin: 0;
     color: var(--graphite);
     text-transform: none;
     letter-spacing: 0.02em;
+  }
+  .get-fact a {
+    color: inherit;
+  }
+  .get-cmd {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .get-cmd .label {
+    margin: 0 0 8px;
+  }
+  .get-cmd .label a {
+    color: inherit;
+  }
+  .get-more {
+    margin-top: 6px;
   }
 
   /* ---- narrower screens --------------------------------------------------------------------------- */
@@ -920,9 +900,6 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
     }
     .forge-hint {
       text-align: left;
-    }
-    .ledger :global(.plat) {
-      display: none;
     }
     .tidy {
       bottom: 12px;
