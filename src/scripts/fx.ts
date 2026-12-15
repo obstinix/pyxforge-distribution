@@ -4,10 +4,10 @@
 //                character set before they settle (the hero, chapter boards, the header counter).
 //   text roll    links in the nav and the buttons roll their label up on hover, like a terminal line.
 //   magnetic     the primary buttons lean toward a nearby pointer.
-//   word reveal  [data-words]: a chapter's lede lights word by word as it is read into view.
+//   lede fade    [data-fade]: a chapter's lede appears whole, in one short fade, as it comes into view.
 //
 // Every effect is an enhancement: without JavaScript the text is all there, and with reduced motion
-// nothing moves (flaps settle at once, words are lit, buttons stay put).
+// nothing moves (flaps settle at once, ledes are shown, buttons stay put).
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(pointer: fine)').matches;
 
@@ -154,53 +154,24 @@ if (fine && !still) {
   }
 }
 
-// ---- word reveal -----------------------------------------------------------------------------------
-const ledes = [...document.querySelectorAll<HTMLElement>('[data-words]')];
-if (ledes.length && !still) {
-  const groups = ledes.map((el) => {
-    const words: HTMLElement[] = [];
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const nodes: Text[] = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-    for (const n of nodes) {
-      const frag = document.createDocumentFragment();
-      for (const part of n.textContent!.split(/(\s+)/)) {
-        if (!part) continue;
-        if (/^\s+$/.test(part)) frag.append(part);
-        else {
-          const w = document.createElement('span');
-          w.className = 'wd';
-          w.textContent = part;
-          frag.append(w);
-          words.push(w);
-        }
+// ---- lede fade -------------------------------------------------------------------------------------
+// Body copy is never tied to the scroll: a lede still below the screen fades in whole (280 ms) when
+// it comes into view, and one already in view is simply there (#13).
+const ledes = [...document.querySelectorAll<HTMLElement>('[data-fade]')];
+if (ledes.length && !still && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
       }
-      n.replaceWith(frag);
-    }
-    el.classList.add('words-on');
-    return { el, words, lit: -1 };
-  });
-  let raf = 0;
-  const update = () => {
-    raf = 0;
-    const h = innerHeight;
-    for (const g of groups) {
-      const r = g.el.getBoundingClientRect();
-      if (r.bottom < -h || r.top > h * 2) continue;
-      // lit from when the lede's top passes 88% of the screen to when its bottom passes 55%; a
-      // pinned lede does not move, so it follows its pin's progress instead
-      const pin = g.el.closest('[data-pin]')?.getBoundingClientRect();
-      const p = pin ? (h * 0.75 - pin.top) / (h * 0.95) : (h * 0.88 - r.top) / Math.max(1, h * 0.88 - h * 0.55 + r.height);
-      const n = Math.round(Math.max(0, Math.min(1, p)) * g.words.length);
-      if (n === g.lit) continue;
-      g.words.forEach((w, i) => w.classList.toggle('on', i < n));
-      g.lit = n;
-    }
-  };
-  const kick = () => {
-    if (!raf) raf = requestAnimationFrame(update);
-  };
-  addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', kick);
-  update();
+    },
+    { threshold: 0.15 },
+  );
+  for (const el of ledes) {
+    if (el.getBoundingClientRect().top < innerHeight) continue;
+    el.classList.add('fade');
+    io.observe(el);
+  }
 }

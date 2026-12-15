@@ -1142,11 +1142,11 @@ a:focus-visible .roll::after {
 }
 
 /* word reveal: a lede's words light as it is read into view */
-.words-on .wd {
-  opacity: 0.2;
-  transition: opacity 0.35s var(--ease);
+.fade {
+  opacity: 0;
+  transition: opacity 0.28s var(--ease);
 }
-.words-on .wd.on {
+.fade.in {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
