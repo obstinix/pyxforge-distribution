@@ -481,11 +481,24 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     { passive: true },
   );
   document.documentElement.addEventListener('pointerleave', () => uni.uMouse.value.set(999, 999, 999));
+  // Where the object is on screen (a circle around its bounding sphere, updated each frame): only
+  // there does the cursor offer a grab and a press start a turn. Elsewhere the canvas is inert.
   const canvas = renderer.domElement;
+  const obj = { x: -1e4, y: -1e4, r: 0 };
+  const onObject = (cx: number, cy: number) => Math.hypot(cx - obj.x, cy - obj.y) < obj.r;
+  const MAX_TILT = MathUtils.degToRad(35);
+  let lastTouch = -1e9; // when the visitor last turned it; it eases home 2.5 s later
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging && e.pointerType === 'mouse') canvas.style.cursor = onObject(e.clientX, e.clientY) ? 'grab' : '';
+  });
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !onObject(e.clientX, e.clientY)) return;
+    // no text selection, no native drag: the press belongs to the object
+    e.preventDefault();
     dragging = true;
     moved = 0;
     last = { x: e.clientX, y: e.clientY };
+    document.documentElement.classList.add('forge-dragging');
     try {
       canvas.setPointerCapture(e.pointerId);
     } catch {
@@ -502,15 +515,18 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     rot.y += rot.vy;
     if (e.pointerType !== 'touch') {
       rot.vx = dy * 0.004;
-      rot.x = MathUtils.clamp(rot.x + rot.vx, -0.6, 0.9);
+      rot.x = MathUtils.clamp(rot.x + rot.vx, -MAX_TILT, MAX_TILT);
     }
+    lastTouch = performance.now();
     canvas.style.cursor = 'grabbing';
     document.documentElement.classList.add('forge-engaged');
   });
   const up = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
-    canvas.style.cursor = '';
+    document.documentElement.classList.remove('forge-dragging');
+    canvas.style.cursor = onObject(e.clientX, e.clientY) ? 'grab' : '';
+    lastTouch = performance.now();
     if (moved < 5) {
       const p = toWorld(e.clientX, e.clientY);
       if (p) {
@@ -522,6 +538,32 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('lostpointercapture', () => {
+    dragging = false;
+    document.documentElement.classList.remove('forge-dragging');
+  });
+
+  // a shape's bounding sphere, in its own space, measured once per shape
+  const sphere = new WeakMap<Shape, { c: Vector3; r: number }>();
+  const boundsOf = (sh: Shape) => {
+    let b = sphere.get(sh);
+    if (b) return b;
+    const c = new Vector3();
+    const n = sh.pos.length / 3;
+    for (let i = 0; i < n; i++) c.x += sh.pos[i * 3], c.y += sh.pos[i * 3 + 1], c.z += sh.pos[i * 3 + 2];
+    c.divideScalar(n);
+    let r2 = 0;
+    for (let i = 0; i < n; i++) {
+      const dx = sh.pos[i * 3] - c.x;
+      const dy = sh.pos[i * 3 + 1] - c.y;
+      const dz = sh.pos[i * 3 + 2] - c.z;
+      r2 = Math.max(r2, dx * dx + dy * dy + dz * dz);
+    }
+    b = { c, r: Math.sqrt(r2) };
+    sphere.set(sh, b);
+    return b;
+  };
+  const centre = new Vector3();
 
   // the build log's "Build again" re-forges the billet; the debugger moves the breakpoint
   addEventListener('bench:forge', () => {
@@ -606,15 +648,33 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     cur.nx += (MathUtils.lerp(ax, bx, tw) - cur.nx) * k;
     cur.ny += (MathUtils.lerp(ay, by, tw) - cur.ny) * k;
     if (!dragging) {
-      rot.y += rot.vy;
-      rot.vy *= Math.pow(0.08, dt);
-      rot.x *= Math.pow(0.4, dt);
+      // inertia (0.92 a frame at 60 fps), then, 2.5 s after the last turn, ease home to the
+      // chapter's own angle (the nearest whole turn, so it never spins back the long way)
+      rot.y += rot.vy * dt * 60;
+      rot.vy *= Math.pow(0.92, dt * 60);
+      if (now - lastTouch > 2500) {
+        const home = Math.round(rot.y / (Math.PI * 2)) * Math.PI * 2;
+        const e = 1 - Math.pow(0.15, dt);
+        rot.y += (home - rot.y) * e;
+        rot.x += (0 - rot.x) * e;
+      }
     }
     const idle = still ? 0 : Math.sin(now / 4200) * 0.08;
     group.position.x = narrow ? cur.nx * spanW : cur.x * shiftX;
     group.position.y = narrow ? cur.ny * spanH : shiftY;
     group.rotation.set(cur.rx + rot.x, cur.ry + rot.y + idle, 0, 'YXZ');
     group.scale.setScalar(cur.s * (innerWidth < 760 ? 0.6 * cur.ns : innerWidth < 960 ? 0.8 * cur.ns : 1));
+    // where the object is on screen, for the grab cursor and the press
+    const sa = boundsOf(shapes[FRAME[from].shape] ?? shapes.cloud);
+    const sb = boundsOf(shapes[FRAME[to].shape] ?? shapes.cloud);
+    group.updateMatrixWorld();
+    centre.lerpVectors(sa.c, sb.c, tw).applyMatrix4(group.matrixWorld);
+    const rad = MathUtils.lerp(sa.r, sb.r, tw) * group.scale.x;
+    const dist = Math.max(0.1, camera.position.z - centre.z);
+    centre.project(camera);
+    obj.x = (centre.x * 0.5 + 0.5) * innerWidth;
+    obj.y = (-centre.y * 0.5 + 0.5) * innerHeight;
+    obj.r = ((rad / (dist * Math.tan(MathUtils.degToRad(camera.fov / 2)))) * innerHeight) / 2;
     renderer.render(scene, camera);
   };
   const vis = () => {

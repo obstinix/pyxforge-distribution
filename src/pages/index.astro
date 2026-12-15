@@ -364,8 +364,10 @@ const board = (n: number, t: string) => `${String(n).padStart(2, '0')} ${t}`;
     width: 100%;
     height: 100%;
     pointer-events: auto;
-    cursor: grab;
+    /* the grab cursor is set by the script, over the object only */
     touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
     opacity: 0;
     transition: opacity 0.9s var(--ease);
   }
