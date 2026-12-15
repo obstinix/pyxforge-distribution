@@ -37,7 +37,7 @@ import { BLOCK_LIST } from '../../lib/bootbin';
 
 export type Tier = 'full' | 'lite' | 'still';
 
-type Shape = { pos: Float32Array; col: Float32Array };
+type Shape = { pos: Float32Array; col: Float32Array; nrm: Float32Array };
 interface Pkg {
   n: string;
   f: number;
@@ -72,7 +72,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   } catch {
     return;
   }
-  const N = tier === 'full' ? 26000 : 11000;
+  // fine points, many of them: 80,000 on wide screens with a fine pointer, 30,000 elsewhere
+  const N = tier === 'full' ? 80000 : 30000;
   const still = tier === 'still';
   let dpr = Math.min(devicePixelRatio, tier === 'full' ? 2 : 1.5);
   renderer.setPixelRatio(dpr);
@@ -81,8 +82,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
 
   const C = {
     bone: new Color(css('--chalk', '#f0ebe1')),
-    steel: new Color('#b3ada2'),
-    iron: new Color('#77716a'),
+    steel: new Color('#c4beb3'),
+    iron: new Color('#8e8880'),
     heat: new Color(css('--crimson', '#e2333f')),
     spark: new Color(css('--amber', '#e8a343')),
     sage: new Color(css('--sage', '#9fb08c')),
@@ -96,14 +97,18 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
 
   // ---- shapes ----------------------------------------------------------------------------------
   const shapes: Record<string, Shape> = {};
-  const make = () => ({ pos: new Float32Array(N * 3), col: new Float32Array(N * 3) });
-  const put = (s: Shape, i: number, x: number, y: number, z: number, c: Color) => {
+  const make = () => ({ pos: new Float32Array(N * 3), col: new Float32Array(N * 3), nrm: new Float32Array(N * 3) });
+  // a point: where it is, its colour, and the way its surface faces (for the light)
+  const put = (s: Shape, i: number, x: number, y: number, z: number, c: Color, nx = 0, ny = 0, nz = 1) => {
     s.pos[i * 3] = x;
     s.pos[i * 3 + 1] = y;
     s.pos[i * 3 + 2] = z;
     s.col[i * 3] = c.r;
     s.col[i * 3 + 1] = c.g;
     s.col[i * 3 + 2] = c.b;
+    s.nrm[i * 3] = nx;
+    s.nrm[i * 3 + 1] = ny;
+    s.nrm[i * 3 + 2] = nz;
   };
   const tmpC = new Color();
 
@@ -116,7 +121,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const r = spread * Math.cbrt(rnd(i, 3));
       const q = Math.sqrt(1 - u * u);
       tmpC.copy(C.iron).lerp(C.bone, rnd(i, 4) * 0.5);
-      put(s, i, r * q * Math.cos(t), r * u * flat, r * q * Math.sin(t), tmpC);
+      put(s, i, r * q * Math.cos(t), r * u * flat, r * q * Math.sin(t), tmpC, q * Math.cos(t), u, q * Math.sin(t));
     }
     return s;
   };
@@ -135,7 +140,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const cz = (Math.floor(b / 8) - 3.5) * cell;
       const y = rnd(i, 5) * h;
       const c = blk.kind === 'sig' ? C.spark : blk.kind === 'pad' ? C.iron : tmpC.copy(C.heat).lerp(C.spark, (y / 2.6) * 0.5);
-      put(s, i, cx + (rnd(i, 6) - 0.5) * cell * 0.56, y - 1.1, cz + (rnd(i, 7) - 0.5) * cell * 0.56, c);
+      const ox = (rnd(i, 6) - 0.5) * cell * 0.56;
+      const oz = (rnd(i, 7) - 0.5) * cell * 0.56;
+      // the top of a column faces up; its sides face out
+      put(s, i, cx + ox, y - 1.1, cz + oz, c, ox, y > h * 0.92 ? cell : cell * 0.15, oz);
     }
     shapes.billet = s;
   }
@@ -151,7 +159,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const sector = Math.floor((a / (Math.PI * 2)) * 18);
       const lit = sector === 0 && tr > tracks - 6;
       const c = lit ? C.heat : tr % 4 === 0 ? C.bone : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 10));
-      put(s, i, Math.cos(a) * r, (rnd(i, 11) - 0.5) * 0.04, Math.sin(a) * r, c);
+      put(s, i, Math.cos(a) * r, (rnd(i, 11) - 0.5) * 0.04, Math.sin(a) * r, c, 0, 1, 0);
     }
     shapes.disk = s;
   }
@@ -168,7 +176,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const at = byte === bpOffset;
       const near = Math.abs(byte - bpOffset) < 8 && Math.floor(byte / 8) === Math.floor(bpOffset / 8);
       const c = at ? C.spark : near ? C.heat : blk.kind === 'pad' ? C.iron : blk.kind === 'sig' ? C.spark : tmpC.copy(C.steel).lerp(C.bone, blk.weight);
-      put(s, i, (col - 15.5) * 0.24 + (rnd(i, 12) - 0.5) * 0.16, (rnd(i, 13) - 0.5) * 0.05 + (at ? 0.4 : 0), (row - 7.5) * 0.24 + (rnd(i, 14) - 0.5) * 0.16, c);
+      put(s, i, (col - 15.5) * 0.24 + (rnd(i, 12) - 0.5) * 0.16, (rnd(i, 13) - 0.5) * 0.05 + (at ? 0.4 : 0), (row - 7.5) * 0.24 + (rnd(i, 14) - 0.5) * 0.16, c, 0, 1, 0);
     }
     return s;
   };
@@ -202,7 +210,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         const q = Math.sqrt(1 - u * u);
         const rr = rad * Math.cbrt(rnd(i, 17));
         const c = p.net ? C.spark : tmpC.copy(C.steel).lerp(C.bone, rnd(i, 18) * 0.7);
-        put(s, i, centres[k].x + rr * q * Math.cos(t), centres[k].y + rr * u, centres[k].z + rr * q * Math.sin(t), c);
+        put(s, i, centres[k].x + rr * q * Math.cos(t), centres[k].y + rr * u, centres[k].z + rr * q * Math.sin(t), c, q * Math.cos(t), u, q * Math.sin(t));
       }
     });
     shapes.packages = s;
@@ -269,6 +277,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   buildText();
   void document.fonts?.load('34px "Departure Mono"').then(() => {
     buildText();
+    wake();
     if (FRAME[from].shape === 'code' || FRAME[from].shape === 'command' || FRAME[to].shape === 'code' || FRAME[to].shape === 'command') setPair(from, to, true);
   });
 
@@ -295,6 +304,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         if (!parts.length) return;
         const s = make();
         const v = new Vector3();
+        const nv = new Vector3();
         let i = 0;
         const anvilShare = parts.filter((p) => p.kind === 'anvil').length;
         const hammerShare = parts.filter((p) => p.kind === 'hammer').length;
@@ -303,24 +313,22 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
           const n = Math.round(share * N * 0.94);
           const sampler = new MeshSurfaceSampler(part.mesh).build();
           for (let j = 0; j < n && i < N; j++, i++) {
-            sampler.sample(v);
+            sampler.sample(v, nv);
             v.applyMatrix4(part.mesh.matrixWorld);
+            nv.transformDirection(part.mesh.matrixWorld);
             const top = part.kind === 'anvil' && v.y > -0.05;
             const c = part.kind === 'hammer' ? tmpC.copy(C.iron).lerp(C.steel, rnd(i, 23)) : top ? tmpC.copy(C.bone).lerp(C.steel, rnd(i, 24) * 0.4) : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 25));
-            put(s, i, v.x, v.y + 0.45, v.z, c);
+            put(s, i, v.x, v.y + 0.45, v.z, c, nv.x, nv.y, nv.z);
           }
         }
         // the rest: a hot billet on the anvil's face
-        for (; i < N; i++) put(s, i, (rnd(i, 26) - 0.5) * 1.3 + 0.25, 0.5 + rnd(i, 27) * 0.08, (rnd(i, 28) - 0.5) * 1.3, tmpC.copy(C.heat).lerp(C.spark, rnd(i, 29) * 0.4));
+        for (; i < N; i++) put(s, i, (rnd(i, 26) - 0.5) * 1.3 + 0.25, 0.5 + rnd(i, 27) * 0.08, (rnd(i, 28) - 0.5) * 1.3, tmpC.copy(C.heat).lerp(C.spark, rnd(i, 29) * 0.4), 0, 1, 0);
         shapes.anvil = s;
         if (intro < 1 && !still) {
           // the opening: the cloud the page started with gathers into the anvil
-          (posA.array as Float32Array).set(shapes.cloud.pos);
-          (colA.array as Float32Array).set(shapes.cloud.col);
-          (posB.array as Float32Array).set(s.pos);
-          (colB.array as Float32Array).set(s.col);
-          posA.needsUpdate = posB.needsUpdate = colA.needsUpdate = colB.needsUpdate = true;
+          upload(shapes.cloud, s);
           gathering = true;
+          wake();
         } else setPair(from, to, true);
       }),
     )
@@ -334,12 +342,16 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const posB = new BufferAttribute(new Float32Array(N * 3), 3);
   const colA = new BufferAttribute(new Float32Array(N * 3), 3);
   const colB = new BufferAttribute(new Float32Array(N * 3), 3);
+  const nrmA = new BufferAttribute(new Float32Array(N * 3), 3);
+  const nrmB = new BufferAttribute(new Float32Array(N * 3), 3);
   const seed = new BufferAttribute(new Float32Array(N), 1);
   for (let i = 0; i < N; i++) seed.array[i] = rnd(i, 30);
   geo.setAttribute('position', posA);
   geo.setAttribute('posB', posB);
   geo.setAttribute('colA', colA);
   geo.setAttribute('colB', colB);
+  geo.setAttribute('nrmA', nrmA);
+  geo.setAttribute('nrmB', nrmB);
   geo.setAttribute('seed', seed);
   const uni = {
     uMix: { value: 0 },
@@ -350,24 +362,25 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     uShock: { value: new Vector3(999, 999, 999) },
     uShockT: { value: 10 },
     uPulse: { value: 0 },
-    uSize: { value: 0.05 },
+    uSize: { value: 30 },
     uPx: { value: 1 },
     uDrift: { value: still ? 0 : 1 },
   };
   const mat = new ShaderMaterial({
     uniforms: uni,
-    // opaque squares with depth: no additive bloom, no glow
+    // fine round points with depth, lit like a surface: no additive bloom, no glow
     transparent: false,
     depthWrite: true,
     vertexShader: /* glsl */ `
       attribute vec3 posB;
       attribute vec3 colA;
       attribute vec3 colB;
+      attribute vec3 nrmA;
+      attribute vec3 nrmB;
       attribute float seed;
       uniform float uMix, uTime, uScatter, uMouseR, uShockT, uPulse, uSize, uPx, uDrift;
       uniform vec3 uMouse, uShock;
       varying vec3 vCol;
-      varying float vA;
       void main() {
         float t = clamp(uMix * 1.4 - seed * 0.4, 0.0, 1.0);
         t = t * t * (3.0 - 2.0 * t);
@@ -387,41 +400,54 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         wp.xyz += normalize(wp.xyz - uShock + 1e-4) * ring * 0.55;
         vec4 mv = viewMatrix * wp;
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = uSize * uPx * 900.0 / -mv.z * (1.0 + f * 0.8 + ring);
-        vCol = mix(colA, colB, t);
-        vA = 0.9 + f * 0.25 + ring * 0.4;
+        // about 2 CSS pixels at the object's distance, smaller behind it, larger in front
+        gl_PointSize = max(1.0, uSize * uPx / -mv.z * (1.0 + f * 0.6 + ring));
+        // light: a warm key from the upper left and a cool fill from below right. Points on the far
+        // side of the surface (facing away from the camera) show through the gaps, so they stay in
+        // shadow; the forge's warmth only touches the silhouette.
+        vec3 n = normalize(mat3(modelMatrix) * mix(nrmA, nrmB, t) + 1e-4);
+        float facing = normalize(mat3(viewMatrix) * n).z;
+        float key = max(dot(n, normalize(vec3(-0.55, 0.65, 0.55))), 0.0);
+        float fill = max(dot(n, normalize(vec3(0.6, -0.5, 0.4))), 0.0);
+        float rim = facing > 0.0 ? pow(1.0 - facing, 4.0) : 0.0;
+        float back = smoothstep(-0.35, 0.15, facing);
+        vec3 c = mix(colA, colB, t);
+        vCol = c * (0.3 + key * 0.8 + fill * 0.12) * mix(0.32, 1.0, back) + vec3(1.0, 0.42, 0.0) * rim * 0.18;
+        vCol *= 1.0 + f * 0.25 + ring * 0.4;
       }`,
     fragmentShader: /* glsl */ `
       varying vec3 vCol;
-      varying float vA;
       void main() {
-        // square points: bytes, not stars
-        gl_FragColor = vec4(vCol * vA, 1.0);
+        // round points: the corners of the square are cut away
+        vec2 d = gl_PointCoord - 0.5;
+        if (dot(d, d) > 0.25) discard;
+        gl_FragColor = vec4(vCol, 1.0);
       }`,
   });
   const points = new Points(geo, mat);
   points.frustumCulled = false;
   group.add(points);
 
+  // the two formations the points travel between, uploaded once per change of chapter
+  const upload = (sa: Shape, sb: Shape) => {
+    (posA.array as Float32Array).set(sa.pos);
+    (posB.array as Float32Array).set(sb.pos);
+    (colA.array as Float32Array).set(sa.col);
+    (colB.array as Float32Array).set(sb.col);
+    (nrmA.array as Float32Array).set(sa.nrm);
+    (nrmB.array as Float32Array).set(sb.nrm);
+    posA.needsUpdate = posB.needsUpdate = colA.needsUpdate = colB.needsUpdate = nrmA.needsUpdate = nrmB.needsUpdate = true;
+  };
   let from = 'forge';
   let to = 'forge';
   const setPair = (a: string, b: string, force = false) => {
     if (!force && a === from && b === to) return;
     from = a;
     to = b;
-    const sa = shapes[FRAME[a].shape] ?? shapes.cloud;
-    const sb = shapes[FRAME[b].shape] ?? shapes.cloud;
-    (posA.array as Float32Array).set(sa.pos);
-    (posB.array as Float32Array).set(sb.pos);
-    (colA.array as Float32Array).set(sa.col);
-    (colB.array as Float32Array).set(sb.col);
-    posA.needsUpdate = posB.needsUpdate = colA.needsUpdate = colB.needsUpdate = true;
+    upload(shapes[FRAME[a].shape] ?? shapes.cloud, shapes[FRAME[b].shape] ?? shapes.cloud);
   };
   // first frame: the cloud, gathering into the anvil as the page opens
-  (posA.array as Float32Array).set(shapes.cloud.pos);
-  (colA.array as Float32Array).set(shapes.cloud.col);
-  (posB.array as Float32Array).set(shapes.cloud.pos);
-  (colB.array as Float32Array).set(shapes.cloud.col);
+  upload(shapes.cloud, shapes.cloud);
   let intro = still ? 1 : 0;
   let gathering = false;
 
@@ -590,8 +616,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     camera.aspect = w / h;
     camera.fov = w < 760 ? 48 : 34;
     camera.updateProjectionMatrix();
-    uni.uPx.value = h * dpr * 0.0011;
-    uni.uSize.value = w < 760 ? 0.052 : 0.055;
+    // point size in device pixels at unit depth: about 2 CSS px at the camera's distance (13),
+    // a little larger on phones, where the object is drawn smaller
+    uni.uPx.value = dpr;
+    uni.uSize.value = (w < 760 ? 2.6 : 2.4) * 13;
     const span = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
     narrow = w < 960;
     spanW = span;
@@ -611,10 +639,22 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   // lower half, under the pinned copy (shares of the view's width and height)
   const NARROW: Record<string, [number, number, number]> = { forge: [0.2, 0.17, 0.7], go: [0, -0.3, 0.75] };
   const nar = (c: string) => NARROW[c] ?? [0, -0.17, 1];
+  // Render on demand: the loop runs while something moves (the opening, a scrubbed morph, a turn,
+  // a strike, the pointer) and for 3 s after, while the idle drift fades out; then it stops until
+  // the next scroll, pointer move or event. It never runs in a hidden tab or under the footer.
   let t0 = performance.now();
   let raf = 0;
-  const frame = (now: number) => {
+  let lastActive = performance.now();
+  let life = 1; // the idle drift and sway, faded to nothing when the scene comes to rest
+  const wake = () => {
+    lastActive = performance.now();
+    if (raf || document.hidden) return;
+    t0 = performance.now();
     raf = requestAnimationFrame(frame);
+  };
+  const near = (a: number, b: number, e = 1e-4) => Math.abs(a - b) < e;
+  const frame = (now: number) => {
+    raf = 0;
     const dt = Math.min(0.05, (now - t0) / 1000);
     t0 = now;
     uni.uTime.value = now / 1000;
@@ -659,7 +699,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         rot.x += (0 - rot.x) * e;
       }
     }
-    const idle = still ? 0 : Math.sin(now / 4200) * 0.08;
+    const idle = still ? 0 : Math.sin(now / 4200) * 0.08 * life;
+    uni.uDrift.value = still ? 0 : life;
     group.position.x = narrow ? cur.nx * spanW : cur.x * shiftX;
     group.position.y = narrow ? cur.ny * spanH : shiftY;
     group.rotation.set(cur.rx + rot.x, cur.ry + rot.y + idle, 0, 'YXZ');
@@ -675,15 +716,47 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     obj.x = (centre.x * 0.5 + 0.5) * innerWidth;
     obj.y = (-centre.y * 0.5 + 0.5) * innerHeight;
     obj.r = ((rad / (dist * Math.tan(MathUtils.degToRad(camera.fov / 2)))) * innerHeight) / 2;
-    renderer.render(scene, camera);
+    if (!stage.classList.contains('gone')) renderer.render(scene, camera);
+
+    // keep going while anything moves; otherwise fade the drift and stop
+    const home = Math.round(rot.y / (Math.PI * 2)) * Math.PI * 2;
+    const busy =
+      intro < 1 ||
+      dragging ||
+      !near(rot.vy, 0) ||
+      !near(rot.y, home, 1e-3) ||
+      !near(rot.x, 0, 1e-3) ||
+      uni.uPulse.value > 0.005 ||
+      uni.uShockT.value < 1.5 ||
+      !near(cur.x, MathUtils.lerp(A.x, B.x, tw)) ||
+      !near(cur.ry, MathUtils.lerp(A.ry, B.ry, tw)) ||
+      !near(cur.rx, MathUtils.lerp(A.rx, B.rx, tw)) ||
+      !near(cur.s, MathUtils.lerp(A.s, B.s, tw)) ||
+      !near(cur.ns, MathUtils.lerp(as, bs, tw)) ||
+      !near(cur.nx, MathUtils.lerp(ax, bx, tw)) ||
+      !near(cur.ny, MathUtils.lerp(ay, by, tw));
+    if (busy) lastActive = now;
+    const resting = now - lastActive > 3000;
+    life = resting ? life * Math.pow(0.2, dt) : Math.min(1, life + dt * 2);
+    if (stage.classList.contains('gone') && !busy) return;
+    if (resting && life < 0.01 && !busy) {
+      life = 0;
+      return;
+    }
+    raf = requestAnimationFrame(frame);
   };
   const vis = () => {
     cancelAnimationFrame(raf);
-    if (!document.hidden) {
-      t0 = performance.now();
-      raf = requestAnimationFrame(frame);
-    }
+    raf = 0;
+    if (!document.hidden) wake();
   };
+  // anything that can change the picture wakes the loop
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('pointermove', wake, { passive: true });
+  addEventListener('resize', wake);
+  addEventListener('bench:forge', wake);
+  addEventListener('bench:ip', wake);
+  canvas.addEventListener('pointerdown', wake);
   document.addEventListener('visibilitychange', vis);
   vis();
   stage.classList.add('has-forge');
