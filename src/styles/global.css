@@ -978,6 +978,32 @@ kbd {
 [data-gravity].held {
   box-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.9);
 }
+/* the resting zone: a settled panel folds to its title bar and stacks at the bottom right */
+.gravity-layer > [data-gravity].docked {
+  overflow: hidden;
+}
+.gravity-layer > [data-gravity].docked > :not([data-gravity-bar]) {
+  display: none !important;
+}
+.gravity-layer > [data-gravity].docked [data-gravity-bar] {
+  border-bottom: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gravity-layer > [data-gravity].docked .glass-act,
+.gravity-layer > [data-gravity].docked [data-gravity-bar] .tools,
+.gravity-layer > [data-gravity].docked [data-gravity-bar] .badge {
+  display: none;
+}
+@media (pointer: fine) {
+  .gravity-layer > [data-gravity].docked [data-gravity-bar] {
+    cursor: pointer;
+  }
+}
+/* nothing at the end of the page sits under the stack */
+html.has-dock body {
+  padding-bottom: 64px;
+}
 /* each grab tints the panel the next colour of the mark */
 [data-gravity][data-tint] {
   transition: border-color 0.3s var(--ease);
