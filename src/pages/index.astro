@@ -446,10 +446,18 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
     width: fit-content;
     margin: 0;
     white-space: pre-line;
-    line-height: 0.86;
+    /* a full line of leading: Sporting's commas reach well below the baseline */
+    line-height: 1;
+    letter-spacing: -0.015em;
     /* sized by width, and capped by height so the whole hero (buttons and command) fits the first screen */
-    font-size: clamp(3rem, min(0.6rem + 6.4vw, 10.5svh), 7rem);
+    font-size: clamp(2.8rem, min(0.6rem + 6vw, 9svh), 6.4rem);
     user-select: none;
+  }
+  /* Sporting's comma drops well below the baseline; at display size it would touch the caps of
+     the next line, so it sits a little higher */
+  .hero-h :global(.flap[data-c=',']) {
+    position: relative;
+    top: -0.16em;
   }
   .hero-h :global(.flap-w:last-of-type) {
     color: var(--crimson-text);

@@ -29,7 +29,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     <meta name="theme-color" content="#0d0c0b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/InstrumentSans-VF.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/VG5000.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SportingGrotesque-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PyxForge" />
     <meta property="og:title" content={fullTitle} />
@@ -372,11 +372,10 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     justify-content: space-between;
     padding: 14px 0 16px;
     font-family: var(--display);
-    font-style: italic;
-    font-size: 2.4rem;
-    font-weight: 500;
-    font-variation-settings: 'opsz' 96;
-    letter-spacing: -0.02em;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
     line-height: 1;
     text-decoration: none;
     color: var(--chalk);

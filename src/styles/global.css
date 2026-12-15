@@ -3,20 +3,14 @@
    World: the forge after hours. A near-black ground, the 512 bytes as the only hot thing in the
    frame (crimson), amber only for live signals.
 
-   Type, five roles, five faces, one job each (all SIL Open Font License, self-hosted, licences
-   beside them in /fonts):
-   - Logo: Le Murmure (Jeremy Landes, Velvetyne), outlines only (Logo.astro, scripts/brand).
-   - Display: VG5000 (Justin Bihan, Velvetyne), drawn after the Philips VG5000 home computer's
-     characters, pixels and curves in one letter. The hero and a few display lines.
-   - Section headings: Sporting Grotesque Bold (Lucas Le Bihan, Velvetyne), wide caps.
+   Type: three families, one job each (all SIL Open Font License, self-hosted, licences beside
+   them in /fonts). Hierarchy comes from size, weight and case inside them, not from more faces.
+   - Display and headings: Sporting Grotesque Bold (Lucas Le Bihan, Velvetyne), wide caps. The
+     hero, chapter titles, page titles and the closing call to action.
    - Reading text and UI: Instrument Sans (Instrument), wdth 75-100, wght 400-700.
-   - Labels, data and code: Departure Mono (Helena Zhang), sharp on its 11px grid. */
-@font-face {
-  font-family: 'VG5000';
-  src: url('/fonts/VG5000.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
+   - Labels, addresses, chapter numbers and code: Departure Mono (Helena Zhang), on its 11px grid.
+   The wordmark is Le Murmure (Jeremy Landes, Velvetyne) as outlines (Logo.astro, scripts/brand):
+   a logo, not a typeface of the site. */
 @font-face {
   font-family: 'Sporting Grotesque';
   src: url('/fonts/SportingGrotesque-Bold.woff2') format('woff2');
@@ -81,7 +75,7 @@
   --rule-3: rgba(240, 235, 225, 0.36);
 
   /* type */
-  --display: 'VG5000', 'Departure Mono', ui-monospace, monospace;
+  --display: 'Sporting Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
   --head: 'Sporting Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
   --sans: 'Instrument Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
   --mono: 'Departure Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
@@ -334,9 +328,9 @@ kbd {
 .display {
   font-family: var(--display);
   font-size: var(--t-display);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 0.92;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
 }
 .h1 {
@@ -348,13 +342,13 @@ kbd {
   text-transform: uppercase;
   text-wrap: balance;
 }
-/* A page title's first clause is set in the display face; the clause after it stays a heading. */
+/* A page title's first clause is set larger, in the same family; the clause after it stays a heading. */
 .h1 .plate {
   display: block;
   margin-bottom: 0.14em;
   font-family: var(--display);
   font-size: 1.28em;
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: 0;
   line-height: 0.95;
 }
