@@ -253,3 +253,16 @@ The 47-line `boot.asm` was set in Departure Mono at 17 px with 1.55 line height.
 
 **Stopped here for review.** The next items are #20 and #25 (the morph targets, with
 screenshots of each state before committing), then #39, #41 and #33.
+
+## Step 3, second part: morph targets, then #33, #41, #39
+
+| # | Status | Commit |
+| --- | --- | --- |
+| 20, 25 | New targets: the anvil with its workpiece; boot.asm's 47 lines; boot.bin's 512 bytes as a 64 by 8 strip; the platter; memory tiles with a crimson IP cell; one cube; the command; the cube's outline; the cooled anvil. Points are paired along one Morton curve, flow mid-flight, and follow the scroll through a spring. The opening now runs on the clock and is skipped once the visitor is past the hero. Reviewed in screenshots before committing. | `d288ce9` |
+| 33 | The Go chapter is a pinned title beside the cube, then a static row of four cards, each ending in one fact in mono. The horizontal track is gone. | `b9d242f` |
+| 41 | A "whole window" section after Debug: the real snapshot, full width, on its own ground, with four numbered parts and a key that outlines each part. The snapshot is 1x (1440 × 900); a 2x capture needs PyxForge's `tools/snapshot` run in the app's repository. | `6fa2d7a` |
+| 39 | Get it is one call to action: headline, the primary button with its size, one line of facts, the PowerShell command (download, read, run) and one link to the other channels and platforms. On phones the anvil sits beside the headline. | `aa6eac8`, follow-up commit |
+
+**Checked:** no overflow on the home page at 1920, 1440 or 390; 47 tests pass; `astro check` is clean.
+
+**Left from the audit:** #02, #03, #04, #05, #06, #08 (now one family), #09, #10 (gone with VG5000), #11, #12, #13, #14, #27, #29, #30, #31, #35, #37 (done with #33), #40 and #42. The proposed chapter rail and pixel-resolve headings are not started.
