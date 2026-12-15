@@ -1,0 +1,179 @@
+# Audit findings, checked against the code
+
+This checks `docs/website-audit.md`, which was written from a screen recording, against the code on
+branch `website/audit-fixes`. The branch starts at `323e6ef`, the same as `main`.
+
+**Verdicts**
+
+- **CONFIRMED**: the problem is in the code, and the audit's cause is right.
+- **CONFIRMED (cause differs)**: the problem is real, but the cause is not the one the audit gives.
+- **WRONG**: the claim or its cause is not true of the code. The real cause is given.
+- **CAN'T REPRODUCE**: it does not happen with the current code at any tested size.
+
+**How it was checked**
+
+- Code was read with grep and by reading the files.
+- The built site (`dist/`, served locally) was measured at 1920×1080, 1536×864 (Windows 125%),
+  1280×720 (Windows 150%), 1440×900 and 390×844.
+- At 1920, 1536 and 1280 the home page was also measured with the browser's default font size at
+  125% and 150%.
+- Every page was checked for elements wider than the viewport: home, About, Releases, Install,
+  Download, Docs, Architecture and Features.
+
+## Read this first: the recording is not of the current build
+
+Several things in the recording only existed in intermediate builds. Those builds were served
+while the last session was still tuning the page, before `323e6ef` was committed:
+
+| What the audit saw | Head `323e6ef` |
+| --- | --- |
+| Code text larger than its chapter, "bkits 18", overlapping the heading | Text shape scaled to 3.6 units and inside its frame |
+| Platter and memory grid cropped at the right edge | Scaled to 0.6; fully in frame at 1920, 1440 and 1280 |
+| Go cards about 550×600 px, tall | Cards 27 rem tall |
+| No button in the hero; the tagline below the fold at 1920 | Primary and secondary buttons end at y = 882 of 1080 at 1920, and at y = 662 of 720 at 1280 |
+| Headlines and controls cut off at the right edge | No element wider than the viewport on any page, at any tested size or font setting |
+
+The visual and system findings still apply: type, points, lighting, targets, nav, buttons,
+Terminal Gravity and structure. The layout-breakage findings (#01, and part of #21, #26, #36 and
+#39) do not reproduce. A recording of `323e6ef` would settle them. If the clipping happens on your
+machine with this build, tell me the Windows display scale, the Chrome zoom and the window size.
+
+## Results by issue
+
+| # | Issue | Files | Verdict | What the code shows |
+| --- | --- | --- | --- | --- |
+| 01 | Content overflows the right edge | all pages | CAN'T REPRODUCE | `scrollWidth` equals `clientWidth` on all 8 pages at 1920, 1536, 1280, 1440 and 390, and at 125% and 150% default font size. Nothing uses `100vw` widths. The Go track and loose panels are clipped or fixed. Most likely the recording was cropped or was of an intermediate build. |
+| 02 | Narrow text left, object jammed right | `pages/index.astro` (`.pin-in`), `forge/particles.ts` (`FRAME.x`) | CONFIRMED (cause differs) | Text sits in a 36 rem column. The object is offset by a fixed share of the view width (`x: 0.2–0.22`), so the middle of the screen is empty. There is no 12-column grid and no canvas region; the canvas is full-screen. Not cropped at head. |
+| 03 | Dead black screen in pinned chapters | `index.astro` (`.pin` 165vh, `.pin-in` centred, `.work` padding-bottom 22vh) | CONFIRMED | Each pin is 165vh with its copy centred in a 100svh sticky box, so the heading enters from the bottom with about half a screen of black above it. The particle morph runs in that gap but is dimmed while a panel is in view. |
+| 04 | Several anvils, several visual languages | `components/Mark.astro`, `pages/about.astro`, `public/models/workbench.glb`, `styles/global.css` (`.sheet`) | CONFIRMED | Logo glyph, flat About anvil (Mark at size) and the GLB point cloud are three separate drawings. Subpages use the `.sheet` grid; home does not. |
+| 05 | Grid paper on subpages only | `global.css` `.sheet::before` | CONFIRMED | Lines at 7% and 2.8%, masked to fade out by mid-page. Used by 404, About, Architecture, Docs, Features, Install and Releases. |
+| 06 | Three reds | `global.css` tokens; `particles.ts` `C.heat` | CONFIRMED | `--crimson-text #f4707a` (the hero's "DEBUG."), `--crimson-fill #c4202d` (buttons and `::selection`), `--crimson #e2333f` (rules, and the 3D "heat"). Terminal errors also use crimson. |
+| 07 | Five typefaces | `global.css` @font-face and roles; `Logo.astro` | CONFIRMED | VG5000 (display), Sporting Grotesque (headings), Instrument Sans (body), Departure Mono (labels and code), plus Le Murmure (wordmark outlines). **Conflict:** see "Decisions needed". |
+| 08 | Two display faces in one headline | `global.css` `.h1 .plate` | CONFIRMED | Subpage titles put the first clause in VG5000 and the rest in Sporting Grotesque, by design. |
+| 09 | Hero type weakest; tagline below the fold | `index.astro` `.hero-h` | CONFIRMED (weight) / WRONG (fold) | VG5000 has one weight (Regular), so the hero is lighter than the Sporting Bold chapter titles. At head the tagline and both buttons are above the fold at 1920 (CTA ends at y = 882) and at 1280 (y = 662). |
+| 10 | Pixel commas look like glitches | font `VG5000.woff2` | CONFIRMED (cause differs) | They are not one-off code. VG5000's own comma and period are drawn as pixels, so they appear wherever the face is used. |
+| 11 | Boxed letter chips hard to read | `scripts/fx.ts` `flap()`; `global.css` `.board` | CONFIRMED | Every character, letters included, gets its own bordered tile. |
+| 12 | Tight leading on extended headings | `global.css` `.h1` | CONFIRMED | `line-height: 1`, tracking −0.005em. The audit estimated 0.95. |
+| 13 | Body copy dims while being read | `fx.ts` word reveal; `global.css` `.words-on .wd` | CONFIRMED | Scroll-driven, with unlit words at opacity 0.2. Pinned ledes follow their pin's progress. |
+| 14 | Captions too low contrast | `global.css` `.meta` (`--outline #979187`, 13 px) | CONFIRMED (cause differs) | Contrast is about 6.1:1 on `--ink-2` and passes AA. The real problems are the 13 px size, and the copy being covered by a resting Terminal Gravity panel (#32). |
+| 15 | Large flat square points | `particles.ts` shader and `N` | CONFIRMED (cause differs) | Opaque squares, no smooth edge, no shading, 26k points. Size attenuation does exist (`/ -mv.z`), contrary to the audit. Each point is about 4–6 CSS px. |
+| 16 | Canvas soft or under-resolved | `particles.ts` `setPixelRatio` | WRONG | The pixel ratio is `min(devicePixelRatio, 2)` (full tier) or 1.5 (lite), and the buffer follows the window. The softness comes from `antialias: false` and from the big squares in #15. |
+| 17 | Anvil geometry wrong | `public/models/workbench.glb` | CONFIRMED | The point cloud is sampled from the existing Blender model (anvil, plus a hammer at 20% of the points). The model is simple: thin horn, no waist detail, no hardy or pritchel holes. |
+| 18 | Hammer planted like a sword | `particles.ts` anvil sampling | CONFIRMED (cause differs) | The old scene posed the hammer with a pivot (`hammerPivot.position/rotation`, in `94ee5a0` `scene.ts`). The particle sampler uses the model's raw pose, so the hammer stands upright. The "red pool" is the leftover points made into a hot billet on the face. |
+| 19 | Hot metal reads as blood | `particles.ts` `C.heat`, opaque material | CONFIRMED | Flat crimson, opaque, with no temperature ramp and no emission. |
+| 20 | Morph targets illegible | `particles.ts` shapes | CONFIRMED | The "flames" are the billet (64 columns, heights by byte weight). The "clouds" are the 51 Go packages. The "static" is `dust` (Limits). |
+| 21 | Object never fully on screen | `particles.ts` `FRAME`, `resize()` | CONFIRMED (cause differs) | At head nothing is cropped at 1920, 1440, 1280 or 390, but the framing is hand-tuned constants, not fitted to each shape's bounds. That fragility is what cropped the intermediate builds. |
+| 22 | No lighting, shadow or ground | `particles.ts` | CONFIRMED | No normals, no lights, no contact shadow. |
+| 23 | Drag selects text; no rotation seen | `particles.ts` pointer handlers; `global.css` `::selection` | CONFIRMED | `pointerdown` on the canvas never calls `preventDefault()`, nothing sets `user-select: none`, and `::selection` is crimson. Rotation only works when the press lands on bare canvas. Text, cards and panels take the pointer, so dragging over them selects text, as at 0:30–0:35 over the Go cards. |
+| 24 | 3D bleeds behind the footer | `index.astro` `.gone`; `Base.astro` `main` z-index 1, sticky footer | CONFIRMED (cause differs) | The fixed canvas sits inside `main`'s stacking context, above the revealed footer. It only hides once `main`'s bottom passes 92% of the viewport, and then fades over 0.9 s, so the footer text sits on the anvil during that fade. |
+| 25 | Morphs scatter instead of travel | `particles.ts` vertex shader | CONFIRMED | Points are paired by index, not position, and `dir * mid * uScatter * (0.4 + seed)` throws them outward mid-flight. |
+| 26 | Hero has no action | `index.astro` `.hero .cta` | WRONG at head | Download (with size) and "What it does" are in the first viewport. No copyable install command in the hero (true). |
+| 27 | Seven flat nav links, no CTA, GitHub clipped | `layouts/Base.astro` `NAV` | CONFIRMED (7 links) / WRONG (rest) | There is a Download button in the header. There is no GitHub link in the nav: "09/09 GI" is the chapter counter "09/09 GET IT", and it is not clipped at head. |
+| 28 | Active indicator shifts the nav | `Base.astro` `.nav a[aria-current]::before` | CONFIRMED (cause differs) | The diamond is a flex item inside a link with `gap: 8px`, so the active link grows by 13 px. The weight does not change (only the colour). |
+| 29 | Text roll freezes half-way | `fx.ts` roll; `global.css` `.roll` | CAN'T REPRODUCE | A 0.38 s transform on both copies, with no stall path in the code. Most likely a frame caught mid-transition. |
+| 30 | Download button split, no states | `global.css` `.btn`, `.btn-primary`, `.seg` | CONFIRMED (split) / WRONG (states) | Hover, active (1 px press) and `:focus-visible` (amber outline) exist in CSS. The size segment is a separate box with a different font. |
+| 31 | Counter redundant and glitchy | `Base.astro` `[data-counter]`; `index.astro` flap call | CONFIRMED (cause differs) | The "partials" are the split-flap cycling random glyphs (by design). The progress hairline duplicates the counter. "--/--" is not in the code: the glyph set has no `-`. |
+| 32 | Gravity panel covers copy | `scripts/gravity.ts` | CONFIRMED | A resting panel stays at the foot of the viewport (z 35) indefinitely. There is no dock or resting zone. |
+| 33 | Card strip scrolls under a screenshot; not-allowed cursor | `index.astro` `[data-hz]` | CONFIRMED (cause differs) | The scrubbed horizontal track is real. The not-allowed cursor is Chrome's native image drag on the `<img>` (it is draggable by default); no CSS sets it. The "pixel-dissolve" image entry is not in the code (CAN'T REPRODUCE). |
+| 34 | Tearing on fast scroll; ghosting between pages | `components/GoBinary.astro`; `global.css` `@view-transition` | CONFIRMED (ghosting) / CAN'T REPRODUCE (slices) | Page transitions overlap: old page 0.18 s out and new page 0.32 s in, both starting at once. There is no slice-glitch effect. The nearest is GoBinary's scroll-driven `clip-path` reveal of its bar; offset slices are most likely capture tearing. |
+| 35 | Unrelated motion languages | `fx.ts`, `gravity.ts`, `particles.ts`, `global.css` | CONFIRMED | Easings and durations are per effect. There are no motion tokens beyond `--ease` and `--ease-io`. |
+| 36 | Go headline overrun by cards | `index.astro` `.hz-track` | CAN'T REPRODUCE | The intro and the cards are siblings in one flex row with a gap, so they cannot overlap. |
+| 37 | Cards 60% empty | `index.astro` `.hz-card` | CONFIRMED | `justify-content: space-between` pushes the title and body down. The "01 / 04" index is a third numbering system. |
+| 38 | Install commands point to localhost | `components/Cmd.astro` | WRONG | The HTML ships the GitHub raw URL as the fallback. The page script replaces it with `location.origin`, and the recording was served from `localhost:8787`, so that is what showed. In production it shows the real origin. `PUBLIC_SITE_URL` already exists (unset on purpose; no hostname is decided). **Conflict:** see "Decisions needed". |
+| 39 | "Get it" crammed into the right column | `index.astro` `.get-grid` | CONFIRMED (layout) / CAN'T REPRODUCE (clipping) | The table, install tabs and button stack in column 2 while the anvil takes the left. Nothing is clipped at head. |
+| 40 | Home repeats subpages | `index.astro` | CONFIRMED | The home page has the channel table, install tabs, GoBinary and Limits. |
+| 41 | Product never shown clearly | `index.astro` `.hz-shot` | CONFIRMED | The screenshot appears only as the last slide of the moving track. |
+| 42 | One template for every chapter | `index.astro` | CONFIRMED | The same board, heading, lede, panel pattern repeats from 02 to 07. |
+
+## Screen-break effect
+
+**Verdict: none of the five suspected causes. The effect was removed in `323e6ef`.**
+
+**What it was** (`94ee5a0`, `src/scripts/bench/eggs.ts`):
+- **Trigger.** Pressing `B`, or carrying the 3D hammer and letting go, dispatched
+  `bench:hammer-drop`. A first hit cracked the glass and a second shattered it into falling shards.
+- **Effect.** The page switched to an amber phosphor "other dimension"
+  (`html[data-dim=phosphor]`), stored in `localStorage['pyx-dim']`. Reduced motion skipped the
+  shatter and only switched.
+- **Unfinished follow-up.** `stash@{0}` ("wip: themes and hammer (round 4)") holds a theme system
+  built from PyxForge's own house themes: `src/lib/themes.ts`, `ThemePicker.astro`,
+  `ThemePreview.astro`, `scripts/theme.ts` and `sound.ts`. In it, the hammer strike was a
+  transition into the next theme. This was never committed.
+
+**What `323e6ef` removed:**
+- `eggs.ts`, `scene.ts`, the hammer, the `B` key and the shatter CSS.
+- The phosphor dimension. Only the Terminal Gravity part of `eggs.ts` moved to `gravity.ts`.
+
+**The five suspected causes:**
+
+| # | Suspected cause | Verdict |
+| --- | --- | --- |
+| 1 | Reduced motion | WRONG. In the old version reduced motion only skipped the animation, and nothing exists to gate now. |
+| 2 | Removed trigger selector | CONFIRMED in spirit. The whole module and its trigger are gone, not only a selector. |
+| 3 | "Seen once" flag | WRONG. `pyx-dim` remembered the dimension; it never blocked the effect. |
+| 4 | Scroll threshold | WRONG. There was never a scroll trigger. |
+| 5 | z-index or renamed variables | WRONG. Nothing is rendered. |
+
+**What the recording showed instead:**
+- The "static" at chapter 08 is the `dust` shape.
+- The slices at 0:54 are not a break effect (#34).
+
+**Restoring it.** Git history and the stash have the shard physics (shared with Terminal Gravity)
+and a real theme set. See the theme conflict under "Decisions needed".
+
+## Decisions (agreed 15 Dec 2026)
+
+1. **Type: option (b).**
+   - Sporting Grotesque for display and headings.
+   - Instrument Sans for text.
+   - Departure Mono for labels, addresses and chapter numbers.
+   - Le Murmure only as the outlined logo. VG5000 is dropped.
+   - Departure Mono is to be tested on the 47-line `boot.asm` block at body size. If it is tiring
+     to read, a plain mono for code blocks only goes back for review before any change.
+2. **Build check: yes, narrow.** The build fails only when a link (`href`/`src`) or an
+   install-command address (`[data-origin]`) points to `localhost` or `127.0.0.1`.
+3. **Screen-break: restore from `stash@{0}` with the real PyxForge themes.**
+   - Triggers: the debug breakpoint, plus the original ones (the `B` key, a thrown hammer).
+   - Reduced motion: a crossfade, no shards.
+4. **Content corrections accepted.** "1.4 s warm start". The hero keeps the
+   download, read, run form of the install command.
+5. **#01: skipped.** Every screenshot pass includes the overflow check.
+6. **#21, #26, #36 and #39** are re-screenshotted on the current build, and only what still shows
+   is fixed.
+
+## Decisions needed before Step 2 (as first raised)
+
+These are places where the audit conflicts with the code, with your earlier decisions or with
+product facts.
+
+1. **#07 type system.** The audit recommends Archivo (display) and IBM Plex Sans and Mono.
+   - The site used Archivo until this month and dropped it at your request. The current five faces
+     come from boards you picked.
+   - Cutting to three families means choosing:
+     - (a) the audit's Archivo and Plex, or
+     - (b) keep the current faces, reduced to three: Sporting Grotesque for display and headings,
+       Instrument Sans for text, Departure Mono for mono. VG5000 is dropped. Le Murmure stays only
+       as the outlined wordmark, a logo rather than a typeface.
+   - I won't pick this for you.
+2. **#38 localhost build check.**
+   - The bug isn't real (above). A check that fails on any `localhost` in `dist/` would fail on
+     legitimate content: the Debugger's `gdb -ex "target remote localhost:1234"`, and Cmd's own
+     origin regex.
+   - I can add a narrower check: fail if a `[data-origin]` fallback or any `href`/`src` in `dist/`
+     points to `localhost` or `127.0.0.1`.
+   - The audit's `PUBLIC_SITE_URL` approach is already in place and stays unset until you choose a
+     domain.
+3. **Screen-break themes.** The audit proposes "BIOS" (VGA blue) and "Blueprint" themes. Neither
+   is a PyxForge theme.
+   - Your earlier rule is that the site wears PyxForge's real themes: Smoked Kraft, Ink & Paper,
+     Verdigris Forge, Monochrome, and so on.
+   - I suggest the stash's real theme set, triggered by the debug breakpoint as the audit
+     describes.
+4. **#37 proof numbers.** The audit suggests "1.4 s cold start". The project measures a **warm**
+   start of about 1.4 s, so the card must say warm start.
+5. **#26 hero command.** The audit wants `irm …/install.ps1 | iex` in the hero. The site's
+   commands deliberately download the script first and run it separately ("download, read,
+   run"). I'd keep that two-step form, or use the one-line `scriptblock` form the Install tabs
+   already offer, rather than introduce `| iex`.
+6. **#01 overflow.** It doesn't reproduce. I'd skip a "fix" for it, add an overflow assertion to the
+   screenshot checks, and ask you for a recording of `323e6ef` if you still see clipping.
