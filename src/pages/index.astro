@@ -31,6 +31,14 @@ const goPoints = [
   { t: 'Quick to open', proof: '≈1.4 s to a usable window, warm', d: 'About 1.4 seconds to a usable window on a warm start, by the project’s own measurement; the window is built while the start-up screen holds still.' },
 ];
 
+// The window itself, with four parts named on it. Regions are shares of the 1440 x 900 snapshot.
+const parts = [
+  { t: 'Outline', d: 'The open file’s symbols: here boot.asm’s labels, each with its line.', x: 4.3, y: 5.6, w: 16.8, h: 30 },
+  { t: 'Editor', d: 'PyxForge’s own editor: tabs, folding, syntax colours and language servers.', x: 21.5, y: 4.4, w: 57.7, h: 52.2 },
+  { t: 'Terminal', d: 'Each command is a block with its time and exit code; Build, Problems, Git and Log beside it.', x: 21.5, y: 57.2, w: 44.8, h: 38.4 },
+  { t: 'Inspector', d: 'The local graph, backlinks and breakpoints for the file that is open.', x: 79.6, y: 5.2, w: 19.5, h: 90.7 },
+];
+
 const audiences = [
   { t: 'Systems and OS work', d: 'Build a boot sector or a kernel, boot it in QEMU, stop at a breakpoint and read the registers with decoded flags, memory and real-mode disassembly.' },
   { t: 'Embedded, firmware, C and Rust', d: 'Build profiles with GCC, Clang, Cargo and Make, errors gathered in Problems, ELF headers, sections and symbols, and a hex view of the image you ship.' },
@@ -156,6 +164,45 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
       </div>
     </section>
 
+    <!-- the whole thing: the real window, still and whole, with its parts named on it -->
+    <section class="whole" id="window" aria-labelledby="whole-h">
+      <div class="wrap">
+        <div class="whole-head">
+          <p class="label">The whole window</p>
+          <h2 class="h1" id="whole-h">This is what you install.</h2>
+          <p class="lede">Editor, terminal, build and debugger in one native window, drawn by PyxForge’s own code. Point at a part to find it.</p>
+        </div>
+        <figure class="shot" data-shot>
+          <div class="shot-frame">
+            <Image src={workbench} alt="The PyxForge workbench: a NASM boot sector in the editor, its outline on the left, the terminal's command blocks and session rail below, and the inspector on the right" widths={[720, 1080, 1440]} sizes="(max-width: 1400px) 100vw, 1320px" loading="lazy" draggable="false" />
+            {
+              parts.map((p, i) => (
+                <span class="shot-region" data-part={i + 1} style={`left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%`} aria-hidden="true">
+                  <span class="shot-n">{i + 1}</span>
+                </span>
+              ))
+            }
+          </div>
+          <figcaption class="meta">Drawn by PyxForge’s own code at 1440 × 900 (<code>go run ./tools/snapshot</code>), in Smoked Kraft, the default theme. Not everything in the box is Go: the Windows installer ships Git (MinGit), and compilers, QEMU, GDB and language servers are programs PyxForge drives. <a href="/architecture">How it fits together</a>.</figcaption>
+        </figure>
+        <ol class="shot-key">
+          {
+            parts.map((p, i) => (
+              <li>
+                <button type="button" data-part-key={i + 1}>
+                  <span class="shot-n" aria-hidden="true">{i + 1}</span>
+                  <span>
+                    <b>{p.t}</b>
+                    <span class="muted">{p.d}</span>
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
     <!-- 06 · go: the claim pinned beside one program as one cube, then four facts in a row -->
     <section class="ch ch-go" data-ch="go" id="go">
       <div class="pin" data-pin>
@@ -278,6 +325,22 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
   import { flap } from '../scripts/fx';
 
   const stage = document.querySelector<HTMLElement>('[data-forge]');
+
+  // ---- the whole window: pointing at a part's name (or its number) outlines it on the screenshot
+  const shot = document.querySelector<HTMLElement>('[data-shot]');
+  if (shot) {
+    const on = (n: string | null) => {
+      shot.querySelectorAll<HTMLElement>('[data-part]').forEach((r) => r.classList.toggle('on', r.dataset.part === n));
+      document.querySelectorAll<HTMLElement>('[data-part-key]').forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.partKey === n)));
+    };
+    document.querySelectorAll<HTMLElement>('[data-part-key]').forEach((k) => {
+      k.addEventListener('pointerenter', () => on(k.dataset.partKey!));
+      k.addEventListener('focus', () => on(k.dataset.partKey!));
+      k.addEventListener('click', () => on(k.dataset.partKey!));
+      k.addEventListener('pointerleave', () => on(null));
+      k.addEventListener('blur', () => on(null));
+    });
+  }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- the chapter the page is on: the panels listen (the build log plays, the machine boots),
@@ -568,6 +631,122 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
   .aud p {
     margin: 0;
     font-size: var(--t-small);
+  }
+
+  /* ---- the whole window: its own ground, so the field is not behind it ------------------------ */
+  .whole {
+    position: relative;
+    padding-block: clamp(96px, 16vh, 180px);
+    background: var(--ink-2);
+    border-block: 1px solid var(--rule);
+  }
+  .whole-head {
+    max-width: 40rem;
+    margin-bottom: clamp(28px, 5vh, 48px);
+  }
+  .whole-head .label {
+    margin: 0 0 14px;
+  }
+  .whole-head .h1 {
+    margin: 0;
+  }
+  .shot {
+    margin: 0;
+  }
+  .shot-frame {
+    position: relative;
+    border: 1px solid var(--rule-3);
+    line-height: 0;
+  }
+  .shot-frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .shot-region {
+    position: absolute;
+    border: 1px solid transparent;
+    transition: border-color 0.15s var(--ease);
+    pointer-events: none;
+  }
+  .shot-region.on {
+    border-color: var(--amber);
+  }
+  .shot-n {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    background: var(--ink-0);
+    border: 1px solid var(--rule-3);
+    font: 400 var(--t-label) / 1 var(--mono);
+    color: var(--chalk);
+  }
+  .shot-region .shot-n {
+    position: absolute;
+    left: -1px;
+    top: -1px;
+  }
+  .shot-region.on .shot-n {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--ink-0);
+  }
+  .shot figcaption {
+    margin-top: 12px;
+    max-width: 72ch;
+    line-height: 1.5;
+  }
+  .shot-key {
+    list-style: none;
+    margin: clamp(24px, 4vh, 40px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 clamp(16px, 2vw, 32px);
+  }
+  .shot-key button {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    width: 100%;
+    padding: 14px 0 0;
+    border: 0;
+    border-top: 1px solid var(--rule-2);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: default;
+  }
+  .shot-key button[aria-pressed='true'] {
+    border-top-color: var(--amber);
+  }
+  .shot-key b {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .shot-key .muted {
+    font-size: var(--t-small);
+  }
+  @media (max-width: 960px) {
+    .shot-key {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+  }
+  @media (max-width: 560px) {
+    .shot-key {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .shot-n {
+      width: 18px;
+      height: 18px;
+    }
   }
 
   /* ---- 06 go: four facts in a row, each ending in its proof ----------------------------------- */
