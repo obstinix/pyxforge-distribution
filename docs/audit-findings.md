@@ -266,3 +266,21 @@ screenshots of each state before committing), then #39, #41 and #33.
 **Checked:** no overflow on the home page at 1920, 1440 or 390; 47 tests pass; `astro check` is clean.
 
 **Left from the audit:** #02, #03, #04, #05, #06, #08 (now one family), #09, #10 (gone with VG5000), #11, #12, #13, #14, #27, #29, #30, #31, #35, #37 (done with #33), #40 and #42. The proposed chapter rail and pixel-resolve headings are not started.
+
+## P2
+
+| # | Status | Commit |
+| --- | --- | --- |
+| 06 | Crimson marks only the primary action and the hot state (download buttons, the hero's last word in the button's crimson, the hot metal, the app's own accent in the editor mock). Prompts, numbers, labels, the progress hairline, the current-page mark, link underlines and the selection are chalk and greys; the newest release is amber. Errors use PyxForge's own error colour (`--danger`, `#d4685a` in Smoked Kraft). | `29b4da8` |
+| 10 | Nothing left to do: the pixel commas went with VG5000; Sporting Grotesque's commas are vector. | — |
+| 11 | Chapter labels: the number in one mono box, the name in plain uppercase mono, 13 px, 0.08em tracking. | `e0355e3` |
+| 13 | Ledes appear whole: a 280 ms fade when they come into view, never tied to the scroll. | `e9c4438` |
+| 14 | The captions that describe the 3D object are 15 px on 1.5 leading in `--graphite`, with a mono FIG. number. Contrast was already above 6:1 (`--outline` #979187 on #0a0908 is about 6.4:1). | `4450a63` |
+| 35 | Two timings: `--snap` (120 ms) for UI, `--settle` (420 ms) for arrivals; the forge stays spring-scrubbed. The hammer, the screen-break crack, the QEMU screen, the split-flap tick and the page transition keep their own timing. The audit's pixel-resolve heading transition is not built. | `eb0010d` |
+| 37 | Done with #33: four short cards, title first, one fact in mono, no index. | `b9d242f` |
+| 40 | Not done: needs a decision (see below). | — |
+| 42 | Not done: needs a decision (see below). | — |
+
+**Checked:** no overflow on any of the eight pages at 1920, 1440 or 390; 47 tests pass; `astro check` is clean.
+
+**Why #40 and #42 wait.** #40 cuts the home page to six beats (hero, edit, build, boot, debug, get it), which removes the Go, CLI and Limits chapters with their approved morph targets (cube, command, outline) and moves the CLI demo off the home page. #42 asks for sentence-case chapter titles and four different chapter layouts, which changes the type direction agreed in Step 2 and every 3D framing.
