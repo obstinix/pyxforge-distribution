@@ -10,6 +10,7 @@ import Base from '../layouts/Base.astro';
 import TermDemo from '../components/TermDemo.astro';
 import GoBinary from '../components/GoBinary.astro';
 import InstallTabs from '../components/InstallTabs.astro';
+import Cmd from '../components/Cmd.astro';
 import Icon from '../components/Icon.astro';
 import Glossed from '../components/Glossed.astro';
 import Editor from '../components/bench/Editor.astro';
@@ -45,6 +46,8 @@ const limits = [
 
 // chapter boards: number and name, in the order of the work
 const board = (n: number, t: string) => `${String(n).padStart(2, '0')} ${t}`;
+// the hero's install command: the script is downloaded, read, then run (never piped to iex)
+const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.channel}` : '';
 ---
 
 <Base title="A native development environment, built with Go" description="PyxForge is a native development environment built with Go: edit, build, run and debug in one window, with QEMU and GDB for systems work. No Electron, no account, no telemetry. Works offline.">
@@ -74,6 +77,10 @@ const board = (n: number, t: string) => `${String(n).padStart(2, '0')} ${t}`;
           <a class="btn btn-lg btn-ghost" href="/features" data-magnetic>
             <span>What it does<Icon name="arrow-right" class="nudge-right" /></span>
           </a>
+        </div>
+        <div class="hero-cmd">
+          <p class="label">Or from PowerShell: download the script, <a href="/install">read it</a>, run it</p>
+          <Cmd prompt="PS> " label="Windows install" lines={['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\\install.ps1${heroFlag}`]} />
         </div>
       </div>
       <div class="wrap hero-foot">
@@ -423,7 +430,7 @@ const board = (n: number, t: string) => `${String(n).padStart(2, '0')} ${t}`;
   .hero-in {
     align-self: center;
     width: 100%;
-    padding-block: clamp(32px, 6vh, 72px) 24px;
+    padding-block: clamp(20px, 4vh, 56px) 20px;
   }
   .hero-kicker {
     display: flex;
@@ -440,15 +447,16 @@ const board = (n: number, t: string) => `${String(n).padStart(2, '0')} ${t}`;
     margin: 0;
     white-space: pre-line;
     line-height: 0.86;
-    font-size: clamp(3.2rem, 0.6rem + 6.4vw, 7rem);
+    /* sized by width, and capped by height so the whole hero (buttons and command) fits the first screen */
+    font-size: clamp(3rem, min(0.6rem + 6.4vw, 10.5svh), 7rem);
     user-select: none;
   }
   .hero-h :global(.flap-w:last-of-type) {
     color: var(--crimson-text);
   }
   .claim {
-    max-width: 27rem;
-    margin: clamp(22px, 4vh, 40px) 0 24px;
+    max-width: 34rem;
+    margin: clamp(18px, 3vh, 32px) 0 20px;
     font-family: var(--sans);
     font-size: var(--t-lede);
     font-weight: 600;
@@ -463,6 +471,16 @@ const board = (n: number, t: string) => `${String(n).padStart(2, '0')} ${t}`;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+  .hero-cmd {
+    max-width: 44rem;
+    margin-top: 18px;
+  }
+  .hero-cmd .label {
+    margin: 0 0 8px;
+  }
+  .hero-cmd .label a {
+    color: inherit;
   }
   .hero-foot {
     display: flex;
