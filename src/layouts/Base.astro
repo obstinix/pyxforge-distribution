@@ -278,7 +278,7 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
     letter-spacing: 0.01em;
     color: var(--graphite);
     text-decoration: none;
-    transition: color 0.18s var(--ease);
+    transition: color var(--snap);
   }
   .nav a::after {
     content: '';
@@ -290,7 +290,7 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
     background: var(--chalk);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.35s var(--ease);
+    transition: transform var(--snap);
   }
   .nav a:hover {
     color: var(--chalk);
@@ -359,7 +359,7 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
     right: 0;
     height: 1.5px;
     background: var(--chalk);
-    transition: transform 0.3s var(--ease), top 0.3s var(--ease);
+    transition: transform var(--snap), top var(--snap);
   }
   .bars i:first-child {
     top: 0;

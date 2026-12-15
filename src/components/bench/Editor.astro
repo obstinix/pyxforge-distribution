@@ -279,7 +279,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
     display: none;
   }
   .tree [aria-expanded] > .row svg {
-    transition: rotate 0.15s var(--ease);
+    transition: rotate var(--snap);
   }
   .tree [aria-expanded='true'] > .row svg {
     rotate: 90deg;

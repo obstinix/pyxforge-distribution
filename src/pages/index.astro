@@ -384,7 +384,7 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
     user-select: none;
     -webkit-user-select: none;
     opacity: 0;
-    transition: opacity 0.9s var(--ease);
+    transition: opacity var(--settle);
   }
   .forge:global(.has-forge) :global(.forge-gl) {
     opacity: 1;
@@ -651,7 +651,7 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
   .shot-region {
     position: absolute;
     border: 1px solid transparent;
-    transition: border-color 0.15s var(--ease);
+    transition: border-color var(--snap);
     pointer-events: none;
   }
   .shot-region.on {
@@ -815,8 +815,8 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
     color: var(--outline);
     align-self: center;
     transition:
-      transform 0.25s var(--ease),
-      color 0.2s var(--ease);
+      transform var(--snap),
+      color var(--snap);
   }
   .limits a:hover :global(.go-arrow) {
     transform: translateX(4px);

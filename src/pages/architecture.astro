@@ -332,7 +332,7 @@ const api = [
     transition:
       border-color 0.2s,
       background-color 0.2s,
-      transform 0.25s var(--ease);
+      transform var(--snap);
   }
   .mod b {
     font-weight: 600;
@@ -413,7 +413,7 @@ const api = [
   }
   .flow .fn {
     cursor: pointer;
-    transition: opacity 0.25s;
+    transition: opacity var(--snap);
     outline: none;
   }
   .flow .fn:focus-visible rect {

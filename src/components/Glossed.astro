@@ -59,7 +59,7 @@ const uid = Math.random().toString(36).slice(2, 7);
     /* Closed definitions take no space, so one near the edge cannot widen the page. */
     display: none;
     pointer-events: none;
-    transition: opacity 0.14s ease, translate 0.14s ease;
+    transition: opacity var(--snap), translate var(--snap);
   }
   .gl:hover .gl-d,
   .gl-t:focus-visible + .gl-d,
