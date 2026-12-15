@@ -177,3 +177,35 @@ product facts.
    already offer, rather than introduce `| iex`.
 6. **#01 overflow.** It doesn't reproduce. I'd skip a "fix" for it, add an overflow assertion to the
    screenshot checks, and ask you for a recording of `323e6ef` if you still see clipping.
+
+## Step 2: P0 status
+
+| # | Status | Commit |
+| --- | --- | --- |
+| 01 | Skipped (doesn't reproduce). Every screenshot pass runs the overflow check: all 8 pages report `scrollWidth == clientWidth` at 1920, 1440 and 390 after the P0 work. | none |
+| 23 | Fixed. A press counts only on the object (its projected bounding sphere), calls `preventDefault`, captures the pointer, and turns off selection page-wide while dragging. The grab cursor shows over the object only. Orbit: free horizontally, tilt clamped to ±35°, 0.92 inertia, eases home 2.5 s after the last turn. Checked with real mouse input: dragging across the headline selects nothing. | `e6cb710` |
+| 26 | Fixed (what still applied). The hero already had the download button; it now also has the PowerShell command in the download, read, run form. The headline is capped by viewport height, so everything fits the first screen at 1280×720 (ends at 693 px) and 1920×1080 (ends at 923 px). | `853b004` |
+| 38 | Build check added: `scripts/check-dist.mjs` runs in `npm run build`. Tested: it passes on the real build and fails on a planted localhost `href` and a planted install-command address. | `4de61ba` |
+| 21 | No change needed. Nothing is cropped at 1920, 1440, 1280 or 390 on the current build, before or after #15. | none |
+| 15 | Fixed. 80k/30k round points of about 2.4 CSS px, normals per shape, key and fill light, back faces in shadow, a faint rim at the silhouette. Renders on demand. GPU time at 1920×1080: p50 0.08 ms, p90 0.3 ms, on an RTX 5070 laptop GPU. **Not verified on integrated graphics**, which needs a test on such a machine. Zero draws at rest. | `0866d22` |
+| 07 | Fixed. Three families (Sporting Grotesque, Instrument Sans, Departure Mono); VG5000 removed; Le Murmure only in the wordmark. The hero's commas are raised slightly so Sporting's deep commas don't touch the next line. The phone hero's anvil was moved clear of the wider headline. | `c6ec0ce`, follow-up commit |
+
+Partly reproduced issues, re-checked on the current build:
+
+- **#36:** does not occur.
+- **#39:** layout as described; not clipped. That is P1 work.
+- **#21:** nothing cropped.
+- **#26:** fixed above.
+
+### Departure Mono on code at body size
+
+The 47-line `boot.asm` was set in Departure Mono at 17 px with 1.55 line height. Screenshot:
+`departure-mono-boot-asm-17px.png`, next to the repository.
+
+- **Instructions:** short lines (`mov ds, ax`, `int 0x10`) read well.
+- **Comments:** the long English lines (lines 1–3, 26 and the trailing comments) are tiring.
+  Departure is drawn on an 11 px grid, so at 17 px its pixel stems render unevenly, and its
+  lowercase is small and dense.
+- **Proposal, not applied:** JetBrains Mono (OFL) for code blocks only. It is the face PyxForge's
+  own editor ships (`internal/ui/theme/fonts`), so the site's code would look like the product's.
+  Departure Mono stays for labels, addresses and chapter numbers.
