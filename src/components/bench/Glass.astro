@@ -1,20 +1,19 @@
 ---
 // A panel of PyxForge's workbench, in smoked glass: a title bar (the panel's icon, name and where
-// it is), its working body, and a status line. In the page flow by default; on devices that run the
-// 3D bench, the bench lifts it into space (data-lift names its place there).
+// it is), its working body, and a status line. It sits in the page; Terminal Gravity
+// (src/scripts/gravity.ts) lets a visitor pull it off by its title bar.
 interface Props {
   id: string;
   title: string;
   where?: string;
-  lift?: string;
   class?: string;
   label: string;
 }
-const { id, title, where, lift, class: cls, label } = Astro.props;
+const { id, title, where, class: cls, label } = Astro.props;
 ---
 
-<section class:list={['glass', cls]} id={id} data-glass data-lift={lift} aria-label={label}>
-  <header class="glass-bar">
+<section class:list={['glass', cls]} id={id} data-glass data-gravity aria-label={label}>
+  <header class="glass-bar" data-gravity-bar>
     <span class="glass-t">{title}</span>
     {where && <span class="glass-w">{where}</span>}
     <span class="glass-act"><slot name="actions" /></span>

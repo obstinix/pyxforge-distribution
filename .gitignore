@@ -9,3 +9,5 @@ dist/
 # local preview launcher (machine-specific paths)
 .claude/launch.json
 .claude/settings.local.json
+# local design-tool output
+.impeccable/

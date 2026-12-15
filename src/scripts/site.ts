@@ -74,3 +74,6 @@ document.addEventListener('click', async (e) => {
 // ---- Windows-only details -------------------------------------------------------------------
 // A size that belongs to the Windows installer is shown only to visitors on Windows.
 if (!/Windows/i.test(navigator.userAgent)) document.querySelectorAll<HTMLElement>('[data-win-only]').forEach((e) => (e.hidden = true));
+
+// ---- motion: split-flap boards, text roll, magnetic buttons, word reveal ---------------------
+import './fx';

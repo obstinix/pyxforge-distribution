@@ -6,7 +6,7 @@ import Glass from './Glass.astro';
 import { RUN_OUT } from '../../lib/demo-session';
 ---
 
-<Glass id="machine" title="QEMU" where="pc · 16M · boot.bin" lift="machine" class="machine" label="The machine: the boot sector's screen and serial port">
+<Glass id="machine" title="QEMU" where="pc · 16M · boot.bin" class="machine" label="The machine: the boot sector's screen and serial port">
   <Fragment slot="actions">
     <button type="button" class="g-btn" data-boot>Boot</button>
     <button type="button" class="g-btn" data-mreset>Reset</button>
@@ -41,13 +41,22 @@ import { RUN_OUT } from '../../lib/demo-session';
       state.textContent = c.fault ? c.fault : c.halted ? `Halted at 0x${c.ip.toString(16)} (hlt)` : machine.running ? 'Running' : c.steps ? `Paused at 0x${c.ip.toString(16)}` : 'Reset: CS:IP = 0000:7c00';
       root.classList.toggle('on', c.steps > 0 && !c.halted);
     });
+    // Each boot powers the tube on: the picture opens from a line, as a CRT's does.
+    const tube = root.querySelector<HTMLElement>('.screen')!;
+    const power = () => {
+      tube.classList.remove('power');
+      void tube.offsetWidth;
+      tube.classList.add('power');
+    };
     root.querySelector('[data-boot]')?.addEventListener('click', () => {
+      power();
       machine.reset();
       machine.run({ stopAtBreakpoints: false, pace: 14 });
     });
     root.querySelector('[data-mreset]')?.addEventListener('click', () => machine.reset());
     // Clicking the disk on the bench boots it again.
     addEventListener('bench:boot', () => {
+      power();
       machine.reset();
       machine.run({ stopAtBreakpoints: false, pace: 14 });
     });
@@ -55,6 +64,7 @@ import { RUN_OUT } from '../../lib/demo-session';
     addEventListener('bench:chapter', (e) => {
       if ((e as CustomEvent<string>).detail === 'boot' && !booted) {
         booted = true;
+        power();
         machine.reset();
         machine.run({ stopAtBreakpoints: false, pace: 14 });
       }
@@ -71,18 +81,47 @@ import { RUN_OUT } from '../../lib/demo-session';
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     min-height: 15rem;
   }
+  /* The screen is a small CRT: rounded glass, scanlines, a darker rim, and a power-on that opens
+     the picture from one bright line. */
   .screen {
     position: relative;
     margin: 12px;
-    padding: 14px 16px;
-    background: #0b0a08;
+    padding: 16px 18px;
+    background: #0a0907;
     border: 1px solid var(--rule);
-    border-radius: 3px;
+    border-radius: 14px / 18px;
     min-height: 12rem;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 6px #050504, inset 0 0 38px 8px rgba(0, 0, 0, 0.9);
+  }
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 3px);
+  }
+  .screen.power > * {
+    animation: crt-on 0.55s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  @keyframes crt-on {
+    0% {
+      transform: scale(1, 0.006);
+      filter: brightness(4);
+    }
+    45% {
+      transform: scale(1, 0.006);
+      filter: brightness(3);
+    }
+    100% {
+      transform: none;
+      filter: none;
+    }
   }
   .screen pre {
     margin: 0;
-    color: #e4e0d6;
+    color: #e9dcc4;
+    text-shadow: 0.6px 0 rgba(226, 51, 63, 0.45), -0.6px 0 rgba(120, 180, 200, 0.3);
     font-size: 0.78rem;
     line-height: 1.5;
     white-space: pre-wrap;
@@ -102,7 +141,8 @@ import { RUN_OUT } from '../../lib/demo-session';
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cursor {
+    .cursor,
+    .screen.power > * {
       animation: none;
     }
   }

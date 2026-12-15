@@ -1,0 +1,630 @@
+// The forge: PyxForge's boot sector as a field of points that becomes what each chapter is about.
+//
+//   forge  the anvil, sampled from the Blender model's surface (public/models/workbench.glb)
+//   edit   boot.asm itself, its first lines drawn in their syntax colours
+//   build  the 512 bytes forged into one billet: 8 by 8 columns of 8 bytes, height by weight
+//   boot   a disk platter, sector 0 (the boot sector) lit
+//   debug  memory from 0x7C00 as a 32 by 16 map, the breakpoint and the instruction pointer marked
+//   go     the program's 51 packages as clusters, sized by their files, network ones amber
+//   cli    the command, written in points
+//   get    the anvil again
+//
+// Scrolling scrubs the change from one formation to the next: points leave on their own stagger,
+// scatter a little mid-flight and settle into the new shape (fragmentation and reconstruction).
+// The pointer pushes points aside; dragging turns the formation with inertia; a click sends a
+// shockwave through it. Reduced motion: no scrubbing, no idle drift; each chapter shows its shape.
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group,
+  MathUtils,
+  Mesh,
+  Plane,
+  PerspectiveCamera,
+  Points,
+  Raycaster,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  type Object3D,
+} from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
+import { BLOCK_LIST } from '../../lib/bootbin';
+
+export type Tier = 'full' | 'lite' | 'still';
+
+type Shape = { pos: Float32Array; col: Float32Array };
+interface Pkg {
+  n: string;
+  f: number;
+  g: string;
+  net: boolean;
+}
+
+// Where each chapter frames its shape: shift (share of the view width, + is right; wide screens
+// only), turn about y, tilt about x, and scale.
+const FRAME: Record<string, { shape: string; x: number; ry: number; rx: number; s: number }> = {
+  forge: { shape: 'anvil', x: 0.2, ry: -0.55, rx: 0.16, s: 0.84 },
+  edit: { shape: 'code', x: 0.2, ry: -0.32, rx: 0.08, s: 0.95 },
+  build: { shape: 'billet', x: 0.22, ry: -0.7, rx: 0.42, s: 1 },
+  boot: { shape: 'disk', x: 0.22, ry: -1.4, rx: 1.0, s: 0.6 },
+  debug: { shape: 'memory', x: 0.22, ry: -0.45, rx: 0.8, s: 0.62 },
+  go: { shape: 'packages', x: 0, ry: 0.3, rx: 0.2, s: 0.78 },
+  cli: { shape: 'command', x: 0.2, ry: -0.25, rx: 0.05, s: 0.9 },
+  limits: { shape: 'dust', x: 0, ry: 0, rx: 0, s: 1 },
+  get: { shape: 'anvil', x: -0.22, ry: 0.55, rx: 0.2, s: 0.8 },
+};
+
+const rnd = (i: number, k: number) => {
+  const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+const css = (name: string, fb: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+
+export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer>) {
+  let renderer: WebGLRenderer;
+  try {
+    renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
+  } catch {
+    return;
+  }
+  const N = tier === 'full' ? 26000 : 11000;
+  const still = tier === 'still';
+  let dpr = Math.min(devicePixelRatio, tier === 'full' ? 2 : 1.5);
+  renderer.setPixelRatio(dpr);
+  renderer.domElement.className = 'forge-gl';
+  stage.prepend(renderer.domElement);
+
+  const C = {
+    bone: new Color(css('--chalk', '#f0ebe1')),
+    steel: new Color('#b3ada2'),
+    iron: new Color('#77716a'),
+    heat: new Color(css('--crimson', '#e2333f')),
+    spark: new Color(css('--amber', '#e8a343')),
+    sage: new Color(css('--sage', '#9fb08c')),
+  };
+
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(34, 1, 0.1, 100);
+  camera.position.set(0, 0, 13);
+  const group = new Group();
+  scene.add(group);
+
+  // ---- shapes ----------------------------------------------------------------------------------
+  const shapes: Record<string, Shape> = {};
+  const make = () => ({ pos: new Float32Array(N * 3), col: new Float32Array(N * 3) });
+  const put = (s: Shape, i: number, x: number, y: number, z: number, c: Color) => {
+    s.pos[i * 3] = x;
+    s.pos[i * 3 + 1] = y;
+    s.pos[i * 3 + 2] = z;
+    s.col[i * 3] = c.r;
+    s.col[i * 3 + 1] = c.g;
+    s.col[i * 3 + 2] = c.b;
+  };
+  const tmpC = new Color();
+
+  // a loose cloud: the field before the model arrives, and the dust of the limits chapter
+  const cloud = (spread: number, flat = 1) => {
+    const s = make();
+    for (let i = 0; i < N; i++) {
+      const u = rnd(i, 1) * 2 - 1;
+      const t = rnd(i, 2) * Math.PI * 2;
+      const r = spread * Math.cbrt(rnd(i, 3));
+      const q = Math.sqrt(1 - u * u);
+      tmpC.copy(C.iron).lerp(C.bone, rnd(i, 4) * 0.5);
+      put(s, i, r * q * Math.cos(t), r * u * flat, r * q * Math.sin(t), tmpC);
+    }
+    return s;
+  };
+  shapes.cloud = cloud(5.5);
+  shapes.dust = cloud(9, 0.45);
+
+  // the billet: 64 columns (8 bytes each), height by how much they hold; the signature amber
+  {
+    const s = make();
+    const cell = 0.42;
+    for (let i = 0; i < N; i++) {
+      const b = i % 64;
+      const blk = BLOCK_LIST[b];
+      const h = blk.kind === 'sig' ? 0.5 : blk.kind === 'pad' ? 0.1 : 0.18 + blk.weight * 2.4;
+      const cx = ((b % 8) - 3.5) * cell;
+      const cz = (Math.floor(b / 8) - 3.5) * cell;
+      const y = rnd(i, 5) * h;
+      const c = blk.kind === 'sig' ? C.spark : blk.kind === 'pad' ? C.iron : tmpC.copy(C.heat).lerp(C.spark, (y / 2.6) * 0.5);
+      put(s, i, cx + (rnd(i, 6) - 0.5) * cell * 0.56, y - 1.1, cz + (rnd(i, 7) - 0.5) * cell * 0.56, c);
+    }
+    shapes.billet = s;
+  }
+
+  // the disk: tracks of a platter, sector 0 of track 0 (the boot sector) lit
+  {
+    const s = make();
+    for (let i = 0; i < N; i++) {
+      const tracks = 26;
+      const tr = Math.floor(rnd(i, 8) * tracks);
+      const r = 1.2 + (tr / tracks) * 3.2;
+      const a = rnd(i, 9) * Math.PI * 2;
+      const sector = Math.floor((a / (Math.PI * 2)) * 18);
+      const lit = sector === 0 && tr > tracks - 6;
+      const c = lit ? C.heat : tr % 4 === 0 ? C.bone : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 10));
+      put(s, i, Math.cos(a) * r, (rnd(i, 11) - 0.5) * 0.04, Math.sin(a) * r, c);
+    }
+    shapes.disk = s;
+  }
+
+  // memory from 0x7C00: 32 columns by 16 rows of bytes; the breakpoint's row and IP marked
+  let bpOffset = 0;
+  const memory = () => {
+    const s = make();
+    for (let i = 0; i < N; i++) {
+      const byte = i % 512;
+      const col = byte % 32;
+      const row = Math.floor(byte / 32);
+      const blk = BLOCK_LIST[Math.floor(byte / 8)];
+      const at = byte === bpOffset;
+      const near = Math.abs(byte - bpOffset) < 8 && Math.floor(byte / 8) === Math.floor(bpOffset / 8);
+      const c = at ? C.spark : near ? C.heat : blk.kind === 'pad' ? C.iron : blk.kind === 'sig' ? C.spark : tmpC.copy(C.steel).lerp(C.bone, blk.weight);
+      put(s, i, (col - 15.5) * 0.24 + (rnd(i, 12) - 0.5) * 0.16, (rnd(i, 13) - 0.5) * 0.05 + (at ? 0.4 : 0), (row - 7.5) * 0.24 + (rnd(i, 14) - 0.5) * 0.16, c);
+    }
+    return s;
+  };
+  shapes.memory = memory();
+
+  // the program's packages, read from the page's GoBinary data
+  {
+    let pkgs: Pkg[] = [];
+    try {
+      pkgs = JSON.parse(document.getElementById('gobin-data')?.textContent || '[]');
+    } catch {
+      /* no data: a plain constellation */
+    }
+    if (!pkgs.length) pkgs = Array.from({ length: 51 }, (_, i) => ({ n: `p${i}`, f: 3, g: 'x', net: false }));
+    const total = pkgs.reduce((a, p) => a + p.f, 0);
+    const centres = pkgs.map((_, k) => {
+      // a Fibonacci sphere, so the clusters spread evenly
+      const y = 1 - ((k + 0.5) / pkgs.length) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const t = k * 2.399963;
+      return new Vector3(Math.cos(t) * r * 3.4, y * 3.4, Math.sin(t) * r * 3.4);
+    });
+    const s = make();
+    let i = 0;
+    pkgs.forEach((p, k) => {
+      const n = k === pkgs.length - 1 ? N - i : Math.round((p.f / total) * N);
+      const rad = 0.12 + Math.cbrt(p.f) * 0.14;
+      for (let j = 0; j < n && i < N; j++, i++) {
+        const u = rnd(i, 15) * 2 - 1;
+        const t = rnd(i, 16) * Math.PI * 2;
+        const q = Math.sqrt(1 - u * u);
+        const rr = rad * Math.cbrt(rnd(i, 17));
+        const c = p.net ? C.spark : tmpC.copy(C.steel).lerp(C.bone, rnd(i, 18) * 0.7);
+        put(s, i, centres[k].x + rr * q * Math.cos(t), centres[k].y + rr * u, centres[k].z + rr * q * Math.sin(t), c);
+      }
+    });
+    shapes.packages = s;
+  }
+
+  // text in points: boot.asm for edit, the command for cli (sampled from a canvas drawing)
+  const textShape = (lines: [string, string][][], fontPx: number, width: number) => {
+    const cv = document.createElement('canvas');
+    const lh = fontPx * 1.32;
+    cv.width = Math.ceil(fontPx * 0.62 * Math.max(...lines.map((l) => l.reduce((a, [t]) => a + t.length, 0)))) + 8;
+    cv.height = Math.ceil(lh * lines.length) + 8;
+    const g = cv.getContext('2d', { willReadFrequently: true })!;
+    g.font = `${fontPx}px "Departure Mono", monospace`;
+    g.textBaseline = 'top';
+    lines.forEach((l, row) => {
+      let x = 4;
+      for (const [t, colour] of l) {
+        g.fillStyle = colour;
+        g.fillText(t, x, 4 + row * lh);
+        x += g.measureText(t).width;
+      }
+    });
+    const d = g.getImageData(0, 0, cv.width, cv.height).data;
+    const lit: number[] = [];
+    for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 128) lit.push(x, y);
+    const s = make();
+    const k = width / cv.width;
+    const count = lit.length / 2 || 1;
+    for (let i = 0; i < N; i++) {
+      const p = Math.floor(rnd(i, 19) * count) * 2;
+      const x = lit[p] ?? 0;
+      const y = lit[p + 1] ?? 0;
+      const o = (y * cv.width + x) * 4;
+      tmpC.setRGB(d[o] / 255, d[o + 1] / 255, d[o + 2] / 255);
+      put(s, i, (x - cv.width / 2 + rnd(i, 20) - 0.5) * k, -(y - cv.height / 2 + rnd(i, 21) - 0.5) * k, (rnd(i, 22) - 0.5) * 0.12, tmpC);
+    }
+    return s;
+  };
+  const hexOf = (c: Color) => `#${c.getHexString()}`;
+  const buildText = () => {
+    const bone = hexOf(C.bone);
+    const steel = hexOf(C.steel);
+    const heat = hexOf(C.heat);
+    const spark = hexOf(C.spark);
+    const sage = hexOf(C.sage);
+    shapes.code = textShape(
+      [
+        [['; boot.asm', steel]],
+        [['bits ', heat], ['16', spark]],
+        [['org ', heat], ['0x7c00', spark]],
+        [['start:', bone]],
+        [['  cli', bone]],
+        [['  xor ', bone], ['ax, ax', steel]],
+        [['  mov ', bone], ['si, message', steel]],
+        [['  call ', bone], ['print', bone]],
+        [['message: ', bone], ['db ', heat], ['"OK"', sage]],
+        [['  dw ', heat], ['0xaa55', spark]],
+      ],
+      34,
+      3.6,
+    );
+    shapes.command = textShape([[['> ', heat], ['pyxforge build', bone]], [['ok  ', sage], ['boot (40ms)', steel]]], 48, 5.6);
+  };
+  buildText();
+  void document.fonts?.load('34px "Departure Mono"').then(() => {
+    buildText();
+    if (FRAME[from].shape === 'code' || FRAME[from].shape === 'command' || FRAME[to].shape === 'code' || FRAME[to].shape === 'command') setPair(from, to, true);
+  });
+
+  // the anvil, from the model: surface samples, weighted toward the big faces; the hammer too
+  shapes.anvil = shapes.cloud;
+  const loader = new GLTFLoader();
+  model
+    .then((buf) =>
+      loader.parse(buf, '/models/', (g) => {
+        const parts: { mesh: Mesh; share: number; kind: string }[] = [];
+        g.scene.updateMatrixWorld(true);
+        g.scene.traverse((o: Object3D) => {
+          const m = o as Mesh;
+          if (!m.isMesh) return;
+          let p: Object3D | null = m;
+          let kind = '';
+          while (p && !kind) {
+            if (/anvil/i.test(p.name)) kind = 'anvil';
+            else if (/hammer/i.test(p.name)) kind = 'hammer';
+            p = p.parent;
+          }
+          if (kind) parts.push({ mesh: m, share: kind === 'anvil' ? 0.8 : 0.2, kind });
+        });
+        if (!parts.length) return;
+        const s = make();
+        const v = new Vector3();
+        let i = 0;
+        const anvilShare = parts.filter((p) => p.kind === 'anvil').length;
+        const hammerShare = parts.filter((p) => p.kind === 'hammer').length;
+        for (const part of parts) {
+          const share = part.kind === 'anvil' ? 0.8 / anvilShare : 0.2 / hammerShare;
+          const n = Math.round(share * N * 0.94);
+          const sampler = new MeshSurfaceSampler(part.mesh).build();
+          for (let j = 0; j < n && i < N; j++, i++) {
+            sampler.sample(v);
+            v.applyMatrix4(part.mesh.matrixWorld);
+            const top = part.kind === 'anvil' && v.y > -0.05;
+            const c = part.kind === 'hammer' ? tmpC.copy(C.iron).lerp(C.steel, rnd(i, 23)) : top ? tmpC.copy(C.bone).lerp(C.steel, rnd(i, 24) * 0.4) : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 25));
+            put(s, i, v.x, v.y + 0.45, v.z, c);
+          }
+        }
+        // the rest: a hot billet on the anvil's face
+        for (; i < N; i++) put(s, i, (rnd(i, 26) - 0.5) * 1.3 + 0.25, 0.5 + rnd(i, 27) * 0.08, (rnd(i, 28) - 0.5) * 1.3, tmpC.copy(C.heat).lerp(C.spark, rnd(i, 29) * 0.4));
+        shapes.anvil = s;
+        if (intro < 1 && !still) {
+          // the opening: the cloud the page started with gathers into the anvil
+          (posA.array as Float32Array).set(shapes.cloud.pos);
+          (colA.array as Float32Array).set(shapes.cloud.col);
+          (posB.array as Float32Array).set(s.pos);
+          (colB.array as Float32Array).set(s.col);
+          posA.needsUpdate = posB.needsUpdate = colA.needsUpdate = colB.needsUpdate = true;
+          gathering = true;
+        } else setPair(from, to, true);
+      }),
+    )
+    .catch(() => {
+      /* the field stays a cloud; the page is complete without it */
+    });
+
+  // ---- points ----------------------------------------------------------------------------------
+  const geo = new BufferGeometry();
+  const posA = new BufferAttribute(new Float32Array(N * 3), 3);
+  const posB = new BufferAttribute(new Float32Array(N * 3), 3);
+  const colA = new BufferAttribute(new Float32Array(N * 3), 3);
+  const colB = new BufferAttribute(new Float32Array(N * 3), 3);
+  const seed = new BufferAttribute(new Float32Array(N), 1);
+  for (let i = 0; i < N; i++) seed.array[i] = rnd(i, 30);
+  geo.setAttribute('position', posA);
+  geo.setAttribute('posB', posB);
+  geo.setAttribute('colA', colA);
+  geo.setAttribute('colB', colB);
+  geo.setAttribute('seed', seed);
+  const uni = {
+    uMix: { value: 0 },
+    uTime: { value: 0 },
+    uScatter: { value: 1.4 },
+    uMouse: { value: new Vector3(999, 999, 999) },
+    uMouseR: { value: 1.6 },
+    uShock: { value: new Vector3(999, 999, 999) },
+    uShockT: { value: 10 },
+    uPulse: { value: 0 },
+    uSize: { value: 0.05 },
+    uPx: { value: 1 },
+    uDrift: { value: still ? 0 : 1 },
+  };
+  const mat = new ShaderMaterial({
+    uniforms: uni,
+    // opaque squares with depth: no additive bloom, no glow
+    transparent: false,
+    depthWrite: true,
+    vertexShader: /* glsl */ `
+      attribute vec3 posB;
+      attribute vec3 colA;
+      attribute vec3 colB;
+      attribute float seed;
+      uniform float uMix, uTime, uScatter, uMouseR, uShockT, uPulse, uSize, uPx, uDrift;
+      uniform vec3 uMouse, uShock;
+      varying vec3 vCol;
+      varying float vA;
+      void main() {
+        float t = clamp(uMix * 1.4 - seed * 0.4, 0.0, 1.0);
+        t = t * t * (3.0 - 2.0 * t);
+        vec3 dir = normalize(vec3(sin(seed * 91.7), cos(seed * 47.3), sin(seed * 13.1 + 1.7)) + 1e-4);
+        float mid = sin(t * 3.14159);
+        vec3 p = mix(position, posB, t) + dir * mid * uScatter * (0.4 + seed);
+        p += dir * uPulse * (0.6 + seed * 1.4);
+        p += uDrift * 0.02 * vec3(sin(uTime * 1.3 + seed * 40.0), cos(uTime * 1.1 + seed * 30.0), sin(uTime * 0.9 + seed * 20.0));
+        vec4 wp = modelMatrix * vec4(p, 1.0);
+        // the pointer pushes points aside
+        vec3 d = wp.xyz - uMouse;
+        float f = smoothstep(uMouseR, 0.0, length(d));
+        wp.xyz += normalize(d + 1e-4) * f * 0.7;
+        // a click's shockwave: a ring that runs out and fades
+        float sd = length(wp.xyz - uShock);
+        float ring = exp(-pow((sd - uShockT * 7.0) * 2.2, 2.0)) * exp(-uShockT * 2.5);
+        wp.xyz += normalize(wp.xyz - uShock + 1e-4) * ring * 0.55;
+        vec4 mv = viewMatrix * wp;
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * uPx * 900.0 / -mv.z * (1.0 + f * 0.8 + ring);
+        vCol = mix(colA, colB, t);
+        vA = 0.9 + f * 0.25 + ring * 0.4;
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec3 vCol;
+      varying float vA;
+      void main() {
+        // square points: bytes, not stars
+        gl_FragColor = vec4(vCol * vA, 1.0);
+      }`,
+  });
+  const points = new Points(geo, mat);
+  points.frustumCulled = false;
+  group.add(points);
+
+  let from = 'forge';
+  let to = 'forge';
+  const setPair = (a: string, b: string, force = false) => {
+    if (!force && a === from && b === to) return;
+    from = a;
+    to = b;
+    const sa = shapes[FRAME[a].shape] ?? shapes.cloud;
+    const sb = shapes[FRAME[b].shape] ?? shapes.cloud;
+    (posA.array as Float32Array).set(sa.pos);
+    (posB.array as Float32Array).set(sb.pos);
+    (colA.array as Float32Array).set(sa.col);
+    (colB.array as Float32Array).set(sb.col);
+    posA.needsUpdate = posB.needsUpdate = colA.needsUpdate = colB.needsUpdate = true;
+  };
+  // first frame: the cloud, gathering into the anvil as the page opens
+  (posA.array as Float32Array).set(shapes.cloud.pos);
+  (colA.array as Float32Array).set(shapes.cloud.col);
+  (posB.array as Float32Array).set(shapes.cloud.pos);
+  (colB.array as Float32Array).set(shapes.cloud.col);
+  let intro = still ? 1 : 0;
+  let gathering = false;
+
+  // ---- chapters and scroll -------------------------------------------------------------------
+  // Each chapter's shape holds while its chapter is read. The change to the next one is scrubbed by
+  // the scroll while the next chapter's pinned title rises into view ([data-pin], or the chapter).
+  const chapters = [...document.querySelectorAll<HTMLElement>('[data-ch]')].filter((s) => FRAME[s.dataset.ch!]);
+  let starts: number[] = [];
+  const measure = () => {
+    starts = chapters.map((s) => (s.querySelector<HTMLElement>('[data-pin]') ?? s).getBoundingClientRect().top + scrollY);
+  };
+  let mix = 0;
+  const storyAt = () => {
+    if (!chapters.length) return;
+    const y = scrollY;
+    const h = innerHeight;
+    let k = 0;
+    let w = 0;
+    for (let i = 1; i < chapters.length; i++) {
+      const a = starts[i] - h * 0.9;
+      const b = starts[i] - h * 0.2;
+      if (y >= b) k = i;
+      else {
+        if (y > a) {
+          k = i - 1;
+          w = still ? 0 : (y - a) / (b - a);
+        }
+        break;
+      }
+    }
+    setPair(chapters[k].dataset.ch!, chapters[Math.min(k + 1, chapters.length - 1)].dataset.ch!);
+    mix = w;
+    stage.dataset.ch = w > 0.5 ? chapters[Math.min(k + 1, chapters.length - 1)].dataset.ch! : chapters[k].dataset.ch!;
+  };
+
+  // ---- interaction ---------------------------------------------------------------------------
+  const ray = new Raycaster();
+  const ndc = new Vector2();
+  const plane = new Plane(new Vector3(0, 0, 1), 0);
+  const hit = new Vector3();
+  const rot = { y: 0, x: 0, vy: 0, vx: 0 };
+  let dragging = false;
+  let moved = 0;
+  let last = { x: 0, y: 0 };
+  const toWorld = (cx: number, cy: number) => {
+    ndc.set((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return ray.ray.intersectPlane(plane, hit);
+  };
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const p = toWorld(e.clientX, e.clientY);
+      if (p) uni.uMouse.value.copy(p);
+    },
+    { passive: true },
+  );
+  document.documentElement.addEventListener('pointerleave', () => uni.uMouse.value.set(999, 999, 999));
+  const canvas = renderer.domElement;
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    moved = 0;
+    last = { x: e.clientX, y: e.clientY };
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* synthetic */
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - last.x;
+    const dy = e.clientY - last.y;
+    moved += Math.abs(dx) + Math.abs(dy);
+    last = { x: e.clientX, y: e.clientY };
+    rot.vy = dx * 0.006;
+    rot.y += rot.vy;
+    if (e.pointerType !== 'touch') {
+      rot.vx = dy * 0.004;
+      rot.x = MathUtils.clamp(rot.x + rot.vx, -0.6, 0.9);
+    }
+    canvas.style.cursor = 'grabbing';
+    document.documentElement.classList.add('forge-engaged');
+  });
+  const up = (e: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    canvas.style.cursor = '';
+    if (moved < 5) {
+      const p = toWorld(e.clientX, e.clientY);
+      if (p) {
+        uni.uShock.value.copy(p);
+        uni.uShockT.value = 0;
+        dispatchEvent(new CustomEvent('forge:strike'));
+      }
+    }
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+
+  // the build log's "Build again" re-forges the billet; the debugger moves the breakpoint
+  addEventListener('bench:forge', () => {
+    uni.uPulse.value = still ? 0 : 1.4;
+  });
+  addEventListener('bench:ip', (e) => {
+    const off = (e as CustomEvent<{ ip: number }>).detail.ip - 0x7c00;
+    if (off < 0 || off >= 512 || off === bpOffset) return;
+    bpOffset = off;
+    shapes.memory = memory();
+    if (FRAME[from].shape === 'memory' || FRAME[to].shape === 'memory') setPair(from, to, true);
+  });
+
+  // ---- sizing and the frame ------------------------------------------------------------------
+  let shiftX = 0;
+  let shiftY = 0;
+  let narrow = false;
+  let spanW = 1;
+  let spanH = 1;
+  const resize = () => {
+    const w = innerWidth;
+    const h = innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < 760 ? 48 : 34;
+    camera.updateProjectionMatrix();
+    uni.uPx.value = h * dpr * 0.0011;
+    uni.uSize.value = w < 760 ? 0.052 : 0.055;
+    const span = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    narrow = w < 960;
+    spanW = span;
+    shiftX = narrow ? 0 : span;
+    // narrow screens: the copy sits over the top half, so the shape sits in the lower half
+    const vSpan = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2));
+    spanH = vSpan;
+    shiftY = 0;
+    measure();
+  };
+  addEventListener('resize', resize);
+  new ResizeObserver(measure).observe(document.body);
+  resize();
+
+  const cur = { x: FRAME.forge.x, ry: FRAME.forge.ry, rx: FRAME.forge.rx, s: FRAME.forge.s, nx: 0, ny: 0, ns: 1 };
+  // narrow screens: the opening's anvil sits up beside the headline; every other shape sits in the
+  // lower half, under the pinned copy (shares of the view's width and height)
+  const NARROW: Record<string, [number, number, number]> = { forge: [0.2, 0.17, 0.7], go: [0, -0.3, 0.75] };
+  const nar = (c: string) => NARROW[c] ?? [0, -0.17, 1];
+  let t0 = performance.now();
+  let raf = 0;
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - t0) / 1000);
+    t0 = now;
+    uni.uTime.value = now / 1000;
+    if (intro < 1) {
+      // the opening: hold the cloud until the model is in, then gather it into the anvil
+      if (gathering) intro = Math.min(1, intro + dt / 2.4);
+      mix = intro;
+      if (intro >= 1) {
+        gathering = false;
+        setPair('forge', 'forge', true);
+        mix = 0;
+      }
+    } else storyAt();
+    uni.uMix.value = mix;
+    uni.uScatter.value = still ? 0 : 1.2;
+    uni.uPulse.value *= Math.pow(0.04, dt);
+    uni.uShockT.value += dt;
+
+    // the frame blends between the two chapters' framings with the same weight as the shapes
+    const A = FRAME[from];
+    const B = FRAME[to];
+    const k = 1 - Math.pow(0.002, dt);
+    const tw = intro < 1 ? 0 : mix;
+    cur.x += (MathUtils.lerp(A.x, B.x, tw) - cur.x) * k;
+    cur.ry += (MathUtils.lerp(A.ry, B.ry, tw) - cur.ry) * k;
+    cur.rx += (MathUtils.lerp(A.rx, B.rx, tw) - cur.rx) * k;
+    cur.s += (MathUtils.lerp(A.s, B.s, tw) - cur.s) * k;
+    const [ax, ay, as] = nar(from);
+    const [bx, by, bs] = nar(to);
+    cur.ns += (MathUtils.lerp(as, bs, tw) - cur.ns) * k;
+    cur.nx += (MathUtils.lerp(ax, bx, tw) - cur.nx) * k;
+    cur.ny += (MathUtils.lerp(ay, by, tw) - cur.ny) * k;
+    if (!dragging) {
+      rot.y += rot.vy;
+      rot.vy *= Math.pow(0.08, dt);
+      rot.x *= Math.pow(0.4, dt);
+    }
+    const idle = still ? 0 : Math.sin(now / 4200) * 0.08;
+    group.position.x = narrow ? cur.nx * spanW : cur.x * shiftX;
+    group.position.y = narrow ? cur.ny * spanH : shiftY;
+    group.rotation.set(cur.rx + rot.x, cur.ry + rot.y + idle, 0, 'YXZ');
+    group.scale.setScalar(cur.s * (innerWidth < 760 ? 0.6 * cur.ns : innerWidth < 960 ? 0.8 * cur.ns : 1));
+    renderer.render(scene, camera);
+  };
+  const vis = () => {
+    cancelAnimationFrame(raf);
+    if (!document.hidden) {
+      t0 = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  };
+  document.addEventListener('visibilitychange', vis);
+  vis();
+  stage.classList.add('has-forge');
+}

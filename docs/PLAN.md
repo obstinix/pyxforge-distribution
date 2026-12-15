@@ -1,10 +1,12 @@
-# Plan: the experimental digital workshop
+# Plan: the forge
 
 One plan, kept current. Research lives in `docs/RESEARCH.md`; the shipped system in `docs/DESIGN.md`.
 
-**Vision.** An interactive 3D workshop, expressive editorial type and a real miniature IDE. Fewer
-elements, stronger composition, everything that looks interactive works. Every claim stays true to
-the PyxForge repository.
+**Vision.** One field of points tells the story: it gathers into the anvil, then becomes what each
+chapter is about (boot.asm, the 512-byte billet, the disk, memory at 0x7C00, the Go packages, the
+command). Each chapter pins its title while the field re-forms, then hands over to a working panel
+that Terminal Gravity lets a visitor pull off the page. Every claim stays true to the PyxForge
+repository.
 
 ## Facts the site must respect
 
@@ -16,31 +18,26 @@ the PyxForge repository.
 - PyxisOS v7 (sibling OS project) was built, booted and debugged with PyxForge
   (`docs/cross-project/pyxisos-integration.md` in the PyxForge repo).
 
-## Milestones, in order
+## The system (shipped)
 
-1. **Type and hero.** Pick a five-role system (logo, hero, section display, body, mono) from
-   rendered boards; recompose the hero around a centred anvil with nothing overlapping by accident;
-   keep a pointer-responsive hover on the hero type.
-2. **Anvil.** One consistent frame, deliberate light and shadow, smooth drag orbit with inertia,
-   scroll moves that mean something; no floating decoration.
-3. **Themes and hammer.** The site wears PyxForge's house themes and accents; a themes section
-   previews them live; picking up the hammer and striking cracks and breaks the glass as a
-   transition into the next theme, reversible, with optional sound and a playful warning; ordinary
-   controls stay available.
-4. **Miniature IDE.** Editable code (cursor, selection, keyboard editing), terminal running safe
-   predefined commands against the in-page example, build and debug controls that respond. Keep the
-   gravity tabs. Nothing touches the visitor's machine.
-5. **Story.** Go and Fyne, native architecture, editor history, terminal workflow, build/debug,
-   themes, PyxisOS: shown, not told.
-6. **Polish.** Cursor interactions where they mean something, mobile, reduced motion, detector,
-   Lighthouse, a fresh critique.
+- **Type.** Logo: Le Murmure (outlined, `scripts/brand/wordmark.py`). Display: VG5000. Headings:
+  Sporting Grotesque Bold. Body and UI: Instrument Sans. Labels, boards and code: Departure Mono.
+- **3D.** `src/scripts/forge/particles.ts`: 26,000 points (11,000 on phones), scroll-scrubbed
+  morphs with a per-point stagger and mid-flight scatter, pointer repulsion, drag rotation with
+  inertia, click shockwave; `still` tier for reduced motion.
+- **Effects, and why.** Scrollytelling with pinning (the story is a sequence of tools), split-flap
+  boards (boot-era hardware; the hero, chapter boards, header counter), scroll text reveal (ledes),
+  CRT (the QEMU screen), horizontal scroll (the Go chapter), FLIP (panels flying home), text roll
+  and magnetic buttons (nav and calls to action), reveal footer. Not used: holographic cards, image
+  trail, hover image reveal, cover flow (no imagery to carry them), stacking cards, liquid metal,
+  dock magnification, curved wipes (decoration with nothing to say about PyxForge); image
+  sequences are replaced by live morphs.
+- **Terminal Gravity.** `src/scripts/gravity.ts`: grab any panel's title bar (touch: press and
+  hold), throw it; it bounces, rings on hard landings, stacks, tints on each grab; double-click or
+  "Tidy the bench" flies it home into the slot the page kept.
 
-Each milestone: check, build, look at 1440 and 390, test the interactions, commit and push.
+## Next
 
-## Working notes
-
-- Node ≥ 22.23.4 (see `docs/DEVELOPMENT.md`). If `npx` misbehaves, call
-  `node node_modules/astro/bin/astro.mjs`, `node scripts/postbuild.mjs` and
-  `node node_modules/vitest/vitest.mjs run` directly.
-- Commits as `obstinix`; no AI attribution anywhere; never force-push.
-- The production domain is undecided: never hard-code one.
+1. Inner pages: carry the boards and display face into Features, Download and Docs headers.
+2. A hidden-tab and low-power check on real phones (frame budget, battery).
+3. Refresh `docs/DESIGN.md` from the shipped build.

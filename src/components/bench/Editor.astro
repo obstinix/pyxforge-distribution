@@ -39,7 +39,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
 ---
 
 <div class="ide" data-ide>
-  <Glass id="explorer" title="Explorer" where="examples/boot-sector" lift="files" class="ide-files" label="Explorer: the boot-sector example's files">
+  <Glass id="explorer" title="Explorer" where="examples/boot-sector" class="ide-files" label="Explorer: the boot-sector example's files">
     <ul class="tree" role="tree" aria-label="examples/boot-sector">
       <li role="treeitem" aria-expanded="true" class="dir">
         <button type="button" class="row" data-dir>
@@ -87,7 +87,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
     <p slot="status">5 files · no Git changes</p>
   </Glass>
 
-  <Glass id="editor" title="Editor" where="boot-sector" lift="editor" class="ide-editor" label="Editor">
+  <Glass id="editor" title="Editor" where="boot-sector" class="ide-editor" label="Editor">
     <div class="tabs" role="tablist" aria-label="Open files" data-ftabs>
       {
         files.map((f) => (

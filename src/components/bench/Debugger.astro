@@ -8,7 +8,7 @@ const code = listing(makeMemory());
 const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 'ss', 'ip'];
 ---
 
-<Glass id="debugger" title="Debug" where="i8086 · break *0x7c00" lift="debugger" class="dbg" label="Debugger for the boot sector">
+<Glass id="debugger" title="Debug" where="i8086 · break *0x7c00" class="dbg" label="Debugger for the boot sector">
   <Fragment slot="actions">
     <button type="button" class="g-btn" data-step title="Step one instruction (F10)">Step <kbd>F10</kbd></button>
     <button type="button" class="g-btn" data-cont title="Continue to the next breakpoint (F5)">Continue <kbd>F5</kbd></button>

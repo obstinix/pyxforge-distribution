@@ -1,10 +1,9 @@
-"""Draws the site's wordmark, PyxForge in Bodoni Moda Italic (OFL, beside this file), as one SVG
-path in src/assets/brand/wordmark.svg, so the logo never waits for a font.
+"""Draws the site's wordmark, PYXFORGE in Le Murmure (Jeremy Landes, Velvetyne, OFL; beside this
+file), as one SVG path in src/assets/brand/wordmark.svg, so the logo never waits for a font.
 
     python scripts/brand/wordmark.py
 
-A hairline Didone italic: the one place the site signs its name. Weight and optical size are fixed
-below; the hero and headings use other faces.
+Tall, condensed, sharp: the one place the site signs its name. The hero and headings use other faces.
 """
 from pathlib import Path
 
@@ -12,15 +11,13 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
 
 HERE = Path(__file__).parent
 OUT = HERE.parent.parent / "src" / "assets" / "brand" / "wordmark.svg"
-TEXT = "PyxForge"
-AXES = {"wght": 600, "opsz": 96}
-TRACK = -0.01  # a touch tighter than set, as a share of the em
+TEXT = "PYXFORGE"
+TRACK = 0.04  # a little air between the tall caps, as a share of the em
 
-font = instantiateVariableFont(TTFont(HERE / "BodoniModa-Italic[opsz,wght].ttf"), AXES)
+font = TTFont(HERE / "LeMurmure-Regular.woff2")
 glyphs = font.getGlyphSet()
 cmap = font.getBestCmap()
 upm = font["head"].unitsPerEm
