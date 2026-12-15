@@ -277,10 +277,16 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
   .nav a[aria-current='page'] {
     color: var(--chalk);
   }
+  /* the current page's mark sits in the gap before its link and takes no space, so the nav never
+     shifts between pages (the weight does not change either; only colour and the rule do) */
   .nav a[aria-current='page']::before {
     content: '';
+    position: absolute;
+    left: -5px;
+    top: 50%;
     width: 5px;
     height: 5px;
+    margin-top: -2.5px;
     background: var(--crimson);
     rotate: 45deg;
   }
