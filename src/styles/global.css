@@ -84,9 +84,19 @@
   --sage: #9fb08c;
 
   /* rules */
-  --rule: rgba(240, 235, 225, 0.1);
-  --rule-2: rgba(240, 235, 225, 0.2);
-  --rule-3: rgba(240, 235, 225, 0.36);
+  /* rules come from the text colour, so they follow a theme, light ones included */
+  --rule: color-mix(in srgb, var(--chalk) 10%, transparent);
+  --rule-2: color-mix(in srgb, var(--chalk) 20%, transparent);
+  --rule-3: color-mix(in srgb, var(--chalk) 36%, transparent);
+  /* text on the accent fill (the app's Crimson takes dark text on dark themes) */
+  --on-accent: #fff;
+  /* the editor's colours; PyxForge's themes set their own (src/lib/themes.ts) */
+  --syn-comment: #8d877e;
+  --syn-keyword: #e8d9c4;
+  --syn-variable: #b8c7a7;
+  --syn-number: #d9a8a0;
+  --syn-string: #c9d6a3;
+  --syn-type: #c8c2b8;
 
   /* type */
   --display: 'Sporting Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
@@ -199,7 +209,7 @@ a:hover {
 
 ::selection {
   background: var(--crimson-fill);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 h1,
@@ -306,10 +316,10 @@ kbd {
   z-index: -1;
   --x0: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
   background:
-    linear-gradient(to right, rgba(236, 233, 226, 0.07) 1px, transparent 1px) var(--x0) 0 / calc(var(--cell) * 4) calc(var(--cell) * 4),
-    linear-gradient(to bottom, rgba(236, 233, 226, 0.07) 1px, transparent 1px) var(--x0) 0 / calc(var(--cell) * 4) calc(var(--cell) * 4),
-    linear-gradient(to right, rgba(236, 233, 226, 0.028) 1px, transparent 1px) var(--x0) 0 / var(--cell) var(--cell),
-    linear-gradient(to bottom, rgba(236, 233, 226, 0.028) 1px, transparent 1px) var(--x0) 0 / var(--cell) var(--cell);
+    linear-gradient(to right, color-mix(in srgb, var(--chalk) 7%, transparent) 1px, transparent 1px) var(--x0) 0 / calc(var(--cell) * 4) calc(var(--cell) * 4),
+    linear-gradient(to bottom, color-mix(in srgb, var(--chalk) 7%, transparent) 1px, transparent 1px) var(--x0) 0 / calc(var(--cell) * 4) calc(var(--cell) * 4),
+    linear-gradient(to right, color-mix(in srgb, var(--chalk) 3%, transparent) 1px, transparent 1px) var(--x0) 0 / var(--cell) var(--cell),
+    linear-gradient(to bottom, color-mix(in srgb, var(--chalk) 3%, transparent) 1px, transparent 1px) var(--x0) 0 / var(--cell) var(--cell);
   mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
   pointer-events: none;
 }
@@ -494,7 +504,7 @@ kbd {
 .btn-primary {
   --bg: var(--crimson-fill);
   --bd: color-mix(in srgb, var(--crimson-fill) 70%, #000);
-  --fg: #fff;
+  --fg: var(--on-accent);
   overflow: hidden;
   isolation: isolate;
   box-shadow:
@@ -1164,4 +1174,85 @@ html.forge-dragging * {
   user-select: none !important;
   -webkit-user-select: none !important;
   cursor: grabbing !important;
+}
+
+/* ---- the screen-break (src/scripts/fracture.ts) ------------------------------------------------- */
+.shatter {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+.shatter svg {
+  position: absolute;
+  inset: 0;
+}
+.shatter .crack {
+  fill: none;
+  stroke: color-mix(in srgb, var(--chalk) 85%, transparent);
+  stroke-width: 1.4;
+  stroke-linejoin: bevel;
+  stroke-dasharray: 3000;
+  stroke-dashoffset: 3000;
+  animation: crack-run 0.22s cubic-bezier(0.2, 0.7, 0, 1) forwards;
+}
+@keyframes crack-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* a piece is the old theme's ground, edged in its text colour (outside the clip, on the wrapper) */
+.shard-wrap {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 0.6px var(--shard-line, #f0ebe1));
+  will-change: transform, opacity;
+}
+.shard {
+  position: absolute;
+  inset: 0;
+  background: var(--shard-ground, #0d0c0b);
+}
+html.struck body {
+  animation: struck 0.34s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes struck {
+  20% {
+    translate: -7px 4px;
+  }
+  45% {
+    translate: 6px -3px;
+  }
+  70% {
+    translate: -3px 2px;
+  }
+}
+/* the note that says what the page is wearing now, with the way back */
+.theme-note {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 10px 10px 16px;
+  background: var(--ink-1);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-panel);
+  font-size: var(--t-small);
+  color: var(--graphite);
+}
+.theme-note[hidden] {
+  display: none;
+}
+.theme-note b {
+  color: var(--chalk);
+  font-weight: 600;
+}
+/* the 3D field is drawn for a dark ground: on a light theme it is printed in ink instead */
+html[data-light] .forge-gl {
+  filter: brightness(0.5) contrast(1.35) saturate(1.15);
 }

@@ -39,7 +39,7 @@ import { BLOCK_LIST } from '../../lib/bootbin';
 
 export type Tier = 'full' | 'lite' | 'still';
 
-type Shape = { pos: Float32Array; col: Float32Array; nrm: Float32Array; hot: Float32Array };
+type Shape = { pos: Float32Array; col: Float32Array; nrm: Float32Array; hot: Float32Array; part: Float32Array };
 interface Pkg {
   n: string;
   f: number;
@@ -99,7 +99,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
 
   // ---- shapes ----------------------------------------------------------------------------------
   const shapes: Record<string, Shape> = {};
-  const make = () => ({ pos: new Float32Array(N * 3), col: new Float32Array(N * 3), nrm: new Float32Array(N * 3), hot: new Float32Array(N) });
+  const make = () => ({ pos: new Float32Array(N * 3), col: new Float32Array(N * 3), nrm: new Float32Array(N * 3), hot: new Float32Array(N), part: new Float32Array(N) });
   // a point: where it is, its colour, the way its surface faces (for the light), and its heat
   // (0 is cold metal under the light; above 0 it glows on the blackbody ramp in the shader)
   const put = (s: Shape, i: number, x: number, y: number, z: number, c: Color, nx = 0, ny = 0, nz = 1, h = 0) => {
@@ -323,6 +323,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
 
   // the anvil, from the model: surface samples, weighted toward the big faces; the hammer too
   shapes.anvil = shapes.cloud;
+  // the hammer's centre on the anvil (object space) and how many points it has
+  const hammerC = new Vector3();
+  let hammerN = 0;
+  let anvilShown = 0;
   const loader = new GLTFLoader();
   model
     .then((buf) =>
@@ -365,9 +369,18 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
             const top = part.kind === 'anvil' && v.y > -0.05;
             const c = part.kind === 'hammer' ? tmpC.copy(C.iron).lerp(C.steel, rnd(i, 23)) : top ? tmpC.copy(C.bone).lerp(C.steel, rnd(i, 24) * 0.4) : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 25));
             put(s, i, v.x, v.y + 0.45, v.z, c, nv.x, nv.y, nv.z);
+            // the hammer's points can be carried off the anvil (and thrown: the screen-break)
+            if (part.kind === 'hammer') {
+              s.part[i] = 1;
+              hammerC.x += v.x;
+              hammerC.y += v.y + 0.45;
+              hammerC.z += v.z;
+              hammerN++;
+            }
           }
         }
         // the rest: the workpiece, a bar lying on the face, sampled over its surface by area
+        if (hammerN) hammerC.divideScalar(hammerN);
         workpiece(s, i);
         shapes.anvil = s;
         // the shadow sits at the anvil's feet, under its body
@@ -401,6 +414,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const nrmB = new BufferAttribute(new Float32Array(N * 3), 3);
   const hotA = new BufferAttribute(new Float32Array(N), 1);
   const hotB = new BufferAttribute(new Float32Array(N), 1);
+  const partA = new BufferAttribute(new Float32Array(N), 1);
+  const partB = new BufferAttribute(new Float32Array(N), 1);
   const seed = new BufferAttribute(new Float32Array(N), 1);
   for (let i = 0; i < N; i++) seed.array[i] = rnd(i, 30);
   geo.setAttribute('position', posA);
@@ -411,6 +426,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   geo.setAttribute('nrmB', nrmB);
   geo.setAttribute('hotA', hotA);
   geo.setAttribute('hotB', hotB);
+  geo.setAttribute('partA', partA);
+  geo.setAttribute('partB', partB);
   geo.setAttribute('seed', seed);
   const uni = {
     uMix: { value: 0 },
@@ -427,6 +444,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     // the workpiece lights the metal around it (object space; weight 1 while the anvil is shown)
     uWork: { value: 1 },
     uWorkPos: { value: new Vector3(0.2, 0.58, 0) },
+    // where the carried hammer is, as an offset in world space from its place on the anvil
+    uHammer: { value: new Vector3() },
   };
   const mat = new ShaderMaterial({
     uniforms: uni,
@@ -441,9 +460,11 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       attribute vec3 nrmB;
       attribute float hotA;
       attribute float hotB;
+      attribute float partA;
+      attribute float partB;
       attribute float seed;
       uniform float uMix, uTime, uScatter, uMouseR, uShockT, uPulse, uSize, uPx, uDrift, uWork;
-      uniform vec3 uWorkPos;
+      uniform vec3 uWorkPos, uHammer;
       uniform vec3 uMouse, uShock;
       varying vec3 vCol;
       void main() {
@@ -455,6 +476,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         p += dir * uPulse * (0.6 + seed * 1.4);
         p += uDrift * 0.02 * vec3(sin(uTime * 1.3 + seed * 40.0), cos(uTime * 1.1 + seed * 30.0), sin(uTime * 0.9 + seed * 20.0));
         vec4 wp = modelMatrix * vec4(p, 1.0);
+        wp.xyz += uHammer * mix(partA, partB, t);
         // the pointer pushes points aside
         vec3 d = wp.xyz - uMouse;
         float f = smoothstep(uMouseR, 0.0, length(d));
@@ -541,6 +563,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     (colB.array as Float32Array).set(sb.col);
     (nrmA.array as Float32Array).set(sa.nrm);
     (nrmB.array as Float32Array).set(sb.nrm);
+    (partA.array as Float32Array).set(sa.part);
+    (partB.array as Float32Array).set(sb.part);
+    partA.needsUpdate = partB.needsUpdate = true;
     (hotA.array as Float32Array).set(sa.hot);
     (hotB.array as Float32Array).set(sb.hot);
     posA.needsUpdate = posB.needsUpdate = colA.needsUpdate = colB.needsUpdate = nrmA.needsUpdate = nrmB.needsUpdate = hotA.needsUpdate = hotB.needsUpdate = true;
@@ -621,10 +646,52 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const onObject = (cx: number, cy: number) => Math.hypot(cx - obj.x, cy - obj.y) < obj.r;
   const MAX_TILT = MathUtils.degToRad(35);
   let lastTouch = -1e9; // when the visitor last turned it; it eases home 2.5 s later
+  // The hammer can be taken off the anvil: press on it and carry it; let go after carrying it
+  // and it is thrown at the glass where it was let go (forge:hammer, the screen-break), then it is
+  // back on the anvil. A press that does not carry it is a strike, as anywhere on the object.
+  const ham = { x: -1e4, y: -1e4, r: 0 };
+  const onHammer = (cx: number, cy: number) => hammerN > 0 && anvilShown > 0.9 && Math.hypot(cx - ham.x, cy - ham.y) < ham.r;
+  let carrying = false;
+  let carried = 0;
+  const carryAt = { x: 0, y: 0 };
+  const hold = new Vector3();
+  const hammerWorld = new Vector3();
+  const carryPlane = new Plane(new Vector3(0, 0, 1), 0);
+  const onCarryPlane = (cx: number, cy: number) => {
+    ndc.set((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return ray.ray.intersectPlane(carryPlane, hit);
+  };
   canvas.addEventListener('pointermove', (e) => {
-    if (!dragging && e.pointerType === 'mouse') canvas.style.cursor = onObject(e.clientX, e.clientY) ? 'grab' : '';
+    if (!dragging && !carrying && e.pointerType === 'mouse') canvas.style.cursor = onObject(e.clientX, e.clientY) || onHammer(e.clientX, e.clientY) ? 'grab' : '';
+    if (!carrying) return;
+    const q = onCarryPlane(e.clientX, e.clientY);
+    if (!q) return;
+    carried += Math.abs(e.clientX - carryAt.x) + Math.abs(e.clientY - carryAt.y);
+    carryAt.x = e.clientX;
+    carryAt.y = e.clientY;
+    uni.uHammer.value.copy(q).sub(hold).sub(hammerWorld);
+    wake();
   });
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 0 && onHammer(e.clientX, e.clientY)) {
+      e.preventDefault();
+      carrying = true;
+      carried = 0;
+      carryAt.x = e.clientX;
+      carryAt.y = e.clientY;
+      hammerWorld.copy(hammerC).applyMatrix4(group.matrixWorld);
+      carryPlane.constant = -hammerWorld.z;
+      const q = onCarryPlane(e.clientX, e.clientY);
+      hold.copy(q ?? hammerWorld).sub(hammerWorld).sub(uni.uHammer.value);
+      document.documentElement.classList.add('forge-dragging');
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        /* synthetic */
+      }
+      return;
+    }
     if (e.button !== 0 || !onObject(e.clientX, e.clientY)) return;
     // no text selection, no native drag: the press belongs to the object
     e.preventDefault();
@@ -655,6 +722,20 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     document.documentElement.classList.add('forge-engaged');
   });
   const up = (e: PointerEvent) => {
+    if (carrying) {
+      carrying = false;
+      document.documentElement.classList.remove('forge-dragging');
+      if (carried > 30) dispatchEvent(new CustomEvent('forge:hammer', { detail: { x: e.clientX, y: e.clientY } }));
+      else {
+        const p = toWorld(e.clientX, e.clientY);
+        if (p) {
+          uni.uShock.value.copy(p);
+          uni.uShockT.value = 0;
+        }
+      }
+      wake();
+      return;
+    }
     if (!dragging) return;
     dragging = false;
     document.documentElement.classList.remove('forge-dragging');
@@ -673,6 +754,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('lostpointercapture', () => {
     dragging = false;
+    carrying = false;
     document.documentElement.classList.remove('forge-dragging');
   });
 
@@ -788,6 +870,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     // the anvil's share of what is shown: the shadow and the workpiece's light follow it
     const anvilW = (FRAME[from].shape === 'anvil' ? 1 - tw : 0) + (FRAME[to].shape === 'anvil' ? tw : 0);
     const shown = intro < 1 ? intro : anvilW;
+    anvilShown = shown;
+    // a hammer let go goes back to its place on the anvil
+    if (!carrying) uni.uHammer.value.multiplyScalar(Math.pow(0.002, dt));
+    if (!carrying && uni.uHammer.value.lengthSq() < 1e-6) uni.uHammer.value.set(0, 0, 0);
     uni.uWork.value = shown;
     shadowMat.uniforms.uOpacity.value = shown;
     cur.x += (MathUtils.lerp(A.x, B.x, tw) - cur.x) * k;
@@ -828,6 +914,15 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     obj.x = (centre.x * 0.5 + 0.5) * innerWidth;
     obj.y = (-centre.y * 0.5 + 0.5) * innerHeight;
     obj.r = ((rad / (dist * Math.tan(MathUtils.degToRad(camera.fov / 2)))) * innerHeight) / 2;
+    // and where the hammer is, for taking it
+    if (hammerN) {
+      centre.copy(hammerC).applyMatrix4(group.matrixWorld).add(uni.uHammer.value);
+      const hd = Math.max(0.1, camera.position.z - centre.z);
+      centre.project(camera);
+      ham.x = (centre.x * 0.5 + 0.5) * innerWidth;
+      ham.y = (-centre.y * 0.5 + 0.5) * innerHeight;
+      ham.r = ((0.75 * group.scale.x) / (hd * Math.tan(MathUtils.degToRad(camera.fov / 2))) * innerHeight) / 2;
+    }
     if (!stage.classList.contains('gone')) renderer.render(scene, camera);
 
     // keep going while anything moves; otherwise fade the drift and stop
@@ -840,6 +935,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       !near(rot.x, 0, 1e-3) ||
       uni.uPulse.value > 0.005 ||
       uni.uShockT.value < 1.5 ||
+      carrying ||
+      uni.uHammer.value.lengthSq() > 0 ||
       !near(cur.x, MathUtils.lerp(A.x, B.x, tw)) ||
       !near(cur.ry, MathUtils.lerp(A.ry, B.ry, tw)) ||
       !near(cur.rx, MathUtils.lerp(A.rx, B.rx, tw)) ||

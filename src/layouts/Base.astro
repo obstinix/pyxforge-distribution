@@ -4,6 +4,7 @@ import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import Palette from '../components/Palette.astro';
 import { NAV, current, REPO_URL, RELEASES_URL, ISSUES_URL, DIST_REPO_URL, snapshot } from '../lib/site';
+import { THEMES, CRIMSON, accentVars } from '../lib/themes';
 
 interface Props {
   title: string;
@@ -16,6 +17,8 @@ const fullTitle = path === '/' ? `PyxForge: ${title}` : `${title} · PyxForge`;
 // Absolute URLs only when a site address is configured (PUBLIC_SITE_URL); see astro.config.mjs.
 const canonical = Astro.site ? new URL(path, Astro.site).href : null;
 const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
+// What the pre-paint script needs to put a saved theme on before anything is drawn.
+const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, ...accentVars(CRIMSON, t.light) }, l: t.light }]));
 ---
 
 <!doctype html>
@@ -41,6 +44,22 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
+    </script>
+    <script is:inline define:vars={{ themeData }}>
+      // A theme the screen-break put on in an earlier visit, on before the first paint
+      // (src/scripts/theme.ts changes it). No saved theme: the site's own palette.
+      (function () {
+        var t = null, r = document.documentElement;
+        try {
+          t = localStorage.getItem('pyx-theme');
+        } catch (e) {}
+        var th = t && themeData[t];
+        if (!th) return;
+        for (var k in th.v) r.style.setProperty(k, th.v[k]);
+        r.style.colorScheme = th.l ? 'light' : '';
+        r.dataset.theme = t;
+        if (th.l) r.setAttribute('data-light', '');
+      })();
     </script>
   </head>
   <body>
@@ -179,6 +198,12 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
       </nav>
     </footer>
 
+    <!-- After the screen-break: which theme the page wears now, and the way back. -->
+    <div class="theme-note" data-theme-note role="status" hidden>
+      <span>Now wearing <b data-note-theme></b><span data-note-house>, one of PyxForge’s house themes</span>.</span>
+      <button type="button" class="btn btn-sm btn-ghost" data-undo><span>Undo</span></button>
+      <button type="button" class="btn btn-sm btn-ghost" data-note-close aria-label="Close"><span>×</span></button>
+    </div>
     <Palette />
     <script>
       import '../scripts/site';
@@ -483,7 +508,7 @@ const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
     display: flex;
     justify-content: center;
     margin-top: clamp(28px, 4vw, 48px);
-    color: #1c1a17;
+    color: color-mix(in srgb, var(--chalk) 7%, var(--ink-1));
     pointer-events: none;
   }
   .plate :global(.logo) {

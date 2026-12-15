@@ -77,3 +77,7 @@ if (!/Windows/i.test(navigator.userAgent)) document.querySelectorAll<HTMLElement
 
 // ---- motion: split-flap boards, text roll, magnetic buttons, word reveal ---------------------
 import './fx';
+
+// ---- the screen-break: the B key, the hammer and the debug breakpoint change the theme ---------
+import { mountFracture } from './fracture';
+mountFracture();

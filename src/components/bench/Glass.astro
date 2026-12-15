@@ -124,30 +124,30 @@ const { id, title, where, class: cls, label } = Astro.props;
   }
   /* Code tokens, shared by every panel that shows source. */
   .t-com {
-    color: #8d877e;
+    color: var(--syn-comment);
   }
   .t-label {
     color: var(--amber);
   }
   .t-op {
-    color: #e8d9c4;
+    color: var(--syn-keyword);
     font-weight: 600;
   }
   .t-reg {
-    color: #b8c7a7;
+    color: var(--syn-variable);
   }
   .t-num {
-    color: #d9a8a0;
+    color: var(--syn-number);
   }
   .t-str {
-    color: #c9d6a3;
+    color: var(--syn-string);
   }
   .t-dir {
     color: var(--crimson-text);
   }
   .t-ref,
   .t-key {
-    color: #c8c2b8;
+    color: var(--syn-type);
   }
   .t-dim {
     color: var(--outline);
