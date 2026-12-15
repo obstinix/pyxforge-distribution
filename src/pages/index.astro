@@ -1,7 +1,7 @@
 ---
 // The home page: the forge. One field of points (src/scripts/forge/particles.ts) sits behind the
-// story and becomes what each chapter is about: the anvil, boot.asm, the 512-byte billet, the disk,
-// memory at 0x7C00, the Go packages, the command. Each chapter pins its title while the field
+// story and becomes what each chapter is about: the anvil, boot.asm, the 512-byte strip, the disk,
+// memory at 0x7C00, one program as a cube, the command. Each chapter pins its title while the field
 // re-forms, then hands over to its working panel, which Terminal Gravity lets a visitor pull off
 // the page. Everything shown is the boot-sector example's real material. Readable top to bottom
 // without JavaScript or WebGL.
@@ -119,7 +119,7 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
           <p class="board" data-flap>{board(3, 'Build')}</p>
           <h2 class="h1">One project file drives the build.</h2>
           <p class="lede" data-words><code>pyxforge.toml</code> names the tools and their arguments. Build runs them as child processes PyxForge owns and gathers their errors in Problems; the same build runs from any terminal as <code>pyxforge build</code>.</p>
-          <p class="meta">Here: NASM assembles <code>boot.asm</code> into the 512 bytes of <code>build/boot.bin</code>, drawn here in points as 64 columns of 8 bytes, the signature in amber.</p>
+          <p class="meta">Here: NASM assembles <code>boot.asm</code> into the 512 bytes of <code>build/boot.bin</code>, drawn here as a white-hot strip of 64 by 8 cells, one per byte, the signature in amber.</p>
         </div>
       </div>
       <div class="work wrap work-narrow" data-veil>
@@ -147,7 +147,7 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
           <p class="board" data-flap>{board(5, 'Debug')}</p>
           <h2 class="h1">And stops it at <span class="mono-num">0x7C00</span>.</h2>
           <p class="lede" data-words>PyxForge starts QEMU paused with its GDB stub, breaks where the BIOS hands over, and shows the registers with decoded flags, memory and real-mode disassembly.</p>
-          <p class="meta">In points: memory from 0x7C00, 32 bytes to a row, the instruction pointer raised in amber. Step below (Step or F10, Continue or F5) and it moves.</p>
+          <p class="meta">In points: memory from 0x7C00, 32 bytes to a row, the instruction pointer's cell raised in crimson. Step below (Step or F10, Continue or F5) and it moves.</p>
         </div>
       </div>
       <div class="work wrap" data-veil>
@@ -163,7 +163,7 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
             <div class="hz-slide hz-intro">
               <p class="board" data-flap>{board(6, 'Go')}</p>
               <h2 class="h1">One Go program. Nothing between you and your tools.</h2>
-              <p class="lede">Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser. Behind this: its 51 packages, the ones that touch the network lit amber.</p>
+              <p class="lede">Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser. Behind this: one program as one solid cube, the share of it that can reach the network lit amber.</p>
             </div>
             {
               goPoints.map((p, i) => (

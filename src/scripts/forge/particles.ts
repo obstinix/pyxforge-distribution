@@ -1,16 +1,21 @@
 // The forge: PyxForge's boot sector as a field of points that becomes what each chapter is about.
 //
-//   forge  the anvil, sampled from the Blender model's surface (public/models/workbench.glb)
-//   edit   boot.asm itself, its first lines drawn in their syntax colours
-//   build  the 512 bytes forged into one billet: 8 by 8 columns of 8 bytes, height by weight
-//   boot   a disk platter, sector 0 (the boot sector) lit
-//   debug  memory from 0x7C00 as a 32 by 16 map, the breakpoint and the instruction pointer marked
-//   go     the program's 51 packages as clusters, sized by their files, network ones amber
-//   cli    the command, written in points
-//   get    the anvil again
+// The material story is told in heat: cold iron, hot metal, cast, cooled.
+//   forge   the anvil (sampled from the Blender model) with a glowing workpiece on its face
+//   edit    the workpiece unfolds into boot.asm: its 47 lines, in their syntax colours
+//   build   struck into the 512 bytes of boot.bin: a white-hot strip of 64 by 8 cells, one per
+//           byte, brighter by the bits it holds; padding cold, the 0xAA55 signature amber
+//   boot    the strip cooling onto a platter as sector 0
+//   debug   memory from 0x7C00 as 32 by 16 tiles, the instruction pointer's cell in crimson
+//   go      one program: everything pressed into one solid cube, the network packages amber
+//   cli     the command, written in points
+//   limits  the same cube as an outline: what is not there yet
+//   get     the anvil again, the bar on it finished and cooled
 //
-// Scrolling scrubs the change from one formation to the next: points leave on their own stagger,
-// scatter a little mid-flight and settle into the new shape (fragmentation and reconstruction).
+// Scrolling scrubs the change from one formation to the next. Every formation is ordered along the
+// same space-filling curve, so a point travels to the matching place in the next shape (a short,
+// coherent path); a smooth flow field bends the paths at mid-flight, and the progress follows the
+// scroll through a spring, so the metal visibly flows and re-casts rather than scattering.
 // The pointer pushes points aside; dragging turns the formation with inertia; a click sends a
 // shockwave through it. Reduced motion: no scrubbing, no idle drift; each chapter shows its shape.
 import {
@@ -35,7 +40,8 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
-import { BLOCK_LIST } from '../../lib/bootbin';
+import { BOOT_BIN } from '../../lib/bootbin';
+import { ASM } from '../../lib/demo-session';
 
 export type Tier = 'full' | 'lite' | 'still';
 
@@ -51,14 +57,14 @@ interface Pkg {
 // only), turn about y, tilt about x, and scale.
 const FRAME: Record<string, { shape: string; x: number; ry: number; rx: number; s: number }> = {
   forge: { shape: 'anvil', x: 0.2, ry: -0.55, rx: 0.16, s: 0.84 },
-  edit: { shape: 'code', x: 0.2, ry: -0.32, rx: 0.08, s: 0.95 },
-  build: { shape: 'billet', x: 0.22, ry: -0.7, rx: 0.42, s: 1 },
+  edit: { shape: 'code', x: 0.2, ry: -0.16, rx: 0.04, s: 0.5 },
+  build: { shape: 'strip', x: 0.19, ry: -0.24, rx: 0.14, s: 0.62 },
   boot: { shape: 'disk', x: 0.22, ry: -1.4, rx: 1.0, s: 0.6 },
-  debug: { shape: 'memory', x: 0.22, ry: -0.45, rx: 0.8, s: 0.62 },
-  go: { shape: 'packages', x: 0, ry: 0.3, rx: 0.2, s: 0.78 },
+  debug: { shape: 'memory', x: 0.22, ry: -0.4, rx: 0.85, s: 0.66 },
+  go: { shape: 'cube', x: 0, ry: 0.62, rx: 0.42, s: 0.95 },
   cli: { shape: 'command', x: 0.2, ry: -0.25, rx: 0.05, s: 0.9 },
-  limits: { shape: 'dust', x: 0, ry: 0, rx: 0, s: 1 },
-  get: { shape: 'anvil', x: -0.22, ry: 0.55, rx: 0.2, s: 0.8 },
+  limits: { shape: 'outline', x: 0, ry: 0.62, rx: 0.42, s: 1.1 },
+  get: { shape: 'anvilCool', x: -0.22, ry: 0.55, rx: 0.2, s: 0.8 },
 };
 
 const rnd = (i: number, k: number) => {
@@ -116,8 +122,61 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   };
   const tmpC = new Color();
 
+  // Order a formation's points along a Morton (Z-order) curve through its own bounding box, so
+  // point i of one formation and point i of the next lie in matching places: each point travels a
+  // short way, and neighbours travel together.
+  const order = (s: Shape) => {
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < N; i++) {
+      const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+    const spread = (v: number) => {
+      v &= 0x3ff;
+      v = (v | (v << 16)) & 0x030000ff;
+      v = (v | (v << 8)) & 0x0300f00f;
+      v = (v | (v << 4)) & 0x030c30c3;
+      return (v | (v << 2)) & 0x09249249;
+    };
+    const q = (v: number, a: number, b: number) => Math.min(1023, Math.max(0, Math.floor(((v - a) / Math.max(1e-6, b - a)) * 1023)));
+    const key = new Float64Array(N);
+    const idx = new Uint32Array(N);
+    for (let i = 0; i < N; i++) {
+      idx[i] = i;
+      key[i] = spread(q(s.pos[i * 3], x0, x1)) * 4 + spread(q(s.pos[i * 3 + 1], y0, y1)) * 2 + spread(q(s.pos[i * 3 + 2], z0, z1));
+    }
+    idx.sort((a, b) => key[a] - key[b]);
+    const out = make();
+    for (let j = 0; j < N; j++) {
+      const i = idx[j];
+      for (let c = 0; c < 3; c++) {
+        out.pos[j * 3 + c] = s.pos[i * 3 + c];
+        out.col[j * 3 + c] = s.col[i * 3 + c];
+        out.nrm[j * 3 + c] = s.nrm[i * 3 + c];
+      }
+      out.hot[j] = s.hot[i];
+      out.part[j] = s.part[i];
+    }
+    return out;
+  };
+  // the bits set in a byte, 0..8
+  const bits = (v: number) => {
+    let n = 0;
+    for (; v; v &= v - 1) n++;
+    return n;
+  };
+  // a tile of points for one byte: a thin square plate, front face and edges
+  const tile = (s: Shape, i: number, cx: number, cy: number, cz: number, size: number, c: Color, h: number, flat: boolean) => {
+    const u = (rnd(i, 40) - 0.5) * size;
+    const w = (rnd(i, 41) - 0.5) * size;
+    if (flat) put(s, i, cx + u, cy + (rnd(i, 42) < 0.85 ? 0 : -0.03), cz + w, c, 0, 1, 0, h);
+    else put(s, i, cx + u, cy + w, cz + (rnd(i, 42) < 0.85 ? 0 : -0.03), c, 0, 0, 1, h);
+  };
 
-  // a loose cloud: the field before the model arrives, and the dust of the limits chapter
+
+  // a loose cloud: the field before the model arrives, and the start of the opening
   const cloud = (spread: number, flat = 1) => {
     const s = make();
     for (let i = 0; i < N; i++) {
@@ -130,30 +189,24 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     }
     return s;
   };
-  shapes.cloud = cloud(5.5);
-  shapes.dust = cloud(9, 0.45);
+  shapes.cloud = order(cloud(5.5));
 
-  // the billet: 64 columns (8 bytes each), height by how much they hold; the signature amber
+  // the strip: boot.bin's 512 bytes as 64 by 8 cells, struck white-hot. A byte with more bits set
+  // is hotter; padding (zero bytes) is cold iron; the boot signature (the last two bytes) is amber.
   {
     const s = make();
-    const cell = 0.42;
+    const pitch = 0.135;
     for (let i = 0; i < N; i++) {
-      const b = i % 64;
-      const blk = BLOCK_LIST[b];
-      const h = blk.kind === 'sig' ? 0.5 : blk.kind === 'pad' ? 0.1 : 0.18 + blk.weight * 2.4;
-      const cx = ((b % 8) - 3.5) * cell;
-      const cz = (Math.floor(b / 8) - 3.5) * cell;
-      const y = rnd(i, 5) * h;
-      const c = blk.kind === 'sig' ? C.spark : blk.kind === 'pad' ? C.iron : C.heat;
-      // the forged bytes are hot: hotter toward the top of each column; padding is cold iron and
-      // the signature stays amber (a value, not heat)
-      const hb = blk.kind === 'sig' || blk.kind === 'pad' ? 0 : 0.35 + 0.6 * Math.min(1, y / 1.6);
-      const ox = (rnd(i, 6) - 0.5) * cell * 0.56;
-      const oz = (rnd(i, 7) - 0.5) * cell * 0.56;
-      // the top of a column faces up; its sides face out
-      put(s, i, cx + ox, y - 1.1, cz + oz, c, ox, y > h * 0.92 ? cell : cell * 0.15, oz, hb);
+      const k = i % 512;
+      const v = BOOT_BIN[k];
+      const col = k % 64;
+      const row = Math.floor(k / 64);
+      const sig = k >= 510;
+      const c = sig ? C.spark : v === 0 ? C.iron : C.heat;
+      const h = sig || v === 0 ? 0 : 0.5 + 0.5 * (bits(v) / 8);
+      tile(s, i, (col - 31.5) * pitch, (3.5 - row) * pitch, 0, pitch * 0.78, c, h, false);
     }
-    shapes.billet = s;
+    shapes.strip = order(s);
   }
 
   // the disk: tracks of a platter, sector 0 of track 0 (the boot sector) lit
@@ -167,61 +220,73 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const sector = Math.floor((a / (Math.PI * 2)) * 18);
       const lit = sector === 0 && tr > tracks - 6;
       const c = lit ? C.heat : tr % 4 === 0 ? C.bone : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 10));
-      put(s, i, Math.cos(a) * r, (rnd(i, 11) - 0.5) * 0.04, Math.sin(a) * r, c, 0, 1, 0, lit ? 0.55 + rnd(i, 31) * 0.15 : 0);
+      // sector 0 is the strip, cooling as it lands: from orange toward dark red
+      put(s, i, Math.cos(a) * r, (rnd(i, 11) - 0.5) * 0.04, Math.sin(a) * r, c, 0, 1, 0, lit ? 0.26 + rnd(i, 31) * 0.14 : 0);
     }
-    shapes.disk = s;
+    shapes.disk = order(s);
   }
 
   // memory from 0x7C00: 32 columns by 16 rows of bytes; the breakpoint's row and IP marked
   let bpOffset = 0;
   const memory = () => {
     const s = make();
+    const pitch = 0.25;
     for (let i = 0; i < N; i++) {
-      const byte = i % 512;
-      const col = byte % 32;
-      const row = Math.floor(byte / 32);
-      const blk = BLOCK_LIST[Math.floor(byte / 8)];
-      const at = byte === bpOffset;
-      const near = Math.abs(byte - bpOffset) < 8 && Math.floor(byte / 8) === Math.floor(bpOffset / 8);
-      const c = at ? C.spark : near ? C.heat : blk.kind === 'pad' ? C.iron : blk.kind === 'sig' ? C.spark : tmpC.copy(C.steel).lerp(C.bone, blk.weight);
-      put(s, i, (col - 15.5) * 0.24 + (rnd(i, 12) - 0.5) * 0.16, (rnd(i, 13) - 0.5) * 0.05 + (at ? 0.4 : 0), (row - 7.5) * 0.24 + (rnd(i, 14) - 0.5) * 0.16, c, 0, 1, 0);
+      const k = i % 512;
+      const v = BOOT_BIN[k];
+      const col = k % 32;
+      const row = Math.floor(k / 32);
+      const at = k === bpOffset;
+      // the instruction pointer's cell: crimson, and raised off the grid
+      const c = at ? C.heat : k >= 510 ? C.spark : v === 0 ? tmpC.copy(C.iron).multiplyScalar(0.6) : tmpC.copy(C.steel).lerp(C.bone, bits(v) / 8);
+      tile(s, i, (col - 15.5) * pitch, at ? 0.22 : 0, (row - 7.5) * pitch, pitch * 0.8, c, 0, true);
     }
-    return s;
+    return order(s);
   };
   shapes.memory = memory();
 
-  // the program's packages, read from the page's GoBinary data
+  // One program: a solid cube. Its faces are tiled; a share of the tiles equal to the share of the
+  // program's Go files in packages that can reach the network (from the page's GoBinary data) is
+  // amber. The outline (limits) is the same cube with only its edges: what is not there yet.
   {
     let pkgs: Pkg[] = [];
     try {
       pkgs = JSON.parse(document.getElementById('gobin-data')?.textContent || '[]');
     } catch {
-      /* no data: a plain constellation */
+      /* no data: no amber */
     }
-    if (!pkgs.length) pkgs = Array.from({ length: 51 }, (_, i) => ({ n: `p${i}`, f: 3, g: 'x', net: false }));
-    const total = pkgs.reduce((a, p) => a + p.f, 0);
-    const centres = pkgs.map((_, k) => {
-      // a Fibonacci sphere, so the clusters spread evenly
-      const y = 1 - ((k + 0.5) / pkgs.length) * 2;
-      const r = Math.sqrt(1 - y * y);
-      const t = k * 2.399963;
-      return new Vector3(Math.cos(t) * r * 3.4, y * 3.4, Math.sin(t) * r * 3.4);
-    });
-    const s = make();
-    let i = 0;
-    pkgs.forEach((p, k) => {
-      const n = k === pkgs.length - 1 ? N - i : Math.round((p.f / total) * N);
-      const rad = 0.12 + Math.cbrt(p.f) * 0.14;
-      for (let j = 0; j < n && i < N; j++, i++) {
-        const u = rnd(i, 15) * 2 - 1;
-        const t = rnd(i, 16) * Math.PI * 2;
-        const q = Math.sqrt(1 - u * u);
-        const rr = rad * Math.cbrt(rnd(i, 17));
-        const c = p.net ? C.spark : tmpC.copy(C.steel).lerp(C.bone, rnd(i, 18) * 0.7);
-        put(s, i, centres[k].x + rr * q * Math.cos(t), centres[k].y + rr * u, centres[k].z + rr * q * Math.sin(t), c, q * Math.cos(t), u, q * Math.sin(t));
-      }
-    });
-    shapes.packages = s;
+    const files = pkgs.reduce((a, p) => a + p.f, 0) || 1;
+    const netShare = pkgs.filter((p) => p.net).reduce((a, p) => a + p.f, 0) / files;
+    const E = 1.3; // half the side
+    const T = 6; // tiles across a face
+    const cube = make();
+    const outline = make();
+    const normals: [number, number, number][] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    for (let i = 0; i < N; i++) {
+      const f = i % 6;
+      const [nx, ny, nz] = normals[f];
+      const a = (rnd(i, 50) * 2 - 1) * E;
+      const b = (rnd(i, 51) * 2 - 1) * E;
+      const x = nx ? nx * E : a;
+      const y = ny ? ny * E : nx ? a : b;
+      const z = nz ? nz * E : b;
+      const ti = Math.floor(((a / E + 1) / 2) * T) + Math.floor(((b / E + 1) / 2) * T) * T;
+      const net = f === 4 && ti < Math.round(netShare * T * T * 6);
+      const c = net ? C.spark : tmpC.copy(C.steel).lerp(C.bone, ((ti * 7 + f) % 5) / 10);
+      put(cube, i, x, y, z, c, nx, ny, nz);
+      // the outline: twelve edges
+      const e = i % 12;
+      const t = (rnd(i, 52) * 2 - 1) * E;
+      const s1 = e & 1 ? E : -E;
+      const s2 = e & 2 ? E : -E;
+      const axis = e >> 2;
+      const ex = axis === 0 ? t : s1;
+      const ey = axis === 1 ? t : axis === 0 ? s1 : s2;
+      const ez = axis === 2 ? t : s2;
+      put(outline, i, ex, ey, ez, tmpC.copy(C.iron).lerp(C.steel, rnd(i, 53) * 0.5), ex / E, ey / E, ez / E);
+    }
+    shapes.cube = order(cube);
+    shapes.outline = order(outline);
   }
 
   // text in points: boot.asm for edit, the command for cli (sampled from a canvas drawing)
@@ -231,7 +296,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     cv.width = Math.ceil(fontPx * 0.62 * Math.max(...lines.map((l) => l.reduce((a, [t]) => a + t.length, 0)))) + 8;
     cv.height = Math.ceil(lh * lines.length) + 8;
     const g = cv.getContext('2d', { willReadFrequently: true })!;
-    g.font = `${fontPx}px "Departure Mono", monospace`;
+    g.font = `${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
     g.textBaseline = 'top';
     lines.forEach((l, row) => {
       let x = 4;
@@ -253,9 +318,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const y = lit[p + 1] ?? 0;
       const o = (y * cv.width + x) * 4;
       tmpC.setRGB(d[o] / 255, d[o + 1] / 255, d[o + 2] / 255);
-      put(s, i, (x - cv.width / 2 + rnd(i, 20) - 0.5) * k, -(y - cv.height / 2 + rnd(i, 21) - 0.5) * k, (rnd(i, 22) - 0.5) * 0.12, tmpC);
+      put(s, i, (x - cv.width / 2 + rnd(i, 20) - 0.5) * k, -(y - cv.height / 2 + rnd(i, 21) - 0.5) * k, (rnd(i, 22) - 0.5) * 0.06, tmpC);
     }
-    return s;
+    return order(s);
   };
   const hexOf = (c: Color) => `#${c.getHexString()}`;
   const buildText = () => {
@@ -264,26 +329,25 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     const heat = hexOf(C.heat);
     const spark = hexOf(C.spark);
     const sage = hexOf(C.sage);
-    shapes.code = textShape(
-      [
-        [['; boot.asm', steel]],
-        [['bits ', heat], ['16', spark]],
-        [['org ', heat], ['0x7c00', spark]],
-        [['start:', bone]],
-        [['  cli', bone]],
-        [['  xor ', bone], ['ax, ax', steel]],
-        [['  mov ', bone], ['si, message', steel]],
-        [['  call ', bone], ['print', bone]],
-        [['message: ', bone], ['db ', heat], ['"OK"', sage]],
-        [['  dw ', heat], ['0xaa55', spark]],
-      ],
-      34,
-      3.6,
-    );
+    // boot.asm, all 47 lines, cut at 44 columns, coloured as the editor colours them
+    const lines = ASM.split('\n').map((l): [string, string][] => {
+      const t = l.slice(0, 44);
+      if (/^\s*;/.test(t)) return [[t, steel]];
+      const at = t.indexOf(';');
+      const code = at >= 0 ? t.slice(0, at) : t;
+      const note: [string, string][] = at >= 0 ? [[t.slice(at), steel]] : [];
+      const m = code.match(/^(\s*)(\S+)(.*)$/);
+      if (!m) return [[code, bone], ...note];
+      const [, lead, word, rest] = m;
+      const colour = /:$/.test(word) ? spark : /^(bits|org|times|db|dw)$/.test(word) ? heat : bone;
+      const restCol = /"/.test(rest) ? sage : steel;
+      return [[lead + word, colour], [rest, restCol], ...note];
+    });
+    shapes.code = textShape(lines, 22, 5.4);
     shapes.command = textShape([[['> ', heat], ['pyxforge build', bone]], [['ok  ', sage], ['boot (40ms)', steel]]], 48, 5.6);
   };
   buildText();
-  void document.fonts?.load('34px "Departure Mono"').then(() => {
+  void document.fonts?.load('22px "JetBrains Mono"').then(() => {
     buildText();
     wake();
     if (FRAME[from].shape === 'code' || FRAME[from].shape === 'command' || FRAME[to].shape === 'code' || FRAME[to].shape === 'command') setPair(from, to, true);
@@ -382,7 +446,19 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         // the rest: the workpiece, a bar lying on the face, sampled over its surface by area
         if (hammerN) hammerC.divideScalar(hammerN);
         workpiece(s, i);
-        shapes.anvil = s;
+        shapes.anvil = order(s);
+        // the end of the story: the same anvil, the bar on it finished and cooled to steel
+        const cool = order(s);
+        for (let k = 0; k < N; k++) {
+          if (cool.hot[k] > 0) {
+            cool.hot[k] = 0;
+            cool.col[k * 3] = C.steel.r;
+            cool.col[k * 3 + 1] = C.steel.g;
+            cool.col[k * 3 + 2] = C.steel.b;
+          }
+        }
+        shapes.anvilCool = cool;
+        const sa = shapes.anvil;
         // the shadow sits at the anvil's feet, under its body
         let feet = Infinity;
         let cx = 0;
@@ -394,8 +470,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         shadow.visible = true;
         if (intro < 1 && !still) {
           // the opening: the cloud the page started with gathers into the anvil
-          upload(shapes.cloud, s);
+          upload(shapes.cloud, sa);
           gathering = true;
+          gatherStart = performance.now();
           wake();
         } else setPair(from, to, true);
       }),
@@ -472,7 +549,11 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         t = t * t * (3.0 - 2.0 * t);
         vec3 dir = normalize(vec3(sin(seed * 91.7), cos(seed * 47.3), sin(seed * 13.1 + 1.7)) + 1e-4);
         float mid = sin(t * 3.14159);
-        vec3 p = mix(position, posB, t) + dir * mid * uScatter * (0.4 + seed);
+        // mid-flight the paths bend through a smooth flow field (neighbours bend together, so the
+        // metal flows rather than scatters), peaking halfway and gone at both ends
+        vec3 q = mix(position, posB, 0.5);
+        vec3 flow = vec3(sin(q.y * 1.3 + q.z * 0.7 + 1.1), sin(q.z * 1.1 + q.x * 0.9 + 2.3), sin(q.x * 1.2 + q.y * 0.8 + 3.7));
+        vec3 p = mix(position, posB, t) + flow * mid * uScatter;
         p += dir * uPulse * (0.6 + seed * 1.4);
         p += uDrift * 0.02 * vec3(sin(uTime * 1.3 + seed * 40.0), cos(uTime * 1.1 + seed * 30.0), sin(uTime * 0.9 + seed * 20.0));
         vec4 wp = modelMatrix * vec4(p, 1.0);
@@ -573,15 +654,17 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   let from = 'forge';
   let to = 'forge';
   const setPair = (a: string, b: string, force = false) => {
-    if (!force && a === from && b === to) return;
+    if (!force && a === from && b === to) return false;
     from = a;
     to = b;
     upload(shapes[FRAME[a].shape] ?? shapes.cloud, shapes[FRAME[b].shape] ?? shapes.cloud);
+    return true;
   };
   // first frame: the cloud, gathering into the anvil as the page opens
   upload(shapes.cloud, shapes.cloud);
   let intro = still ? 1 : 0;
   let gathering = false;
+  let gatherStart = 0;
 
   // ---- chapters and scroll -------------------------------------------------------------------
   // Each chapter's shape holds while its chapter is read. The change to the next one is scrubbed by
@@ -592,6 +675,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     starts = chapters.map((s) => (s.querySelector<HTMLElement>('[data-pin]') ?? s).getBoundingClientRect().top + scrollY);
   };
   let mix = 0;
+  let mixS = 0; // the spring-smoothed morph that is drawn
   const storyAt = () => {
     if (!chapters.length) return;
     const y = scrollY;
@@ -610,7 +694,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
         break;
       }
     }
-    setPair(chapters[k].dataset.ch!, chapters[Math.min(k + 1, chapters.length - 1)].dataset.ch!);
+    // the morph follows the scroll through a spring (0.08 a frame at 60 fps); a change of pair (a
+    // chapter boundary, where both ends are at rest) starts the spring from the new value
+    if (setPair(chapters[k].dataset.ch!, chapters[Math.min(k + 1, chapters.length - 1)].dataset.ch!)) mixS = w;
     mix = w;
     stage.dataset.ch = w > 0.5 ? chapters[Math.min(k + 1, chapters.length - 1)].dataset.ch! : chapters[k].dataset.ch!;
   };
@@ -780,7 +866,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   };
   const centre = new Vector3();
 
-  // the build log's "Build again" re-forges the billet; the debugger moves the breakpoint
+  // the build log's "Build again" re-forges the strip; the debugger moves the breakpoint
   addEventListener('bench:forge', () => {
     uni.uPulse.value = still ? 0 : 1.4;
   });
@@ -826,7 +912,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const cur = { x: FRAME.forge.x, ry: FRAME.forge.ry, rx: FRAME.forge.rx, s: FRAME.forge.s, nx: 0, ny: 0, ns: 1 };
   // narrow screens: the opening's anvil sits up beside the headline; every other shape sits in the
   // lower half, under the pinned copy (shares of the view's width and height)
-  const NARROW: Record<string, [number, number, number]> = { forge: [0.27, 0.27, 0.52], go: [0, -0.3, 0.75] };
+  const NARROW: Record<string, [number, number, number]> = { forge: [0.27, 0.27, 0.52], edit: [0, -0.27, 0.82], go: [0, -0.3, 0.75] };
   const nar = (c: string) => NARROW[c] ?? [0, -0.17, 1];
   // Render on demand: the loop runs while something moves (the opening, a scrubbed morph, a turn,
   // a strike, the pointer) and for 3 s after, while the idle drift fades out; then it stops until
@@ -849,16 +935,23 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     uni.uTime.value = now / 1000;
     if (intro < 1) {
       // the opening: hold the cloud until the model is in, then gather it into the anvil
-      if (gathering) intro = Math.min(1, intro + dt / 2.4);
+      // the gathering runs on the clock (2.4 s), not on frames, so a slow or throttled device
+      // still finishes it; a visitor already past the opening does not wait for it
+      if (gathering) intro = scrollY > innerHeight * 0.5 ? 1 : Math.min(1, (now - gatherStart) / 2400);
       mix = intro;
       if (intro >= 1) {
         gathering = false;
         setPair('forge', 'forge', true);
         mix = 0;
       }
-    } else storyAt();
-    uni.uMix.value = mix;
-    uni.uScatter.value = still ? 0 : 1.2;
+    } else {
+      storyAt();
+      mixS += (mix - mixS) * (still ? 1 : 1 - Math.pow(0.92, dt * 60));
+      if (Math.abs(mix - mixS) < 1e-4) mixS = mix;
+    }
+    const drawn = intro < 1 ? mix : mixS;
+    uni.uMix.value = drawn;
+    uni.uScatter.value = still ? 0 : 0.45;
     uni.uPulse.value *= Math.pow(0.04, dt);
     uni.uShockT.value += dt;
 
@@ -866,15 +959,18 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     const A = FRAME[from];
     const B = FRAME[to];
     const k = 1 - Math.pow(0.002, dt);
-    const tw = intro < 1 ? 0 : mix;
+    const tw = intro < 1 ? 0 : drawn;
     // the anvil's share of what is shown: the shadow and the workpiece's light follow it
-    const anvilW = (FRAME[from].shape === 'anvil' ? 1 - tw : 0) + (FRAME[to].shape === 'anvil' ? tw : 0);
+    const isAnvil = (k: string) => (FRAME[k].shape === 'anvil' || FRAME[k].shape === 'anvilCool' ? 1 : 0);
+    const isHot = (k: string) => (FRAME[k].shape === 'anvil' ? 1 : 0);
+    const anvilW = isAnvil(from) * (1 - tw) + isAnvil(to) * tw;
+    const hotW = isHot(from) * (1 - tw) + isHot(to) * tw;
     const shown = intro < 1 ? intro : anvilW;
     anvilShown = shown;
     // a hammer let go goes back to its place on the anvil
     if (!carrying) uni.uHammer.value.multiplyScalar(Math.pow(0.002, dt));
     if (!carrying && uni.uHammer.value.lengthSq() < 1e-6) uni.uHammer.value.set(0, 0, 0);
-    uni.uWork.value = shown;
+    uni.uWork.value = intro < 1 ? intro : hotW;
     shadowMat.uniforms.uOpacity.value = shown;
     cur.x += (MathUtils.lerp(A.x, B.x, tw) - cur.x) * k;
     cur.ry += (MathUtils.lerp(A.ry, B.ry, tw) - cur.ry) * k;
@@ -929,6 +1025,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     const home = Math.round(rot.y / (Math.PI * 2)) * Math.PI * 2;
     const busy =
       intro < 1 ||
+      mixS !== mix ||
       dragging ||
       !near(rot.vy, 0) ||
       !near(rot.y, home, 1e-3) ||
