@@ -197,6 +197,28 @@ Partly reproduced issues, re-checked on the current build:
 - **#21:** nothing cropped.
 - **#26:** fixed above.
 
+### GPU time on integrated graphics (15 Dec 2026)
+
+**Setup**
+- Chrome was set to "Power saving" in Windows graphics settings and the test browser restarted.
+- WebGL reported `ANGLE (Intel, Intel(R) Graphics (0x00007D67) Direct3D11)`.
+- 1920×1080, DPR 1, full tier (80,000 points).
+- A `TIME_ELAPSED` query timed the points draw on every frame.
+
+**Results**
+
+| Run | Frames | p50 | p90 | p99 | max |
+| --- | --- | --- | --- | --- | --- |
+| Hero, pointer moving (repulsion and drift) | 953 | 0.48 ms | 0.55 ms | 1.03 ms | 1.67 ms |
+| Scrolling through the morphs | 847 | 0.51 ms | **0.78 ms** | 2.08 ms | 3.22 ms |
+
+**Result:** p90 is 0.78 ms, under the 4 ms budget, so the audit's tiering (halve the points
+once) is not applied.
+
+- The query covers the points draw, the only draw call of the scene; it excludes the clear and the
+  browser's compositing.
+- The Power saving setting was removed afterwards.
+
 ### Departure Mono on code at body size
 
 The 47-line `boot.asm` was set in Departure Mono at 17 px with 1.55 line height. Screenshot:
