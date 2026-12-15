@@ -231,3 +231,25 @@ The 47-line `boot.asm` was set in Departure Mono at 17 px with 1.55 line height.
 - **Proposal, not applied:** JetBrains Mono (OFL) for code blocks only. It is the face PyxForge's
   own editor ships (`internal/ui/theme/fonts`), so the site's code would look like the product's.
   Departure Mono stays for labels, addresses and chapter numbers.
+
+## Step 3, first part: code font and P1 up to the screen-break
+
+| Item | Status | Commit |
+| --- | --- | --- |
+| Code font | JetBrains Mono, self-hosted (woff2, Latin, 400 and 700), for code, inline code, the editor, the terminals and the serial output. Departure Mono stays for labels, keys, addresses, chapter numbers and the CRT screen. | `e11f574` |
+| GPU check | Intel integrated GPU, 1920×1080, 80k points: p90 0.78 ms. No tiering needed. | `22afd69` |
+| #18 | The hammer lies across the anvil's face (the pose the 3D bench used); the red pool is now a workpiece bar. | `dcb4611` |
+| #19 | Per-point heat on a blackbody ramp, with a slow shimmer. Hot metal glows and is not lit; the signature stays amber. | `f388de5` |
+| #22 | Left after #15: the workpiece lights the anvil around it, and a contact shadow sits under the feet. Both fade with the anvil. | `bd78bfd` |
+| #24 | The 3D is clipped exactly at the page's lower edge, so nothing is drawn behind the revealed footer. | `5836de9` |
+| #28 | The nav diamond is out of the flow. Link edges are identical on Home, Releases and About. | `349f5fc` |
+| #32 | Resting zone. A settled panel folds into a 280 px tab stacked at the bottom right; click or tap to unfold or fold it, double-click or Tidy to send it home. The physics is unchanged. | `89719ab` |
+| #34 | Page fades no longer overlap: the old page goes in 120 ms, then the new one comes in over 180 ms. | `cc20c0f` |
+| Screen-break | Restored from `stash@{0}` with PyxForge's four house themes (values checked against `internal/ui/theme`). The cycle is Forge (the site's own palette), then the four themes. Triggers: the debug breakpoint (once per visit, from "0x7C00"), the B key, and the hammer carried off the anvil and thrown. A note names the new theme and offers Undo. Reduced motion: cross-fade, no shards. | `7b68be4` |
+
+**Checked after these steps**
+- Overflow at 1920, 1440 and 390 on all 8 pages: none.
+- 47 tests pass, `astro check` is clean, and the localhost build check passes.
+
+**Stopped here for review.** The next items are #20 and #25 (the morph targets, with
+screenshots of each state before committing), then #39, #41 and #33.
