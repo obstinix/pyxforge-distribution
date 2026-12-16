@@ -183,12 +183,12 @@ product facts.
 | # | Status | Commit |
 | --- | --- | --- |
 | 01 | Skipped (doesn't reproduce). Every screenshot pass runs the overflow check: all 8 pages report `scrollWidth == clientWidth` at 1920, 1440 and 390 after the P0 work. | none |
-| 23 | Fixed. A press counts only on the object (its projected bounding sphere), calls `preventDefault`, captures the pointer, and turns off selection page-wide while dragging. The grab cursor shows over the object only. Orbit: free horizontally, tilt clamped to ±35°, 0.92 inertia, eases home 2.5 s after the last turn. Checked with real mouse input: dragging across the headline selects nothing. | `e6cb710` |
-| 26 | Fixed (what still applied). The hero already had the download button; it now also has the PowerShell command in the download, read, run form. The headline is capped by viewport height, so everything fits the first screen at 1280×720 (ends at 693 px) and 1920×1080 (ends at 923 px). | `853b004` |
-| 38 | Build check added: `scripts/check-dist.mjs` runs in `npm run build`. Tested: it passes on the real build and fails on a planted localhost `href` and a planted install-command address. | `4de61ba` |
+| 23 | Fixed. A press counts only on the object (its projected bounding sphere), calls `preventDefault`, captures the pointer, and turns off selection page-wide while dragging. The grab cursor shows over the object only. Orbit: free horizontally, tilt clamped to ±35°, 0.92 inertia, eases home 2.5 s after the last turn. Checked with real mouse input: dragging across the headline selects nothing. | `9d48873` |
+| 26 | Fixed (what still applied). The hero already had the download button; it now also has the PowerShell command in the download, read, run form. The headline is capped by viewport height, so everything fits the first screen at 1280×720 (ends at 693 px) and 1920×1080 (ends at 923 px). | `bb3c5cb` |
+| 38 | Build check added: `scripts/check-dist.mjs` runs in `npm run build`. Tested: it passes on the real build and fails on a planted localhost `href` and a planted install-command address. | `3707e26` |
 | 21 | No change needed. Nothing is cropped at 1920, 1440, 1280 or 390 on the current build, before or after #15. | none |
-| 15 | Fixed. 80k/30k round points of about 2.4 CSS px, normals per shape, key and fill light, back faces in shadow, a faint rim at the silhouette. Renders on demand. GPU time at 1920×1080: p50 0.08 ms, p90 0.3 ms, on an RTX 5070 laptop GPU. **Not verified on integrated graphics**, which needs a test on such a machine. Zero draws at rest. | `0866d22` |
-| 07 | Fixed. Three families (Sporting Grotesque, Instrument Sans, Departure Mono); VG5000 removed; Le Murmure only in the wordmark. The hero's commas are raised slightly so Sporting's deep commas don't touch the next line. The phone hero's anvil was moved clear of the wider headline. | `c6ec0ce`, follow-up commit |
+| 15 | Fixed. 80k/30k round points of about 2.4 CSS px, normals per shape, key and fill light, back faces in shadow, a faint rim at the silhouette. Renders on demand. GPU time at 1920×1080: p50 0.08 ms, p90 0.3 ms, on an RTX 5070 laptop GPU. **Not verified on integrated graphics**, which needs a test on such a machine. Zero draws at rest. | `1909a1c` |
+| 07 | Fixed. Three families (Sporting Grotesque, Instrument Sans, Departure Mono); VG5000 removed; Le Murmure only in the wordmark. The hero's commas are raised slightly so Sporting's deep commas don't touch the next line. The phone hero's anvil was moved clear of the wider headline. | `85600f3`, follow-up commit |
 
 Partly reproduced issues, re-checked on the current build:
 
@@ -236,16 +236,16 @@ The 47-line `boot.asm` was set in Departure Mono at 17 px with 1.55 line height.
 
 | Item | Status | Commit |
 | --- | --- | --- |
-| Code font | JetBrains Mono, self-hosted (woff2, Latin, 400 and 700), for code, inline code, the editor, the terminals and the serial output. Departure Mono stays for labels, keys, addresses, chapter numbers and the CRT screen. | `e11f574` |
-| GPU check | Intel integrated GPU, 1920×1080, 80k points: p90 0.78 ms. No tiering needed. | `22afd69` |
-| #18 | The hammer lies across the anvil's face (the pose the 3D bench used); the red pool is now a workpiece bar. | `dcb4611` |
-| #19 | Per-point heat on a blackbody ramp, with a slow shimmer. Hot metal glows and is not lit; the signature stays amber. | `f388de5` |
-| #22 | Left after #15: the workpiece lights the anvil around it, and a contact shadow sits under the feet. Both fade with the anvil. | `bd78bfd` |
-| #24 | The 3D is clipped exactly at the page's lower edge, so nothing is drawn behind the revealed footer. | `5836de9` |
-| #28 | The nav diamond is out of the flow. Link edges are identical on Home, Releases and About. | `349f5fc` |
-| #32 | Resting zone. A settled panel folds into a 280 px tab stacked at the bottom right; click or tap to unfold or fold it, double-click or Tidy to send it home. The physics is unchanged. | `89719ab` |
-| #34 | Page fades no longer overlap: the old page goes in 120 ms, then the new one comes in over 180 ms. | `cc20c0f` |
-| Screen-break | Restored from `stash@{0}` with PyxForge's four house themes (values checked against `internal/ui/theme`). The cycle is Forge (the site's own palette), then the four themes. Triggers: the debug breakpoint (once per visit, from "0x7C00"), the B key, and the hammer carried off the anvil and thrown. A note names the new theme and offers Undo. Reduced motion: cross-fade, no shards. | `7b68be4` |
+| Code font | JetBrains Mono, self-hosted (woff2, Latin, 400 and 700), for code, inline code, the editor, the terminals and the serial output. Departure Mono stays for labels, keys, addresses, chapter numbers and the CRT screen. | `e88ae4e` |
+| GPU check | Intel integrated GPU, 1920×1080, 80k points: p90 0.78 ms. No tiering needed. | `b2663d0` |
+| #18 | The hammer lies across the anvil's face (the pose the 3D bench used); the red pool is now a workpiece bar. | `b74af40` |
+| #19 | Per-point heat on a blackbody ramp, with a slow shimmer. Hot metal glows and is not lit; the signature stays amber. | `2c56cbd` |
+| #22 | Left after #15: the workpiece lights the anvil around it, and a contact shadow sits under the feet. Both fade with the anvil. | `9a0b6b5` |
+| #24 | The 3D is clipped exactly at the page's lower edge, so nothing is drawn behind the revealed footer. | `ff60554` |
+| #28 | The nav diamond is out of the flow. Link edges are identical on Home, Releases and About. | `4976134` |
+| #32 | Resting zone. A settled panel folds into a 280 px tab stacked at the bottom right; click or tap to unfold or fold it, double-click or Tidy to send it home. The physics is unchanged. | `8f2205f` |
+| #34 | Page fades no longer overlap: the old page goes in 120 ms, then the new one comes in over 180 ms. | `79c63eb` |
+| Screen-break | Restored from `stash@{0}` with PyxForge's four house themes (values checked against `internal/ui/theme`). The cycle is Forge (the site's own palette), then the four themes. Triggers: the debug breakpoint (once per visit, from "0x7C00"), the B key, and the hammer carried off the anvil and thrown. A note names the new theme and offers Undo. Reduced motion: cross-fade, no shards. | `c566688` |
 
 **Checked after these steps**
 - Overflow at 1920, 1440 and 390 on all 8 pages: none.
@@ -258,10 +258,10 @@ screenshots of each state before committing), then #39, #41 and #33.
 
 | # | Status | Commit |
 | --- | --- | --- |
-| 20, 25 | New targets: the anvil with its workpiece; boot.asm's 47 lines; boot.bin's 512 bytes as a 64 by 8 strip; the platter; memory tiles with a crimson IP cell; one cube; the command; the cube's outline; the cooled anvil. Points are paired along one Morton curve, flow mid-flight, and follow the scroll through a spring. The opening now runs on the clock and is skipped once the visitor is past the hero. Reviewed in screenshots before committing. | `d288ce9` |
-| 33 | The Go chapter is a pinned title beside the cube, then a static row of four cards, each ending in one fact in mono. The horizontal track is gone. | `b9d242f` |
-| 41 | A "whole window" section after Debug: the real snapshot, full width, on its own ground, with four numbered parts and a key that outlines each part. The snapshot is 1x (1440 × 900); a 2x capture needs PyxForge's `tools/snapshot` run in the app's repository. | `6fa2d7a` |
-| 39 | Get it is one call to action: headline, the primary button with its size, one line of facts, the PowerShell command (download, read, run) and one link to the other channels and platforms. On phones the anvil sits beside the headline. | `aa6eac8`, follow-up commit |
+| 20, 25 | New targets: the anvil with its workpiece; boot.asm's 47 lines; boot.bin's 512 bytes as a 64 by 8 strip; the platter; memory tiles with a crimson IP cell; one cube; the command; the cube's outline; the cooled anvil. Points are paired along one Morton curve, flow mid-flight, and follow the scroll through a spring. The opening now runs on the clock and is skipped once the visitor is past the hero. Reviewed in screenshots before committing. | `4042191` |
+| 33 | The Go chapter is a pinned title beside the cube, then a static row of four cards, each ending in one fact in mono. The horizontal track is gone. | `51e5734` |
+| 41 | A "whole window" section after Debug: the real snapshot, full width, on its own ground, with four numbered parts and a key that outlines each part. The snapshot is 1x (1440 × 900); a 2x capture needs PyxForge's `tools/snapshot` run in the app's repository. | `76c322e` |
+| 39 | Get it is one call to action: headline, the primary button with its size, one line of facts, the PowerShell command (download, read, run) and one link to the other channels and platforms. On phones the anvil sits beside the headline. | `6a6594b`, follow-up commit |
 
 **Checked:** no overflow on the home page at 1920, 1440 or 390; 47 tests pass; `astro check` is clean.
 
@@ -271,13 +271,13 @@ screenshots of each state before committing), then #39, #41 and #33.
 
 | # | Status | Commit |
 | --- | --- | --- |
-| 06 | Crimson marks only the primary action and the hot state (download buttons, the hero's last word in the button's crimson, the hot metal, the app's own accent in the editor mock). Prompts, numbers, labels, the progress hairline, the current-page mark, link underlines and the selection are chalk and greys; the newest release is amber. Errors use PyxForge's own error colour (`--danger`, `#d4685a` in Smoked Kraft). | `29b4da8` |
+| 06 | Crimson marks only the primary action and the hot state (download buttons, the hero's last word in the button's crimson, the hot metal, the app's own accent in the editor mock). Prompts, numbers, labels, the progress hairline, the current-page mark, link underlines and the selection are chalk and greys; the newest release is amber. Errors use PyxForge's own error colour (`--danger`, `#d4685a` in Smoked Kraft). | `e5eeaee` |
 | 10 | Nothing left to do: the pixel commas went with VG5000; Sporting Grotesque's commas are vector. | — |
-| 11 | Chapter labels: the number in one mono box, the name in plain uppercase mono, 13 px, 0.08em tracking. | `e0355e3` |
-| 13 | Ledes appear whole: a 280 ms fade when they come into view, never tied to the scroll. | `e9c4438` |
-| 14 | The captions that describe the 3D object are 15 px on 1.5 leading in `--graphite`, with a mono FIG. number. Contrast was already above 6:1 (`--outline` #979187 on #0a0908 is about 6.4:1). | `4450a63` |
-| 35 | Two timings: `--snap` (120 ms) for UI, `--settle` (420 ms) for arrivals; the forge stays spring-scrubbed. The hammer, the screen-break crack, the QEMU screen, the split-flap tick and the page transition keep their own timing. The audit's pixel-resolve heading transition is not built. | `eb0010d` |
-| 37 | Done with #33: four short cards, title first, one fact in mono, no index. | `b9d242f` |
+| 11 | Chapter labels: the number in one mono box, the name in plain uppercase mono, 13 px, 0.08em tracking. | `2ab27bd` |
+| 13 | Ledes appear whole: a 280 ms fade when they come into view, never tied to the scroll. | `c7f6d5d` |
+| 14 | The captions that describe the 3D object are 15 px on 1.5 leading in `--graphite`, with a mono FIG. number. Contrast was already above 6:1 (`--outline` #979187 on #0a0908 is about 6.4:1). | `d18b5c3` |
+| 35 | Two timings: `--snap` (120 ms) for UI, `--settle` (420 ms) for arrivals; the forge stays spring-scrubbed. The hammer, the screen-break crack, the QEMU screen, the split-flap tick and the page transition keep their own timing. The audit's pixel-resolve heading transition is not built. | `9d2ff75` |
+| 37 | Done with #33: four short cards, title first, one fact in mono, no index. | `51e5734` |
 | 40 | Not done: needs a decision (see below). | — |
 | 42 | Not done: needs a decision (see below). | — |
 
@@ -291,10 +291,10 @@ screenshots of each state before committing), then #39, #41 and #33.
 
 | # | Status | Commit |
 | --- | --- | --- |
-| 05 | The faint drafting grid behind subpage heads, and its drift on scroll, are removed: every page has the same flat ground. | `0ca15ea` |
-| 06 (follow-up) | Selected states still drawn in crimson (release filters, the linked release, the package explorer, the palette, the architecture explorer, the docs contents, install tabs, terminal chips, list markers) move to chalk and raised ink. | `618e956` |
-| 12 | Chapter titles: 1.02 leading, -0.01em tracking, three lines at most at 1920, 1440 and 390. Rewritten: "One Go program, no browser." and "The CLI is the same program." | `01bc36c` |
-| 29 | The roll is one transform on a block holding both copies, so it cannot stall between them; the nav uses a colour change and the underline from the left instead. | `2c1fb0c` |
-| 31 | A chapter rail on the left edge of the home page (from 1400 px) replaces the header counter: a tick per chapter, the current one numbered (and named from 1720 px), each a link. The progress line stays on other pages and on narrower screens. | `4ef11f9` |
+| 05 | The faint drafting grid behind subpage heads, and its drift on scroll, are removed: every page has the same flat ground. | `4595b28` |
+| 06 (follow-up) | Selected states still drawn in crimson (release filters, the linked release, the package explorer, the palette, the architecture explorer, the docs contents, install tabs, terminal chips, list markers) move to chalk and raised ink. | `2f440ef` |
+| 12 | Chapter titles: 1.02 leading, -0.01em tracking, three lines at most at 1920, 1440 and 390. Rewritten: "One Go program, no browser." and "The CLI is the same program." | `2881e6f` |
+| 29 | The roll is one transform on a block holding both copies, so it cannot stall between them; the nav uses a colour change and the underline from the left instead. | `6eabf2f` |
+| 31 | A chapter rail on the left edge of the home page (from 1400 px) replaces the header counter: a tick per chapter, the current one numbered (and named from 1720 px), each a link. The progress line stays on other pages and on narrower screens. | `54780b9` |
 
 **Checked:** no overflow on any of the eight pages at 1920, 1440 or 390; 47 tests pass; `astro check` is clean.
