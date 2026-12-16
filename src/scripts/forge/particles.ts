@@ -89,7 +89,10 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   stage.prepend(renderer.domElement);
 
   const C = {
-    bone: new Color(css('--chalk', '#f0ebe1')),
+    // the lit metal is bone white in every theme: --chalk is the text colour, dark ink in the light
+    // themes, which drew the anvil's lit face black there (the light themes tone the canvas down
+    // with a filter instead, global.css)
+    bone: new Color('#f0ebe1'),
     steel: new Color('#c4beb3'),
     iron: new Color('#8e8880'),
     heat: new Color(css('--crimson', '#e2333f')),
