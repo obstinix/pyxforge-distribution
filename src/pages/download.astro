@@ -503,8 +503,11 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
       transform: translateY(4px);
     }
   }
+  /* the file list follows the release card directly: the card's section already ends with room, so
+     this one opens with less (the two paddings stacked made a 220 px gap at 1440) */
   .files-sec {
     display: none;
+    padding-top: clamp(16px, 2vw, 32px);
   }
   body:has(#ch-stable:checked) [data-files='stable'],
   body:has(#ch-beta:checked) [data-files='beta'],
