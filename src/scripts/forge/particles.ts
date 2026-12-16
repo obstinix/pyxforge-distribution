@@ -354,6 +354,11 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       return [[lead + word, colour], [rest, restCol], ...note];
     });
     shapes.code = textShape(lines, 22, 5.4);
+    // phones: 47 lines at a phone's width are a smudge, so they get the start: block alone (bits 16
+    // to sti, comments left off), a dozen lines large enough to read as code
+    const first = ASM.split('\n').findIndex((l) => /^bits /.test(l));
+    const last = ASM.split('\n').findIndex((l) => /^\s+sti\b/.test(l));
+    shapes.codeShort = textShape(lines.slice(first, last + 1).map((l) => l.filter(([t]) => !/^\s*;/.test(t))), 22, 5.4);
     shapes.command = textShape([[['> ', iron], ['pyxforge build', bone]], [['ok     ', sage], ['boot (40ms)', steel]]], 48, 5.6);
   };
   buildText();
@@ -663,11 +668,13 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   };
   let from = 'forge';
   let to = 'forge';
+  // the shape a chapter draws: its frame's, except the code, which is short on narrow screens
+  const shapeOf = (k: string) => (narrow && FRAME[k].shape === 'code' ? 'codeShort' : FRAME[k].shape);
   const setPair = (a: string, b: string, force = false) => {
     if (!force && a === from && b === to) return false;
     from = a;
     to = b;
-    upload(shapes[FRAME[a].shape] ?? shapes.cloud, shapes[FRAME[b].shape] ?? shapes.cloud);
+    upload(shapes[shapeOf(a)] ?? shapes.cloud, shapes[shapeOf(b)] ?? shapes.cloud);
     return true;
   };
   // first frame: the cloud, gathering into the anvil as the page opens
@@ -906,7 +913,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     uni.uPx.value = dpr;
     uni.uSize.value = (w < 760 ? 2.6 : 2.4) * 13;
     const span = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    const wasNarrow = narrow;
     narrow = w < 960;
+    if (narrow !== wasNarrow && (FRAME[from]?.shape === 'code' || FRAME[to]?.shape === 'code')) setPair(from, to, true);
     spanW = span;
     shiftX = narrow ? 0 : span;
     // narrow screens: the copy sits over the top half, so the shape sits in the lower half
@@ -922,7 +931,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const cur = { x: FRAME.forge.x, ry: FRAME.forge.ry, rx: FRAME.forge.rx, s: FRAME.forge.s, nx: 0, ny: 0, ns: 1 };
   // narrow screens: the opening's anvil sits up beside the headline; every other shape sits in the
   // lower half, under the pinned copy (shares of the view's width and height)
-  const NARROW: Record<string, [number, number, number]> = { forge: [0.27, 0.27, 0.52], edit: [0, -0.27, 0.82], go: [0, -0.3, 0.75], get: [0.31, 0.24, 0.42] };
+  const NARROW: Record<string, [number, number, number]> = { forge: [0.27, 0.27, 0.52], edit: [0, -0.3, 1.75], go: [0, -0.3, 0.75], get: [0.31, 0.24, 0.42] };
   const nar = (c: string) => NARROW[c] ?? [0, -0.17, 1];
   // Render on demand: the loop runs while something moves (the opening, a scrubbed morph, a turn,
   // a strike, the pointer) and for 3 s after, while the idle drift fades out; then it stops until
