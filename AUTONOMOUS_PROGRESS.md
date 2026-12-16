@@ -4,7 +4,7 @@ The checkpoint for unattended work on this site. A new session reads this first,
 carries on from **Next actions**. Commits go straight to `main` as obstinix, with no co-author lines;
 push after each verified change, and never force-push.
 
-Last updated: 2026-12-16, after the 3D command-shape fix.
+Last updated: 2026-12-16, after `96b2850`.
 
 ## How to work here
 
@@ -35,6 +35,7 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 | `e276ee4` | css-what pinned to 8.1.0: CI's npm audit was failing on new advisories (CI green again) |
 | `483fce1` | Accessibility: split-flap boards carry a hidden text copy instead of aria-label on spans; diagram nodes named by their text; palette field id. Lighthouse 100/100/100 on home, architecture, download, features, releases |
 | `4acd488` | 3D code shape: no lines cut mid-word; directives no longer crimson |
+| `96b2850` | Go caption no longer says "beside this" (the cube is below the text on phones) |
 | `c8368b3` (and the commit before) | 3D command shape matches `pyxforge build`'s real output (`ok     boot (40ms)`) |
 
 ## Current milestone
@@ -47,16 +48,26 @@ home and features is a false positive: every image has width and height.
 
 ## Next actions
 
-1. Design pass across the subpages at 1440 and 390 (features, architecture, download, install,
-   releases, docs, about): spacing, empty bands, heading consistency, anything that reads unfinished.
-2. Phone pass of the home chapters at 390: 3D shapes clear of text in every chapter.
-3. Performance: a trace of the home page scroll at 1920 (GPU budget 4 ms a frame; last measured
-   p90 0.78 ms on Intel).
+1. Design pass across the subpages at 1440 and 390 (architecture, download, install, releases, docs,
+   about; features looked consistent at 1440): spacing, long empty bands between sections, anything
+   that reads unfinished.
+2. Home at 390, chapters not yet re-checked on a phone this run: edit, boot, debug, get (go, limits
+   and build were fine).
 
 ## Outstanding issues
 
 - The whole-window screenshot is 1x; a 2x capture needs PyxForge's `tools/snapshot` run in the app
   repository.
+
+## Test results (this run)
+
+- `npm test` 47/47, `astro check` 0 errors, `npm audit` 0 vulnerabilities, CI green on `main`.
+- Lighthouse (accessibility, best practices, SEO): 100 on all eight pages.
+- Console: no errors or failed requests on any page (the not-found page's own 404 aside).
+- Overflow: none on any page at 1920, 1440 or 390.
+- Scroll performance, home at 1920 (144 Hz display): about 7 ms a frame in every chapter, p90 at
+  most 10 ms; no long animation frames. Measure after the page has settled: the first scroll after
+  load is slower while the model and fonts arrive.
 
 ## Decisions
 
