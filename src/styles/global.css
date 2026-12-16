@@ -795,6 +795,44 @@ kbd {
   margin: 0;
   min-width: 560px;
 }
+/* a heading directly over a table gets the same air as over a paragraph */
+:is(h2, .h2) + .table-scroll {
+  margin-top: clamp(16px, 2.4vw, 28px);
+}
+/* Phones: a two-column table (a label and its description) stacks, label over description, rather
+   than scrolling sideways with every line cut off. Its column headings stay for screen readers.
+   Tables of three or more columns keep their columns and scroll. */
+@media (max-width: 640px) {
+  .table-scroll table:not(:has(tr > :nth-child(3))) {
+    display: block;
+    min-width: 0;
+  }
+  .table-scroll table:not(:has(tr > :nth-child(3))) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .table-scroll table:not(:has(tr > :nth-child(3))) tbody {
+    display: block;
+  }
+  .table-scroll table:not(:has(tr > :nth-child(3))) tbody tr {
+    display: block;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .table-scroll table:not(:has(tr > :nth-child(3))) tbody :is(th, td) {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .table-scroll table:not(:has(tr > :nth-child(3))) tbody tr > :first-child {
+    margin-bottom: 4px;
+  }
+}
 
 /* A command inside a panel is a recessed well, not a second card. */
 :is(.panel, .card, .note) .cmd {
