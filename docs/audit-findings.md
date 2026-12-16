@@ -284,3 +284,17 @@ screenshots of each state before committing), then #39, #41 and #33.
 **Checked:** no overflow on any of the eight pages at 1920, 1440 or 390; 47 tests pass; `astro check` is clean.
 
 **Why #40 and #42 wait.** #40 cuts the home page to six beats (hero, edit, build, boot, debug, get it), which removes the Go, CLI and Limits chapters with their approved morph targets (cube, command, outline) and moves the CLI demo off the home page. #42 asks for sentence-case chapter titles and four different chapter layouts, which changes the type direction agreed in Step 2 and every 3D framing.
+
+## P3
+
+#40 and #42 were skipped on your instruction.
+
+| # | Status | Commit |
+| --- | --- | --- |
+| 05 | The faint drafting grid behind subpage heads, and its drift on scroll, are removed: every page has the same flat ground. | `see log` |
+| 06 (follow-up) | Selected states still drawn in crimson (release filters, the linked release, the package explorer, the palette, the architecture explorer, the docs contents, install tabs, terminal chips, list markers) move to chalk and raised ink. | `see log` |
+| 12 | Chapter titles: 1.02 leading, -0.01em tracking, three lines at most at 1920, 1440 and 390. Rewritten: "One Go program, no browser." and "The CLI is the same program." | `01bc36c` |
+| 29 | The roll is one transform on a block holding both copies, so it cannot stall between them; the nav uses a colour change and the underline from the left instead. | `2c1fb0c` |
+| 31 | A chapter rail on the left edge of the home page (from 1400 px) replaces the header counter: a tick per chapter, the current one numbered (and named from 1720 px), each a link. The progress line stays on other pages and on narrower screens. | `see log` |
+
+**Checked:** no overflow on any of the eight pages at 1920, 1440 or 390; 47 tests pass; `astro check` is clean.
