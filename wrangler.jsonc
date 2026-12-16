@@ -1,6 +1,6 @@
 // One Worker serves the built site (dist/) and the release API (/api/*).
 // No route or custom domain is configured: deploys go to <name>.<account>.workers.dev until a
-// domain is chosen (see docs/DEPLOYMENT.md).
+// domain is chosen (see README.md, Deployment).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pyxforge-distribution",
