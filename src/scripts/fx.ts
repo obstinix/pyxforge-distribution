@@ -18,9 +18,10 @@ const fine = matchMedia('(pointer: fine)').matches;
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const timers = new WeakMap<HTMLElement, number>();
 
-/** Builds the tiles for an element's text once; the element keeps its text for assistive tech. */
+/** Builds the tiles for an element's text; a visually hidden copy keeps the text for assistive tech.
+ *  (An aria-label would not do: it is not allowed on a span or a p with no role.) The copy is a <b>,
+ *  appended last, so the tiles' :first-child and :last-of-type styles still find the tiles. */
 const tiles = (el: HTMLElement, text: string) => {
-  el.setAttribute('aria-label', text.replace(/\s+/g, ' ').trim());
   el.textContent = '';
   const out: HTMLElement[] = [];
   // words stay together so a line only breaks between them
@@ -43,6 +44,10 @@ const tiles = (el: HTMLElement, text: string) => {
     }
     el.append(w);
   }
+  const said = document.createElement('b');
+  said.className = 'sr-only';
+  said.textContent = text.replace(/\s+/g, ' ').trim();
+  el.append(said);
   return out;
 };
 
