@@ -79,7 +79,7 @@ const DESK: Record<StageName, Pose> = {
   edit: { tx: 0.2, ty: -0.9, tz: 0, az: -0.3, el: 0.55, dist: 16, sx: 0.24, sy: 0 },
   build: { tx: 0.35, ty: -0.45, tz: 0, az: 0.42, el: 0.34, dist: 15.5, sx: 0.24, sy: 0 },
   boot: { tx: 0.17, ty: -0.2, tz: 0.05, az: 0.0, el: 1.16, dist: 11, sx: 0.25, sy: 0 },
-  debug: { tx: -0.25, ty: 0, tz: 0.3, az: 0.12, el: 1.18, dist: 6.4, sx: 0.19, sy: 0 },
+  debug: { tx: -0.05, ty: 0, tz: 0.15, az: 0.06, el: 1.12, dist: 7.6, sx: 0.21, sy: 0 },
   rest: { tx: 0.17, ty: -0.9, tz: 0, az: 0.5, el: 0.45, dist: 15, sx: 0.25, sy: 0 },
   get: { tx: 0.05, ty: -1.1, tz: 0, az: 0.55, el: 0.34, dist: 17, sx: 0.25, sy: 0 },
 };
@@ -214,7 +214,7 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
   };
   const M = {
     body: forged(new MeshPhysicalMaterial({ color: 0x80858b, metalness: 0.55, roughness: 0.48, clearcoat: 0.15, clearcoatRoughness: 0.5 }), 7.5, 0.16),
-    face: forged(new MeshPhysicalMaterial({ color: 0xc4c8cd, metalness: 1, roughness: 0.3 }), 7, 0.12),
+    face: forged(new MeshPhysicalMaterial({ color: 0xc4c8cd, metalness: 1, roughness: 0.36 }), 3.5, 0.05),
     head: forged(new MeshPhysicalMaterial({ color: 0x8d9298, metalness: 0.85, roughness: 0.36 }), 9, 0.12),
     wood: new MeshStandardMaterial({ color: 0x5a3d26, metalness: 0, roughness: 0.62 }),
   };
@@ -589,6 +589,8 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
     // On a desktop the subject has about half of a 16:10 screen; on a phone it has the whole
     // width, so the camera stands back as far as the narrower frame needs.
     if (phone) out.dist *= Math.max(1, 0.82 / camera.aspect);
+    // a desktop window narrower than 16:10 gives the subject less width: stand back to match
+    else out.dist *= Math.max(1, 1.6 / camera.aspect);
     return out;
   };
 

@@ -147,7 +147,7 @@ import { RUN_OUT } from '../../lib/demo-session';
   :global(.machine.on) .screen {
     border-color: color-mix(in srgb, var(--amber) 50%, var(--rule));
   }
-  @media (max-width: 760px) {
+  @container (max-width: 600px) {
     .m-body {
       grid-template-columns: minmax(0, 1fr);
     }

@@ -468,7 +468,11 @@ const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershe
     padding-block: clamp(72px, 12vh, 140px);
   }
   .col {
-    width: min(100%, 600px);
+    width: min(100%, 600px, 46vw);
+  }
+  /* without the 3D the chapters need no scroll room for it */
+  :global(html[data-forge-tier='none']) .stage:not(.hero) {
+    min-height: 0;
   }
   .hero {
     min-height: calc(100vh - var(--header-h));
@@ -507,10 +511,10 @@ const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershe
     margin-top: 28px;
     max-width: 38em;
   }
-  .hero-mark {
+  .hero :global(.hero-mark) {
     display: none;
   }
-  :global(html[data-forge-tier='none']) .hero-mark {
+  :global(html[data-forge-tier='none']) .hero :global(.hero-mark) {
     display: block;
     position: absolute;
     right: var(--gutter);
@@ -531,6 +535,7 @@ const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershe
   }
   .work {
     margin-top: clamp(28px, 4vh, 44px);
+    container-type: inline-size;
   }
   .pull {
     margin-top: 14px;
@@ -809,6 +814,9 @@ const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershe
   }
   @media (max-width: 999px) {
     /* phones and narrow tablets: the 3D holds the upper part of the screen; the words come up from below it on the ground */
+    .col {
+      width: 100%;
+    }
     .stage {
       min-height: 0;
       padding-top: 58vh;
@@ -829,6 +837,13 @@ const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershe
     .forge-ui {
       top: calc(var(--header-h) + 12px);
       bottom: auto;
+    }
+    /* without the 3D there is nothing to leave room for */
+    :global(html[data-forge-tier='none']) :is(.stage, .hero) {
+      padding-top: clamp(56px, 10vh, 96px);
+    }
+    :global(html[data-forge-tier='none']) .hero :global(.hero-mark) {
+      display: none;
     }
     .aud,
     .aud dl > div,

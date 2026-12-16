@@ -38,6 +38,7 @@ const hexRows = Array.from({ length: 32 }, (_, r) => {
 const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x31 ? 'msg' : 'code');
 ---
 
+<div class="ide-wrap">
 <div class="ide" data-ide>
   <Glass id="explorer" title="Explorer" where="examples/boot-sector" class="ide-files" label="Explorer: the boot-sector example's files">
     <ul class="tree" role="tree" aria-label="examples/boot-sector">
@@ -136,6 +137,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
       <span class="st-r" data-st-note><span class="long">Its own editor (PyxForge 3.1)</span><span class="short">PyxForge 3.1</span></span>
     </Fragment>
   </Glass>
+</div>
 </div>
 
 <script>
@@ -253,6 +255,10 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
 </script>
 
 <style>
+  /* the explorer stands above the editor whenever the two would be cramped side by side */
+  .ide-wrap {
+    container-type: inline-size;
+  }
   .ide {
     display: grid;
     grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
@@ -473,7 +479,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
   .st-r .short {
     display: none;
   }
-  @media (max-width: 760px) {
+  @container (max-width: 600px) {
     .st-r .long {
       display: none;
     }
@@ -484,7 +490,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
   .st-r {
     margin-left: auto;
   }
-  @media (max-width: 760px) {
+  @container (max-width: 720px) {
     .ide {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -492,7 +498,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
       display: none;
     }
     :global(.ide-editor) {
-      height: 22rem;
+      height: 24rem;
     }
   }
 </style>
