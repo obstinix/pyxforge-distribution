@@ -35,20 +35,23 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 | `e276ee4` | css-what pinned to 8.1.0: CI's npm audit was failing on new advisories (CI green again) |
 | `483fce1` | Accessibility: split-flap boards carry a hidden text copy instead of aria-label on spans; diagram nodes named by their text; palette field id. Lighthouse 100/100/100 on home, architecture, download, features, releases |
 | `4acd488` | 3D code shape: no lines cut mid-word; directives no longer crimson |
-| (next) | 3D command shape matches `pyxforge build`'s real output |
+| `c8368b3` (and the commit before) | 3D command shape matches `pyxforge build`'s real output (`ok     boot (40ms)`) |
 
 ## Current milestone
 
-3D review, shape by shape. Done: code (edit), command (cli). Console and network on all pages:
+Design pass across the subpages. Done before it: 3D review of the code, command and hero anvil
+shapes (the rest were reviewed in the audit work: strip, platter, memory, cube, outline, cooled
+anvil), and Lighthouse on all eight pages: 100 for accessibility, best practices and SEO. Console and network on all pages:
 clean (the only error is the 404 page's own 404). Chrome's "lazy images need dimensions" notice on
 home and features is a false positive: every image has width and height.
 
 ## Next actions
 
-1. Review the remaining 3D shapes (hero anvil, strip, platter, memory, cube, outline, cooled anvil)
-   at 1920 and 390: legibility, framing, overlap with text, colours (crimson only for hot).
-2. Lighthouse on install, docs and about (not yet run).
-4. Design pass across the subpages (features, architecture, download, install, releases, docs, about).
+1. Design pass across the subpages at 1440 and 390 (features, architecture, download, install,
+   releases, docs, about): spacing, empty bands, heading consistency, anything that reads unfinished.
+2. Phone pass of the home chapters at 390: 3D shapes clear of text in every chapter.
+3. Performance: a trace of the home page scroll at 1920 (GPU budget 4 ms a frame; last measured
+   p90 0.78 ms on Intel).
 
 ## Outstanding issues
 
