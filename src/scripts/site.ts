@@ -71,11 +71,31 @@ document.addEventListener('click', async (e) => {
   }, 1800);
 });
 
+// ---- flags in inline code stay whole -------------------------------------------------------
+// Browsers may break a line after a hyphen, so `--channel beta` could end a line with a lone "--".
+// Each token that starts with a hyphen goes into a no-wrap span; the text, and what is copied, is
+// unchanged, and without this script the code simply wraps as before.
+for (const code of document.querySelectorAll<HTMLElement>(':not(pre) > code')) {
+  for (const node of [...code.childNodes]) {
+    if (node.nodeType !== Node.TEXT_NODE || !/(^|\s)-/.test(node.textContent ?? '')) continue;
+    const frag = document.createDocumentFragment();
+    for (const part of node.textContent!.split(/(\s+)/)) {
+      if (/^-\S/.test(part)) {
+        const nw = document.createElement('span');
+        nw.className = 'nw';
+        nw.textContent = part;
+        frag.append(nw);
+      } else if (part) frag.append(part);
+    }
+    node.replaceWith(frag);
+  }
+}
+
 // ---- Windows-only details -------------------------------------------------------------------
 // A size that belongs to the Windows installer is shown only to visitors on Windows.
 if (!/Windows/i.test(navigator.userAgent)) document.querySelectorAll<HTMLElement>('[data-win-only]').forEach((e) => (e.hidden = true));
 
-// ---- motion: split-flap boards, text roll, magnetic buttons, word reveal ---------------------
+// ---- motion: split-flap boards, text roll, magnetic buttons, lede fade, pixel resolve ------------
 import './fx';
 
 // ---- the screen-break: the B key, the hammer and the debug breakpoint change the theme ---------
