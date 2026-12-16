@@ -760,6 +760,38 @@ kbd {
   display: block;
   overflow-x: auto;
 }
+/* Phones: a release-notes table (from GitHub's Markdown) stacks, one block per row: the cells in
+   order, the first one (a file name, in the files tables) on top and the last (its checksum) small
+   below. Squeezed into columns, names broke every few characters; kept whole, the other columns sat
+   off screen. The header row stays for screen readers. */
+@media (max-width: 640px) {
+  .prose table,
+  .prose tbody,
+  .prose tr,
+  .prose td {
+    display: block;
+  }
+  .prose thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .prose tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .prose tbody tr > td {
+    padding: 2px 0;
+    border: 0;
+  }
+  .prose tbody tr > td:last-child:not(:first-child) {
+    font-size: var(--t-meta);
+    color: var(--outline);
+  }
+}
 .prose a,
 .prose code {
   overflow-wrap: anywhere;
