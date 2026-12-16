@@ -123,7 +123,6 @@
   /* space and shape */
   --gutter: clamp(16px, 3.2vw, 40px);
   --max: 1320px;
-  --cell: 24px; /* the drafting grid's minor cell; a major line every 4 */
   --r-control: 2px; /* buttons, inputs: machined, not pill */
   --r-panel: 4px; /* panels and plates */
   --header-h: 64px;
@@ -306,28 +305,6 @@ kbd {
 }
 .section + .section {
   border-top: 1px solid var(--rule);
-}
-
-/* The drafting sheet: a measured grid (24px cells, a heavier line every 96px) registered to
-   the content column's left edge, so its lines run with the layout. It sits under page heads
-   and the hero, and fades out before the reading text begins. */
-.sheet {
-  position: relative;
-  isolation: isolate;
-}
-.sheet::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  --x0: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
-  background:
-    linear-gradient(to right, color-mix(in srgb, var(--chalk) 7%, transparent) 1px, transparent 1px) var(--x0) 0 / calc(var(--cell) * 4) calc(var(--cell) * 4),
-    linear-gradient(to bottom, color-mix(in srgb, var(--chalk) 7%, transparent) 1px, transparent 1px) var(--x0) 0 / calc(var(--cell) * 4) calc(var(--cell) * 4),
-    linear-gradient(to right, color-mix(in srgb, var(--chalk) 3%, transparent) 1px, transparent 1px) var(--x0) 0 / var(--cell) var(--cell),
-    linear-gradient(to bottom, color-mix(in srgb, var(--chalk) 3%, transparent) 1px, transparent 1px) var(--x0) 0 / var(--cell) var(--cell);
-  mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
-  pointer-events: none;
 }
 
 /* Paper bands invert the palette for records: the release ledger, the distribution diagram. */
@@ -859,23 +836,6 @@ kbd {
     @keyframes set-in {
       from {
         translate: 0 40px;
-      }
-    }
-    /* The drafting grid moves slower than the page: the sheet reads as a layer underneath. */
-    .sheet {
-      overflow-y: clip;
-    }
-    .sheet::before {
-      top: calc(var(--cell) * -4); /* one major cell of grid above, for the drift to reveal */
-      animation-name: grid-drift;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-    @keyframes grid-drift {
-      to {
-        translate: 0 calc(var(--cell) * 4);
       }
     }
     /* Paper bands lift a little as they arrive, like a sheet slid onto the bench. */
