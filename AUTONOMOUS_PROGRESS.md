@@ -63,8 +63,6 @@ Boot platter now have solid bodies under their points.
 2. Embers only run while the scene is awake (3 s after the last scroll or pointer move, then they
    settle with everything else). If the owner wants them always alive on the hero, that means a
    continuous render loop on the hero: weigh it against battery.
-3. Audit the other seven pages for layout shift the same way (a buffered `layout-shift`
-   PerformanceObserver in an init script, at 390 and 1920).
 
 ## Outstanding issues
 
@@ -75,6 +73,8 @@ Boot platter now have solid bodies under their points.
 
 - `npm test` 47/47, `astro check` 0 errors, `npm audit` 0 vulnerabilities, CI green on `main`.
 - Lighthouse (accessibility, best practices, SEO): 100 on all eight pages.
+- Layout shift on load (buffered `layout-shift` observer, 3.5 s): 0 on all eight pages at 390;
+  home at 1920 0.0001 (the status bar).
 - Console: no errors or failed requests on any page (the not-found page's own 404 aside).
 - Overflow: none on any page at 1920, 1440 or 390.
 - Scroll performance, home at 1920 (144 Hz display): about 7 ms a frame in every chapter, p90 at
