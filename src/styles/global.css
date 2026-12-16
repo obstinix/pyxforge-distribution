@@ -372,8 +372,8 @@ kbd {
   font-family: var(--head);
   font-size: var(--t-1);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.005em;
+  line-height: 1.02; /* the extended face needs a little air between lines (#12) */
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   text-wrap: balance;
 }
