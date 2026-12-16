@@ -226,7 +226,12 @@ const steps = [
   .trouble td:first-child {
     font-family: var(--mono);
     font-size: 0.84rem;
-    width: 38%;
+  }
+  /* a column only where the table has columns; on phones it stacks (global.css) */
+  @media (min-width: 641px) {
+    .trouble td:first-child {
+      width: 38%;
+    }
   }
   @media (max-width: 960px) {
     .i-title,
