@@ -443,11 +443,17 @@ kbd {
     color var(--snap),
     transform var(--snap);
 }
-.btn > span {
+.btn > span:not(.roll) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 0 18px;
+}
+/* a button whose label is bare text: the roll itself is the label (it must stay a one-line window,
+   not a centring flex box, or the two copies show their seam) */
+.btn > .roll {
+  align-self: center;
+  margin-inline: 18px;
 }
 .btn > .seg[hidden] {
   display: none;
@@ -1156,7 +1162,8 @@ html.has-dock body {
   transition: transform var(--snap);
 }
 .roll > span::after {
-  content: attr(data-t);
+  content: attr(data-t); /* fallback */
+  content: attr(data-t) / ''; /* the copy is decoration: empty alt text keeps it out of the name */
   display: block;
 }
 a:hover > .roll > span,
