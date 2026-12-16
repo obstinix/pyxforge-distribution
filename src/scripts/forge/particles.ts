@@ -326,12 +326,22 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const buildText = () => {
     const bone = hexOf(C.bone);
     const steel = hexOf(C.steel);
-    const heat = hexOf(C.heat);
+    const iron = hexOf(C.iron);
     const spark = hexOf(C.spark);
     const sage = hexOf(C.sage);
-    // boot.asm, all 47 lines, cut at 44 columns, coloured as the editor colours them
+    // boot.asm, all 47 lines, coloured as the editor colours them (directives as the editor's
+    // directive colour, not the accent: crimson means hot or act here). Nothing is cut mid-word at
+    // the 44-column edge: a trailing comment that does not fit is left off, and a comment line
+    // ends at its last whole word with an ellipsis.
+    const fit = (l: string) => {
+      if (l.length <= 44) return l;
+      const at = l.indexOf(';');
+      if (at > 0 && l.slice(0, at).trim()) return l.slice(0, at).trimEnd();
+      const cut = l.lastIndexOf(' ', 43);
+      return `${l.slice(0, cut > 0 ? cut : 43).trimEnd()}…`;
+    };
     const lines = ASM.split('\n').map((l): [string, string][] => {
-      const t = l.slice(0, 44);
+      const t = fit(l);
       if (/^\s*;/.test(t)) return [[t, steel]];
       const at = t.indexOf(';');
       const code = at >= 0 ? t.slice(0, at) : t;
@@ -339,12 +349,12 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const m = code.match(/^(\s*)(\S+)(.*)$/);
       if (!m) return [[code, bone], ...note];
       const [, lead, word, rest] = m;
-      const colour = /:$/.test(word) ? spark : /^(bits|org|times|db|dw)$/.test(word) ? heat : bone;
+      const colour = /:$/.test(word) ? spark : bone; // labels amber, the rest as written
       const restCol = /"/.test(rest) ? sage : steel;
       return [[lead + word, colour], [rest, restCol], ...note];
     });
     shapes.code = textShape(lines, 22, 5.4);
-    shapes.command = textShape([[['> ', heat], ['pyxforge build', bone]], [['ok  ', sage], ['boot (40ms)', steel]]], 48, 5.6);
+    shapes.command = textShape([[['> ', iron], ['pyxforge build', bone]], [['ok  ', sage], ['boot (40ms)', steel]]], 48, 5.6);
   };
   buildText();
   void document.fonts?.load('22px "JetBrains Mono"').then(() => {
