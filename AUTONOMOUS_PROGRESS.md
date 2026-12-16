@@ -4,7 +4,7 @@ The checkpoint for unattended work on this site. A new session reads this first,
 carries on from **Next actions**. Commits go straight to `main` as obstinix, with no co-author lines;
 push after each verified change, and never force-push.
 
-Last updated: 2026-12-16, after `6e28fce`.
+Last updated: 2026-12-16, after `d8c6097`.
 
 ## How to work here
 
@@ -35,6 +35,7 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 | `e276ee4` | css-what pinned to 8.1.0: CI's npm audit was failing on new advisories (CI green again) |
 | `483fce1` | Accessibility: split-flap boards carry a hidden text copy instead of aria-label on spans; diagram nodes named by their text; palette field id. Lighthouse 100/100/100 on home, architecture, download, features, releases |
 | `4acd488` | 3D code shape: no lines cut mid-word; directives no longer crimson |
+| `d8c6097` (and the commit before) | Rolling buttons are named once (the CSS copy had doubled every name: "Download Download"); bare-text buttons (About, 404) no longer show the roll's seam; Install's troubleshooting table uses the full width on phones |
 | `7a56e5d` | Phones: the Edit chapter draws the `start:` block alone (bits 16 to sti), large enough to read; wide screens keep all 47 lines |
 | `e6d3074` | Phones: platter and memory grid sit clear of their captions |
 | `f175e6b` | Phones: two-column tables (Architecture, Docs, Install) stack, label over description |
@@ -45,18 +46,21 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 
 ## Current milestone
 
-Subpage design pass. Done: home chapters at 390 (all nine), Architecture, Docs, Download and
-Releases at 390, Features at 1440.
+The design pass is done: every page at 390 and the subpages at 1440, plus the Ink & Paper light
+theme on home and a subpage (no problems found there).
 
 ## Next actions
 
-1. Install and About at 390, then Architecture, Download, Install, Releases, Docs and About at 1440:
-   look for cut-off text, cramped or empty bands, headings flush against what follows.
-2. Light themes (the screen-break cycles to Ink & Paper and others): check the home page and one
-   subpage in a light theme at 1440 for contrast and any colour still hard-coded for dark.
-3. Note for anyone checking pages: full-page screenshots show scroll-driven headings in their start
-   position (shifted 40 px, over the next element); check those in the viewport instead. After
-   a rebuild `wrangler dev` sometimes serves 404 for everything: restart it.
+1. In light themes the anvil's lit top face reads almost black: the darkening filter for light
+   themes (`html[data-light] .forge-gl` in global.css) flattens it. Look at lightening that face in
+   the shader for light themes instead of filtering the whole canvas; check GPU time stays well
+   under 4 ms.
+2. Inline code with a leading `--` (for example `--channel beta` on Install) can break after the
+   dashes on phones. Consider keeping short inline code unbroken.
+3. Download at 1440: a tall empty band between the release card and "Every file in ..."; consider
+   tightening the section gap.
+4. Then a fresh full audit pass (console, Lighthouse, overflow at 1920/1440/390) to confirm nothing
+   regressed.
 
 ## Outstanding issues
 
