@@ -1,41 +1,46 @@
-// Starts the home page's interactive layer, and says which way the 3D runs:
-//   full   26,000 points, wide screens with a fine pointer
-//   lite   11,000 points, small screens and touch
-//   still  11,000 points that hold each chapter's shape without scrubbing or drift
-//          (prefers-reduced-motion, or a device with little memory or few cores)
-//   none   no WebGL, or Save-Data: the page as written, which is complete on its own
+// Starts the home page's interactive layer and picks how the 3D runs:
+//   full   wide screens with a fine pointer
+//   lite   small screens and touch: lower resolution shadows, simpler cells
+//   still  reduced motion, or a device with little memory or few cores: each chapter's final
+//          state, no travel and no sparks
+//   none   no WebGL, or Save-Data: the page as written, complete without the 3D
 // Terminal Gravity runs whatever the tier: it needs no WebGL.
-import type { Tier } from '../forge/particles';
+import type { Tier } from '../forge/scene';
 import { mountGravity } from '../gravity';
 
 mountGravity();
 
-const stage = document.querySelector<HTMLElement>('[data-forge]');
+const host = document.querySelector<HTMLElement>('[data-forge]');
 const hasGL = () => {
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    return !!c.getContext('webgl2');
   } catch {
     return false;
   }
 };
 const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-if (stage && hasGL() && !saveData) {
+if (host && hasGL() && !saveData) {
   const weak = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 4;
   const still = weak || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   const tier: Tier = still ? 'still' : fine && innerWidth >= 1100 ? 'full' : 'lite';
   document.documentElement.dataset.forgeTier = tier;
-  // Load after first paint, so the copy and the download button never wait for 3D.
-  // The model is fetched at the same moment as the 3D chunk, not after it.
+  // The model and the 3D code load together, after the first paint: the copy and the download
+  // button never wait for them.
   const go = () => {
-    const model = fetch('/models/workbench.glb').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)));
+    const model = fetch('/models/forge.glb').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`forge.glb ${r.status}`))));
     model.catch(() => {});
-    return import('../forge/particles').then((m) => m.mount(stage, tier, model));
+    import('../forge/scene')
+      .then((m) => m.mount(host, tier, model))
+      .catch((e) => {
+        console.warn('3D view unavailable:', e);
+        document.documentElement.dataset.forgeTier = 'none';
+      });
   };
-  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1200 });
-  else setTimeout(go, 200);
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 900 });
+  else setTimeout(go, 150);
 } else {
   document.documentElement.dataset.forgeTier = 'none';
 }

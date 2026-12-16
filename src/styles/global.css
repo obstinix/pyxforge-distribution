@@ -1,18 +1,32 @@
 /* PyxForge distribution: design system.
 
-   World: the forge after hours. A near-black ground, the 512 bytes as the only hot thing in the
-   frame (crimson), amber only for live signals.
+   World: forged steel in a dark studio. A graphite ground, one hot colour (the mark's crimson) for
+   actions and heat, amber only for live state.
 
-   Type: three families, one job each (all SIL Open Font License, self-hosted, licences beside
-   them in /fonts). Hierarchy comes from size, weight and case inside them, not from more faces.
-   - Display and headings: Sporting Grotesque Bold (Lucas Le Bihan, Velvetyne), wide caps. The
-     hero, chapter titles, page titles and the closing call to action.
-   - Reading text and UI: Instrument Sans (Instrument), wdth 75-100, wght 400-700.
-   - Labels, addresses and chapter numbers: Departure Mono (Helena Zhang), on its 11px grid.
-   - Code blocks, inline code and the editor and terminal panels: JetBrains Mono (JetBrains), the
-     face PyxForge's own editor ships; 400 and 700, Latin subset.
-   The wordmark is Le Murmure (Jeremy Landes, Velvetyne) as outlines (Logo.astro, scripts/brand):
-   a logo, not a typeface of the site. */
+   Type: the two families PyxForge draws its own window with (internal/ui/theme/fonts), both SIL
+   Open Font License, self-hosted with their licences in /fonts.
+   - Geist (Vercel): headings and reading text, 400, 500 and 600. Hierarchy from size, weight and
+     spacing; no capitals, no eyebrows.
+   - JetBrains Mono (JetBrains): code, terminals, addresses, figures and data, 400 and 700.
+   The wordmark is Le Murmure as outlines (Logo.astro, scripts/brand): a logo, not a typeface. */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-SemiBold.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: swap;
+}
 @font-face {
   font-family: 'JetBrains Mono';
   src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
@@ -25,131 +39,78 @@
   font-weight: 700;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Sporting Grotesque';
-  src: url('/fonts/SportingGrotesque-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Instrument Sans';
-  src: url('/fonts/InstrumentSans-VF.woff2') format('woff2-variations');
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Instrument Sans';
-  src: url('/fonts/InstrumentSans-Italic-VF.woff2') format('woff2-variations');
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Departure Mono';
-  src: url('/fonts/DepartureMono.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
 
 :root {
   color-scheme: dark;
 
-  /* ground: the forge after hours */
-  --ink-0: #060505;
-  --ink-1: #0a0908;
-  --ink-2: #0d0c0b;
-  --ink-3: #1a1816;
-  --ink-4: #27241f;
+  /* ground: graphite steel, cool and neutral */
+  --ink-0: #060708;
+  --ink-1: #0b0c0e;
+  --ink-2: #101214;
+  --ink-3: #191c1f;
+  --ink-4: #262a2e;
 
-  /* text: bone, steel, iron */
-  --chalk: #f0ebe1;
-  --graphite: #bcb6ac;
-  --outline: #979187;
+  /* text */
+  --chalk: #eceef0;
+  --graphite: #b3b8be;
+  --outline: #8b9299;
 
-  /* paper (records) */
-  --paper: #efe9de;
-  --paper-2: #e3dbcc;
-  --paper-ink: #151311;
-  --paper-mute: #565049;
-
-  /* heat: the mark's crimson, hotter and less pink; the only hot colour */
+  /* heat: the mark's crimson; actions and hot metal, nothing else */
   --crimson: #e2333f;
-  --crimson-text: #f4707a; /* small crimson text on the dark ground */
-  --crimson-fill: #c4202d; /* filled controls under white text */
-  --crimson-fill-hi: #a61824;
-  --amber: #e8a343; /* the spark: live signals only */
-  /* errors: PyxForge's own error colour (Smoked Kraft), a different red from the accent */
-  --danger: #d4685a;
+  --crimson-text: #f4707a;
+  --crimson-fill: #c8202d;
+  --crimson-fill-hi: #a91824;
+  --amber: #eaa547; /* live state only */
+  --danger: #e0685a;
   --sage: #9fb08c;
 
-  /* rules */
-  /* rules come from the text colour, so they follow a theme, light ones included */
-  --rule: color-mix(in srgb, var(--chalk) 10%, transparent);
-  --rule-2: color-mix(in srgb, var(--chalk) 20%, transparent);
-  --rule-3: color-mix(in srgb, var(--chalk) 36%, transparent);
-  /* text on the accent fill (the app's Crimson takes dark text on dark themes) */
+  --rule: color-mix(in srgb, var(--chalk) 9%, transparent);
+  --rule-2: color-mix(in srgb, var(--chalk) 17%, transparent);
+  --rule-3: color-mix(in srgb, var(--chalk) 32%, transparent);
   --on-accent: #fff;
-  /* the editor's colours; PyxForge's themes set their own (src/lib/themes.ts) */
-  --syn-comment: #8d877e;
-  --syn-keyword: #e8d9c4;
+  /* the editor's colours: PyxForge's Smoked Kraft syntax roles */
+  --syn-comment: #8a9097;
+  --syn-keyword: #e4ddd2;
   --syn-variable: #b8c7a7;
-  --syn-number: #d9a8a0;
+  --syn-number: #e1a49b;
   --syn-string: #c9d6a3;
   --syn-type: #c8c2b8;
+  --syn-attribute: #d8b98a;
 
   /* type */
-  --display: 'Sporting Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --head: 'Sporting Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --sans: 'Instrument Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
-  --mono: 'Departure Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
-  --code: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
-  /* Headings run expanded on wide screens and come back toward normal width on small ones.
-     font-stretch takes only percentages, so the steps are set per width below, not by clamp(). */
-  --w-head: 125%;
+  --display: 'Geist', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --head: var(--display);
+  --sans: var(--display);
+  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --code: var(--mono);
 
-  --t-display: clamp(2.6rem, 0.6rem + 6.4vw, 7.6rem);
-  --t-1: clamp(1.9rem, 1.2rem + 2.4vw, 3.2rem);
-  --t-2: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem);
-  --t-3: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
-  --t-lede: clamp(1.1rem, 1rem + 0.35vw, 1.28rem);
-  --t-body: 1.0625rem;
+  --t-display: clamp(2.75rem, 1rem + 5.2vw, 6.25rem);
+  --t-1: clamp(2rem, 1.3rem + 2.3vw, 3.5rem);
+  --t-2: clamp(1.5rem, 1.15rem + 1.2vw, 2.25rem);
+  --t-3: clamp(1.125rem, 1.05rem + 0.3vw, 1.3rem);
+  --t-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --t-body: 1rem;
   --t-small: 0.9375rem;
-  --t-meta: 0.8125rem; /* 13px: the floor for functional text */
-  --t-label: 0.6875rem; /* 11px: Departure Mono's own grid, for labels only */
+  --t-meta: 0.8125rem;
+  --t-label: 0.75rem;
 
-  /* space and shape */
-  --gutter: clamp(16px, 3.2vw, 40px);
-  --max: 1320px;
-  --r-control: 2px; /* buttons, inputs: machined, not pill */
-  --r-panel: 4px; /* panels and plates */
+  --gutter: clamp(20px, 3.6vw, 48px);
+  --max: 1360px;
+  --r-control: 6px;
+  --r-panel: 10px;
   --header-h: 64px;
 
-  --ease: cubic-bezier(0.2, 0, 0, 1); /* decelerates, never overshoots */
-  /* motion (#35): two timings for everything that is not the forge. The forge (the 3D) is scrubbed
-     by the scroll through a spring, in src/scripts/forge. Body copy fades in 280 ms (#13). */
-  --snap: 0.12s cubic-bezier(0.2, 0, 0, 1); /* UI: hovers, presses, toggles, text rolls */
-  --settle: 0.42s cubic-bezier(0.16, 1, 0.3, 1); /* arrivals: panels, the 3D canvas */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --snap: 0.14s cubic-bezier(0.2, 0, 0, 1);
+  --settle: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* panels: solid smoked steel with a hairline edge, not frosted glass */
-  --glass-bg: color-mix(in srgb, var(--ink-1) 94%, transparent);
+  /* panels: solid steel with a hairline edge */
+  --glass-bg: var(--ink-1);
   --glass-blur: none;
-  --glass-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.85);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 24px 48px -28px rgba(0, 0, 0, 0.9);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@media (max-width: 960px) {
-  :root {
-    --w-head: 112%;
-  }
-}
-@media (max-width: 620px) {
-  :root {
-    --w-head: 100%;
-  }
-}
 
 @view-transition {
   navigation: auto;
@@ -159,6 +120,9 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -307,32 +271,10 @@ kbd {
   border-top: 1px solid var(--rule);
 }
 
-/* Paper bands invert the palette for records: the release ledger, the distribution diagram. */
+/* Record bands (the release ledger, the distribution diagram) sit on a lifted steel sheet. */
 .paper {
-  background: var(--paper);
-  color: var(--paper-ink);
-  --chalk: var(--paper-ink);
-  --graphite: #3f3a34;
-  --outline: var(--paper-mute);
-  --rule: rgba(28, 25, 22, 0.14);
-  --rule-2: rgba(28, 25, 22, 0.26);
-  --rule-3: rgba(28, 25, 22, 0.42);
-  --ink-1: #f7f2e9;
-  --ink-3: var(--paper-2);
-  /* glass on paper is paper: a lighter sheet with its own soft drop */
-  --glass-bg: color-mix(in srgb, #f7f2e9 82%, transparent);
-  --glass-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 18px 36px -24px rgba(28, 25, 22, 0.35);
-  --crimson-text: #a3283b;
-  --amber: #8a5a17;
-  --sage: #4e6040;
-  --danger: #ba1a1a;
-  color-scheme: light;
-}
-.paper ::selection {
-  background: var(--paper-ink);
-  color: var(--paper);
+  background: var(--ink-1);
+  border-block: 1px solid var(--rule);
 }
 
 /* ---- type roles --------------------------------------------------------------------------- */
@@ -340,52 +282,43 @@ kbd {
 .display {
   font-family: var(--display);
   font-size: var(--t-display);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 .h1 {
   font-family: var(--head);
   font-size: var(--t-1);
-  font-weight: 700;
-  line-height: 1.02; /* the extended face needs a little air between lines (#12) */
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
-/* A page title's first clause is set larger, in the same family; the clause after it stays a heading. */
 .h1 .plate {
   display: block;
-  margin-bottom: 0.14em;
-  font-family: var(--display);
-  font-size: 1.28em;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 0.95;
 }
 .h2 {
   font-family: var(--head);
   font-size: var(--t-2);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.005em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .h3 {
   font-size: var(--t-3);
   font-weight: 600;
-  letter-spacing: -0.005em;
-  line-height: 1.25;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
 }
 .lede {
-  margin-top: clamp(14px, 2.2vw, 24px);
-}
-.lede {
+  margin-top: clamp(16px, 2vw, 24px);
   font-size: var(--t-lede);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--graphite);
-  max-width: 30em;
+  max-width: 34em;
+  text-wrap: pretty;
 }
 .muted {
   color: var(--graphite);
@@ -396,19 +329,17 @@ kbd {
 .meta {
   font-size: var(--t-meta);
   color: var(--outline);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .mono {
   font-family: var(--mono);
   font-variant-ligatures: none;
 }
-/* Labels: Departure Mono on its own 11px grid, tracked, upper case. Data and measurement only. */
+/* Labels: small mono data captions (figures, sizes, addresses). Sentence case. */
 .label {
   font-family: var(--mono);
   font-size: var(--t-label);
-  line-height: 1.45;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1.5;
   color: var(--outline);
 }
 .tnum {
@@ -416,14 +347,14 @@ kbd {
 }
 
 /* ---- buttons ------------------------------------------------------------------------------ */
-/* Machined controls: a 3px radius, a 1px edge, a press that sinks one pixel. The primary button
-   can carry a measurement (the file size) in a segment of its own. */
+/* Plain machined controls: text only, a hairline edge, a press that sinks one pixel. The primary
+   action is the one crimson fill on a screen and can carry a measurement (the file size). */
 
 .btn {
-  --h: 48px;
+  --h: 46px;
   --bg: transparent;
   --fg: var(--chalk);
-  --bd: var(--rule-3);
+  --bd: var(--rule-2);
   position: relative;
   display: inline-flex;
   align-items: stretch;
@@ -433,7 +364,7 @@ kbd {
   background: var(--bg);
   color: var(--fg);
   font: 500 0.9375rem/1 var(--sans);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.005em;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -443,42 +374,35 @@ kbd {
     color var(--snap),
     transform var(--snap);
 }
-.btn > span:not(.roll) {
+.btn > span {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 0 18px;
-}
-/* a button whose label is bare text: the roll itself is the label (it must stay a one-line window,
-   not a centring flex box, or the two copies show their seam) */
-.btn > .roll {
-  align-self: center;
-  margin-inline: 18px;
 }
 .btn > .seg[hidden] {
   display: none;
 }
 .btn > .seg {
   padding: 0 14px;
-  border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  font: 500 var(--t-meta) / 1 var(--mono);
+  border-left: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  font: 400 var(--t-meta) / 1 var(--mono);
+  opacity: 0.85;
+}
+/* buttons carry words, not arrows */
+.btn svg.nudge-right,
+.btn svg.nudge-down,
+.link-arrow svg {
+  display: none;
 }
 .btn svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   flex: none;
-  transition: transform var(--snap);
 }
 .btn:hover {
-  --bd: var(--chalk);
-  --bg: rgba(236, 233, 226, 0.05);
-  color: var(--fg);
-}
-.btn:hover .nudge-down {
-  transform: translateY(2px);
-}
-.btn:hover .nudge-right {
-  transform: translateX(3px);
+  --bd: var(--rule-3);
+  --bg: color-mix(in srgb, var(--chalk) 5%, transparent);
 }
 .btn:active {
   transform: translateY(1px);
@@ -489,112 +413,51 @@ kbd {
   cursor: not-allowed;
   transform: none;
 }
-/* The primary action is a machined key: heat crimson with a darker lower edge, lit from above; it
-   lifts toward the pointer and sinks when pressed. */
 .btn-primary {
   --bg: var(--crimson-fill);
-  --bd: color-mix(in srgb, var(--crimson-fill) 70%, #000);
+  --bd: var(--crimson-fill);
   --fg: var(--on-accent);
-  overflow: hidden;
-  isolation: isolate;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.22),
-    0 10px 24px -14px rgba(0, 0, 0, 0.9);
-  transition:
-    background-color var(--snap),
-    transform var(--snap),
-    box-shadow var(--snap);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .btn-primary:hover {
-  --bg: var(--crimson-fill-hi);
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.26),
-    0 16px 30px -14px rgba(0, 0, 0, 0.95);
+  --bg: #d52734;
+  --bd: #d52734;
 }
-.btn-primary:active {
-  transform: translateY(1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-    0 4px 10px -8px rgba(0, 0, 0, 0.9);
-}
-.btn-primary:hover .nudge-down {
-  animation: drop var(--settle);
-}
-@keyframes drop {
-  0% {
-    transform: translateY(0);
-  }
-  45% {
-    transform: translateY(4px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn-primary:hover {
-    transform: none;
-  }
-  .btn-primary:hover .nudge-down {
-    animation: none;
-  }
-}
-/* The secondary action is a ruled outline on the ground; on hover its edge turns bone and its
-   arrow travels. */
 .btn-ghost {
-  --bg: color-mix(in srgb, var(--ink-2) 40%, transparent);
-  --bd: var(--rule-3);
-}
-.btn-ghost:hover {
-  --bg: color-mix(in srgb, var(--chalk) 6%, transparent);
-  --bd: var(--chalk);
+  --bd: var(--rule-2);
 }
 .btn-sm {
-  --h: 38px;
+  --h: 36px;
   font-size: 0.875rem;
 }
 .btn-sm > span {
-  padding: 0 14px;
+  padding: 0 13px;
 }
 .btn-lg {
-  --h: 60px;
-  font-size: 1.02rem;
+  --h: 54px;
+  font-size: 1rem;
 }
 .btn-lg > span {
   padding: 0 22px;
 }
-
-/* A button with bare text (no inner span) gets the same inset. */
 .btn:not(:has(> span)) {
   align-items: center;
   padding: 0 18px;
 }
 
-/* A quiet text link whose underline draws in and whose arrow travels. */
+/* A text link: an underline that thickens on hover. */
 .link-arrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  text-decoration: none;
-  padding-block: 4px;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size var(--snap);
-}
-.link-arrow svg {
-  width: 16px;
-  height: 16px;
-  transition: transform var(--snap);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--rule-3);
+  transition: text-decoration-color var(--snap);
 }
 .link-arrow:hover {
-  background-size: 100% 1px;
-}
-.link-arrow:hover svg {
-  transform: translateX(3px);
+  text-decoration-color: currentColor;
 }
 
 /* ---- badges ------------------------------------------------------------------------------- */
@@ -897,78 +760,8 @@ code .nw {
 }
 
 /* ---- motion ----------------------------------------------------------------------------- */
-/* Authored moments (the hero scene, the terminal), pages that cross-fade, and motion tied to
-   scroll position. The scroll motion is CSS scroll timelines only: no script, no scroll-jacking,
-   reversible by scrolling back, nothing hidden where timelines are unsupported, and none of it
-   under reduced motion. */
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    /* Section heads and their lede rise into place as they enter, finishing before they are read. */
-    .section :is(h2, .lede):not(.sr-only) {
-      animation-name: set-in;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    /* Movement only, never a fade: text keeps its full contrast at every scroll position. */
-    @keyframes set-in {
-      from {
-        translate: 0 40px;
-      }
-    }
-    /* Paper bands lift a little as they arrive, like a sheet slid onto the bench. */
-    .paper > .wrap {
-      animation-name: band-in;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-    @keyframes band-in {
-      from {
-        translate: 0 48px;
-      }
-    }
-    /* Reading progress: a chalk hairline along the header's lower rule. */
-    .site-header::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 1px;
-      background: color-mix(in srgb, var(--chalk) 55%, transparent);
-      transform-origin: left;
-      animation-name: read-progress;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll(root block);
-    }
-    @keyframes read-progress {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
-      }
-    }
-    /* The footer nameplate's letters rise into the plate as the footer arrives. */
-    .site-footer .plate > .logo {
-      animation-name: plate-rise;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    @keyframes plate-rise {
-      from {
-        translate: 0 70%;
-      }
-    }
-  }
-}
+/* Nothing fades or rises in on scroll. Motion belongs to the 3D scene, the terminal and direct
+   responses to the pointer. */
 
 /* Page changes never show two layouts at once: the old page fades out completely (120 ms), and only
    then does the new one fade in (180 ms). */
@@ -1102,201 +895,4 @@ html.has-dock body {
   [data-gravity].clink {
     animation: none;
   }
-}
-
-/* ---- motion (src/scripts/fx.ts) ------------------------------------------------------------------ */
-/* split-flap: each tile flips on its middle as it changes */
-.flap-w {
-  display: inline-block;
-  white-space: nowrap;
-}
-.flap {
-  display: inline-block;
-  min-width: 0.6ch;
-  text-align: center;
-  transform-origin: 50% 52%;
-}
-.flap.tick {
-  animation: flap 0.09s steps(2, end);
-}
-@keyframes flap {
-  0% {
-    transform: scaleY(0.2);
-    opacity: 0.55;
-  }
-}
-/* a chapter label: the number in one box, the name beside it in plain tracked capitals (#11) */
-.board {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0;
-  font: 400 0.8125rem / 1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--graphite);
-}
-.board .flap-w:first-child {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.5em 0.55em 0.5em 0.63em;
-  font-size: 0.9375rem;
-  color: var(--chalk);
-  background: var(--ink-0);
-  border: 1px solid var(--rule-2);
-  border-radius: 2px;
-}
-.board .flap-w:nth-child(n + 3) {
-  margin-left: -0.45em;
-}
-
-/* text roll: the label and its copy stacked in one block; hover moves the block up a line (#29) */
-.roll {
-  display: inline-block;
-  height: 1.2em;
-  line-height: 1.2;
-  overflow: hidden;
-  vertical-align: middle;
-}
-.roll > span {
-  display: block;
-  transition: transform var(--snap);
-}
-.roll > span::after {
-  content: attr(data-t); /* fallback */
-  content: attr(data-t) / ''; /* the copy is decoration: empty alt text keeps it out of the name */
-  display: block;
-}
-a:hover > .roll > span,
-a:hover > span > .roll > span,
-button:hover > span > .roll > span,
-a:focus-visible .roll > span,
-button:focus-visible .roll > span {
-  transform: translateY(-50%);
-}
-
-/* magnetic: the button leans toward the pointer and its label leans a little further */
-[data-magnetic] {
-  will-change: translate;
-}
-[data-magnetic] > span:first-child {
-  translate: var(--mx, 0) var(--my, 0);
-}
-
-/* pixel resolve (src/scripts/fx.ts): the title's own paint hides while its pixel copy resolves */
-.px-on,
-.px-on * {
-  color: transparent !important;
-}
-.px-res {
-  position: absolute;
-  max-width: none; /* wider than its title by the overhang margin */
-  pointer-events: none;
-  image-rendering: pixelated;
-}
-
-/* lede fade: body copy appears whole (#13) */
-.fade {
-  opacity: 0;
-  transition: opacity 0.28s var(--ease);
-}
-.fade.in {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .roll > span {
-    transition: none;
-  }
-  .flap.tick {
-    animation: none;
-  }
-}
-
-/* while the forge's object is being turned, nothing on the page is selected by the drag */
-html.forge-dragging,
-html.forge-dragging * {
-  user-select: none !important;
-  -webkit-user-select: none !important;
-  cursor: grabbing !important;
-}
-
-/* ---- the screen-break (src/scripts/fracture.ts) ------------------------------------------------- */
-.shatter {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  pointer-events: none;
-}
-.shatter svg {
-  position: absolute;
-  inset: 0;
-}
-.shatter .crack {
-  fill: none;
-  stroke: color-mix(in srgb, var(--chalk) 85%, transparent);
-  stroke-width: 1.4;
-  stroke-linejoin: bevel;
-  stroke-dasharray: 3000;
-  stroke-dashoffset: 3000;
-  animation: crack-run 0.22s cubic-bezier(0.2, 0.7, 0, 1) forwards;
-}
-@keyframes crack-run {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-/* a piece is the old theme's ground, edged in its text colour (outside the clip, on the wrapper) */
-.shard-wrap {
-  position: absolute;
-  inset: 0;
-  filter: drop-shadow(0 0 0.6px var(--shard-line, #f0ebe1));
-  will-change: transform, opacity;
-}
-.shard {
-  position: absolute;
-  inset: 0;
-  background: var(--shard-ground, #0d0c0b);
-}
-html.struck body {
-  animation: struck 0.34s cubic-bezier(0.3, 0, 0.2, 1);
-}
-@keyframes struck {
-  20% {
-    translate: -7px 4px;
-  }
-  45% {
-    translate: 6px -3px;
-  }
-  70% {
-    translate: -3px 2px;
-  }
-}
-/* the note that says what the page is wearing now, with the way back */
-.theme-note {
-  position: fixed;
-  z-index: 60;
-  left: 50%;
-  bottom: 18px;
-  translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: calc(100vw - 32px);
-  padding: 10px 10px 10px 16px;
-  background: var(--ink-1);
-  border: 1px solid var(--rule-2);
-  border-radius: var(--r-panel);
-  font-size: var(--t-small);
-  color: var(--graphite);
-}
-.theme-note[hidden] {
-  display: none;
-}
-.theme-note b {
-  color: var(--chalk);
-  font-weight: 600;
-}
-/* the 3D field is drawn for a dark ground: on a light theme it is printed in ink instead */
-html[data-light] .forge-gl {
-  filter: brightness(0.5) contrast(1.35) saturate(1.15);
 }

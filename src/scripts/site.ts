@@ -94,10 +94,3 @@ for (const code of document.querySelectorAll<HTMLElement>(':not(pre) > code')) {
 // ---- Windows-only details -------------------------------------------------------------------
 // A size that belongs to the Windows installer is shown only to visitors on Windows.
 if (!/Windows/i.test(navigator.userAgent)) document.querySelectorAll<HTMLElement>('[data-win-only]').forEach((e) => (e.hidden = true));
-
-// ---- motion: split-flap boards, text roll, magnetic buttons, lede fade, pixel resolve ------------
-import './fx';
-
-// ---- the screen-break: the B key, the hammer and the debug breakpoint change the theme ---------
-import { mountFracture } from './fracture';
-mountFracture();

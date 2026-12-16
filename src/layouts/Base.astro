@@ -1,10 +1,8 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
-import Icon from '../components/Icon.astro';
 import Palette from '../components/Palette.astro';
 import { NAV, current, REPO_URL, RELEASES_URL, ISSUES_URL, DIST_REPO_URL, snapshot } from '../lib/site';
-import { THEMES, CRIMSON, accentVars } from '../lib/themes';
 
 interface Props {
   title: string;
@@ -13,12 +11,11 @@ interface Props {
 const { title, description } = Astro.props;
 // Pages are built as /name.html; compare them as /name.
 const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
-const fullTitle = path === '/' ? `PyxForge: ${title}` : `${title} · PyxForge`;
+const fullTitle = path === '/' ? `PyxForge: ${title}` : `${title} – PyxForge`;
 // Absolute URLs only when a site address is configured (PUBLIC_SITE_URL); see astro.config.mjs.
 const canonical = Astro.site ? new URL(path, Astro.site).href : null;
 const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
-// What the pre-paint script needs to put a saved theme on before anything is drawn.
-const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, ...accentVars(CRIMSON, t.light) }, l: t.light }]));
+const channelName = current ? (current.channel === 'stable' ? 'Stable' : current.channel === 'beta' ? 'Beta' : 'Dev') : '';
 ---
 
 <!doctype html>
@@ -29,10 +26,10 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#0d0c0b" />
+    <meta name="theme-color" content="#101214" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/InstrumentSans-VF.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/SportingGrotesque-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PyxForge" />
     <meta property="og:title" content={fullTitle} />
@@ -45,28 +42,12 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
     </script>
-    <script is:inline define:vars={{ themeData }}>
-      // A theme the screen-break put on in an earlier visit, on before the first paint
-      // (src/scripts/theme.ts changes it). No saved theme: the site's own palette.
-      (function () {
-        var t = null, r = document.documentElement;
-        try {
-          t = localStorage.getItem('pyx-theme');
-        } catch (e) {}
-        var th = t && themeData[t];
-        if (!th) return;
-        for (var k in th.v) r.style.setProperty(k, th.v[k]);
-        r.style.colorScheme = th.l ? 'light' : '';
-        r.dataset.theme = t;
-        if (th.l) r.setAttribute('data-light', '');
-      })();
-    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap bar">
-        <a class="home" href="/" aria-label="PyxForge, home"><Logo height={22} /></a>
+        <a class="home" href="/" aria-label="PyxForge, home"><Logo height={21} /></a>
         <nav class="nav" aria-label="Main">
           <ul>
             {
@@ -83,22 +64,16 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
         <div class="bar-end">
           {
             current && (
-              <a class="tag release" href="/releases" title={`Newest recommended release: ${current.version}, ${current.channel} channel`}>
-                <span class={`channel ch-${current.channel}`}>
-                  <span class="sr-only">Channel: </span>
-                  {current.channel === 'stable' ? 'Stable' : current.channel === 'beta' ? 'Beta' : 'Dev'}
-                </span>
-                <span>{current.version}</span>
+              <a class="release mono" href="/releases" title={`Newest recommended release: ${current.version}, ${current.channel} channel`}>
+                <span class="sr-only">{channelName} channel, </span>
+                {current.version}
               </a>
             )
           }
           {
             path !== '/download' && (
               <a class="btn btn-primary btn-sm" href="/download">
-                <span>
-                  <Icon name="download" class="nudge-down" size={15} />
-                  Download
-                </span>
+                <span>Download</span>
               </a>
             )
           }
@@ -115,16 +90,12 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
               <li>
                 <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>
                   {n.label}
-                  <Icon name="arrow-right" size={22} />
                 </a>
               </li>
             ))
           }
           <li>
-            <a href={REPO_URL}>
-              Source on GitHub
-              <Icon name="external" size={20} />
-            </a>
+            <a href={REPO_URL}>Source on GitHub</a>
           </li>
         </ul>
       </nav>
@@ -135,73 +106,63 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">
-        <div class="footer-top">
-          <div class="footer-id">
-            <Logo height={26} />
-            <p class="footer-claim">Built with Go. Engineered for developers. Your entire development workflow, in one native environment.</p>
-          </div>
-          <nav class="footer-cols" aria-label="Footer">
-            <div>
-              <h2 class="col-h">Product</h2>
-              <ul>
-                <li><a href="/features">Features</a></li>
-                <li><a href="/download">Download</a></li>
-                <li><a href="/install">Install</a></li>
-                <li><a href="/releases">Releases</a></li>
-              </ul>
-            </div>
-            <div>
-              <h2 class="col-h">Learn</h2>
-              <ul>
-                <li><a href="/docs">Documentation</a></li>
-                <li><a href="/architecture">Architecture</a></li>
-                <li><a href="/about">About</a></li>
-                <li><a href="/api/v1">Release API</a></li>
-              </ul>
-            </div>
-            <div>
-              <h2 class="col-h">Source</h2>
-              <ul>
-                <li><a href={REPO_URL}>PyxForge on GitHub</a></li>
-                <li><a href={RELEASES_URL}>GitHub Releases</a></li>
-                <li><a href={ISSUES_URL}>Report an issue</a></li>
-                <li><a href={DIST_REPO_URL}>This site’s source</a></li>
-              </ul>
-            </div>
-          </nav>
+      <div class="wrap footer-top">
+        <div class="footer-id">
+          <Logo height={24} />
+          <p class="footer-claim">A native development environment, built with Go. Edit, build, run and debug in one window.</p>
         </div>
-        <p class="legal meta">© obstinix. PyxForge is free software under the Apache License 2.0. No account, no telemetry, works offline.</p>
+        <nav class="footer-cols" aria-label="Footer">
+          <div>
+            <h2 class="col-h">Product</h2>
+            <ul>
+              <li><a href="/features">Features</a></li>
+              <li><a href="/download">Download</a></li>
+              <li><a href="/install">Install</a></li>
+              <li><a href="/releases">Releases</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="col-h">Learn</h2>
+            <ul>
+              <li><a href="/docs">Documentation</a></li>
+              <li><a href="/architecture">Architecture</a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="/api/v1">Release API</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="col-h">Source</h2>
+            <ul>
+              <li><a href={REPO_URL}>PyxForge on GitHub</a></li>
+              <li><a href={RELEASES_URL}>GitHub Releases</a></li>
+              <li><a href={ISSUES_URL}>Report an issue</a></li>
+              <li><a href={DIST_REPO_URL}>This site’s source</a></li>
+            </ul>
+          </div>
+        </nav>
       </div>
-      <div class="plate" aria-hidden="true"><Logo height={120} mono /></div>
-      <!-- The site's status bar, in the manner of PyxForge's own: each field is live or a link. -->
+      <!-- The site's status line, in the manner of PyxForge's own: each field is live or a link. -->
       <nav class="statusbar mono" aria-label="Site status">
         <div class="wrap sb">
+          <span class="sb-item legal">© obstinix, Apache License 2.0</span>
           <a href="/api/v1/health" class="sb-item" data-health title="Release API health, checked when this page loaded">
-            <i class="led" aria-hidden="true"></i><span data-health-text>API</span>
+            <span data-health-text>API</span>
           </a>
           {
             current && (
               <a href="/download" class="sb-item">
-                <span class={`channel ch-${current.channel}`}>{current.channel}</span> {current.version}
+                {channelName} {current.version}
               </a>
             )
           }
-          <a href="/releases" class="sb-item hide-s">data {new Date(snapshot.generatedAt).toISOString().slice(0, 10)}</a>
-          <span class="sb-item hide-s">{path}</span>
+          <a href="/releases" class="sb-item hide-s">Release data {new Date(snapshot.generatedAt).toISOString().slice(0, 10)}</a>
           <button type="button" class="sb-item sb-cmd" data-palette-open>
-            <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> commands
+            <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> Commands
           </button>
         </div>
       </nav>
     </footer>
 
-    <!-- After the screen-break: which theme the page wears now, and the way back. -->
-    <div class="theme-note" data-theme-note role="status" hidden>
-      <span>Now wearing <b data-note-theme></b><span data-note-house>, one of PyxForge’s house themes</span>.</span>
-      <button type="button" class="btn btn-sm btn-ghost" data-undo><span>Undo</span></button>
-      <button type="button" class="btn btn-sm btn-ghost" data-note-close aria-label="Close"><span>×</span></button>
-    </div>
     <Palette />
     <script>
       import '../scripts/site';
@@ -210,207 +171,131 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
 </html>
 
 <style>
-  /* The header is a ruled bar across the full width: the page's data plate. A light blur keeps
-     the nav legible over the turning bench; a hairline below it carries the reading progress. */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    height: var(--header-h);
-    background: color-mix(in srgb, var(--ink-2) 74%, transparent);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background: var(--ink-2);
     border-bottom: 1px solid var(--rule);
   }
   .bar {
-    height: 100%;
     display: flex;
     align-items: center;
-    gap: clamp(16px, 2.6vw, 40px);
-    max-width: none;
+    gap: clamp(20px, 3vw, 40px);
+    height: var(--header-h);
   }
   .home {
     display: inline-flex;
-    padding: 6px 0;
-    text-decoration: none;
-    flex: none;
-  }
-  @media (max-width: 480px) {
-    .home :global(.wordmark) {
-      width: auto;
-      height: 23px;
-    }
-    .home :global(.logo) {
-      gap: 8px;
-    }
+    color: var(--chalk);
   }
   .nav {
     flex: 1;
-    height: 100%;
+    min-width: 0;
   }
   .nav ul {
     display: flex;
-    align-items: center;
-    height: 100%;
-    gap: clamp(4px, 1.2vw, 18px);
-    list-style: none;
+    gap: 4px;
     margin: 0;
     padding: 0;
+    list-style: none;
   }
-  .nav li {
-    display: flex;
-    height: 100%;
-  }
-  /* Each link is underlined from the left on hover; the current page keeps the line and carries
-     the piece, a small crimson diamond, before its name. */
   .nav a {
-    position: relative;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 100%;
-    padding: 0 4px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    font-stretch: 108%;
-    letter-spacing: 0.01em;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: var(--r-control);
     color: var(--graphite);
+    font-size: 0.9375rem;
     text-decoration: none;
-    transition: color var(--snap);
-  }
-  .nav a::after {
-    content: '';
-    position: absolute;
-    left: 4px;
-    right: 4px;
-    bottom: -1px;
-    height: 1px;
-    background: var(--chalk);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--snap);
+    transition:
+      color var(--snap),
+      background-color var(--snap);
   }
   .nav a:hover {
     color: var(--chalk);
-  }
-  .nav a:hover::after,
-  .nav a[aria-current='page']::after {
-    transform: scaleX(1);
+    background: color-mix(in srgb, var(--chalk) 6%, transparent);
   }
   .nav a[aria-current='page'] {
     color: var(--chalk);
-  }
-  /* the current page's mark sits in the gap before its link and takes no space, so the nav never
-     shifts between pages (the weight does not change either; only colour and the rule do) */
-  .nav a[aria-current='page']::before {
-    content: '';
-    position: absolute;
-    left: -5px;
-    top: 50%;
-    width: 5px;
-    height: 5px;
-    margin-top: -2.5px;
-    background: var(--chalk);
-    rotate: 45deg;
+    background: color-mix(in srgb, var(--chalk) 9%, transparent);
   }
   .bar-end {
     display: flex;
     align-items: center;
-    gap: 12px;
-    flex: none;
+    gap: 14px;
+    margin-left: auto;
+  }
+  .release {
+    font-size: var(--t-meta);
+    color: var(--graphite);
+    text-decoration: none;
   }
   .release:hover {
-    border-color: var(--rule-3);
     color: var(--chalk);
   }
   .menu-btn {
     display: none;
     width: 40px;
-    height: 38px;
-    border: 1px solid var(--rule-3);
-    background: transparent;
+    height: 40px;
+    border: 1px solid var(--rule-2);
     border-radius: var(--r-control);
+    background: none;
+    color: var(--chalk);
     cursor: pointer;
-    place-items: center;
   }
   .bars {
-    position: relative;
-    width: 18px;
-    height: 10px;
+    display: grid;
+    gap: 6px;
+    justify-items: center;
   }
   .bars i {
-    position: absolute;
-    left: 0;
-    right: 0;
+    display: block;
+    width: 18px;
     height: 1.5px;
-    background: var(--chalk);
-    transition: transform var(--snap), top var(--snap);
-  }
-  .bars i:first-child {
-    top: 0;
-  }
-  .bars i:last-child {
-    top: 8.5px;
+    background: currentColor;
+    transition: transform var(--snap);
   }
   [aria-expanded='true'] .bars i:first-child {
-    top: 4.25px;
-    transform: rotate(45deg);
+    transform: translateY(3.75px) rotate(45deg);
   }
   [aria-expanded='true'] .bars i:last-child {
-    top: 4.25px;
-    transform: rotate(-45deg);
+    transform: translateY(-3.75px) rotate(-45deg);
   }
-  /* The phone menu drops below the bar as a solid sheet, its pages set in the display italic. */
   .menu {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    height: calc(100dvh - var(--header-h));
-    overflow-y: auto;
-    border-top: 1px solid var(--rule);
-    background: var(--ink-1);
-  }
-  .menu ul.wrap {
-    padding-inline: var(--gutter);
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    z-index: 49;
+    overflow: auto;
+    background: var(--ink-2);
   }
   .menu ul {
-    list-style: none;
     margin: 0;
-    padding-block: 8px 32px;
+    padding-block: 16px 40px;
+    list-style: none;
   }
   .menu li {
     border-bottom: 1px solid var(--rule);
   }
   .menu a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 0 16px;
-    font-family: var(--display);
-    font-size: 2.2rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-    line-height: 1;
+    display: block;
+    padding: 18px 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--chalk);
     text-decoration: none;
-    color: var(--chalk);
   }
-  .menu a :global(svg) {
-    color: var(--outline);
-  }
-  .menu a[aria-current='page'] :global(svg) {
-    color: var(--chalk);
+  .menu a[aria-current='page'] {
+    color: var(--crimson-text);
   }
   @media (max-width: 1080px) {
     .nav {
       display: none;
     }
-    .bar {
-      justify-content: space-between;
-    }
     .menu-btn {
-      display: grid;
+      display: inline-grid;
+      place-items: center;
     }
   }
   @media (max-width: 520px) {
@@ -419,151 +304,105 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
     }
   }
 
-  /* The page is a sheet over the footer: as it ends, it lifts away and the footer, already in
-     place beneath it, is revealed (wide, tall-enough screens; elsewhere the footer simply follows). */
-  main {
-    position: relative;
-    z-index: 1;
-    background: var(--ink-2);
-    border-bottom: 1px solid var(--rule-2);
-  }
   .site-footer {
     position: relative;
-    z-index: 0;
+    z-index: 2;
+    margin-top: clamp(80px, 10vw, 140px);
     border-top: 1px solid var(--rule);
     background: var(--ink-1);
-    padding-block: clamp(56px, 8vw, 96px) 0;
-  }
-  @media (min-width: 761px) and (min-height: 760px) {
-    .site-footer {
-      position: sticky;
-      bottom: 0;
-    }
   }
   .footer-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 48px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px;
+    padding-block: clamp(48px, 6vw, 80px);
   }
   .footer-claim {
-    margin-top: 20px;
-    max-width: 30ch;
+    margin-top: 18px;
+    max-width: 26em;
     color: var(--graphite);
   }
   .footer-cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(140px, auto));
-    gap: clamp(24px, 5vw, 72px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
   }
   .col-h {
+    margin: 0 0 14px;
     font-size: var(--t-meta);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--outline);
-    letter-spacing: 0;
   }
   .footer-cols ul {
-    list-style: none;
+    display: grid;
+    gap: 10px;
+    margin: 0;
     padding: 0;
-    margin: 14px 0 0;
-  }
-  .footer-cols li {
-    margin-bottom: 9px;
+    list-style: none;
   }
   .footer-cols a {
+    color: var(--chalk);
     text-decoration: none;
-    color: var(--graphite);
   }
   .footer-cols a:hover {
-    color: var(--chalk);
-  }
-  .legal {
-    margin: clamp(40px, 6vw, 72px) 0 0;
-  }
-  /* The nameplate, cast large and cropped by the status bar beneath it. */
-  .plate {
-    /* the panoramic wordmark at the container's width, its lower part cropped by the status bar */
-    height: calc(min(92vw, 1320px) / 3.08 * 0.66);
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    margin-top: clamp(28px, 4vw, 48px);
-    color: color-mix(in srgb, var(--chalk) 7%, var(--ink-1));
-    pointer-events: none;
-  }
-  .plate :global(.logo) {
-    gap: clamp(14px, 2vw, 28px);
-  }
-  .plate :global(.logo > svg:first-child) {
-    display: none;
-  }
-  .plate :global(.wordmark) {
-    width: min(92vw, 1320px);
-    height: auto;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .statusbar {
-    border-top: 1px solid var(--rule-2);
-    background: var(--ink-0);
-    font-size: 0.8rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.75rem;
   }
   .sb {
     display: flex;
-    align-items: stretch;
-    min-height: 34px;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 40px;
   }
   .sb-item {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 0 12px;
-    border: 0;
-    border-right: 1px solid var(--rule);
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-left: 1px solid var(--rule);
     background: none;
-    color: var(--graphite);
+    border-top: 0;
+    border-bottom: 0;
+    border-right: 0;
+    color: var(--outline);
     font: inherit;
     text-decoration: none;
-    white-space: nowrap;
+    cursor: pointer;
   }
   .sb-item:first-child {
     padding-left: 0;
+    border-left: 0;
   }
   a.sb-item:hover,
   button.sb-item:hover {
     color: var(--chalk);
-    background: var(--ink-2);
   }
-  .sb-item .channel {
-    font-family: var(--sans);
+  .legal {
+    cursor: default;
   }
   .sb-cmd {
     margin-left: auto;
-    border-right: 0;
-    border-left: 1px solid var(--rule);
-    cursor: pointer;
   }
   .sb-cmd kbd {
-    font-size: 0.7rem;
+    font-size: 0.6875rem;
   }
-  .led {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--outline);
-  }
-  [data-health][data-state='ok'] .led {
-    background: var(--sage);
-  }
-  [data-health][data-state='degraded'] .led,
-  [data-health][data-state='down'] .led {
-    background: var(--amber);
-  }
-  @media (max-width: 640px) {
-    .hide-s,
+  @media (max-width: 760px) {
+    .footer-top {
+      grid-template-columns: 1fr;
+    }
+    .hide-s {
+      display: none;
+    }
     .sb-cmd {
       display: none;
     }
   }
-  @media (max-width: 640px) {
+  @media (max-width: 480px) {
     .footer-cols {
       grid-template-columns: 1fr 1fr;
     }
