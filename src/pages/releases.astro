@@ -151,8 +151,8 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
     color: var(--outline);
   }
   .filters input:checked + span {
-    border-color: var(--crimson);
-    background: color-mix(in srgb, var(--crimson) 9%, var(--ink-2));
+    border-color: var(--chalk);
+    background: var(--ink-3);
   }
   .filters input:focus-visible + span {
     outline: 2px solid var(--amber);
@@ -166,7 +166,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
     color: var(--outline);
   }
   .rel:target .card {
-    border-color: var(--crimson);
+    border-color: var(--chalk);
   }
   [data-timeline]:has(#f-stable:checked) .rel:not([data-channel='stable']),
   [data-timeline]:has(#f-beta:checked) .rel:not([data-channel='beta']),
@@ -217,7 +217,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
     height: 11px;
     margin: 30px 0 0 15px;
     background: var(--ink-2);
-    border: 2px solid var(--crimson);
+    border: 2px solid var(--outline);
     transform: rotate(45deg);
     position: relative;
     z-index: 1;

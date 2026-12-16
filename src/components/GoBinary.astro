@@ -305,8 +305,8 @@ const maxFiles = Math.max(...groups.map((g) => g.pkgs.reduce((m, p) => m + p.f, 
     color: var(--chalk);
   }
   .seg[aria-selected='true'] {
-    border-color: var(--crimson);
-    background: color-mix(in srgb, var(--crimson) 12%, var(--ink-2));
+    border-color: var(--chalk);
+    background: var(--ink-3);
     color: var(--chalk);
   }
   /* Network view: the parts that may reach the network carry an amber square (as a channel
@@ -469,7 +469,7 @@ const maxFiles = Math.max(...groups.map((g) => g.pkgs.reduce((m, p) => m + p.f, 
       background: var(--outline);
     }
     .seg[aria-selected='true'] .seg-w {
-      background: var(--crimson);
+      background: var(--chalk);
     }
     .net-view .seg.net .seg-w {
       background: var(--amber);
