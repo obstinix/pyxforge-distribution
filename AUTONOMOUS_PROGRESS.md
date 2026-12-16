@@ -60,9 +60,6 @@ Boot platter now have solid bodies under their points.
 
 1. The strip (Build) and the memory grid (Debug) are still points only: they are tiles of bytes, and
    points read well there; only add bodies if the owner asks.
-2. Embers only run while the scene is awake (3 s after the last scroll or pointer move, then they
-   settle with everything else). If the owner wants them always alive on the hero, that means a
-   continuous render loop on the hero: weigh it against battery.
 
 ## Outstanding issues
 
@@ -86,3 +83,5 @@ Boot platter now have solid bodies under their points.
 
 - Crimson means "act here" or "hot" only; errors use PyxForge's own error colour (`--danger`).
 - Motion: `--snap` (120 ms) for UI, `--settle` (420 ms) for arrivals; the 3D is scroll-scrubbed.
+- The 3D renders on demand: embers (and everything else) settle about 3 s after the last scroll or
+  pointer move. The owner chose this over a continuous loop on the hero (battery). Do not reopen.
