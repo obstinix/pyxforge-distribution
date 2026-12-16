@@ -22,7 +22,10 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  BoxGeometry,
   Color,
+  CylinderGeometry,
+  DoubleSide,
   Group,
   Matrix4,
   MathUtils,
@@ -31,6 +34,7 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Points,
+  RingGeometry,
   Raycaster,
   Scene,
   ShaderMaterial,
@@ -249,6 +253,8 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   };
   shapes.memory = memory();
 
+  // the cube's amber tiles on its front face, shared with its solid body
+  let netTiles = 0;
   // One program: a solid cube. Its faces are tiled; a share of the tiles equal to the share of the
   // program's Go files in packages that can reach the network (from the page's GoBinary data) is
   // amber. The outline (limits) is the same cube with only its edges: what is not there yet.
@@ -289,6 +295,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       const ez = axis === 2 ? t : s2;
       put(outline, i, ex, ey, ez, tmpC.copy(C.iron).lerp(C.steel, rnd(i, 53) * 0.5), ex / E, ey / E, ez / E);
     }
+    netTiles = Math.round(netShare * T * T * 6);
     shapes.cube = order(cube);
     shapes.outline = order(outline);
   }
@@ -697,7 +704,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`;
   const bodyFrag = /* glsl */ `
-    uniform float uOpacity, uWork;
+    uniform float uOpacity, uWork, uNet;
     uniform vec3 uWorkPos;
     varying vec3 vN;
     varying vec3 vObj;
@@ -713,20 +720,83 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       // the same tones and light as the points over it (iron on the sides, bone-white on the lit
       // face), a shade darker, so the points read as the grain of the metal and not as speckle
       vec3 tone = mix(vec3(0.42, 0.40, 0.375), vec3(0.78, 0.75, 0.70), smoothstep(0.55, 0.9, n.y));
+      #ifdef CUBE
+      // the cube: each tile the shade of its own points (steel toward bone, as the points vary), a
+      // groove at its edges, so the points read as grain on a pressed face and not as speckle; the
+      // tiles of the network packages amber under their amber points
+      // which face, in the cube's own space (the face's axis is the largest coordinate)
+      vec3 ao = abs(vObj);
+      vec3 on = ao.x >= ao.y && ao.x >= ao.z ? vec3(1.0, 0.0, 0.0) : ao.y >= ao.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+      vec2 f = on.x > 0.5 ? vObj.yz : on.y > 0.5 ? vObj.xz : vObj.xy;
+      vec2 g = (f / 1.3 + 1.0) * 3.0;
+      vec2 e = abs(fract(g) - 0.5);
+      float groove = smoothstep(0.47, 0.5, max(e.x, e.y));
+      float ti = floor(g.x) + floor(g.y) * 6.0;
+      // the face's index as the points number them: +x, -x, +y, -y, +z, -z
+      float fi = on.x > 0.5 ? (vObj.x > 0.0 ? 0.0 : 1.0) : on.y > 0.5 ? (vObj.y > 0.0 ? 2.0 : 3.0) : (vObj.z > 0.0 ? 4.0 : 5.0);
+      float net = fi == 4.0 && ti < uNet ? 1.0 : 0.0;
+      tone = mix(vec3(0.769, 0.745, 0.702), vec3(0.941, 0.922, 0.882), mod(ti * 7.0 + fi, 5.0) / 10.0);
+      tone = mix(tone, vec3(0.91, 0.64, 0.26), net);
+      tone *= 1.32 * (1.0 - groove * 0.4);
+      #endif
+      #ifdef DISK
+      // the platter: polished, its tracks a fine concentric grain; sector 0 of the outer tracks
+      // (the boot sector, still cooling) warm
+      float r = length(vObj.xz);
+      float a = atan(vObj.z, vObj.x);
+      a = a < 0.0 ? a + 6.28318 : a;
+      tone = vec3(0.5, 0.49, 0.47) * (0.9 + 0.1 * sin(r * 51.0));
+      float sector = smoothstep(0.0, 0.02, a) * smoothstep(0.349, 0.329, a) * smoothstep(3.55, 3.7, r);
+      #endif
       vec3 col = tone * 0.62 * (0.3 + key * 0.8 + fill * 0.12);
       // a soft sheen where the key light glances off: iron, not clay
       vec3 hv = normalize(normalize(vec3(-0.55, 0.65, 0.55)) + normalize(vView));
       col += vec3(0.95, 0.9, 0.82) * pow(max(dot(n, hv), 0.0), 36.0) * 0.28;
       float fres = pow(1.0 - max(dot(n, normalize(vView)), 0.0), 3.0);
       col += vec3(0.9, 0.5, 0.25) * fres * 0.16;
+      #if defined(DISK)
+      col += vec3(0.7, 0.12, 0.0) * sector * 0.45;
+      #else
       float dw = length(vObj - uWorkPos);
       col += vec3(1.0, 0.38, 0.08) * exp(-dw * dw * 1.8) * uWork * 0.4;
+      #endif
       gl_FragColor = vec4(col, 1.0);
     }`;
   const bodyMat = new ShaderMaterial({ uniforms: bodyUni, vertexShader: bodyVert, fragmentShader: bodyFrag });
   const hammerBodyMat = new ShaderMaterial({ uniforms: { ...bodyUni, uIsHammer: { value: 1 } }, vertexShader: bodyVert, fragmentShader: bodyFrag });
   const body = new Group();
   group.add(body);
+
+  // The same solid under two more shapes: the program's cube (go) and the platter (boot), each a
+  // hair inside its points, each coming and going with its own shape by the same dither.
+  const solid = (kind: 'CUBE' | 'DISK') =>
+    new ShaderMaterial({
+      uniforms: { uOpacity: { value: 0 }, uWork: { value: 0 }, uWorkPos: uni.uWorkPos, uHammer: uni.uHammer, uIsHammer: { value: 0 }, uNet: { value: netTiles } },
+      vertexShader: bodyVert,
+      fragmentShader: bodyFrag,
+      defines: { [kind]: '' },
+      ...(kind === 'DISK' ? { side: DoubleSide } : {}),
+    });
+  const cubeMat = solid('CUBE');
+  const cubeBody = new Mesh(new BoxGeometry(2.6, 2.6, 2.6), cubeMat);
+  // the box's own normals: the inset in the vertex shader pulls each face in by the same hair
+  cubeBody.visible = false;
+  group.add(cubeBody);
+  const diskMat = solid('DISK');
+  const diskBody = new Group();
+  // a thin annulus just under the tracks' points (they sit on it, not in it): two faces and two rims
+  {
+    const r0 = 1.05;
+    const r1 = 4.45;
+    // (placed a hair outside where they end up: the shader insets every face along its normal)
+    const top = new RingGeometry(r0, r1, 160, 1).rotateX(-Math.PI / 2).translate(0, -0.01, 0);
+    const bottom = new RingGeometry(r0, r1, 160, 1).rotateX(Math.PI / 2).translate(0, -0.06, 0);
+    const outer = new CylinderGeometry(r1, r1, 0.02, 160, 1, true).translate(0, -0.035, 0);
+    const inner = new CylinderGeometry(r0, r0, 0.02, 64, 1, true).translate(0, -0.035, 0);
+    for (const g of [top, bottom, outer, inner]) diskBody.add(new Mesh(g, diskMat));
+  }
+  diskBody.visible = false;
+  group.add(diskBody);
 
   // Embers: sparks lifting off the hot workpiece, cooling through the blackbody ramp as they rise
   // and fading out. The only light that glows (additive), because it is the only thing that is hot;
@@ -1123,6 +1193,12 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     shadowMat.uniforms.uOpacity.value = shown;
     // the body goes ahead of the points: gone by the time they are halfway to the next shape
     bodyUni.uOpacity.value = body.children.length ? Math.pow(shown, 3) : 0;
+    body.visible = bodyUni.uOpacity.value > 0.002;
+    const shapeW = (sh: string) => (intro < 1 ? 0 : (FRAME[from].shape === sh ? 1 - tw : 0) + (FRAME[to].shape === sh ? tw : 0));
+    cubeMat.uniforms.uOpacity.value = Math.pow(shapeW('cube'), 3);
+    cubeBody.visible = cubeMat.uniforms.uOpacity.value > 0.002;
+    diskMat.uniforms.uOpacity.value = Math.pow(shapeW('disk'), 3);
+    diskBody.visible = diskMat.uniforms.uOpacity.value > 0.002;
     emberMat.uniforms.uOn.value = (intro < 1 ? intro : hotW) * life;
     cur.x += (MathUtils.lerp(A.x, B.x, tw) - cur.x) * k;
     cur.ry += (MathUtils.lerp(A.ry, B.ry, tw) - cur.ry) * k;

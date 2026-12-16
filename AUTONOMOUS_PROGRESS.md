@@ -35,6 +35,7 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 | `e276ee4` | css-what pinned to 8.1.0: CI's npm audit was failing on new advisories (CI green again) |
 | `483fce1` | Accessibility: split-flap boards carry a hidden text copy instead of aria-label on spans; diagram nodes named by their text; palette field id. Lighthouse 100/100/100 on home, architecture, download, features, releases |
 | `4acd488` | 3D code shape: no lines cut mid-word; directives no longer crimson |
+| (this commit) | Solid bodies under the Go cube (tiles in each tile's own shade, grooved, the network tiles amber) and the Boot platter (a polished annulus under the tracks, the boot sector warm), each dithered in and out with its own shape like the anvil |
 | `a7418eb` | The anvil as solid forged iron: a body from the same model under the points (dithered in and out), a narrower tone spread (no more salt-and-pepper), a sheen and warm rim, and embers rising off the hot bar. Owner's direction: the craft of blueyard.com's 3D (fine points over a solid volume, a drifting halo), not its look |
 | `dec5cad` | Light themes: the anvil's lit face was drawn black (bone white came from --chalk, dark ink there); bone is now a fixed #f0ebe1 |
 | `a4c863c` | Download: the file list no longer sits 220 px below its release card (about 140 px at 1440) |
@@ -51,12 +52,13 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 ## Current milestone
 
 3D quality, after the owner asked for the anvil to look less noisy, taking blueyard.com's 3D as the
-reference for craft (not for palette or shape). The anvil (hero and closing) is done.
+reference for craft (not for palette or shape). The anvil (hero and closing), the Go cube and the
+Boot platter now have solid bodies under their points.
 
 ## Next actions
 
-1. The other chapter shapes still render as points only: consider the same treatment where it helps
-   (a solid body under the cube in Go, the platter in Boot), keeping the dither hand-off.
+1. The strip (Build) and the memory grid (Debug) are still points only: they are tiles of bytes, and
+   points read well there; only add bodies if the owner asks.
 2. Embers only run while the scene is awake (3 s after the last scroll or pointer move, then they
    settle with everything else). If the owner wants them always alive on the hero, that means a
    continuous render loop on the hero: weigh it against battery.
@@ -75,7 +77,8 @@ reference for craft (not for palette or shape). The anvil (hero and closing) is 
 - Overflow: none on any page at 1920, 1440 or 390.
 - Scroll performance, home at 1920 (144 Hz display): about 7 ms a frame in every chapter, p90 at
   most 10 ms; no long animation frames. Measure after the page has settled: the first scroll after
-  load is slower while the model and fonts arrive.
+  load is slower while the model and fonts arrive, and a second copy of the site open in another
+  tab or the app's browser pane competes for the GPU (frames near 65 ms that vanish when it is idle).
 
 ## Decisions
 
