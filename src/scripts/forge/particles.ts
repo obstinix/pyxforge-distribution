@@ -19,6 +19,7 @@
 // The pointer pushes points aside; dragging turns the formation with inertia; a click sends a
 // shockwave through it. Reduced motion: no scrubbing, no idle drift; each chapter shows its shape.
 import {
+  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -64,7 +65,7 @@ const FRAME: Record<string, { shape: string; x: number; ry: number; rx: number; 
   go: { shape: 'cube', x: 0.22, ry: 0.62, rx: 0.42, s: 0.8 },
   cli: { shape: 'command', x: 0.2, ry: -0.25, rx: 0.05, s: 0.9 },
   limits: { shape: 'outline', x: 0, ry: 0.62, rx: 0.42, s: 1.1 },
-  get: { shape: 'anvilCool', x: -0.22, ry: 0.55, rx: 0.2, s: 0.8 },
+  get: { shape: 'anvilCool', x: -0.27, ry: 0.55, rx: 0.2, s: 0.7 },
 };
 
 const rnd = (i: number, k: number) => {
@@ -449,7 +450,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
             v.applyMatrix4(world);
             nv.transformDirection(world);
             const top = part.kind === 'anvil' && v.y > -0.05;
-            const c = part.kind === 'hammer' ? tmpC.copy(C.iron).lerp(C.steel, rnd(i, 23)) : top ? tmpC.copy(C.bone).lerp(C.steel, rnd(i, 24) * 0.4) : tmpC.copy(C.iron).lerp(C.steel, rnd(i, 25));
+            // a narrow spread around one tone per part: the light and the body below give the form, so a
+            // wide random spread only read as noise (the salt and pepper the anvil used to have)
+            const c = part.kind === 'hammer' ? tmpC.copy(C.iron).lerp(C.steel, 0.3 + rnd(i, 23) * 0.25) : top ? tmpC.copy(C.bone).lerp(C.steel, 0.15 + rnd(i, 24) * 0.2) : tmpC.copy(C.iron).lerp(C.steel, 0.35 + rnd(i, 25) * 0.2);
             put(s, i, v.x, v.y + 0.45, v.z, c, nv.x, nv.y, nv.z);
             // the hammer's points can be carried off the anvil (and thrown: the screen-break)
             if (part.kind === 'hammer') {
@@ -460,6 +463,18 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
               hammerN++;
             }
           }
+        }
+        // the solid body under the points: the same meshes, in the points' space
+        for (const part of parts) {
+          const g2 = part.mesh.geometry.clone();
+          world.copy(part.mesh.matrixWorld);
+          if (part.kind === 'hammer') world.premultiply(HAMMER_POSE);
+          world.premultiply(new Matrix4().makeTranslation(0, 0.45, 0));
+          g2.applyMatrix4(world);
+          if (!g2.getAttribute('normal')) g2.computeVertexNormals();
+          const m = new Mesh(g2, part.kind === 'hammer' ? hammerBodyMat : bodyMat);
+          m.frustumCulled = false;
+          body.add(m);
         }
         // the rest: the workpiece, a bar lying on the face, sampled over its surface by area
         if (hammerN) hammerC.divideScalar(hammerN);
@@ -653,6 +668,118 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   shadow.renderOrder = -1;
   shadow.visible = false;
   group.add(shadow);
+
+  // The anvil's body: the model itself, a hair inside the sampled surface, in dark forged iron, so
+  // the points read as the texture of a solid thing rather than a cloud you see through. Lit by the
+  // points' key and fill, a warm rim at grazing angles and the workpiece's heat. It comes and goes
+  // with the anvil by an ordered dither (whole pixels, no transparency to sort): it resolves as the
+  // points gather and dissolves as they leave.
+  const bodyUni = {
+    uOpacity: { value: 0 },
+    uWork: uni.uWork,
+    uWorkPos: uni.uWorkPos,
+    uHammer: uni.uHammer,
+    uIsHammer: { value: 0 },
+  };
+  const bodyVert = /* glsl */ `
+    uniform vec3 uHammer;
+    uniform float uIsHammer;
+    varying vec3 vN;
+    varying vec3 vObj;
+    varying vec3 vView;
+    void main() {
+      vec3 p = position - normal * 0.015;
+      vObj = p;
+      vec4 wp = modelMatrix * vec4(p, 1.0);
+      wp.xyz += uHammer * uIsHammer;
+      vN = normalize(mat3(modelMatrix) * normal);
+      vView = normalize(cameraPosition - wp.xyz);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`;
+  const bodyFrag = /* glsl */ `
+    uniform float uOpacity, uWork;
+    uniform vec3 uWorkPos;
+    varying vec3 vN;
+    varying vec3 vObj;
+    varying vec3 vView;
+    float bayer2(vec2 a) { a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }
+    float bayer8(vec2 a) { return bayer2(0.25 * a) * 0.0625 + bayer2(0.5 * a) * 0.25 + bayer2(a); }
+    void main() {
+      if (bayer8(gl_FragCoord.xy) >= uOpacity) discard;
+      vec3 n = normalize(vN);
+      if (!gl_FrontFacing) n = -n;
+      float key = max(dot(n, normalize(vec3(-0.55, 0.65, 0.55))), 0.0);
+      float fill = max(dot(n, normalize(vec3(0.6, -0.5, 0.4))), 0.0);
+      // the same tones and light as the points over it (iron on the sides, bone-white on the lit
+      // face), a shade darker, so the points read as the grain of the metal and not as speckle
+      vec3 tone = mix(vec3(0.42, 0.40, 0.375), vec3(0.78, 0.75, 0.70), smoothstep(0.55, 0.9, n.y));
+      vec3 col = tone * 0.62 * (0.3 + key * 0.8 + fill * 0.12);
+      // a soft sheen where the key light glances off: iron, not clay
+      vec3 hv = normalize(normalize(vec3(-0.55, 0.65, 0.55)) + normalize(vView));
+      col += vec3(0.95, 0.9, 0.82) * pow(max(dot(n, hv), 0.0), 36.0) * 0.28;
+      float fres = pow(1.0 - max(dot(n, normalize(vView)), 0.0), 3.0);
+      col += vec3(0.9, 0.5, 0.25) * fres * 0.16;
+      float dw = length(vObj - uWorkPos);
+      col += vec3(1.0, 0.38, 0.08) * exp(-dw * dw * 1.8) * uWork * 0.4;
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+  const bodyMat = new ShaderMaterial({ uniforms: bodyUni, vertexShader: bodyVert, fragmentShader: bodyFrag });
+  const hammerBodyMat = new ShaderMaterial({ uniforms: { ...bodyUni, uIsHammer: { value: 1 } }, vertexShader: bodyVert, fragmentShader: bodyFrag });
+  const body = new Group();
+  group.add(body);
+
+  // Embers: sparks lifting off the hot workpiece, cooling through the blackbody ramp as they rise
+  // and fading out. The only light that glows (additive), because it is the only thing that is hot;
+  // they follow the forge's heat and the scene's life, so they settle when the page is at rest.
+  const E = still ? 0 : tier === 'full' ? 260 : 120;
+  const emberGeo = new BufferGeometry();
+  const ePos = new Float32Array(E * 3);
+  const eSeed = new Float32Array(E);
+  for (let i = 0; i < E; i++) {
+    ePos[i * 3] = BAR.x0 + rnd(i, 61) * (BAR.x1 - BAR.x0);
+    ePos[i * 3 + 1] = BAR.y1;
+    ePos[i * 3 + 2] = BAR.z0 + rnd(i, 62) * (BAR.z1 - BAR.z0);
+    eSeed[i] = rnd(i, 63);
+  }
+  emberGeo.setAttribute('position', new BufferAttribute(ePos, 3));
+  emberGeo.setAttribute('eSeed', new BufferAttribute(eSeed, 1));
+  const emberMat = new ShaderMaterial({
+    uniforms: { uTime: uni.uTime, uOn: { value: 0 }, uSize: uni.uSize, uPx: uni.uPx },
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    vertexShader: /* glsl */ `
+      attribute float eSeed;
+      uniform float uTime, uOn, uSize, uPx;
+      varying float vA;
+      varying float vH;
+      void main() {
+        float life = fract(uTime * (0.16 + eSeed * 0.14) + eSeed * 7.31);
+        vec3 p = position;
+        p.y += life * (1.4 + eSeed * 1.4);
+        p.x += sin(life * 5.0 + eSeed * 40.0) * 0.14 * life;
+        p.z += cos(life * 4.0 + eSeed * 30.0) * 0.14 * life;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vH = 1.0 - life;
+        vA = uOn * smoothstep(0.0, 0.08, life) * (1.0 - life);
+        gl_PointSize = max(1.5, uSize * uPx / -mv.z * (0.9 + eSeed * 1.1));
+      }`,
+    fragmentShader: /* glsl */ `
+      varying float vA;
+      varying float vH;
+      void main() {
+        float r = length(gl_PointCoord - 0.5);
+        float a = vA * smoothstep(0.5, 0.1, r);
+        if (a < 0.01) discard;
+        vec3 c = mix(vec3(0.85, 0.16, 0.0), vec3(1.0, 0.86, 0.55), vH * vH) * 1.4;
+        gl_FragColor = vec4(c * a, a);
+      }`,
+  });
+  const embers = new Points(emberGeo, emberMat);
+  embers.frustumCulled = false;
+  embers.visible = E > 0;
+  group.add(embers);
 
   // the two formations the points travel between, uploaded once per change of chapter
   const upload = (sa: Shape, sb: Shape) => {
@@ -934,7 +1061,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const cur = { x: FRAME.forge.x, ry: FRAME.forge.ry, rx: FRAME.forge.rx, s: FRAME.forge.s, nx: 0, ny: 0, ns: 1 };
   // narrow screens: the opening's anvil sits up beside the headline; every other shape sits in the
   // lower half, under the pinned copy (shares of the view's width and height)
-  const NARROW: Record<string, [number, number, number]> = { forge: [0.27, 0.27, 0.52], edit: [0, -0.3, 1.75], boot: [0, -0.25, 1], debug: [0, -0.25, 1], go: [0, -0.3, 0.75], get: [0.31, 0.24, 0.42] };
+  const NARROW: Record<string, [number, number, number]> = { forge: [0.31, 0.33, 0.44], edit: [0, -0.3, 1.75], boot: [0, -0.25, 1], debug: [0, -0.25, 1], go: [0, -0.3, 0.75], get: [0.31, 0.24, 0.42] };
   const nar = (c: string) => NARROW[c] ?? [0, -0.17, 1];
   // Render on demand: the loop runs while something moves (the opening, a scrubbed morph, a turn,
   // a strike, the pointer) and for 3 s after, while the idle drift fades out; then it stops until
@@ -994,6 +1121,9 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
     if (!carrying && uni.uHammer.value.lengthSq() < 1e-6) uni.uHammer.value.set(0, 0, 0);
     uni.uWork.value = intro < 1 ? intro : hotW;
     shadowMat.uniforms.uOpacity.value = shown;
+    // the body goes ahead of the points: gone by the time they are halfway to the next shape
+    bodyUni.uOpacity.value = body.children.length ? Math.pow(shown, 3) : 0;
+    emberMat.uniforms.uOn.value = (intro < 1 ? intro : hotW) * life;
     cur.x += (MathUtils.lerp(A.x, B.x, tw) - cur.x) * k;
     cur.ry += (MathUtils.lerp(A.ry, B.ry, tw) - cur.ry) * k;
     cur.rx += (MathUtils.lerp(A.rx, B.rx, tw) - cur.rx) * k;
