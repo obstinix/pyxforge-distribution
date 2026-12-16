@@ -80,8 +80,6 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
             }
           </ul>
         </nav>
-        <!-- On the home page, the chapter the bench is on (filled by the page's script). -->
-        <span class="counter label" data-counter aria-hidden="true"></span>
         <div class="bar-end">
           {
             current && (
@@ -315,19 +313,6 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
     background: var(--chalk);
     rotate: 45deg;
   }
-  .counter {
-    flex: none;
-    min-width: 11ch;
-    color: var(--graphite);
-    white-space: nowrap;
-  }
-  .counter:empty {
-    display: none;
-  }
-  .counter :global(b) {
-    font-weight: 400;
-    color: var(--chalk);
-  }
   .bar-end {
     display: flex;
     align-items: center;
@@ -416,11 +401,6 @@ const themeData = Object.fromEntries(THEMES.map((t) => [t.id, { v: { ...t.vars, 
   }
   .menu a[aria-current='page'] :global(svg) {
     color: var(--chalk);
-  }
-  @media (max-width: 1180px) {
-    .counter {
-      display: none;
-    }
   }
   @media (max-width: 1080px) {
     .nav {

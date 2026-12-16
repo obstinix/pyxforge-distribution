@@ -54,12 +54,39 @@ const limits = [
 
 // chapter boards: number and name, in the order of the work
 const board = (n: number, t: string) => `${String(n).padStart(2, '0')} ${t}`;
+// the chapter rail (#31): one tick per chapter, in the same order as the boards
+const rail = [
+  ['top', 'forge', 'Forge'],
+  ['edit', 'edit', 'Edit'],
+  ['build', 'build', 'Build'],
+  ['boot', 'boot', 'Boot'],
+  ['debug', 'debug', 'Debug'],
+  ['go', 'go', 'Go'],
+  ['cli', 'cli', 'CLI'],
+  ['limits', 'limits', 'Limits'],
+  ['get', 'get', 'Get it'],
+];
 // the hero's install command: the script is downloaded, read, then run (never piped to iex)
 const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.channel}` : '';
 ---
 
 <Base title="A native development environment, built with Go" description="PyxForge is a native development environment built with Go: edit, build, run and debug in one window, with QEMU and GDB for systems work. No Electron, no account, no telemetry. Works offline.">
   <div class="forge" data-forge aria-hidden="true"></div>
+  <!-- the chapter rail: where the story is, and a way to any chapter (wide screens only) -->
+  <nav class="rail" aria-label="Chapters">
+    <ol>
+      {
+        rail.map(([id, ch, t], i) => (
+          <li>
+            <a href={`#${id}`} data-rail={ch}>
+              <span class="rail-n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="rail-t">{t}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
   <button type="button" class="btn btn-sm tidy" data-tidy hidden><span>Tidy the bench</span></button>
 
   <div class="story">
@@ -295,7 +322,6 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
 
 <script>
   import '../scripts/bench/index';
-  import { flap } from '../scripts/fx';
 
   const stage = document.querySelector<HTMLElement>('[data-forge]');
 
@@ -317,10 +343,8 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- the chapter the page is on: the panels listen (the build log plays, the machine boots),
-  // and the header's counter flips to it, departure-board style.
-  const NAMES: Record<string, string> = { forge: 'Forge', edit: 'Edit', build: 'Build', boot: 'Boot', debug: 'Debug', go: 'Go', cli: 'CLI', limits: 'Limits', get: 'Get it' };
-  const order = Object.keys(NAMES);
-  const counter = document.querySelector<HTMLElement>('[data-counter]');
+  // and the chapter rail marks it.
+  const ticks = [...document.querySelectorAll<HTMLElement>('[data-rail]')];
   let on = '';
   const io = new IntersectionObserver(
     (es) => {
@@ -330,7 +354,7 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
         if (ch === on) continue;
         on = ch;
         dispatchEvent(new CustomEvent('bench:chapter', { detail: ch }));
-        if (counter) flap(counter, `${String(order.indexOf(ch) + 1).padStart(2, '0')}/${String(order.length).padStart(2, '0')} ${NAMES[ch]}`);
+        for (const t of ticks) t.dataset.rail === ch ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current');
       }
     },
     { rootMargin: '-45% 0px -45% 0px' },
@@ -366,6 +390,81 @@ const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.
 </script>
 
 <style>
+  /* ---- the chapter rail (#31) --------------------------------------------------------------------
+     One reliable place that says where the story is: a tick per chapter on the left edge, the
+     current one long and numbered, its name beside it where the margin allows. Each tick is a link.
+     It shows only where the margin left of the content can hold it. */
+  .rail {
+    display: none;
+  }
+  @media (min-width: 1400px) {
+    .rail {
+      position: fixed;
+      z-index: 20;
+      left: 18px;
+      top: 50%;
+      translate: 0 -50%;
+      display: block;
+      font: 400 0.75rem / 1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .rail ol {
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .rail a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 16px;
+      color: var(--outline);
+      text-decoration: none;
+    }
+    .rail a::before {
+      content: '';
+      flex: none;
+      width: 10px;
+      height: 1px;
+      background: var(--rule-3);
+      transition: width var(--snap), background-color var(--snap);
+    }
+    .rail-n,
+    .rail-t {
+      opacity: 0;
+      transition: opacity var(--snap);
+    }
+    .rail a:hover,
+    .rail a:focus-visible,
+    .rail a[aria-current] {
+      color: var(--chalk);
+    }
+    .rail a:hover::before,
+    .rail a:focus-visible::before,
+    .rail a[aria-current]::before {
+      width: 20px;
+      background: var(--chalk);
+    }
+    .rail a:hover .rail-n,
+    .rail a:focus-visible .rail-n,
+    .rail a[aria-current] .rail-n {
+      opacity: 1;
+    }
+    /* one way-finder, not two: the header's progress line steps aside on this page */
+    :global(html:has(.rail)) :global(.site-header::after) {
+      display: none;
+    }
+  }
+  @media (min-width: 1720px) {
+    .rail a:hover .rail-t,
+    .rail a:focus-visible .rail-t,
+    .rail a[aria-current] .rail-t {
+      opacity: 1;
+    }
+  }
   /* ---- the field of points, fixed behind the story ------------------------------------------- */
   .forge {
     position: fixed;
