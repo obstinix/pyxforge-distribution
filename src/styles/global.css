@@ -661,6 +661,9 @@ kbd {
   padding-left: 4ch;
   text-indent: -4ch;
 }
+.cmd .nw {
+  white-space: nowrap;
+}
 .cmd .nl {
   display: none;
 }

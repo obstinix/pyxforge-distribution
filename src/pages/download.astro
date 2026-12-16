@@ -18,6 +18,9 @@ const defaultChannel: Channel = current?.channel ?? 'beta';
 const kindOrder = ['installer', 'portable', 'msix', 'deb', 'appimage', 'program', 'cli', 'checksums', 'sbom', 'other'];
 const files = (r: Release) => [...r.assets].sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind));
 const others = (r: Release, os: OsId, main: Asset | null) => r.assets.filter((a) => a.os === os && a !== main);
+// File names break only after a hyphen or a dot (the template puts a <wbr>, which is not copied with
+// the text, before each piece), never mid-word.
+const pieces = (name: string) => name.split(/(?<=[-.])/);
 const verifyCmd = (os: OsId, a: Asset) => (os === 'windows' ? `(Get-FileHash .\\${a.name} -Algorithm SHA256).Hash` : `sha256sum ${a.name}`);
 // The verify commands name a real file: the recommended Windows installer, when there is one.
 const winName = (current && primaryAsset(current, 'windows')?.name) || 'PyxForge-Setup-<version>.exe';
@@ -153,7 +156,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                     <dl class="facts">
                       <div>
                         <dt class="meta">File</dt>
-                        <dd class="mono">{main.name}</dd>
+                        <dd class="mono">{pieces(main.name).map((part, i) => (i ? <><wbr />{part}</> : part))}</dd>
                       </div>
                       <div class="sha">
                         <dt class="meta">
@@ -206,7 +209,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                           {others(r, o.id, main).map((a) => (
                             <li>
                               <a href={a.url} data-download={a.name} data-os={o.id} data-kind={a.kind}>
-                                <span class="mono">{a.name}</span>
+                                <span class="mono">{pieces(a.name).map((part, i) => (i ? <><wbr />{part}</> : part))}</span>
                               </a>
                               <span class="muted">{a.label}</span>
                               <span class="dim mono tnum">{formatBytes(a.size)}</span>
@@ -250,7 +253,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                     {files(r).map((a) => (
                       <tr>
                         <td>
-                          <a class="mono" href={a.url}>{a.name}</a>
+                          <a class="mono" href={a.url}>{pieces(a.name).map((part, i) => (i ? <><wbr />{part}</> : part))}</a>
                           <div class="dim small">{a.label}</div>
                         </td>
                         <td>{a.os === 'any' ? 'All' : `${a.os === 'windows' ? 'Windows' : 'Linux'} ${a.arch}`}</td>
@@ -552,7 +555,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     gap: 12px;
     align-items: center;
     flex-wrap: wrap;
-    word-break: break-all;
+    overflow-wrap: anywhere;
   }
   .facts dt {
     display: flex;
@@ -625,7 +628,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     align-items: baseline;
   }
   .alts a {
-    word-break: break-all;
+    overflow-wrap: anywhere;
   }
   .empty-state .btn {
     margin-top: 12px;
@@ -654,7 +657,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     color: var(--graphite);
   }
   .files td:first-child a {
-    word-break: break-all;
+    overflow-wrap: anywhere;
   }
   .files td.tnum {
     white-space: nowrap;
