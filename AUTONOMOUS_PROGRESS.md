@@ -4,7 +4,7 @@ The checkpoint for unattended work on this site. A new session reads this first,
 carries on from **Next actions**. Commits go straight to `main` as obstinix, with no co-author lines;
 push after each verified change, and never force-push.
 
-Last updated: 2026-12-16, after `dec5cad`.
+Last updated: 2026-12-16, after `a7418eb`.
 
 ## How to work here
 
@@ -35,6 +35,7 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 | `e276ee4` | css-what pinned to 8.1.0: CI's npm audit was failing on new advisories (CI green again) |
 | `483fce1` | Accessibility: split-flap boards carry a hidden text copy instead of aria-label on spans; diagram nodes named by their text; palette field id. Lighthouse 100/100/100 on home, architecture, download, features, releases |
 | `4acd488` | 3D code shape: no lines cut mid-word; directives no longer crimson |
+| `a7418eb` | The anvil as solid forged iron: a body from the same model under the points (dithered in and out), a narrower tone spread (no more salt-and-pepper), a sheen and warm rim, and embers rising off the hot bar. Owner's direction: the craft of blueyard.com's 3D (fine points over a solid volume, a drifting halo), not its look |
 | `dec5cad` | Light themes: the anvil's lit face was drawn black (bone white came from --chalk, dark ink there); bone is now a fixed #f0ebe1 |
 | `a4c863c` | Download: the file list no longer sits 220 px below its release card (about 140 px at 1440) |
 | `2bf52f6` | Hyphen-led tokens in inline code (`--channel beta`) stay whole on phones |
@@ -49,18 +50,17 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 
 ## Current milestone
 
-Polish after the design pass; all listed items are done. A fresh audit after them: no overflow on
-any page at 1920, 1440 or 390; no console messages on home; Lighthouse (phone) on home 100 for
-accessibility, best practices and SEO.
+3D quality, after the owner asked for the anvil to look less noisy, taking blueyard.com's 3D as the
+reference for craft (not for palette or shape). The anvil (hero and closing) is done.
 
 ## Next actions
 
-1. Home layout shift: Lighthouse measures CLS 0.049 on a phone (good is under 0.1). Find what
-   moves (likely the split-flap boards or a font swap) and remove it if it is cheap.
-2. Screen-break theme change while the 3D is showing: the 3D's colours are read once at mount;
-   check that switching between a dark and a light theme mid-page still looks right (the canvas
-   filter changes with `data-light`, the point colours do not).
-3. A last look at Features and Architecture at 390 for anything the earlier passes missed.
+1. The other chapter shapes still render as points only: consider the same treatment where it helps
+   (a solid body under the cube in Go, the platter in Boot), keeping the dither hand-off.
+2. Embers only run while the scene is awake (3 s after the last scroll or pointer move, then they
+   settle with everything else). If the owner wants them always alive on the hero, that means a
+   continuous render loop on the hero: weigh it against battery.
+3. Home layout shift (CLS 0.049 on a phone) and theme switching mid-page with the 3D showing.
 
 ## Outstanding issues
 
