@@ -5,6 +5,8 @@
 //   text roll    the buttons roll their label up on hover, like a terminal line (the nav takes a
 //                colour change and an underline instead, #29).
 //   magnetic     the primary buttons lean toward a nearby pointer.
+//   pixel resolve  chapter and page titles arrive as coarse pixels and resolve to vector in 360 ms,
+//                  six steps: the low level becoming the high level.
 //   lede fade    [data-fade]: a chapter's lede appears whole, in one short fade, as it comes into view.
 //
 // Every effect is an enhancement: without JavaScript the text is all there, and with reduced motion
@@ -176,4 +178,84 @@ if (ledes.length && !still && 'IntersectionObserver' in window) {
     el.classList.add('fade');
     io.observe(el);
   }
+}
+
+// ---- pixel resolve ---------------------------------------------------------------------------------
+// The one type effect (#10, #35). When a title comes into view it is drawn into a canvas over itself at
+// 1/8 of its resolution and shown with nearest-neighbour scaling, then at 1/6, 1/4, 1/3 and 1/2, and at
+// 360 ms the canvas goes and the real text is back: six steps of 60 ms. The HTML text is in the page
+// the whole time (only its paint is hidden), and each word is drawn where the browser set it, in its
+// own font, tracking and colour, so the last step lands on the text itself. The hero keeps its board.
+const STEPS = [1 / 8, 1 / 6, 1 / 4, 1 / 3, 1 / 2];
+const STEP_MS = 60;
+const resolve = (h: HTMLElement) => {
+  const box = h.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const pad = Math.ceil(parseFloat(getComputedStyle(h).fontSize) * 0.3); // room for overhangs
+  const W = box.width + pad * 2;
+  const H = box.height + pad * 2;
+  const words: { t: string; x: number; y: number; font: string; ls: string; color: string }[] = [];
+  const probe = document.createElement('canvas').getContext('2d')!;
+  const range = document.createRange();
+  const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+    const cs = getComputedStyle(n.parentElement!);
+    const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const ls = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    probe.font = font;
+    const upper = cs.textTransform === 'uppercase';
+    for (const m of n.data.matchAll(/\S+/g)) {
+      range.setStart(n, m.index!);
+      range.setEnd(n, m.index! + m[0].length);
+      const r = range.getClientRects()[0];
+      if (!r) continue;
+      const t = upper ? m[0].toUpperCase() : m[0];
+      // a text range's box starts at the font's ascent above the baseline
+      words.push({ t, x: r.left - box.left + pad, y: r.top - box.top + pad + probe.measureText(t).fontBoundingBoxAscent, font, ls, color: cs.color });
+    }
+  }
+  if (!words.length) return;
+  const c = document.createElement('canvas');
+  c.className = 'px-res';
+  c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = `left:${-pad}px;top:${-pad}px;width:${W}px;height:${H}px`;
+  const ctx = c.getContext('2d')!;
+  const draw = (s: number) => {
+    c.width = Math.max(1, Math.round(W * s));
+    c.height = Math.max(1, Math.round(H * s));
+    ctx.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
+    for (const w of words) {
+      ctx.font = w.font;
+      ctx.letterSpacing = w.ls;
+      ctx.fillStyle = w.color;
+      ctx.fillText(w.t, w.x, w.y);
+    }
+  };
+  if (getComputedStyle(h).position === 'static') h.style.position = 'relative';
+  draw(STEPS[0]);
+  h.append(c);
+  h.classList.add('px-on');
+  let i = 0;
+  const timer = setInterval(() => {
+    if (++i < STEPS.length) return draw(STEPS[i]);
+    clearInterval(timer);
+    c.remove();
+    h.classList.remove('px-on');
+  }, STEP_MS);
+};
+const titles = [...document.querySelectorAll<HTMLElement>('.h1, .display')].filter((h) => !h.hasAttribute('data-flap'));
+if (titles.length && !still && 'IntersectionObserver' in window) {
+  document.fonts.ready.then(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          io.unobserve(e.target);
+          resolve(e.target as HTMLElement);
+        }
+      },
+      { threshold: 0.5 },
+    );
+    titles.forEach((t) => io.observe(t));
+  });
 }

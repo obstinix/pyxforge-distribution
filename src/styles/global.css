@@ -1102,6 +1102,18 @@ button:focus-visible .roll > span {
   translate: var(--mx, 0) var(--my, 0);
 }
 
+/* pixel resolve (src/scripts/fx.ts): the title's own paint hides while its pixel copy resolves */
+.px-on,
+.px-on * {
+  color: transparent !important;
+}
+.px-res {
+  position: absolute;
+  max-width: none; /* wider than its title by the overhang margin */
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
 /* lede fade: body copy appears whole (#13) */
 .fade {
   opacity: 0;
