@@ -354,7 +354,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
       return [[lead + word, colour], [rest, restCol], ...note];
     });
     shapes.code = textShape(lines, 22, 5.4);
-    shapes.command = textShape([[['> ', iron], ['pyxforge build', bone]], [['ok  ', sage], ['boot (40ms)', steel]]], 48, 5.6);
+    shapes.command = textShape([[['> ', iron], ['pyxforge build', bone]], [['ok     ', sage], ['boot (40ms)', steel]]], 48, 5.6);
   };
   buildText();
   void document.fonts?.load('22px "JetBrains Mono"').then(() => {
