@@ -84,7 +84,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
         </ul>
       </li>
     </ul>
-    <p slot="status">5 files · no Git changes</p>
+    <p slot="status">5 files, no Git changes</p>
   </Glass>
 
   <Glass id="editor" title="Editor" where="boot-sector" class="ide-editor" label="Editor">
@@ -132,7 +132,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
     <Fragment slot="status">
       <span data-st-pos>Ln 1, Col 1</span>
       <span data-st-lang>NASM</span>
-      <span>UTF-8 · LF</span>
+      <span>UTF-8, LF</span>
       <span class="st-r" data-st-note><span class="long">Its own editor (PyxForge 3.1)</span><span class="short">PyxForge 3.1</span></span>
     </Fragment>
   </Glass>
@@ -205,7 +205,7 @@ const kindOf = (o: number) => (o >= 0x1fe ? 'sig' : o >= 0x4a ? 'pad' : o >= 0x3
         root.querySelectorAll('.hexv .b.cur').forEach((x) => x.classList.remove('cur'));
         b.classList.add('cur');
         const o2 = Number(b.dataset.o);
-        pos.textContent = `Offset 0x${o2.toString(16).padStart(3, '0')} = 0x${(0x7c00 + o2).toString(16)} · ${b.textContent}`;
+        pos.textContent = `Offset 0x${o2.toString(16).padStart(3, '0')} = 0x${(0x7c00 + o2).toString(16)}, ${b.textContent}`;
       }
     };
     panels.forEach((p) => p.addEventListener('click', onClick));

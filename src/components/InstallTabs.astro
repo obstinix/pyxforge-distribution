@@ -17,8 +17,8 @@ const uid = Math.random().toString(36).slice(2, 7);
 
 <div class="tabs" data-tabs>
   <div class="tablist" role="tablist" aria-label="Your system">
-    <button role="tab" id={`t-win-${uid}`} aria-controls={`p-win-${uid}`} aria-selected="true" data-tab="windows">Windows · PowerShell</button>
-    <button role="tab" id={`t-lin-${uid}`} aria-controls={`p-lin-${uid}`} aria-selected="false" tabindex="-1" data-tab="linux">Linux · sh</button>
+    <button role="tab" id={`t-win-${uid}`} aria-controls={`p-win-${uid}`} aria-selected="true" data-tab="windows">Windows (PowerShell)</button>
+    <button role="tab" id={`t-lin-${uid}`} aria-controls={`p-lin-${uid}`} aria-selected="false" tabindex="-1" data-tab="linux">Linux (sh)</button>
   </div>
   <div role="tabpanel" id={`p-win-${uid}`} aria-labelledby={`t-win-${uid}`} data-panel="windows">
     <p class="step meta">Download the script, read it, run it</p>

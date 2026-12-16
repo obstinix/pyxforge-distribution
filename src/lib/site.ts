@@ -19,13 +19,13 @@ export const DIST_REPO_URL = 'https://github.com/obstinix/pyxforge-distribution'
 export const blob = (path: string) => `${REPO_URL}/blob/main/${path}`;
 
 export const NAV = [
-  { href: '/features', label: 'Features', n: '01' },
-  { href: '/download', label: 'Download', n: '02' },
-  { href: '/install', label: 'Install', n: '03' },
-  { href: '/releases', label: 'Releases', n: '04' },
-  { href: '/docs', label: 'Docs', n: '05' },
-  { href: '/architecture', label: 'Architecture', n: '06' },
-  { href: '/about', label: 'About', n: '07' },
+  { href: '/features', label: 'Features' },
+  { href: '/download', label: 'Download' },
+  { href: '/install', label: 'Install' },
+  { href: '/releases', label: 'Releases' },
+  { href: '/docs', label: 'Docs' },
+  { href: '/architecture', label: 'Architecture' },
+  { href: '/about', label: 'About' },
 ] as const;
 
 export const CHANNEL_INFO: Record<Channel, { name: string; blurb: string }> = {

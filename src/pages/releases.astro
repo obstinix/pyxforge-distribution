@@ -13,7 +13,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
   <section class="r-hero">
     <div class="wrap grid">
       <div class="r-title">
-        <h1 class="h1"><span class="plate">Every build,</span> <span class="dim">on the record.</span></h1>
+        <h1 class="h1">Every published build</h1>
       </div>
       <div class="r-intro">
         <p class="lede">{releases.length} published {releases.length === 1 ? 'release' : 'releases'}, read from <a href={RELEASES_URL}>GitHub Releases</a> and checked against their own checksum lists on {fmtDate(snapshot.generatedAt)}. Drafts are never shown.</p>
@@ -57,7 +57,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
                     <p class="meta row-meta">
                       <span class={`channel ch-${r.channel}`}>{CHANNEL_INFO[r.channel].name}</span>
                       <span>{r.platforms.map((p) => `${p.os} ${p.arch}`).join(', ') || 'no platform files'}</span>
-                      <span>{files.length} files · {formatBytes(total)}</span>
+                      <span>{files.length} files, {formatBytes(total)}</span>
                       {r.commit && (
                         <a class="mono commit" href={`${REPO_URL}/commit/${r.commit}`} title={`Built from commit ${r.commit}`}>
                           {r.commit.slice(0, 7)}
@@ -86,7 +86,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
                   <summary>Release notes</summary>
                   <div class="prose" set:html={renderNotes(r.notes)} />
                 </details>
-                <a class="link-arrow" href={r.url}>{r.tag} on GitHub<Icon name="arrow-right" /></a>
+                <a class="link-arrow" href={r.url}>{r.tag} on GitHub</a>
               </article>
             </li>
           );
@@ -155,7 +155,7 @@ const counts = Object.fromEntries(CHANNELS.map((c) => [c, releases.filter((r) =>
     background: var(--ink-3);
   }
   .filters input:focus-visible + span {
-    outline: 2px solid var(--amber);
+    outline: 2px solid var(--chalk);
     outline-offset: 2px;
   }
   .filters .off {

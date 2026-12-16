@@ -83,15 +83,16 @@ const DESK: Record<StageName, Pose> = {
   rest: { tx: 0.17, ty: -0.9, tz: 0, az: 0.5, el: 0.45, dist: 15, sx: 0.25, sy: 0 },
   get: { tx: 0.05, ty: -1.1, tz: 0, az: 0.55, el: 0.34, dist: 17, sx: 0.25, sy: 0 },
 };
-// phones: the subject in the upper part of the screen, framed wider
+// phones and narrow tablets: the subject in the upper part of the screen; the distance is fitted
+// to the width in poseFor
 const PHONE: Record<StageName, Partial<Pose>> = {
-  hero: { dist: 17, sx: 0, sy: 0.17 },
-  edit: { dist: 13, sx: 0, sy: 0.2 },
-  build: { dist: 12, sx: 0, sy: 0.2 },
-  boot: { dist: 9.5, sx: 0, sy: 0.22 },
-  debug: { dist: 5.6, sx: 0, sy: 0.22 },
-  rest: { dist: 15, sx: 0, sy: 0.2 },
-  get: { dist: 16, sx: 0, sy: 0.17 },
+  hero: { sx: 0, sy: 0.19 },
+  edit: { sx: 0, sy: 0.2 },
+  build: { sx: 0, sy: 0.2 },
+  boot: { sx: 0, sy: 0.22 },
+  debug: { sx: 0, sy: 0.22 },
+  rest: { sx: 0, sy: 0.2 },
+  get: { sx: 0, sy: 0.19 },
 };
 
 const PITCH = 0.083; // one cell, one byte
@@ -370,7 +371,7 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
   const size = () => {
     W = host.clientWidth || innerWidth;
     H = host.clientHeight || innerHeight;
-    phone = W < 820;
+    phone = W < 1000;
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     need();
@@ -585,6 +586,9 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
     const b = { ...DESK[STAGES[j]], ...(phone ? PHONE[STAGES[j]] : {}) };
     const out = {} as Pose;
     for (const k of Object.keys(a) as (keyof Pose)[]) out[k] = a[k] + (b[k] - a[k]) * f;
+    // On a desktop the subject has about half of a 16:10 screen; on a phone it has the whole
+    // width, so the camera stands back as far as the narrower frame needs.
+    if (phone) out.dist *= Math.max(1, 0.82 / camera.aspect);
     return out;
   };
 

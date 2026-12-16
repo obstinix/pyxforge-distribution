@@ -371,6 +371,10 @@ const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershe
   .forge:global(.ready:not(.away)) .forge-ui {
     opacity: 1;
   }
+  /* folded panels stack at the bottom right: the controls stand above them */
+  :global(html.has-dock) .forge-ui {
+    bottom: calc(22px + var(--dock-h, 52px));
+  }
   .forge-view {
     font-size: var(--t-meta);
     color: var(--graphite);
@@ -689,8 +693,9 @@ const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershe
   .go-fig {
     display: grid;
     gap: 8px;
-    margin: 0 0 auto;
-    padding-bottom: 36px;
+    align-content: start;
+    min-height: 9.5rem;
+    margin: 0 0 28px;
   }
   .go-n {
     font-size: clamp(3rem, 2rem + 3vw, 5rem);
@@ -802,8 +807,8 @@ const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershe
       grid-template-columns: 1fr 1fr;
     }
   }
-  @media (max-width: 819px) {
-    /* phones: the 3D holds the upper part of the screen; the words come up from below it on the ground */
+  @media (max-width: 999px) {
+    /* phones and narrow tablets: the 3D holds the upper part of the screen; the words come up from below it on the ground */
     .stage {
       min-height: 0;
       padding-top: 58vh;

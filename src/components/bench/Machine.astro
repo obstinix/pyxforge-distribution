@@ -6,7 +6,7 @@ import Glass from './Glass.astro';
 import { RUN_OUT } from '../../lib/demo-session';
 ---
 
-<Glass id="machine" title="QEMU" where="pc · 16M · boot.bin" class="machine" label="The machine: the boot sector's screen and serial port">
+<Glass id="machine" title="QEMU" where="pc, 16M, boot.bin" class="machine" label="The machine: the boot sector's screen and serial port">
   <Fragment slot="actions">
     <button type="button" class="g-btn" data-boot>Boot</button>
     <button type="button" class="g-btn" data-mreset>Reset</button>
@@ -17,13 +17,13 @@ import { RUN_OUT } from '../../lib/demo-session';
       <span class="cursor" aria-hidden="true"></span>
     </div>
     <div class="serial">
-      <p class="s-h">Serial · COM1 <span>-serial stdio</span></p>
+      <p class="s-h">Serial, COM1 <span>-serial stdio</span></p>
       <pre class="mono" data-serial>{RUN_OUT}</pre>
     </div>
   </div>
   <Fragment slot="status">
     <span data-mstate>Halted at 0x7c2e (hlt)</span>
-    <span class="st-r">Emulated in this page from the real 512 bytes</span>
+    <span class="st-r">Emulated in this page from boot.bin’s 512 bytes</span>
   </Fragment>
 </Glass>
 
@@ -81,47 +81,20 @@ import { RUN_OUT } from '../../lib/demo-session';
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     min-height: 15rem;
   }
-  /* The screen is a small CRT: rounded glass, scanlines, a darker rim, and a power-on that opens
-     the picture from one bright line. */
+  /* The VGA text screen QEMU shows: black, 80 columns of the BIOS font's colour. */
   .screen {
     position: relative;
     margin: 12px;
     padding: 16px 18px;
-    background: #0a0907;
+    background: #000;
     border: 1px solid var(--rule);
-    border-radius: 14px / 18px;
+    border-radius: 6px;
     min-height: 12rem;
     overflow: hidden;
-    box-shadow: inset 0 0 0 6px #050504, inset 0 0 38px 8px rgba(0, 0, 0, 0.9);
-  }
-  .screen::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 3px);
-  }
-  .screen.power > * {
-    animation: crt-on 0.55s cubic-bezier(0.2, 0, 0, 1) both;
-  }
-  @keyframes crt-on {
-    0% {
-      transform: scale(1, 0.006);
-      filter: brightness(4);
-    }
-    45% {
-      transform: scale(1, 0.006);
-      filter: brightness(3);
-    }
-    100% {
-      transform: none;
-      filter: none;
-    }
   }
   .screen pre {
     margin: 0;
-    color: #e9dcc4;
-    text-shadow: 0.6px 0 rgba(226, 51, 63, 0.45), -0.6px 0 rgba(120, 180, 200, 0.3);
+    color: #c7c7c7;
     font-size: 0.78rem;
     line-height: 1.5;
     white-space: pre-wrap;

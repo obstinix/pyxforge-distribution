@@ -41,7 +41,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
       <details class="choose" data-choose>
         <summary>
           <span class="label">Showing</span>
-          <span class="sum"><b data-sum-os>Windows</b> · <span data-sum-ch>{CHANNEL_INFO[defaultChannel].name}</span></span>
+          <span class="sum"><b data-sum-os>Windows</b>, <span data-sum-ch>{CHANNEL_INFO[defaultChannel].name}</span></span>
           <span class="chg">Change<Icon name="chevron-down" size={16} /></span>
         </summary>
       <form class="controls" aria-label="Choose a release">
@@ -79,8 +79,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
         </div>
       </fieldset>
       <div class="side-links">
-        <a class="link-arrow" href="/install">One-command install<Icon name="arrow-right" /></a>
-        <a class="link-arrow" href="/releases">Every earlier version<Icon name="arrow-right" /></a>
+        <a class="link-arrow" href="/install">One-command install</a>
+        <a class="link-arrow" href="/releases">Every earlier version</a>
       </div>
     </form>
 
@@ -105,7 +105,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                   </div>
                 ) : !main ? (
                   <div class="empty-state">
-                    <p class="meta">{r.name} · {o.name}</p>
+                    <p class="meta">{r.name}, {o.name}</p>
                     {o.id === 'linux' ? (
                       <>
                         <h2 class="h2">No Linux file in {r.version}.</h2>
@@ -136,7 +136,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                         <h2 class="h2">
                           PyxForge <span class="ver">{r.version}</span>
                         </h2>
-                        <p class="muted">For {o.name} {o.sub} · {main.label}</p>
+                        <p class="muted">For {o.name} {o.sub}, {main.label}</p>
                       </div>
                       <a class="btn btn-primary btn-lg" href={main.url} data-download={main.name} data-os={o.id} data-kind={main.kind}>
                         <span><Icon name="download" class="nudge-down" />Download .{main.format}</span>
@@ -196,7 +196,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
                         {main.kind === 'portable' && <li>Unzip it anywhere and run <code>PyxForge.exe</code>. Nothing is installed.</li>}
                         {o.id === 'windows' && (
                           <li>
-                            Windows may say it <em>protected your PC</em>: the programs are not code-signed yet. Choose <b>More info › Run anyway</b> once the checksum matched.
+                            Windows may say it “protected your PC”: the programs are not code-signed yet. Choose <b>More info › Run anyway</b> once the checksum matched.
                           </li>
                         )}
                         <li>The first start opens the setup wizard, which finds or installs your compilers, QEMU and GDB.</li>
@@ -295,7 +295,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     </div>
     <div class="wrap grid v-more">
       <div class="v-head">
-        <h2 class="h2">Trust the checksum, not the warning.</h2>
+        <h2 class="h2">When Windows warns, check the checksum.</h2>
       </div>
       <div class="v-body prose">
         <p>The programs are not code-signed yet (<a href="https://github.com/obstinix/PyxForge/issues/33">#33</a>), so Windows cannot vouch for them. The release’s <code>SHA256SUMS.txt</code> can: the checker above compares for you, or do it in a terminal.</p>
@@ -322,17 +322,8 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     align-items: center;
     gap: 8px;
   }
-  .live::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    background: var(--outline);
-  }
-  .live[data-state='live']::before {
-    background: var(--sage);
-  }
-  .live[data-state='stale']::before {
-    background: var(--amber);
+  .live[data-state='stale'] {
+    color: var(--amber);
   }
   /* The recommended file leads; the choices that change it sit beside it behind one line. */
   .dl {
@@ -453,7 +444,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
     background: var(--ink-3);
   }
   .opt input:focus-visible + .opt-t {
-    outline: 2px solid var(--amber);
+    outline: 2px solid var(--chalk);
     outline-offset: 2px;
   }
   .opt-v {
@@ -777,11 +768,12 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   .unsigned {
     margin: 24px 0 0;
     padding: 16px 0 18px;
-    border-block: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+    border-block: 1px solid var(--rule-2);
   }
   .unsigned .label {
     margin: 0 0 10px;
-    color: var(--amber);
+    color: var(--chalk);
+    font: 600 var(--t-small) / 1.4 var(--sans);
   }
   .steps {
     margin: 0;
@@ -802,7 +794,7 @@ const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: lates
   .steps li::before {
     content: counter(step);
     font-family: var(--mono);
-    color: var(--amber);
+    color: var(--outline);
   }
   .steps b {
     color: var(--chalk);

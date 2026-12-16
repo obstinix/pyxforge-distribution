@@ -1,8 +1,8 @@
 // Terminal Gravity: grab any working panel (the editor, the explorer, the terminal, the build log,
 // the machine, the debugger) by its title bar and it comes off the page. It follows the pointer;
 // let go and gravity takes it: it bounces, rings on a hard landing, settles at the foot of the
-// screen and piles on panels already lying there, still working. Each grab tints its edge the next
-// colour of the mark. Double-click a loose panel's title bar, or "Tidy the bench", and each panel
+// screen and piles on panels already lying there, still working. A panel in the hand has a crimson
+// edge. Double-click a loose panel's title bar, or "Put the panels back", and each panel
 // flies home into the place it left (a FLIP: the page kept its place for it).
 //
 // Once a thrown panel has settled, it folds into a tab (its title bar, 280 px wide) and slides into
@@ -11,7 +11,7 @@
 //
 // Mouse: press and drag the title bar. Touch: press and hold the title bar, then drag, so a swipe
 // still scrolls the page. Reduced motion: panels drop straight to rest and go home without flight.
-const TINTS = ['crimson', 'amber', 'sage', 'chalk'];
+const TINTS = ['crimson'];
 const LOOSE_SCALE = 0.82;
 const TAB_W = 280; // a folded panel: its title bar at this width
 const DOCK_GAP = 8;
@@ -68,6 +68,8 @@ export function mountGravity() {
       glide(b);
     }
     document.documentElement.classList.toggle('has-dock', [...bodies.values()].some((b) => b.docked));
+    // how tall the stack is, for anything else that lives in that corner
+    document.documentElement.style.setProperty('--dock-h', `${Math.round(innerHeight - 12 - y)}px`);
   };
   const fold = (b: Body, on: boolean) => {
     b.tab = on;

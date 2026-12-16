@@ -41,10 +41,7 @@ const B = data[0];
               ))}
             </select>
           </label>
-          <span class="arrow" aria-hidden="true">
-            <Icon name="arrow-right" size={16} />
-          </span>
-          <label>
+                    <label>
             <span class="meta">To</span>
             <select data-to>
               {data.map((r, i) => (
@@ -62,7 +59,7 @@ const B = data[0];
           {` ${A.version}  →  `}
           <span class={`channel ch-${B.channel}`}>{B.channelName}</span>
           {` ${B.version}`}
-          <span class="meta">{`  ·  ${Math.abs(first.days)} days ${first.days >= 0 ? 'later' : 'earlier'}  ·  ${B.verified ? 'checksums verified' : 'not verified'}`}</span>
+          <span class="meta">{`, ${Math.abs(first.days)} days ${first.days >= 0 ? 'later' : 'earlier'} ,  ${B.verified ? 'checksums verified' : 'not verified'}`}</span>
         </p>
         <ul class="c-list">
           {first.rows.map((r) => (
@@ -115,7 +112,7 @@ const B = data[0];
         ` ${a.version}  →  `,
         el('span', `channel ch-${b.channel}`, b.channelName),
         ` ${b.version}`,
-        el('span', 'meta', `  ·  ${Math.abs(c.days)} days ${c.days >= 0 ? 'later' : 'earlier'}  ·  ${b.verified ? 'checksums verified' : 'not verified'}`),
+        el('span', 'meta', `, ${Math.abs(c.days)} days ${c.days >= 0 ? 'later' : 'earlier'} ,  ${b.verified ? 'checksums verified' : 'not verified'}`),
       );
       out.append(summary);
       const list = el('ul', 'c-list', '');

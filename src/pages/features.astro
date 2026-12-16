@@ -12,7 +12,6 @@ import { current, blob } from '../lib/site';
 const sections = [
   {
     id: 'edit',
-    n: '01',
     t: 'Edit',
     lead: 'PyxForge’s own code editor, built for the files systems work is made of.',
     img: workbench,
@@ -26,7 +25,6 @@ const sections = [
   },
   {
     id: 'run',
-    n: '02',
     t: 'Run and debug',
     lead: 'From a build profile to a stopped machine, without leaving the window.',
     img: machine,
@@ -40,7 +38,6 @@ const sections = [
   },
   {
     id: 'terminal',
-    n: '03',
     t: 'Terminal',
     lead: 'A terminal emulator of its own, that knows where each command begins and ends.',
     img: terminal,
@@ -54,7 +51,6 @@ const sections = [
   },
   {
     id: 'git',
-    n: '04',
     t: 'Git',
     lead: 'The whole everyday Git loop, including the uncomfortable parts.',
     items: [
@@ -66,7 +62,6 @@ const sections = [
   },
   {
     id: 'graph',
-    n: '05',
     t: 'See the project',
     lead: 'A map drawn from what your sources actually state.',
     img: graph,
@@ -79,7 +74,6 @@ const sections = [
   },
   {
     id: 'workbench',
-    n: '06',
     t: 'Workbench and themes',
     lead: 'Arranged by you, readable in every theme.',
     img: themes,
@@ -93,7 +87,6 @@ const sections = [
   },
   {
     id: 'setup',
-    n: '07',
     t: 'Set up',
     lead: 'The first start finds your tools, and installs the missing ones you ask for.',
     img: welcome,
@@ -127,35 +120,39 @@ const sections = [
   </section>
 
   {
-    sections.map((s, i) => (
-      <section class:list={['section', 'feat', { flip: i % 2 === 1, noimg: !s.img }]} id={s.id}>
-        <div class="wrap grid">
-          <div class="feat-text">
+    sections.map((s) => (
+      <section class="feat" id={s.id}>
+        <div class="wrap feat-grid">
+          <header class="feat-head">
             <h2 class="h2">{s.t}</h2>
             <p class="lede">{s.lead}</p>
+          </header>
+          <div class="feat-body">
+            {s.img && (
+              <figure class="feat-img">
+                <Image src={s.img} alt={s.alt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 960px) 100vw, 840px" loading="lazy" />
+                <figcaption class="meta">{s.alt}</figcaption>
+              </figure>
+            )}
             <ul class="items">
               {s.items.map((it) => (
                 <li>{it}</li>
               ))}
             </ul>
           </div>
-          {s.img && (
-            <figure class="feat-img">
-              <Image src={s.img} alt={s.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 720px" loading="lazy" />
-              <figcaption class="meta">{s.alt}</figcaption>
-            </figure>
-          )}
         </div>
       </section>
     ))
   }
 
-  <section class="section">
-    <div class="wrap grid">
-      <div class="not">
+  <section class="feat">
+    <div class="wrap feat-grid">
+      <header class="feat-head">
         <h2 class="h2">No AI agents, no coding assistant.</h2>
-        <p class="lede">PyxForge stays a tool you drive. Its roadmap names what comes next: code signing, the Microsoft Store, more language servers tested in CI, a call stack and variables for host programs, and macOS.</p>
-        <a class="link-arrow" href={blob('docs/ROADMAP.md')}>The roadmap</a>
+      </header>
+      <div class="feat-body">
+        <p class="lede not">PyxForge stays a tool you drive. Its roadmap names what comes next: code signing, the Microsoft Store, more language servers tested in CI, a call stack and variables for host programs, and macOS.</p>
+        <p><a class="link-arrow" href={blob('docs/ROADMAP.md')}>Read the roadmap</a></p>
       </div>
     </div>
   </section>
@@ -163,7 +160,7 @@ const sections = [
 
 <style>
   .f-hero {
-    padding-block: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 48px);
+    padding-block: clamp(56px, 8vw, 120px) clamp(32px, 5vw, 64px);
   }
   .f-title {
     grid-column: 1 / span 6;
@@ -172,97 +169,97 @@ const sections = [
     grid-column: 8 / span 5;
     align-self: end;
   }
+  .f-intro .note {
+    margin-top: 24px;
+  }
   .toc {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 18px;
-    margin-top: 12px;
+    gap: 6px;
+    margin-top: 20px;
   }
   .toc a {
+    padding: 6px 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--r-control);
     text-decoration: none;
     color: var(--graphite);
-    display: inline-flex;
-    gap: 6px;
-    align-items: baseline;
+    font-size: var(--t-small);
+    transition:
+      color var(--snap),
+      border-color var(--snap);
   }
   .toc a:hover {
     color: var(--chalk);
+    border-color: var(--rule-3);
   }
-  .toc .meta {
-    color: var(--outline);
+  .feat {
+    padding-block: clamp(64px, 8vw, 112px);
+    border-top: 1px solid var(--rule);
   }
-  .feat .grid {
-    align-items: center;
+  .feat-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: start;
   }
-  .feat-text {
-    grid-column: 1 / span 5;
+  .feat-head {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+  .feat-head .lede {
+    margin-top: 14px;
   }
   .feat-img {
-    grid-column: 7 / span 6;
     margin: 0;
   }
-  .flip .feat-text {
-    grid-column: 8 / span 5;
-    grid-row: 1;
-  }
-  .flip .feat-img {
-    grid-column: 1 / span 6;
-    grid-row: 1;
-  }
-  .noimg .feat-text {
-    grid-column: 1 / span 7;
-  }
   .feat-img :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
     border: 1px solid var(--rule-2);
-    border-radius: 6px;
-    box-shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.9);
+    border-radius: var(--r-panel);
+    background: var(--ink-0);
   }
   .feat-img figcaption {
     margin-top: 12px;
   }
   .items {
-    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+    margin: 32px 0 0;
     padding: 0;
-    margin: 24px 0 0;
-    border-top: 1px solid var(--rule-2);
+    list-style: none;
   }
   .items li {
-    padding: 14px 0 14px 28px;
-    border-bottom: 1px solid var(--rule);
-    position: relative;
+    padding: 16px 0;
+    border-top: 1px solid var(--rule);
     color: var(--graphite);
-    font-size: 0.98rem;
+    font-size: var(--t-small);
+    line-height: 1.6;
   }
-  .items li::before {
-    content: '';
-    position: absolute;
-    left: 4px;
-    top: 1.25em;
-    width: 8px;
-    height: 8px;
-    background: var(--outline);
-    transform: rotate(45deg);
-  }
-  .not {
-    grid-column: 1 / span 8;
+  .feat-body > .lede.not {
+    margin-top: 0;
   }
   @media (max-width: 960px) {
     .f-title,
-    .f-intro,
-    .feat-text,
-    .feat-img,
-    .flip .feat-text,
-    .flip .feat-img,
-    .noimg .feat-text,
-    .not {
+    .f-intro {
       grid-column: 1 / -1;
-      grid-row: auto;
-    }
-    .feat-img {
-      margin-top: 32px;
     }
     .f-intro {
       margin-top: 24px;
+    }
+    .feat-grid {
+      grid-template-columns: 1fr;
+    }
+    .feat-head {
+      position: static;
+    }
+  }
+  @media (max-width: 640px) {
+    .items {
+      grid-template-columns: 1fr;
     }
   }
 </style>

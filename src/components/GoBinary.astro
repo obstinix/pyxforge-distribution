@@ -33,7 +33,7 @@ const groups: Group[] = [
     id: 'run',
     t: 'Build, run, debug',
     d: 'Build profiles from pyxforge.toml, Run Current File, QEMU over QMP and its serial port, GDB over GDB/MI, binary inspection.',
-    drives: 'nasm, gcc, clang, cargo, make · qemu-system-* · gdb',
+    drives: 'nasm, gcc, clang, cargo, make, qemu-system-*, gdb',
     pkgs: [
       { n: 'build', f: 4 }, { n: 'runfile', f: 5 }, { n: 'qemu', f: 3 }, { n: 'inspect', f: 3 }, { n: 'config', f: 2 }, { n: 'gdb', f: 2 }, { n: 'proc', f: 2 }, { n: 'command', f: 1 },
     ],

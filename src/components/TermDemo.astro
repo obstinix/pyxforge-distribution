@@ -8,9 +8,8 @@ import { BUILD_OUT, RUN_OUT } from '../lib/demo-session';
 
 <section class="term" data-termdemo data-gravity aria-label="Interactive terminal demonstration">
   <header class="bar" data-gravity-bar>
-    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="title">~/examples/boot-sector</span>
-    <span class="badge">Demo in your browser</span>
+    <span class="badge">demo in this page</span>
     <span class="tools">
       <button type="button" class="tool" data-copy-transcript aria-label="Copy the transcript">
         <Icon name="copy" size={14} /><span data-copy-label>Copy</span>
@@ -19,7 +18,7 @@ import { BUILD_OUT, RUN_OUT } from '../lib/demo-session';
     </span>
   </header>
   <div class="screen mono" data-out role="log" aria-live="polite" aria-label="Terminal output" tabindex="0">
-    <div class="ln aside">A demonstration of PyxForge’s command line, running in this page. Output is replayed from a real session on Windows 11; nothing is built or run here.</div>
+    <div class="ln aside">A demonstration of PyxForge’s command line, running in this page. Output is replayed from a recorded session on Windows 11; nothing is built or run here.</div>
     <div class="ln aside">Type a command, or pick one below. Try <b>pyxforge build</b>.</div>
     <noscript>
       <div class="ln in"><span class="ps">PS&gt; </span>pyxforge build</div>
@@ -31,11 +30,11 @@ import { BUILD_OUT, RUN_OUT } from '../lib/demo-session';
   <form class="prompt mono" data-form autocomplete="off">
     <label for="term-input" class="ps">PS&gt;</label>
     <input id="term-input" data-input type="text" aria-label="Command for the demonstration" spellcheck="false" autocapitalize="off" placeholder="pyxforge build" aria-describedby="term-hint" />
-    <button type="submit" class="enter" aria-label="Run the command"><Icon name="arrow-right" size={15} /></button>
+    <button type="submit" class="enter">Run</button>
   </form>
   <footer class="foot">
     <div class="chips" data-chips aria-label="Suggested commands"></div>
-    <p class="meta" id="term-hint"><kbd>Tab</kbd> completes · <kbd>↑</kbd> <kbd>↓</kbd> history · <span data-status>not built</span></p>
+    <p class="meta" id="term-hint"><kbd>Tab</kbd> completes. <kbd>↑</kbd> <kbd>↓</kbd> recall history. <span data-status>not built</span></p>
   </footer>
 </section>
 
@@ -61,27 +60,13 @@ import { BUILD_OUT, RUN_OUT } from '../lib/demo-session';
     border-bottom: 1px solid var(--rule);
     background: var(--ink-1);
   }
-  .dots {
-    display: flex;
-    gap: 6px;
-  }
-  .dots i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--ink-4);
-  }
   .title {
     font: 400 var(--t-meta) / 1 var(--mono);
     color: var(--graphite);
   }
   .badge {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--amber);
-    border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
-    border-radius: var(--r-control);
-    padding: 3px 7px;
+    font: 400 var(--t-meta) / 1 var(--mono);
+    color: var(--outline);
   }
   .tools {
     margin-left: auto;
@@ -136,7 +121,7 @@ import { BUILD_OUT, RUN_OUT } from '../lib/demo-session';
     font-family: var(--sans);
   }
   .screen :global(.demo) {
-    color: var(--amber);
+    color: var(--graphite);
     white-space: pre-wrap;
   }
   .screen :global(.err) {
@@ -164,22 +149,22 @@ import { BUILD_OUT, RUN_OUT } from '../lib/demo-session';
     background: transparent;
     color: var(--chalk);
     font: inherit;
-    caret-color: var(--amber);
+    caret-color: var(--crimson);
   }
   .prompt input:focus {
     outline: none;
   }
   .prompt:focus-within {
-    box-shadow: inset 0 0 0 2px var(--amber);
+    box-shadow: inset 0 1px 0 var(--rule-3);
+    background: var(--ink-0);
   }
   .prompt input::placeholder {
     color: var(--outline);
   }
   .enter {
-    width: 36px;
     height: 32px;
-    display: grid;
-    place-items: center;
+    padding: 0 12px;
+    font: 500 0.8125rem / 1 var(--sans);
     border: 1px solid var(--rule-2);
     border-radius: var(--r-control);
     background: transparent;

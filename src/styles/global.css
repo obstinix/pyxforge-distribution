@@ -171,7 +171,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--chalk);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -805,7 +805,6 @@ code .nw {
 .gravity-slot {
   border: 1px dashed var(--rule-2);
   border-radius: var(--r-panel);
-  background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--chalk) 3%, transparent) 9px 10px);
 }
 .gravity-layer > [data-gravity] {
   position: absolute;

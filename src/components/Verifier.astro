@@ -44,7 +44,7 @@ const known = releases.flatMap((r) =>
     const check = async (file: File) => {
       result.hidden = false;
       result.dataset.state = 'reading';
-      nameEl.textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} MB`;
+      nameEl.textContent = `${file.name}, ${(file.size / 1048576).toFixed(1)} MB`;
       hashEl.textContent = 'Reading…';
       verdict.textContent = '';
       prog.style.transform = 'scaleX(0)';
@@ -135,7 +135,7 @@ const known = releases.flatMap((r) =>
     color: var(--chalk);
   }
   .drop:focus-within {
-    outline: 2px solid var(--amber);
+    outline: 2px solid var(--chalk);
     outline-offset: 3px;
   }
   .drop-t b {

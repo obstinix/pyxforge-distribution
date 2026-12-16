@@ -19,7 +19,7 @@ const steps = [
   <section class="i-hero">
     <div class="wrap grid">
       <div class="i-title">
-        <h1 class="h1"><span class="plate">One command.</span> <span class="dim">Checked before it runs.</span></h1>
+        <h1 class="h1">Install with one command, checked before it runs.</h1>
         <p class="lede">The scripts install the official release files and nothing else. Read them first: they are short, and <a href={`${DIST_REPO_URL}/tree/main/public`}>their source</a> is the file you download.</p>
       </div>
       <div class="i-cmd">
@@ -30,12 +30,12 @@ const steps = [
 
   <section class="section">
     <div class="wrap">
-      <h2 class="h2">Six steps, in this order.</h2>
+      <h2 class="h2">What the script does, in order</h2>
       <ol class="steps">
         {
           steps.map(([t, d], i) => (
             <li>
-              <span class="meta">0{i + 1}</span>
+              <span class="meta mono">{i + 1}</span>
               <strong>{t}</strong>
               <span class="muted">{d}</span>
             </li>
@@ -68,7 +68,7 @@ const steps = [
   <section class="section">
     <div class="wrap grid">
       <div class="opts">
-        <h2 class="h2">Every flag.</h2>
+        <h2 class="h2">Options for install.ps1 and install.sh</h2>
         <h3 class="h3">install.ps1</h3>
         <div class="table-scroll">
           <table class="table">

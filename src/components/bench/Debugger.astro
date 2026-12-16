@@ -8,7 +8,7 @@ const code = listing(makeMemory());
 const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 'ss', 'ip'];
 ---
 
-<Glass id="debugger" title="Debug" where="i8086 · break *0x7c00" class="dbg" label="Debugger for the boot sector">
+<Glass id="debugger" title="Debug" where="i8086, break *0x7c00" class="dbg" label="Debugger for the boot sector">
   <Fragment slot="actions">
     <button type="button" class="g-btn" data-step title="Step one instruction (F10)">Step <kbd>F10</kbd></button>
     <button type="button" class="g-btn" data-cont title="Continue to the next breakpoint (F5)">Continue <kbd>F5</kbd></button>
@@ -38,14 +38,14 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
           ))
         }
       </dl>
-      <p class="flags mono" data-flags>ZF 0 · SF 0 · IF 0</p>
+      <p class="flags mono" data-flags>ZF 0, SF 0, IF 0</p>
       <p class="said mono" data-said></p>
     </div>
   </div>
   <Fragment slot="status">
     <span data-dstate>Stopped at 0x7c00 (breakpoint)</span>
     <span data-dsteps>0 steps</span>
-    <span class="st-r"><span class="long">Emulated in this page, real bytes</span><span class="short">Emulated in page</span></span>
+    <span class="st-r"><span class="long">Emulated in this page from boot.bin</span><span class="short">Emulated in page</span></span>
   </Fragment>
 </Glass>
 
@@ -76,7 +76,7 @@ const regs = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'cs', 'ds', 'es', 
         el.classList.toggle('chg', prev[r] !== undefined && prev[r] !== v);
         prev[r] = v;
       }
-      flags.textContent = `ZF ${+c.zf} · SF ${+c.sf} · IF ${+c.intr}`;
+      flags.textContent = `ZF ${+c.zf}, SF ${+c.sf}, IF ${+c.intr}`;
       for (const li of rows) li.classList.toggle('pc', Number(li.dataset.at) === c.ip);
       const cur = rows.find((li) => Number(li.dataset.at) === c.ip);
       reveal(cur);

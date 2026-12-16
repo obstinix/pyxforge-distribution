@@ -23,7 +23,7 @@ const toc = [
 <Base title="Documentation" description="Get started with PyxForge: requirements, installing, the first launch, pyxforge.toml, keys, themes, updating, uninstalling, where it keeps its files, and troubleshooting.">
   <section class="d-hero">
     <div class="wrap">
-      <h1 class="h1"><span class="plate">The practical guide.</span></h1>
+      <h1 class="h1">Using PyxForge</h1>
       <p class="lede">Short and current. The full references live with the source: <a href={blob('docs/INSTALL.md')}>INSTALL.md</a>, <a href={blob('docs/reference/pyxforge-toml.md')}>the pyxforge.toml reference</a> and <a href={blob('docs/architecture/KEYMAP.md')}>the keymap</a>.</p>
     </div>
   </section>
@@ -73,7 +73,7 @@ const toc = [
       <p>The installer and the archive include Git (MinGit). Compilers, QEMU, GDB and language servers are found on your computer, or installed by the setup wizard.</p>
 
       <h2 id="first-launch">First launch</h2>
-      <p>Windows may show <em>Windows protected your PC</em>: the programs are not code-signed yet. Check the file’s SHA-256 against the release’s <code>SHA256SUMS.txt</code>, then choose <strong>More info › Run anyway</strong>. From a terminal:</p>
+      <p>Windows may show “Windows protected your PC”: the programs are not code-signed yet. Check the file’s SHA-256 against the release’s <code>SHA256SUMS.txt</code>, then choose <strong>More info › Run anyway</strong>. From a terminal:</p>
       <Cmd prompt="$ " label="First run from a terminal" lines={['pyxforge doctor                 # which tools were found, and how to get the rest', 'pyxforge doctor --commands      # the install commands for this platform, to review and run', 'pyxforge path/to/project        # the desktop app on a project']} />
       <p>Nothing here uses the network. Syntax highlighting is built in; completion, diagnostics and navigation come from the language servers you have installed.</p>
 
@@ -199,8 +199,6 @@ boot_image = "boot.bin"   # QEMU, the machine and its memory have defaults</code
   .toc {
     position: sticky;
     top: calc(var(--header-h) + 24px);
-    border-left: 1px solid var(--rule-2);
-    padding-left: 18px;
   }
   .toc ol {
     list-style: none;
@@ -218,19 +216,9 @@ boot_image = "boot.bin"   # QEMU, the machine and its memory have defaults</code
     color: var(--graphite);
     font-size: 0.92rem;
   }
-  .toc a::before {
-    content: counter(t, decimal-leading-zero) ' ';
-    font: 0.68rem var(--mono);
-    color: var(--outline);
-  }
   .toc a[aria-current] {
     color: var(--chalk);
     font-weight: 500;
-  }
-  .toc li:has(a[aria-current]) {
-    margin-left: -19px;
-    padding-left: 17px;
-    border-left: 2px solid var(--chalk);
   }
   .toc a:hover {
     color: var(--chalk);

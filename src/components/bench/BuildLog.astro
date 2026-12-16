@@ -6,7 +6,7 @@ import { BUILD_OUT } from '../../lib/demo-session';
 const lines = BUILD_OUT.split('\n');
 ---
 
-<Glass id="buildlog" title="Terminal" where="pwsh · boot-sector" class="blog" label="Terminal: the build">
+<Glass id="buildlog" title="Terminal" where="pwsh, boot-sector" class="blog" label="Terminal: the build">
   <Fragment slot="actions">
     <button type="button" class="g-btn" data-rebuild>Build again <kbd>Ctrl+Shift+B</kbd></button>
   </Fragment>
@@ -19,10 +19,10 @@ const lines = BUILD_OUT.split('\n');
         </p>
       ))
     }
-    <p class="done" data-done><span class="code">exit 0</span> · 40 ms · build/boot.bin, 512 bytes</p>
+    <p class="done" data-done><span class="code">exit 0</span>, 40 ms, build/boot.bin, 512 bytes</p>
   </div>
   <Fragment slot="status">
-    <span>Replayed from a recorded session · Windows 11</span>
+    <span>Replayed from a recorded session, Windows 11</span>
   </Fragment>
 </Glass>
 
