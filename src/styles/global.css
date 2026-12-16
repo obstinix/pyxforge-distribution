@@ -58,7 +58,7 @@
   /* heat: the mark's crimson; actions and hot metal, nothing else */
   --crimson: #e2333f;
   --crimson-text: #f4707a;
-  --crimson-fill: #c8202d;
+  --crimson-fill: #c21e2b;
   --crimson-fill-hi: #a91824;
   --amber: #eaa547; /* live state only */
   --danger: #e0685a;
@@ -387,7 +387,6 @@ kbd {
   padding: 0 14px;
   border-left: 1px solid color-mix(in srgb, currentColor 28%, transparent);
   font: 400 var(--t-meta) / 1 var(--mono);
-  opacity: 0.85;
 }
 /* buttons carry words, not arrows */
 .btn svg.nudge-right,

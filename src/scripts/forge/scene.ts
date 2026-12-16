@@ -213,7 +213,7 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
     return m;
   };
   const M = {
-    body: forged(new MeshPhysicalMaterial({ color: 0x80858b, metalness: 0.55, roughness: 0.48, clearcoat: 0.3, clearcoatRoughness: 0.4 }), 7.5, 0.16),
+    body: forged(new MeshPhysicalMaterial({ color: 0x80858b, metalness: 0.55, roughness: 0.48, clearcoat: 0.15, clearcoatRoughness: 0.5 }), 7.5, 0.16),
     face: forged(new MeshPhysicalMaterial({ color: 0xc4c8cd, metalness: 1, roughness: 0.3 }), 7, 0.12),
     head: forged(new MeshPhysicalMaterial({ color: 0x8d9298, metalness: 0.85, roughness: 0.36 }), 9, 0.12),
     wood: new MeshStandardMaterial({ color: 0x5a3d26, metalness: 0, roughness: 0.62 }),
@@ -600,7 +600,10 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
 
     s = still ? sTarget : damp(s, sTarget, 7, dt);
     if (Math.abs(s - sTarget) > 0.0005) busy = true;
-    const target = poseFor(s);
+    // reduced motion: no travel between chapters; each shows its own camera and its final state
+    const sPose = still ? Math.floor(s) : s;
+    const sWork = still ? Math.min(STAGES.length - 1, Math.floor(s) + 0.999) : s;
+    const target = poseFor(sPose);
 
     // the visitor's offsets: inertia after a drag, eased home when reset or when the page moves on
     if (!dragging) {
@@ -637,7 +640,7 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
     camera.updateProjectionMatrix();
 
     // the work
-    const w = workAt(s);
+    const w = workAt(sWork);
     uLabels.value = smooth(0.15, 0.6, 1 - w.heat) * w.flat;
     const sweep = w.lit * 540;
     for (let i = 0; i < 512; i++) {
