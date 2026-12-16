@@ -1110,7 +1110,7 @@ html.has-dock body {
   margin-left: -0.45em;
 }
 
-/* text roll: the label and its copy, one line apart; hover moves both up a line */
+/* text roll: the label and its copy stacked in one block; hover moves the block up a line (#29) */
 .roll {
   display: inline-block;
   height: 1.2em;
@@ -1118,23 +1118,20 @@ html.has-dock body {
   overflow: hidden;
   vertical-align: middle;
 }
-.roll > span,
-.roll::after {
+.roll > span {
   display: block;
   transition: transform var(--snap);
 }
-.roll::after {
+.roll > span::after {
   content: attr(data-t);
+  display: block;
 }
 a:hover > .roll > span,
-a:hover > .roll::after,
 a:hover > span > .roll > span,
-a:hover > span > .roll::after,
 button:hover > span > .roll > span,
-button:hover > span > .roll::after,
 a:focus-visible .roll > span,
-a:focus-visible .roll::after {
-  transform: translateY(-100%);
+button:focus-visible .roll > span {
+  transform: translateY(-50%);
 }
 
 /* magnetic: the button leans toward the pointer and its label leans a little further */
@@ -1145,7 +1142,7 @@ a:focus-visible .roll::after {
   translate: var(--mx, 0) var(--my, 0);
 }
 
-/* word reveal: a lede's words light as it is read into view */
+/* lede fade: body copy appears whole (#13) */
 .fade {
   opacity: 0;
   transition: opacity 0.28s var(--ease);
@@ -1154,8 +1151,7 @@ a:focus-visible .roll::after {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .roll > span,
-  .roll::after {
+  .roll > span {
     transition: none;
   }
   .flap.tick {

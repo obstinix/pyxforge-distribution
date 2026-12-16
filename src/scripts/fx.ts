@@ -2,7 +2,8 @@
 //
 //   split-flap   [data-flap]: letters arrive the way a departure board's do, cycling through the
 //                character set before they settle (the hero, chapter boards, the header counter).
-//   text roll    links in the nav and the buttons roll their label up on hover, like a terminal line.
+//   text roll    the buttons roll their label up on hover, like a terminal line (the nav takes a
+//                colour change and an underline instead, #29).
 //   magnetic     the primary buttons lean toward a nearby pointer.
 //   lede fade    [data-fade]: a chapter's lede appears whole, in one short fade, as it comes into view.
 //
@@ -90,17 +91,18 @@ if (boards.length) {
 }
 
 // ---- text roll -------------------------------------------------------------------------------------
-// The label's first run of text is doubled; hover moves both up one line.
-for (const el of document.querySelectorAll<HTMLElement>('.nav a, .btn, [data-roll]')) {
+// The label's first run of text is doubled inside one block; hover moves that block up one line, a
+// single transform, so the two copies can never drift apart mid-way (#29).
+for (const el of document.querySelectorAll<HTMLElement>('.btn, [data-roll]')) {
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) });
   const node = walker.nextNode() as Text | null;
   if (!node || node.parentElement?.closest('.roll, .seg, .sr-only')) continue;
   const text = node.textContent!.trim();
   const roll = document.createElement('span');
   roll.className = 'roll';
-  roll.dataset.t = text;
   const inner = document.createElement('span');
   inner.textContent = text;
+  inner.dataset.t = text;
   roll.append(inner);
   const lead = node.textContent!.match(/^\s*/)![0];
   const trail = node.textContent!.match(/\s*$/)![0];
