@@ -4,7 +4,7 @@ The checkpoint for unattended work on this site. A new session reads this first,
 carries on from **Next actions**. Commits go straight to `main` as obstinix, with no co-author lines;
 push after each verified change, and never force-push.
 
-Last updated: 2026-12-16, after `d8c6097`.
+Last updated: 2026-12-16, after `dec5cad`.
 
 ## How to work here
 
@@ -35,6 +35,9 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 | `e276ee4` | css-what pinned to 8.1.0: CI's npm audit was failing on new advisories (CI green again) |
 | `483fce1` | Accessibility: split-flap boards carry a hidden text copy instead of aria-label on spans; diagram nodes named by their text; palette field id. Lighthouse 100/100/100 on home, architecture, download, features, releases |
 | `4acd488` | 3D code shape: no lines cut mid-word; directives no longer crimson |
+| `dec5cad` | Light themes: the anvil's lit face was drawn black (bone white came from --chalk, dark ink there); bone is now a fixed #f0ebe1 |
+| `a4c863c` | Download: the file list no longer sits 220 px below its release card (about 140 px at 1440) |
+| `2bf52f6` | Hyphen-led tokens in inline code (`--channel beta`) stay whole on phones |
 | `d8c6097` (and the commit before) | Rolling buttons are named once (the CSS copy had doubled every name: "Download Download"); bare-text buttons (About, 404) no longer show the roll's seam; Install's troubleshooting table uses the full width on phones |
 | `7a56e5d` | Phones: the Edit chapter draws the `start:` block alone (bits 16 to sti), large enough to read; wide screens keep all 47 lines |
 | `e6d3074` | Phones: platter and memory grid sit clear of their captions |
@@ -46,21 +49,18 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 
 ## Current milestone
 
-The design pass is done: every page at 390 and the subpages at 1440, plus the Ink & Paper light
-theme on home and a subpage (no problems found there).
+Polish after the design pass; all listed items are done. A fresh audit after them: no overflow on
+any page at 1920, 1440 or 390; no console messages on home; Lighthouse (phone) on home 100 for
+accessibility, best practices and SEO.
 
 ## Next actions
 
-1. In light themes the anvil's lit top face reads almost black: the darkening filter for light
-   themes (`html[data-light] .forge-gl` in global.css) flattens it. Look at lightening that face in
-   the shader for light themes instead of filtering the whole canvas; check GPU time stays well
-   under 4 ms.
-2. Inline code with a leading `--` (for example `--channel beta` on Install) can break after the
-   dashes on phones. Consider keeping short inline code unbroken.
-3. Download at 1440: a tall empty band between the release card and "Every file in ..."; consider
-   tightening the section gap.
-4. Then a fresh full audit pass (console, Lighthouse, overflow at 1920/1440/390) to confirm nothing
-   regressed.
+1. Home layout shift: Lighthouse measures CLS 0.049 on a phone (good is under 0.1). Find what
+   moves (likely the split-flap boards or a font swap) and remove it if it is cheap.
+2. Screen-break theme change while the 3D is showing: the 3D's colours are read once at mount;
+   check that switching between a dark and a light theme mid-page still looks right (the canvas
+   filter changes with `data-light`, the point colours do not).
+3. A last look at Features and Architecture at 390 for anything the earlier passes missed.
 
 ## Outstanding issues
 
