@@ -58,9 +58,16 @@ export function flap(el: HTMLElement, text = el.dataset.flapText ?? el.textConte
   if (still) return;
   clearInterval(timers.get(el));
   const left = ts.map((t, i) => (/[A-Za-z0-9]/.test(t.dataset.c!) ? 3 + Math.floor(i * 0.9) + Math.floor(Math.random() * 4) : 0));
+  // each tile keeps its own letter's width while it cycles: the glyphs it passes through are wider
+  // or narrower, and without this the letters after it (and the line breaks) moved with every flip
+  // (the home page's layout shift on phones). Measured in one pass, before any glyph changes.
+  const widths = ts.map((t) => t.getBoundingClientRect().width);
   ts.forEach((t, i) => {
-    if (left[i]) t.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    if (!left[i]) return;
+    t.style.width = `${widths[i]}px`;
+    t.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
   });
+  const release = () => ts.forEach((t) => t.style.removeProperty('width'));
   const id = window.setInterval(() => {
     let busy = false;
     ts.forEach((t, i) => {
@@ -72,7 +79,10 @@ export function flap(el: HTMLElement, text = el.dataset.flapText ?? el.textConte
       void t.offsetWidth;
       t.classList.add('tick');
     });
-    if (!busy) clearInterval(id);
+    if (!busy) {
+      clearInterval(id);
+      release();
+    }
   }, 52);
   timers.set(el, id);
 }

@@ -76,7 +76,6 @@ const rnd = (i: number, k: number) => {
   const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
   return x - Math.floor(x);
 };
-const css = (name: string, fb: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
 
 export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer>) {
   let renderer: WebGLRenderer;
@@ -94,15 +93,16 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   stage.prepend(renderer.domElement);
 
   const C = {
-    // the lit metal is bone white in every theme: --chalk is the text colour, dark ink in the light
-    // themes, which drew the anvil's lit face black there (the light themes tone the canvas down
-    // with a filter instead, global.css)
+    // The metal keeps the forge's own colours in every theme. Theme colours were read once, at the
+    // start: --chalk is dark ink in the light themes (it drew the anvil's lit face black), and a
+    // theme's amber, sage and accent stayed baked into the shapes after the visitor switched theme.
+    // The light themes tone the canvas down with a filter instead (global.css).
     bone: new Color('#f0ebe1'),
     steel: new Color('#c4beb3'),
     iron: new Color('#8e8880'),
-    heat: new Color(css('--crimson', '#e2333f')),
-    spark: new Color(css('--amber', '#e8a343')),
-    sage: new Color(css('--sage', '#9fb08c')),
+    heat: new Color('#e2333f'),
+    spark: new Color('#e8a343'),
+    sage: new Color('#9fb08c'),
   };
 
   const scene = new Scene();

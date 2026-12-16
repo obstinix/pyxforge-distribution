@@ -4,7 +4,7 @@ The checkpoint for unattended work on this site. A new session reads this first,
 carries on from **Next actions**. Commits go straight to `main` as obstinix, with no co-author lines;
 push after each verified change, and never force-push.
 
-Last updated: 2026-12-16, after `a7418eb`.
+Last updated: 2026-12-16, after the layout-shift and theme fixes.
 
 ## How to work here
 
@@ -35,7 +35,8 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 | `e276ee4` | css-what pinned to 8.1.0: CI's npm audit was failing on new advisories (CI green again) |
 | `483fce1` | Accessibility: split-flap boards carry a hidden text copy instead of aria-label on spans; diagram nodes named by their text; palette field id. Lighthouse 100/100/100 on home, architecture, download, features, releases |
 | `4acd488` | 3D code shape: no lines cut mid-word; directives no longer crimson |
-| (this commit) | Solid bodies under the Go cube (tiles in each tile's own shade, grooved, the network tiles amber) and the Boot platter (a polished annulus under the tracks, the boot sector warm), each dithered in and out with its own shape like the anvil |
+| (this commit) | No layout shift on load: split-flap tiles keep their letter's width while they cycle (home on a phone went from CLS 0.049 to 0). The 3D scene keeps the forge's own crimson, amber and sage in every theme (they were read once from the theme and stayed stale after a switch) |
+| `2d6b35b` | Solid bodies under the Go cube (tiles in each tile's own shade, grooved, the network tiles amber) and the Boot platter (a polished annulus under the tracks, the boot sector warm), each dithered in and out with its own shape like the anvil |
 | `a7418eb` | The anvil as solid forged iron: a body from the same model under the points (dithered in and out), a narrower tone spread (no more salt-and-pepper), a sheen and warm rim, and embers rising off the hot bar. Owner's direction: the craft of blueyard.com's 3D (fine points over a solid volume, a drifting halo), not its look |
 | `dec5cad` | Light themes: the anvil's lit face was drawn black (bone white came from --chalk, dark ink there); bone is now a fixed #f0ebe1 |
 | `a4c863c` | Download: the file list no longer sits 220 px below its release card (about 140 px at 1440) |
@@ -62,7 +63,8 @@ Boot platter now have solid bodies under their points.
 2. Embers only run while the scene is awake (3 s after the last scroll or pointer move, then they
    settle with everything else). If the owner wants them always alive on the hero, that means a
    continuous render loop on the hero: weigh it against battery.
-3. Home layout shift (CLS 0.049 on a phone) and theme switching mid-page with the 3D showing.
+3. Audit the other seven pages for layout shift the same way (a buffered `layout-shift`
+   PerformanceObserver in an init script, at 390 and 1920).
 
 ## Outstanding issues
 
