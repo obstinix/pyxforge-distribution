@@ -931,7 +931,7 @@ export function mount(stage: HTMLElement, tier: Tier, model: Promise<ArrayBuffer
   const cur = { x: FRAME.forge.x, ry: FRAME.forge.ry, rx: FRAME.forge.rx, s: FRAME.forge.s, nx: 0, ny: 0, ns: 1 };
   // narrow screens: the opening's anvil sits up beside the headline; every other shape sits in the
   // lower half, under the pinned copy (shares of the view's width and height)
-  const NARROW: Record<string, [number, number, number]> = { forge: [0.27, 0.27, 0.52], edit: [0, -0.3, 1.75], go: [0, -0.3, 0.75], get: [0.31, 0.24, 0.42] };
+  const NARROW: Record<string, [number, number, number]> = { forge: [0.27, 0.27, 0.52], edit: [0, -0.3, 1.75], boot: [0, -0.25, 1], debug: [0, -0.25, 1], go: [0, -0.3, 0.75], get: [0.31, 0.24, 0.42] };
   const nar = (c: string) => NARROW[c] ?? [0, -0.17, 1];
   // Render on demand: the loop runs while something moves (the opening, a scrubbed morph, a turn,
   // a strike, the pointer) and for 3 s after, while the idle drift fades out; then it stops until
