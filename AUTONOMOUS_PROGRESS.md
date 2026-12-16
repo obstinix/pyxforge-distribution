@@ -4,7 +4,7 @@ The checkpoint for unattended work on this site. A new session reads this first,
 carries on from **Next actions**. Commits go straight to `main` as obstinix, with no co-author lines;
 push after each verified change, and never force-push.
 
-Last updated: 2026-12-16, after `96b2850`.
+Last updated: 2026-12-16, after `6e28fce`.
 
 ## How to work here
 
@@ -35,24 +35,28 @@ two skipped items: P0, P1, P2 and P3, plus the pixel-resolve title effect (`597a
 | `e276ee4` | css-what pinned to 8.1.0: CI's npm audit was failing on new advisories (CI green again) |
 | `483fce1` | Accessibility: split-flap boards carry a hidden text copy instead of aria-label on spans; diagram nodes named by their text; palette field id. Lighthouse 100/100/100 on home, architecture, download, features, releases |
 | `4acd488` | 3D code shape: no lines cut mid-word; directives no longer crimson |
+| `7a56e5d` | Phones: the Edit chapter draws the `start:` block alone (bits 16 to sti), large enough to read; wide screens keep all 47 lines |
+| `e6d3074` | Phones: platter and memory grid sit clear of their captions |
+| `f175e6b` | Phones: two-column tables (Architecture, Docs, Install) stack, label over description |
+| `982878d` | File names break only after hyphens and dots; commands wrap between address and path; -Flags kept whole (copied text unchanged) |
+| `6e28fce` | Phones: release-notes tables stack, one block per file |
 | `96b2850` | Go caption no longer says "beside this" (the cube is below the text on phones) |
 | `c8368b3` (and the commit before) | 3D command shape matches `pyxforge build`'s real output (`ok     boot (40ms)`) |
 
 ## Current milestone
 
-Design pass across the subpages. Done before it: 3D review of the code, command and hero anvil
-shapes (the rest were reviewed in the audit work: strip, platter, memory, cube, outline, cooled
-anvil), and Lighthouse on all eight pages: 100 for accessibility, best practices and SEO. Console and network on all pages:
-clean (the only error is the 404 page's own 404). Chrome's "lazy images need dimensions" notice on
-home and features is a false positive: every image has width and height.
+Subpage design pass. Done: home chapters at 390 (all nine), Architecture, Docs, Download and
+Releases at 390, Features at 1440.
 
 ## Next actions
 
-1. Design pass across the subpages at 1440 and 390 (architecture, download, install, releases, docs,
-   about; features looked consistent at 1440): spacing, long empty bands between sections, anything
-   that reads unfinished.
-2. Home at 390, chapters not yet re-checked on a phone this run: edit, boot, debug, get (go, limits
-   and build were fine).
+1. Install and About at 390, then Architecture, Download, Install, Releases, Docs and About at 1440:
+   look for cut-off text, cramped or empty bands, headings flush against what follows.
+2. Light themes (the screen-break cycles to Ink & Paper and others): check the home page and one
+   subpage in a light theme at 1440 for contrast and any colour still hard-coded for dark.
+3. Note for anyone checking pages: full-page screenshots show scroll-driven headings in their start
+   position (shifted 40 px, over the next element); check those in the viewport instead. After
+   a rebuild `wrangler dev` sometimes serves 404 for everything: restart it.
 
 ## Outstanding issues
 
