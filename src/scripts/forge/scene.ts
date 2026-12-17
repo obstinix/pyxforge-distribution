@@ -391,6 +391,7 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
   let sTarget = readS();
   let s = sTarget;
   let lastScroll = 0;
+  const footer = document.querySelector<HTMLElement>('.site-footer');
   addEventListener(
     'scroll',
     () => {
@@ -648,7 +649,10 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
       cur.tz + cur.dist * Math.cos(cur.el) * Math.cos(cur.az),
     );
     camera.lookAt(cur.tx, cur.ty, cur.tz);
-    camera.setViewOffset(W, H, -cur.sx * W, cur.sy * H, W, H);
+    // once the footer scrolls into view, lift the anvil into the part of the window still free
+    const footTop = footer ? footer.getBoundingClientRect().top : H;
+    const lift = MathUtils.clamp(H - footTop, 0, H * 0.6) / 2;
+    camera.setViewOffset(W, H, -cur.sx * W, cur.sy * H + lift, W, H);
     camera.updateProjectionMatrix();
 
     // the work
