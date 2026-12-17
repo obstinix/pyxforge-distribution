@@ -106,7 +106,6 @@
 
   /* panels: solid steel with a hairline edge */
   --glass-bg: var(--ink-1);
-  --glass-blur: none;
   --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 24px 48px -28px rgba(0, 0, 0, 0.9);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -464,22 +463,15 @@ kbd {
 }
 
 /* ---- badges ------------------------------------------------------------------------------- */
-/* A channel is a coloured square and its name. A version is a measurement, so it is mono. */
+/* A channel is its name in the channel's colour. A version is a measurement, so it is mono. */
 
 .channel {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   font-size: var(--t-meta);
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-}
-.channel::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  background: currentColor;
 }
 .ch-stable {
   color: var(--sage);
@@ -750,8 +742,6 @@ code .nw {
 .note {
   border: 1px solid var(--rule-2);
   background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
   border-radius: var(--r-panel);
   padding: 14px 16px;

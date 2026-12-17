@@ -35,5 +35,5 @@ export const CHANNEL_INFO: Record<Channel, { name: string; blurb: string }> = {
 };
 
 export function fmtDate(iso: string, style: 'long' | 'short' = 'long'): string {
-  return new Date(iso).toLocaleDateString('en-GB', style === 'long' ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: '2-digit', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('en-GB', style === 'long' ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
