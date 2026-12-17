@@ -410,6 +410,7 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
   const user = { az: 0, el: 0, zoom: 1, vaz: 0, vel: 0 };
   let dragging = false;
   let moved = 0;
+  let lastMove = 0;
   const pointers = new Map<number, { x: number; y: number }>();
   let pinch0 = 0;
   let zoom0 = 1;
@@ -426,7 +427,12 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
     }
     dragging = true;
     moved = 0;
-    canvas.setPointerCapture(e.pointerId);
+    user.vaz = user.vel = 0;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* the pointer already went away */
+    }
     document.documentElement.classList.add('forge-dragging');
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -445,6 +451,7 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
       if (pinch0 > 0) user.zoom = zoom0 * (pinch0 / d);
     } else {
       moved += Math.abs(dx) + Math.abs(dy);
+      lastMove = performance.now();
       user.vaz = -dx * 0.0062;
       user.vel = e.pointerType === 'touch' ? 0 : dy * 0.0048;
       user.az += user.vaz;
@@ -457,6 +464,8 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
     if (pointers.size === 0) {
       dragging = false;
       document.documentElement.classList.remove('forge-dragging');
+      // no fling when the finger stopped before it lifted, or when motion is reduced
+      if (still || performance.now() - lastMove > 90) user.vaz = user.vel = 0;
       if (moved < 4 && e.type === 'pointerup') hover(e, true);
     }
     need();
@@ -609,8 +618,9 @@ export async function mount(host: HTMLElement, tier: Tier, model: Promise<ArrayB
 
     // the visitor's offsets: inertia after a drag, eased home when reset or when the page moves on
     if (!dragging) {
-      user.az += user.vaz;
-      user.el += user.vel;
+      // the glide is per 60 Hz frame, scaled by the real frame time so 120 Hz screens match
+      user.az += user.vaz * dt * 60;
+      user.el += user.vel * dt * 60;
       user.vaz *= Math.exp(-dt * 6);
       user.vel *= Math.exp(-dt * 6);
       if (Math.abs(user.vaz) + Math.abs(user.vel) > 1e-4) busy = true;

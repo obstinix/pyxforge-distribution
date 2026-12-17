@@ -156,6 +156,7 @@ const api = [
     <div class="wrap">
       <h2 class="h2">How a release reaches you.</h2>
       <p class="lede">GitHub Releases is the only source of files and versions. This site adds no copy of a binary: it checks, describes and points.</p>
+      <p class="flow-hint muted">The diagram is wider than this screen: swipe it sideways.</p>
       <div class="flow">
         <svg viewBox="0 0 1200 300" role="img" aria-labelledby="flow-t">
           <title id="flow-t">PyxForge's release workflow publishes files to GitHub Releases. Every three hours, or on demand, the distribution repository's Releases workflow validates each release against its SHA256SUMS and GitHub's digests and commits a snapshot. A Cloudflare Worker serves the site and the API, caching GitHub's answers and falling back to the snapshot. Visitors, the install scripts and PyxForge's own update check read from there or directly from GitHub.</title>
@@ -437,9 +438,20 @@ const api = [
     max-width: 44em;
   }
   .fd-t {
-    font-family: var(--mono);
-    font-weight: 600;
-    margin: 0 0 4px;
+    font-size: var(--t-3);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+  }
+  .flow-hint {
+    display: none;
+    margin: 32px 0 -24px;
+    font-size: 0.875rem;
+  }
+  @media (max-width: 899px) {
+    .flow-hint {
+      display: block;
+    }
   }
   .fd-d {
     margin: 0;
