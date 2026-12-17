@@ -137,6 +137,7 @@ const items: Item[] = [
     max-height: min(560px, calc(100dvh - 120px));
     margin: 12vh auto auto;
     padding: 0;
+    overflow: hidden;
     border: 1px solid var(--rule-3);
     border-radius: var(--r-panel);
     background: var(--ink-1);
@@ -144,7 +145,7 @@ const items: Item[] = [
     box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
   }
   .palette::backdrop {
-    background: rgba(10, 8, 7, 0.6);
+    background: rgba(6, 7, 8, 0.66);
   }
   @media (prefers-reduced-motion: no-preference) {
     .palette[open] {
@@ -160,7 +161,7 @@ const items: Item[] = [
   .pal-box {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    max-height: inherit;
+    max-height: min(558px, calc(100dvh - 122px));
   }
   .pal-in {
     display: flex;

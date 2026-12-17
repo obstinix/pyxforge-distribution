@@ -383,7 +383,11 @@ kbd {
 .btn > .seg[hidden] {
   display: none;
 }
+.btn > span:not(.seg) {
+  flex: 1 1 auto;
+}
 .btn > .seg {
+  flex: none;
   padding: 0 14px;
   border-left: 1px solid color-mix(in srgb, currentColor 28%, transparent);
   font: 400 var(--t-meta) / 1 var(--mono);
