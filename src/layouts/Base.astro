@@ -1,410 +1,58 @@
 ---
-import '../styles/global.css';
-import Logo from '../components/Logo.astro';
-import Palette from '../components/Palette.astro';
-import { NAV, current, REPO_URL, RELEASES_URL, ISSUES_URL, DIST_REPO_URL, snapshot } from '../lib/site';
-
-interface Props {
-  title: string;
-  description: string;
-}
-const { title, description } = Astro.props;
-// Pages are built as /name.html; compare them as /name.
-const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
-const fullTitle = path === '/' ? `PyxForge: ${title}` : `${title} – PyxForge`;
-// Absolute URLs only when a site address is configured (PUBLIC_SITE_URL); see astro.config.mjs.
-const canonical = Astro.site ? new URL(path, Astro.site).href : null;
-const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
-const channelName = current ? (current.channel === 'stable' ? 'Stable' : current.channel === 'beta' ? 'Beta' : 'Dev') : '';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import anybody from '../assets/fonts/anybody.woff2?url';
+import geologica from '../assets/fonts/geologica.woff2?url';
+import favicon from '../assets/identity/favicon.svg?url';
+import social from '../assets/identity/social.png';
+import Bar from '../components/Bar.astro';
+import Foot from '../components/Foot.astro';
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+const canonical = Astro.site && !noindex ? new URL(path, Astro.site).href : null;
+const image = Astro.site ? new URL(social.src, Astro.site).href : social.src;
 ---
-
 <!doctype html>
-<html lang="en" class="no-js" data-site-url={Astro.site?.origin}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#101214" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PyxForge" />
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image:alt" content="PyxForge: edit, build, boot and debug in one window. Four coloured beds of rock with the words set into them." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#e2ece7" />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geologica} as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      document.documentElement.classList.replace('no-js', 'js');
+      (function (d) {
+        d.classList.add('js');
+        try { if (localStorage.getItem('pyxforge-site-theme') === 'bedrock') { d.dataset.theme = 'bedrock'; document.querySelector('meta[name="theme-color"]').content = '#150b22'; } } catch (e) {}
+      })(document.documentElement);
     </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="wrap bar">
-        <a class="home" href="/" aria-label="PyxForge, home"><Logo height={21} /></a>
-        <nav class="nav" aria-label="Main">
-          <ul>
-            {
-              NAV.map((n) => (
-                <li>
-                  <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>
-                    {n.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-        <div class="bar-end">
-          {
-            current && (
-              <a class="release mono" href="/releases" title={`Newest recommended release: ${current.version}, ${current.channel} channel`}>
-                <span class="sr-only">{channelName} channel, </span>
-                {current.version}
-              </a>
-            )
-          }
-          {
-            path !== '/download' && (
-              <a class="btn btn-primary btn-sm" href="/download">
-                <span>Download</span>
-              </a>
-            )
-          }
-          <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
-            <span class="sr-only">Menu</span>
-            <span class="bars" aria-hidden="true"><i></i><i></i></span>
-          </button>
-        </div>
-      </div>
-      <nav class="menu" id="menu" aria-label="Main" hidden data-menu>
-        <ul class="wrap">
-          {
-            NAV.map((n) => (
-              <li>
-                <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>
-                  {n.label}
-                </a>
-              </li>
-            ))
-          }
-          <li>
-            <a href={REPO_URL}>Source on GitHub</a>
-          </li>
-        </ul>
-      </nav>
-    </header>
-
-    <main id="main">
-      <slot />
-    </main>
-
-    <footer class="site-footer">
-      <div class="wrap footer-top">
-        <div class="footer-id">
-          <Logo height={24} />
-          <p class="footer-claim">A native development environment, built with Go. Edit, build, run and debug in one window.</p>
-        </div>
-        <nav class="footer-cols" aria-label="Footer">
-          <div>
-            <h2 class="col-h">Product</h2>
-            <ul>
-              <li><a href="/features">Features</a></li>
-              <li><a href="/download">Download</a></li>
-              <li><a href="/install">Install</a></li>
-              <li><a href="/releases">Releases</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2 class="col-h">Learn</h2>
-            <ul>
-              <li><a href="/docs">Documentation</a></li>
-              <li><a href="/architecture">Architecture</a></li>
-              <li><a href="/about">About</a></li>
-              <li><a href="/api/v1">Release API</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2 class="col-h">Source</h2>
-            <ul>
-              <li><a href={REPO_URL}>PyxForge on GitHub</a></li>
-              <li><a href={RELEASES_URL}>GitHub Releases</a></li>
-              <li><a href={ISSUES_URL}>Report an issue</a></li>
-              <li><a href={DIST_REPO_URL}>This site’s source</a></li>
-            </ul>
-          </div>
-        </nav>
-      </div>
-      <!-- The site's status line, in the manner of PyxForge's own: each field is live or a link. -->
-      <nav class="statusbar mono" aria-label="Site status">
-        <div class="wrap sb">
-          <span class="sb-item legal">© obstinix, Apache License 2.0</span>
-          <a href="/api/v1/health" class="sb-item" data-health title="Release API health, checked when this page loaded">
-            <span data-health-text>API</span>
-          </a>
-          {
-            current && (
-              <a href="/download" class="sb-item">
-                {channelName} {current.version}
-              </a>
-            )
-          }
-          <a href="/releases" class="sb-item hide-s">Release data {new Date(snapshot.generatedAt).toISOString().slice(0, 10)}</a>
-          <button type="button" class="sb-item sb-cmd" data-palette-open>
-            <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> Commands
-          </button>
-        </div>
-      </nav>
-    </footer>
-
-    <Palette />
+    <Bar />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Foot />
+    <dialog class="zoom" data-zoom-box aria-label="Screenshot">
+      <div class="zoom-bar"><p data-zoom-text></p><button type="button" class="btn btn-quiet" data-zoom-close><span data-label>Close</span></button></div>
+      <div class="zoom-pic" tabindex="0"></div>
+    </dialog>
     <script>
       import '../scripts/site';
     </script>
   </body>
 </html>
-
-<style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: var(--ink-2);
-    border-bottom: 1px solid var(--rule);
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: clamp(20px, 3vw, 40px);
-    height: var(--header-h);
-  }
-  .home {
-    display: inline-flex;
-    color: var(--chalk);
-  }
-  .nav {
-    flex: 1;
-    min-width: 0;
-  }
-  .nav ul {
-    display: flex;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .nav a {
-    display: inline-flex;
-    align-items: center;
-    height: 34px;
-    padding: 0 11px;
-    border-radius: var(--r-control);
-    color: var(--graphite);
-    font-size: 0.9375rem;
-    text-decoration: none;
-    transition:
-      color var(--snap),
-      background-color var(--snap);
-  }
-  .nav a:hover {
-    color: var(--chalk);
-    background: color-mix(in srgb, var(--chalk) 6%, transparent);
-  }
-  .nav a[aria-current='page'] {
-    color: var(--chalk);
-    background: color-mix(in srgb, var(--chalk) 9%, transparent);
-  }
-  .bar-end {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-left: auto;
-  }
-  .release {
-    font-size: var(--t-meta);
-    color: var(--graphite);
-    text-decoration: none;
-  }
-  .release:hover {
-    color: var(--chalk);
-  }
-  .menu-btn {
-    display: none;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--rule-2);
-    border-radius: var(--r-control);
-    background: none;
-    color: var(--chalk);
-    cursor: pointer;
-  }
-  .bars {
-    display: grid;
-    gap: 6px;
-    justify-items: center;
-  }
-  .bars i {
-    display: block;
-    width: 18px;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform var(--snap);
-  }
-  [aria-expanded='true'] .bars i:first-child {
-    transform: translateY(3.75px) rotate(45deg);
-  }
-  [aria-expanded='true'] .bars i:last-child {
-    transform: translateY(-3.75px) rotate(-45deg);
-  }
-  .menu {
-    position: fixed;
-    inset: var(--header-h) 0 0;
-    z-index: 49;
-    overflow: auto;
-    background: var(--ink-2);
-  }
-  .menu ul {
-    margin: 0;
-    padding-block: 16px 40px;
-    list-style: none;
-  }
-  .menu li {
-    border-bottom: 1px solid var(--rule);
-  }
-  .menu a {
-    display: block;
-    padding: 18px 0;
-    font-size: 1.5rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--chalk);
-    text-decoration: none;
-  }
-  .menu a[aria-current='page'] {
-    color: var(--crimson-text);
-  }
-  @media (max-width: 1080px) {
-    .nav {
-      display: none;
-    }
-    .menu-btn {
-      display: inline-grid;
-      place-items: center;
-    }
-  }
-  @media (max-width: 520px) {
-    .release {
-      display: none;
-    }
-  }
-
-  .site-footer {
-    position: relative;
-    z-index: 2;
-    margin-top: 0;
-    border-top: 1px solid var(--rule);
-    background: var(--ink-1);
-  }
-  .footer-top {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 40px;
-    padding-block: clamp(48px, 6vw, 80px);
-  }
-  .footer-claim {
-    margin-top: 18px;
-    max-width: 26em;
-    color: var(--graphite);
-  }
-  .footer-cols {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-  .col-h {
-    margin: 0 0 14px;
-    font-size: var(--t-meta);
-    font-weight: 500;
-    color: var(--outline);
-  }
-  .footer-cols ul {
-    display: grid;
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .footer-cols a {
-    color: var(--chalk);
-    text-decoration: none;
-  }
-  .footer-cols a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .statusbar {
-    border-top: 1px solid var(--rule);
-    font-size: 0.75rem;
-  }
-  .sb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    min-height: 40px;
-  }
-  .sb-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 40px;
-    padding: 0 14px;
-    border-left: 1px solid var(--rule);
-    background: none;
-    border-top: 0;
-    border-bottom: 0;
-    border-right: 0;
-    color: var(--outline);
-    font: inherit;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .sb-item:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-  a.sb-item:hover,
-  button.sb-item:hover {
-    color: var(--chalk);
-  }
-  .legal {
-    cursor: default;
-  }
-  .sb-cmd {
-    margin-left: auto;
-  }
-  .sb-cmd kbd {
-    font-size: 0.6875rem;
-  }
-  @media (max-width: 760px) {
-    .footer-top {
-      grid-template-columns: 1fr;
-    }
-    .hide-s {
-      display: none;
-    }
-    .sb-cmd {
-      display: none;
-    }
-  }
-  @media (max-width: 480px) {
-    .footer-cols {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-</style>

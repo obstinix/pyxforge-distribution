@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 
 const dist = new URL('../dist/', import.meta.url);
 const hashes = new Set();
-for (const f of (await readdir(dist)).filter((f) => f.endsWith('.html'))) {
+for (const f of (await readdir(dist, { recursive: true })).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.html'))) {
   const html = await readFile(new URL(f, dist), 'utf8');
   for (const m of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g)) {
     hashes.add(`'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);

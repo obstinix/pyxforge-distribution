@@ -1,866 +1,246 @@
 ---
-// The home page. One 3D scene sits behind the story (src/scripts/forge/scene.ts): PyxForge's mark
-// as a forged anvil, and on it the boot-sector example's 512 bytes, one steel cell per byte. Each
-// chapter ([data-stage]) moves the camera and does to the work what PyxForge does: the source, the
-// build that presses it into bytes, the boot, the debugger. The working panels (editor, build log,
-// machine, debugger) are HTML beside it, and Terminal Gravity lets a visitor pull them off the page.
-// Everything reads top to bottom without JavaScript or WebGL.
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import TermDemo from '../components/TermDemo.astro';
-import GoBinary from '../components/GoBinary.astro';
-import Cmd from '../components/Cmd.astro';
-import Mark from '../components/Mark.astro';
-import Glossed from '../components/Glossed.astro';
-import Editor from '../components/bench/Editor.astro';
-import BuildLog from '../components/bench/BuildLog.astro';
-import Machine from '../components/bench/Machine.astro';
-import Debugger from '../components/bench/Debugger.astro';
+import DownloadLink from '../components/DownloadLink.astro';
+import Shot from '../components/Shot.astro';
+import Stage from '../components/Stage.astro';
 import workbench from '../assets/screenshots/workbench.png';
-import { current, CHANNEL_INFO, fmtDate, ISSUES_URL, blob } from '../lib/site';
-import { formatBytes, primaryAsset } from '../lib/releases';
+import debuggerShot from '../assets/screenshots/debugger.png';
+import terminal from '../assets/screenshots/terminal.png';
+import graph from '../assets/screenshots/graph.png';
+import themes from '../assets/screenshots/themes.png';
+import { codeBlock, render } from '../lib/markdown';
+import { installer, release, released, RELEASES_URL, REPO_URL, size, status, version } from '../lib/site';
+import { to } from '../lib/url';
 
-const win = current ? primaryAsset(current, 'windows') : null;
-
-// The four claims the Go decision stands on, each with the fact it rests on.
-const goPoints = [
-  { fig: '1', unit: 'binary: the app and the CLI', t: 'One program, two faces', d: 'The same Go binary is the desktop app and the command line: pyxforge build, run, inspect and doctor work in any terminal, on the same project file.' },
-  { fig: '0', unit: 'web runtimes', t: 'No browser in the box', d: 'The interface is drawn by Fyne through OpenGL. No Electron, no embedded Chromium, no web runtime between you and your tools; cgo is used only to reach the graphics driver.' },
-  { fig: '2', unit: 'process guards: a Windows job object, Linux Pdeathsig', t: 'It owns its processes', d: 'Builds, QEMU, GDB, shells and language servers run as child processes the application owns, and they end when PyxForge does, even after a forced exit.' },
-  { fig: '1.4 s', unit: 'to a usable window, warm start', t: 'Quick to open', d: 'About 1.4 seconds to a usable window on a warm start, by the project’s own measurement; the window is built while the start-up screen holds still.' },
+const bands = [
+  { text: 'Edit,', id: 1 },
+  { text: 'build,', id: 2 },
+  { text: 'boot', id: 3 },
+  { text: 'and debug', id: 4 },
 ];
-
-// The window itself, with four parts named on it. Regions are shares of the 1440 x 900 snapshot.
-const parts = [
-  { t: 'Outline', d: 'The open file’s symbols: here boot.asm’s labels, each with its line.', x: 4.3, y: 5.6, w: 16.8, h: 30 },
-  { t: 'Editor', d: 'PyxForge’s own editor: tabs, folding, syntax colours and language servers.', x: 21.5, y: 4.4, w: 57.7, h: 52.2 },
-  { t: 'Terminal', d: 'Each command is a block with its time and exit code; Build, Problems, Git and Log beside it.', x: 21.5, y: 57.2, w: 44.8, h: 38.4 },
-  { t: 'Inspector', d: 'The local graph, backlinks and breakpoints for the file that is open.', x: 79.6, y: 5.2, w: 19.5, h: 90.7 },
+const levels = [
+  {
+    name: 'Edit the source',
+    text: 'The editor has tabs, split groups, folding, and find and replace. Language servers add completion, definitions, references and rename. Files keep their encoding and line endings.',
+    shot: workbench,
+    focus: '-26% -8%',
+    alt: 'PyxForge with boot.asm open in the editor, its labels in the outline on the left and a terminal below',
+    caption: 'A boot sector in the editor, with its labels in the outline.',
+  },
+  {
+    name: 'Build it',
+    text: 'Build steps are named in one small file, pyxforge.toml. Errors from GCC, Clang, Cargo and others are listed in Problems. In the terminal, each command shows its exit status and how long it took.',
+    shot: terminal,
+    focus: '0% -100%',
+    alt: 'The PyxForge terminal showing a failed make command with its compiler errors, exit status and duration, beside the serial output of QEMU',
+    caption: 'A failed build with its exit status, next to the serial port of a running machine.',
+  },
+  {
+    name: 'Boot the machine',
+    text: 'QEMU starts with your disk image or kernel. You can type into its serial port, and save the state of the machine to come back to it later.',
+    code: '[qemu]\nmachine = "pc"\nmemory = "16M"\nboot_image = "build/boot.bin"\n\n[qemu.debug]\nenabled = true\ngdb_port = 1234',
+  },
+  {
+    name: 'Debug down to the registers',
+    text: 'Set breakpoints and step through C, C++ and Rust with the call stack and variables beside the code. For a machine in QEMU there are registers with decoded flags, memory and disassembly, for 16-bit code too.',
+    shot: debuggerShot,
+    focus: '-3% -10%',
+    alt: 'A C program stopped at a breakpoint in PyxForge, with its call stack and variables on the right',
+    caption: 'A C program stopped at a breakpoint, with its call stack and variables.',
+  },
 ];
-
-const audiences = [
-  { t: 'Systems and OS work', d: 'Build a boot sector or a kernel, boot it in QEMU, stop at a breakpoint and read the registers with decoded flags, memory and real-mode disassembly.' },
-  { t: 'Embedded, firmware, C and Rust', d: 'Build profiles with GCC, Clang, Cargo and Make, errors gathered in Problems, ELF headers, sections and symbols, and a hex view of the image you ship.' },
-  { t: 'Everyday code in any language', d: 'Run and Debug Current File for C, C++, Go, Rust, Python, JavaScript, TypeScript, Java and more, with language servers, Git and a terminal that knows where each command ends.' },
+const steps = [
+  { name: 'Set up the tools', text: 'On the first start, a wizard looks for compilers, QEMU and GDB and offers to install what is missing. You can skip it.' },
+  { name: 'Open a folder or make a project', text: 'New Project gives you a boot sector or a C program that builds as it is.' },
+  { name: 'Build and boot', text: 'Ctrl+Shift+B builds. Ctrl+Shift+R boots the result in QEMU.' },
+  { name: 'Debug', text: 'F9 sets a breakpoint. Ctrl+Shift+D starts the debugger.' },
 ];
-
-const limits = [
-  { t: 'Not code-signed yet', d: 'Windows SmartScreen warns on the first run. Check the SHA-256, then More info, Run anyway.', href: `${ISSUES_URL}/33` },
-  { t: 'Linux files are not on a release yet', d: 'The .deb, AppImage and archive are built and tested in CI on Ubuntu 24.04; until a release carries them, build from source.', href: '/docs#build-from-source' },
-  { t: 'No macOS', d: 'PyxForge compiles for macOS in CI but has never been run there.', href: `${ISSUES_URL}/89` },
-  { t: 'Screen readers cannot read the window', d: 'Fyne has no accessibility API yet; everything is reachable by keyboard and the command line.', href: blob('docs/ACCESSIBILITY.md') },
+const more = [
+  { name: 'Git', text: 'Side-by-side diffs, commits, branches, stashes, worktrees, merge and rebase, fetch, pull and push.' },
+  { name: 'Notes', text: 'Markdown notes that link to files, lines and symbols, with backlinks and a preview.' },
+  { name: 'Binary inspection', text: 'Boot-sector checks, a hex view, ELF headers, sections and symbols, in the window or with pyxforge inspect.' },
+  { name: 'One program', text: 'Written in Go. There is no browser engine inside, no account and no telemetry, and it works offline.' },
 ];
+const toml = `[project]
+name = "boot"
 
-// the install command: the script is downloaded, read, then run (never piped to iex)
-const heroFlag = current && current.channel !== 'stable' ? ` -Channel ${current.channel}` : '';
-const installLines = ['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\\install.ps1${heroFlag}`];
+[profiles.boot]
+tool = "nasm"
+args = ["-f", "bin", "boot.asm", "-o", "boot.bin"]
+
+[qemu]
+boot_image = "boot.bin"`;
+// The first paragraph of this version's changelog says what the release is.
+const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0]).html : null;
 ---
-
-<Base title="A native development environment, built with Go" description="PyxForge is a native development environment built with Go: edit, build, run and debug in one window, with QEMU and GDB for systems work. No Electron, no account, no telemetry. Works offline.">
-  <div class="forge" data-forge>
-    <div class="forge-ui">
-      <div class="forge-view" data-forge-view tabindex="0" role="group" aria-label="3D view of the anvil. Arrow keys turn it, plus and minus zoom, 0 resets the view.">
-        <span class="fine">Drag to turn the anvil</span><span class="coarse">Swipe sideways to turn the anvil</span>
+<Base title="PyxForge: edit, build, boot and debug in one window" description="A native development environment for operating systems, firmware and other low-level work. Edit, build, boot in QEMU and debug with GDB, in one window.">
+  <div class="descent" data-descent>
+    <section class="hero" aria-labelledby="title">
+      <div class="column">
+        <canvas class="rock" data-ascii="hero" aria-hidden="true"></canvas>
+        <h1 id="title" class="display">
+          {bands.map((b) => <><span class={`band b${b.id}`} data-band><span class="word">{b.text}</span></span>{' '}</>)}
+          <span class="tail">in one window.</span>
+        </h1>
       </div>
-      <button type="button" class="btn btn-sm forge-reset" data-forge-reset><span>Reset view</span></button>
-    </div>
-    <div class="cell-tip mono" data-cell-tip role="status" hidden>
-      <p class="tip-head"><b data-tip-addr></b><span data-tip-off></span></p>
-      <p class="tip-val"><span data-tip-val></span><span data-tip-what></span></p>
-      <p class="tip-line" data-tip-line></p>
-    </div>
-  </div>
-  <button type="button" class="btn btn-sm tidy" data-tidy hidden><span>Put the panels back</span></button>
-
-  <div class="story">
-    <section class="stage hero" data-stage="hero" id="top">
-      <div class="wrap">
-        <div class="col">
-          <h1 class="display hero-h">Edit, build, boot and debug in one native program.</h1>
-          <p class="lede hero-lede">PyxForge is a development environment written in Go: its own editor and terminal, builds driven by one project file, and QEMU and GDB for systems work. No Electron, no account, no telemetry.</p>
-          <div class="cta">
-            <a class="btn btn-primary btn-lg" href="/download">
-              <span>Download PyxForge</span>
-              {win && <span class="seg" data-win-only title="The Windows installer">{formatBytes(win.size)}</span>}
-            </a>
-            <a class="btn btn-lg btn-ghost" href="/features"><span>Read the features</span></a>
-          </div>
-          <div class="hero-cmd">
-            <p class="meta">Or from PowerShell: download the install script, <a href="/install">read it</a>, then run it.</p>
-            <Cmd prompt="PS> " label="Windows install" lines={installLines} />
-          </div>
-          {
-            current && (
-              <p class="meta hero-rel">
-                {CHANNEL_INFO[current.channel].name} {current.version}, {fmtDate(current.publishedAt, 'short')}. Windows x64; Linux from source. This page shows PyxForge 3.1 (main); <a href={`/releases#${current.tag}`}>what {current.version} contains</a>.
-              </p>
-            )
-          }
-        </div>
-        <Mark size={420} class="hero-mark" />
-      </div>
-    </section>
-
-    <section class="stage" data-stage="edit" id="edit">
-      <div class="wrap">
-        <div class="col">
-          <h2 class="h1">It writes in its own editor.</h2>
-          <p class="lede">PyxForge 3.1 draws its editor itself: tabs, groups, folding and language servers, beside an Explorer of your project. Here it has the boot-sector example open; every file in the tree opens.</p>
-          <p class="meta fig">On the anvil: the work before the build, a bar of 512 cells, one for each byte <code>boot.asm</code> will become.</p>
-          <div class="work">
-            <Editor />
-          </div>
-          <p class="meta pull">Grab a panel by its title bar and it comes off the page.</p>
+      <div class="intro wrap">
+        <p class="lede">PyxForge is a native development environment for operating systems, firmware and other low-level work.</p>
+        <div class="get">
+          <DownloadLink class="big" />
+          <p class="facts">
+            {installer ? <>{status} {version}, {size}. For 64-bit Windows 10 and 11.</> : <>No verified Windows installer is available right now.</>}
+            <a href={to('/download')}>Checksum and requirements</a>
+          </p>
         </div>
       </div>
     </section>
 
-    <section class="stage" data-stage="build" id="build">
-      <div class="wrap">
-        <div class="col">
-          <h2 class="h1">One project file drives the build.</h2>
-          <p class="lede"><code>pyxforge.toml</code> names the tools and their arguments. Build runs them as child processes PyxForge owns and gathers their errors in Problems; the same build runs from any terminal as <code>pyxforge build</code>.</p>
-          <p class="meta fig">On the anvil: NASM assembles <code>boot.asm</code>, and the bar is pressed into the 512 bytes of <code>build/boot.bin</code>. As it cools, each cell shows its byte.</p>
-          <div class="work">
-            <BuildLog />
-          </div>
-        </div>
-      </div>
-    </section>
+    <Stage />
 
-    <section class="stage" data-stage="boot" id="boot">
-      <div class="wrap">
-        <div class="col">
-          <h2 class="h1">Then it boots what it built.</h2>
-          <p class="lede">QEMU starts the image as a PC’s first disk sector, and its screen and serial port come back into PyxForge’s QEMU tab.</p>
-          <p class="meta fig">On the anvil: the cells light in the order the BIOS loads them to 0x7C00. The last two, 55 AA, are the signature it checks before it jumps in. Below, the same bytes run in a small emulator in this page.</p>
-          <div class="work">
-            <Machine />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="stage" data-stage="debug" id="debug">
-      <div class="wrap">
-        <div class="col">
-          <h2 class="h1">And stops it at <span class="mono-num">0x7C00</span>.</h2>
-          <p class="lede">PyxForge starts QEMU paused with its GDB stub, breaks where the BIOS hands over, and shows the registers with decoded flags, memory and real-mode disassembly.</p>
-          <p class="meta fig">On the anvil: offset 0, where the instruction pointer starts, stands raised. Point at any cell to read its address, its value and the line of <code>boot.asm</code> it came from.</p>
-          <div class="work">
-            <Debugger />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="rest" data-stage="rest">
-      <!-- the whole thing: the window, still and whole, with its parts named on it -->
-      <section class="band" id="window" aria-labelledby="whole-h">
-        <div class="wrap">
-          <div class="band-head">
-            <h2 class="h1" id="whole-h">This is the window you install.</h2>
-            <p class="lede">Editor, terminal, build and debugger in one native window, drawn by PyxForge’s own code. Point at a part to find it.</p>
-          </div>
-          <figure class="shot" data-shot>
-            <div class="shot-frame">
-              <Image src={workbench} alt="The PyxForge workbench: a NASM boot sector in the editor, its outline on the left, the terminal's command blocks and session rail below, and the inspector on the right" widths={[720, 1080, 1440]} sizes="(max-width: 1400px) 100vw, 1320px" loading="lazy" draggable="false" />
-              {
-                parts.map((p, i) => (
-                  <span class="shot-region" data-part={i + 1} style={`left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%`} aria-hidden="true">
-                    <span class="shot-tag">{p.t}</span>
-                  </span>
-                ))
-              }
-            </div>
-            <figcaption class="meta">Drawn by PyxForge’s own code at 1440 × 900 (<code>go run ./tools/snapshot</code>), in Smoked Kraft, the default theme. Not everything in the box is Go: the Windows installer ships Git (MinGit), and compilers, QEMU, GDB and language servers are programs PyxForge drives. <a href="/architecture">How it fits together</a>.</figcaption>
-          </figure>
-          <ul class="shot-key">
-            {
-              parts.map((p, i) => (
-                <li>
-                  <button type="button" data-part-key={i + 1}>
-                    <b>{p.t}</b>
-                    <span class="muted">{p.d}</span>
-                  </button>
-                </li>
-              ))
-            }
-          </ul>
-          <div class="aud">
-            <h3 class="h2">Who it is for</h3>
-            <dl>
-              {
-                audiences.map((a) => (
-                  <div>
-                    <dt>{a.t}</dt>
-                    <dd class="muted">{a.d}</dd>
-                  </div>
-                ))
-              }
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="go" aria-labelledby="go-h">
-        <div class="wrap">
-          <div class="band-head">
-            <h2 class="h1" id="go-h">One Go program, and no browser inside it.</h2>
-            <p class="lede">Go is the engineering decision the rest follows from: a single native program that starts quickly, stays small, and talks to compilers, QEMU and GDB directly instead of through a browser.</p>
-          </div>
-          <ul class="go-cards" aria-label="What the Go decision gives you">
-            {
-              goPoints.map((p) => (
-                <li class="go-card" tabindex="0">
-                  <p class="go-fig mono">
-                    <span class="go-n">{p.fig}</span>
-                    <span class="go-u">{p.unit}</span>
-                  </p>
-                  <h3 class="h3">{p.t}</h3>
-                  <p class="go-d muted">
-                    <Glossed text={p.d} />
-                  </p>
-                </li>
-              ))
-            }
-          </ul>
-          <div class="go-bin">
-            <GoBinary />
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="cli" aria-labelledby="cli-h">
-        <div class="wrap cli-grid">
-          <div class="band-head">
-            <h2 class="h1" id="cli-h">The command line is the same program.</h2>
-            <p class="lede">Build, run, inspect and doctor work in any terminal, on the same <code>pyxforge.toml</code>. Type in the terminal here: it answers for the boot-sector example, inside this page.</p>
-            <p class="meta">Every key of the project file: <a href={blob('docs/reference/pyxforge-toml.md')}>the pyxforge.toml reference</a>.</p>
-          </div>
-          <TermDemo />
-        </div>
-      </section>
-
-      <section class="band" id="limits" aria-labelledby="limits-h">
-        <div class="wrap limits-grid">
-          <div class="band-head">
-            <h2 class="h1" id="limits-h">What is not there yet.</h2>
-            <p class="lede">PyxForge is in beta: used for daily work and tested on every change, not yet a stable release.</p>
-          </div>
-          <ul class="limits">
-            {
-              limits.map((l) => (
-                <li>
-                  <a href={l.href}>
-                    <strong>{l.t}</strong>
-                    <span class="muted">{l.d}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </section>
-    </div>
-
-    <section class="stage get" data-stage="get" id="get">
-      <div class="wrap">
-        <div class="col">
-          <h2 class="display get-h">Get PyxForge for Windows.</h2>
-          <p class="lede">One installer for your user, no administrator rights. Every file is listed only after it matches its SHA-256 checksum.</p>
-          <div class="cta">
-            <a class="btn btn-primary btn-lg" href="/download">
-              <span>Download for Windows</span>
-              {win && <span class="seg" title="The Windows installer">{formatBytes(win.size)}</span>}
-            </a>
-            <a class="btn btn-lg btn-ghost" href="/download#other"><span>Linux and other channels</span></a>
-          </div>
-          {
-            current && win && (
-              <p class="meta get-fact mono">
-                {current.version}, x64{win.sha256 && <>, SHA-256 {win.sha256.slice(0, 12)}…</>} <a href="/download#verify">Check it</a>
-              </p>
-            )
-          }
-          <div class="hero-cmd">
-            <p class="meta">Or from PowerShell: download the install script, <a href="/install">read it</a>, then run it.</p>
-            <Cmd prompt="PS> " label="Windows install" lines={installLines} />
-          </div>
-        </div>
-      </div>
+    <section class="levels" aria-labelledby="levels-title">
+      <h2 id="levels-title" class="sr">What PyxForge does, from the source down to the registers</h2>
+      {levels.map((l, i) => (
+        <article class="level" data-level={i} style={`--bed:var(--bed-${i + 1})`}>
+          <h3 class="display"><span class="chip" aria-hidden="true"></span>{l.name}</h3>
+          <p>{l.text}</p>
+          {l.shot ? <Shot src={l.shot} alt={l.alt!} caption={l.caption} focus={l.focus} sizes="(min-width: 1000px) 50vw, (min-width: 600px) 92vw, 200vw" /> : <Fragment set:html={codeBlock(l.code!, 'toml')} />}
+        </article>
+      ))}
     </section>
   </div>
+
+  <section class="start wrap" aria-labelledby="start-title">
+    <div class="start-head">
+      <h2 id="start-title" class="display">From an empty window to a booting machine</h2>
+      <p class="lede">A project is a folder with one small file that says how to build it and what to boot.</p>
+    </div>
+    <ol>
+      {steps.map((s, i) => <li style={`--bed:var(--bed-${i + 1})`}><h3>{s.name}</h3><p>{s.text}</p></li>)}
+    </ol>
+    <div class="start-code">
+      <Fragment set:html={codeBlock(toml, 'toml')} />
+      <p><a href={to('/docs/getting-started')}>Follow the guide</a> or see <a href={to('/docs/configuration')}>every setting</a>.</p>
+    </div>
+  </section>
+
+  <section class="graph wrap" aria-labelledby="graph-title">
+    <div class="graph-text">
+      <h2 id="graph-title" class="display">See how a project hangs together</h2>
+      <p class="lede">The graph shows which files include, import or call which. Each folder has its own colour, and the most used files are named.</p>
+    </div>
+    <Shot src={graph} alt="The project graph of PyxForge's own source: hundreds of files as coloured points joined by lines, with the most used ones named" focus="-56% -40%" caption="The graph of PyxForge's own source code." sizes="(min-width: 1000px) 62vw, (min-width: 600px) 92vw, 200vw" />
+  </section>
+
+  <section class="more wrap" aria-labelledby="more-title">
+    <h2 id="more-title" class="display">Also in the window</h2>
+    <dl>{more.map((m) => <div><dt>{m.name}</dt><dd>{m.text}</dd></div>)}</dl>
+    <div class="themes">
+      <Shot src={themes} alt="PyxForge in several of its 24 themes, dark and light, each with its name" caption="The first of 24 themes. Text meets a contrast of 4.5 to 1 in all of them." sizes="92vw" ratio="1840/660" />
+    </div>
+  </section>
+
+  <section class="now" aria-labelledby="now-title">
+    <div class="wrap now-in">
+      <div>
+        <h2 id="now-title" class="display">{version ? `Version ${version}` : 'Releases'}</h2>
+        {release && <p class="lede">{status}, released on {released}.</p>}
+      </div>
+      <div class="now-text">
+        {intro ? <Fragment set:html={intro} /> : <p>Releases are published on GitHub.</p>}
+        <div class="row">
+          <DownloadLink />
+          <a class="btn btn-quiet" href={to('/releases')} data-grain><span data-label>What changed</span></a>
+        </div>
+        <p>Read the <a href={to('/docs')}>documentation</a>, browse the <a href={REPO_URL}>source code</a>, or see <a href={RELEASES_URL}>all releases on GitHub</a>.</p>
+      </div>
+    </div>
+  </section>
 </Base>
-
-<script>
-  import '../scripts/bench/index';
-
-  // ---- the whole window: pointing at a part's name outlines it on the screenshot
-  const shot = document.querySelector<HTMLElement>('[data-shot]');
-  if (shot) {
-    const on = (n: string | null) => {
-      shot.querySelectorAll<HTMLElement>('[data-part]').forEach((r) => r.classList.toggle('on', r.dataset.part === n));
-      document.querySelectorAll<HTMLElement>('[data-part-key]').forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.partKey === n)));
-    };
-    document.querySelectorAll<HTMLElement>('[data-part-key]').forEach((k) => {
-      k.addEventListener('pointerenter', () => on(k.dataset.partKey!));
-      k.addEventListener('focus', () => on(k.dataset.partKey!));
-      k.addEventListener('click', () => on(k.dataset.partKey!));
-      k.addEventListener('pointerleave', () => on(null));
-      k.addEventListener('blur', () => on(null));
-    });
-  }
-
-  // ---- the chapter the page is on: the panels listen (the build log plays, the machine boots)
-  let on = '';
-  const io = new IntersectionObserver(
-    (es) => {
-      for (const e of es) {
-        if (!e.isIntersecting) continue;
-        const ch = (e.target as HTMLElement).dataset.stage!;
-        if (ch === on) continue;
-        on = ch;
-        dispatchEvent(new CustomEvent('bench:chapter', { detail: ch }));
-      }
-    },
-    { rootMargin: '-45% 0px -45% 0px' },
-  );
-  document.querySelectorAll('[data-stage]').forEach((s) => io.observe(s));
-</script>
-
 <style>
-  /* ---- the 3D, fixed behind the story ------------------------------------------------------------ */
-  .forge {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-  }
-  .forge :global(.forge-gl) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-    cursor: grab;
-    opacity: 0;
-    transition: opacity 0.6s var(--ease);
-  }
-  :global(html.forge-dragging) .forge :global(.forge-gl) {
-    cursor: grabbing;
-  }
-  .forge:global(.ready) :global(.forge-gl) {
-    opacity: 1;
-  }
-  .forge:global(.away) :global(.forge-gl) {
-    opacity: 0;
-  }
-  .forge-ui {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 22px;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    opacity: 0;
-    transition: opacity 0.4s var(--ease);
-  }
-  .forge:global(.ready:not(.away)) .forge-ui {
-    opacity: 1;
-  }
-  /* folded panels stack at the bottom right: the controls stand above them */
-  :global(html.has-dock) .forge-ui {
-    bottom: calc(22px + var(--dock-h, 52px));
-  }
-  .forge-view {
-    font-size: var(--t-meta);
-    color: var(--graphite);
-    border-radius: var(--r-control);
-    padding: 9px 12px;
-    background: var(--ink-2);
-  }
-  .forge-view:focus-visible {
-    color: var(--chalk);
-  }
-  .forge-reset {
-    background: var(--ink-2);
-  }
-  .coarse {
-    display: none;
-  }
-  @media (pointer: coarse) {
-    .fine {
-      display: none;
-    }
-    .coarse {
-      display: inline;
-    }
-  }
-  :global(html[data-forge-tier='none']) .forge-ui {
-    display: none;
-  }
-  .cell-tip {
-    position: fixed;
-    z-index: 30;
-    min-width: 220px;
-    max-width: 320px;
-    padding: 12px 14px;
-    background: var(--ink-0);
-    border: 1px solid var(--rule-2);
-    border-radius: var(--r-control);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    pointer-events: none;
-    box-shadow: 0 18px 40px -20px #000;
-  }
-  .cell-tip p {
-    margin: 0;
-  }
-  .tip-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    color: var(--outline);
-  }
-  .tip-head b {
-    color: var(--chalk);
-    font-weight: 700;
-  }
-  .tip-val {
-    display: flex;
-    gap: 12px;
-    margin-top: 6px !important;
-    color: var(--chalk);
-  }
-  .tip-val span:first-child {
-    color: var(--amber);
-    font-weight: 700;
-  }
-  .tip-line {
-    margin-top: 4px !important;
-    color: var(--outline);
+  .descent { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .hero { position: relative; container-type: inline-size; min-width: 0; }
+  .column { position: relative; --m: 88cqw; }
+  .rock { position: absolute; inset: 0; width: 100%; height: 100%; --edge: 1.2; }
+  h1 { position: relative; line-height: 1; letter-spacing: -0.02em; text-wrap: nowrap; }
+  /* Every word is set to the same measure: the width axis does the squeezing, the size follows. */
+  .band { display: flex; align-items: flex-end; height: calc(var(--f) * var(--h, 0.86)); overflow: hidden; background: linear-gradient(90deg, var(--bed) 0 var(--solid, 100%), transparent 0); color: var(--on-bed); }
+  .word { display: block; white-space: nowrap; font-size: var(--f); line-height: 0.735; padding-left: var(--pad); font-stretch: var(--w); transform-origin: 0 100%; }
+  .b1 { --bed: var(--bed-1); --f: calc(var(--m) / 3.24); --w: 125%; }
+  .b2 { --bed: var(--bed-2); --f: calc(var(--m) / 3.2); --w: 100%; }
+  .b3 { --bed: var(--bed-3); --f: calc(var(--m) / 3.42); --w: 125%; }
+  .b4 { --bed: var(--bed-4); --f: calc(var(--m) / 3.12); --w: 50%; }
+  /* Descenders of "debug" need room in the last bed. */
+  .b1 { --h: 1; } .b4 { --h: 1.02; } .b4 .word { line-height: 1.02; }
+  :global(.js) .rock[data-ready] ~ h1 :is(.band, .tail) { background: none; }
+  :global(html[data-theme='bedrock']) .tail { color: #fff; --bed-4: #3a2fb0; }
+  :global(html[data-theme='bedrock']) .band { color: #fff; }
+  :global(html[data-theme='bedrock']) .b1 { --bed: #6b3f00; } :global(html[data-theme='bedrock']) .b2 { --bed: #005c5e; } :global(html[data-theme='bedrock']) .b3 { --bed: #8d1258; } :global(html[data-theme='bedrock']) .b4 { --bed: #3a2fb0; }
+  :global(html[data-theme='bedrock']) .word { font-size: calc(var(--f) * 1.12); line-height: 0.72; }
+  :global(html[data-theme='bedrock']) .b4 .word { line-height: 0.93; }
+  .tail { display: block; background: linear-gradient(90deg, var(--bed-4) 0 var(--solid, 100%), transparent 0); color: var(--on-bed); padding: 0.1em var(--pad) 0.3em; font-size: clamp(2.1rem, 9.4cqw, 4.6rem); font-stretch: 100%; }
+  .intro { padding-block: 18px 40px; display: grid; gap: 24px; }
+  .get { display: grid; gap: 14px; justify-items: start; }
+  .get :global(.big) { min-height: 64px; padding-inline: 34px; font-size: 1.22rem; }
+  .facts { color: var(--ink-2); max-width: 34em; }
+  .facts a { display: inline-block; }
+
+  @media (max-width: 999px) { :global(html[data-theme='bedrock']) .b4 .word { font-size: calc(var(--f) * 0.82); line-height: 1.24; } }
+
+  .levels { display: grid; gap: clamp(72px, 12vh, 140px); padding: 40px var(--pad) 0; }
+  .level { display: grid; gap: 18px; min-width: 0; }
+  .level h3 { font-size: clamp(2rem, 3.7vw, 3.7rem); display: flex; gap: 0.4em; align-items: baseline; }
+  :global(html[data-theme='bedrock']) .level h3 { font-size: clamp(2.4rem, 4.5vw, 4.6rem); }
+  .chip { flex: none; width: 0.62em; height: 0.62em; background: var(--bed); outline: 1.5px solid var(--ink); }
+  :global(html[data-theme='bedrock']) .chip { outline: 0; clip-path: polygon(30% 0, 100% 0, 100% 70%, 70% 100%, 0 100%, 0 30%); }
+  .level p { max-width: 38em; }
+
+  @media (min-width: 1000px) {
+    .descent { grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); }
+    .hero { grid-column: 1 / -1; grid-row: 1; }
+    .levels { grid-column: 1; grid-row: 2; gap: 34vh; padding: 14vh 3vw 26vh var(--pad); }
+    .column { --m: min(52cqw - var(--pad), 65vh); }
+    .rock { --edge: 0.6; }
+    .band { --solid: 56%; }
+    .b1 { --f: calc(var(--m) / 3.86); --w: 150%; } .b2 { --f: calc(var(--m) / 3.93); --w: 125%; } .b3 { --f: calc(var(--m) / 4.1); --w: 150%; } .b4 { --f: calc(var(--m) / 4.57); --w: 75%; }
+    .tail { font-size: min(4.1cqw, 6.4vh); --solid: 56%; }
+    .intro { width: 54%; margin-left: 0; padding-bottom: 60px; gap: 18px; }
   }
 
-  .tidy {
-    position: fixed;
-    left: var(--gutter);
-    bottom: 22px;
-    z-index: 40;
-    background: var(--ink-1);
+  .start { margin-top: var(--section); display: grid; gap: var(--gap); }
+  .start-head { display: grid; gap: 20px; max-width: 60rem; }
+  .start ol { list-style: none; display: grid; }
+  .start li { display: grid; gap: 4px; padding: 20px 24px 22px; background: var(--bed); color: var(--on-bed); }
+  .start h3 { font-size: 1.3rem; font-weight: 660; line-height: 1.3; }
+  .start-code { min-width: 0; display: grid; gap: 16px; align-content: start; }
+  @media (min-width: 1000px) {
+    .start { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); }
+    .start-head { grid-column: 1 / -1; }
+    .start li { padding: 24px 32px 26px; }
+    .start li:nth-child(1) { margin-right: 0; } .start li:nth-child(2) { margin-right: 5%; } .start li:nth-child(3) { margin-right: 10%; } .start li:nth-child(4) { margin-right: 15%; }
   }
 
-  /* ---- the story over it ------------------------------------------------------------------------- */
-  .story {
-    position: relative;
-    z-index: 1;
-    /* the 3D takes the pointer wherever the story leaves the screen empty */
-    pointer-events: none;
-  }
-  .story :is(.col, .rest) {
-    pointer-events: auto;
-  }
-  .stage {
-    position: relative;
-    min-height: 165vh;
-    padding-block: clamp(72px, 12vh, 140px);
-  }
-  .col {
-    width: min(100%, 600px, 46vw);
-  }
-  /* without the 3D the chapters need no scroll room for it */
-  :global(html[data-forge-tier='none']) .stage:not(.hero) {
-    min-height: 0;
-  }
-  .hero {
-    min-height: calc(100vh - var(--header-h));
-    display: flex;
-    align-items: center;
-    padding-block: clamp(48px, 9vh, 96px) clamp(80px, 12vh, 120px);
-  }
-  .hero > .wrap {
-    position: relative;
-  }
-  .hero-h {
-    font-size: clamp(2.5rem, 1rem + 4.2vw, 5.1rem);
-    max-width: 11.5em;
-  }
-  .hero-lede {
-    max-width: 31em;
-  }
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: clamp(28px, 4vh, 40px);
-  }
-  .hero-cmd {
-    margin-top: 32px;
-  }
-  .hero-cmd .meta {
-    margin-bottom: 10px;
-  }
-  .hero-cmd .meta a,
-  .hero-rel a,
-  .fig a {
-    color: var(--chalk);
-  }
-  .hero-rel {
-    margin-top: 28px;
-    max-width: 38em;
-  }
-  .hero :global(.hero-mark) {
-    display: none;
-  }
-  :global(html[data-forge-tier='none']) .hero :global(.hero-mark) {
-    display: block;
-    position: absolute;
-    right: var(--gutter);
-    top: 50%;
-    translate: 0 -50%;
-    width: min(34vw, 420px);
-    height: auto;
-    color: var(--ink-4);
-  }
-  .stage .h1 {
-    max-width: 14em;
-  }
-  .fig {
-    margin-top: 20px;
-    max-width: 36em;
-    padding-top: 14px;
-    border-top: 1px solid var(--rule);
-  }
-  .work {
-    margin-top: clamp(28px, 4vh, 44px);
-    container-type: inline-size;
-  }
-  .pull {
-    margin-top: 14px;
-  }
-  .mono-num {
-    font-family: var(--mono);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-  }
+  .graph { margin-top: var(--section); display: grid; gap: var(--gap); }
+  .graph-text { display: grid; gap: 20px; align-content: end; }
+  @media (min-width: 1000px) { .graph { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 
-  /* ---- plain sections between the chapters and the end ---------------------------------------------- */
-  .rest {
-    position: relative;
-    z-index: 2;
-    background: var(--ink-2);
-  }
-  .band {
-    padding-block: clamp(88px, 12vw, 160px);
-    border-top: 1px solid var(--rule);
-  }
-  .band-head {
-    max-width: 760px;
-    margin-bottom: clamp(36px, 5vw, 64px);
-  }
+  .more { margin-top: var(--section); display: grid; gap: var(--gap); }
+  .more dl { display: grid; border-top: 1.5px solid var(--line); }
+  .more dl > div { display: grid; gap: 4px; padding: 20px 0; border-bottom: 1.5px solid var(--hair); }
+  .more dt { font-weight: 660; font-size: 1.3rem; line-height: 1.3; }
+  .more dd { max-width: 44em; }
+  @media (min-width: 800px) { .more dl > div { grid-template-columns: 1fr 2fr; gap: var(--gap); } }
 
-  .shot {
-    margin: 0;
-  }
-  .shot-frame {
-    position: relative;
-    border: 1px solid var(--rule-2);
-    border-radius: var(--r-panel);
-    overflow: hidden;
-    background: var(--ink-0);
-  }
-  .shot-frame :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .shot-region {
-    position: absolute;
-    border: 1.5px solid transparent;
-    border-radius: 4px;
-    transition:
-      border-color var(--snap),
-      background-color var(--snap);
-  }
-  .shot-region.on {
-    border-color: var(--crimson);
-    background: color-mix(in srgb, var(--crimson) 8%, transparent);
-  }
-  .shot-tag {
-    position: absolute;
-    left: -1px;
-    top: -1px;
-    padding: 3px 8px;
-    background: var(--crimson);
-    color: #fff;
-    font: 600 0.75rem/1.2 var(--sans);
-    border-radius: 3px 0 3px 0;
-    opacity: 0;
-    transition: opacity var(--snap);
-  }
-  .shot-region.on .shot-tag {
-    opacity: 1;
-  }
-  .shot figcaption {
-    margin-top: 14px;
-    max-width: 62em;
-  }
-  .shot figcaption a {
-    color: var(--chalk);
-  }
-  .shot-key {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 28px 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--rule);
-  }
-  .shot-key button {
-    display: grid;
-    gap: 6px;
-    width: 100%;
-    height: 100%;
-    padding: 18px 20px 18px 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: var(--t-small);
-    text-align: left;
-    cursor: pointer;
-  }
-  .shot-key b {
-    font-weight: 600;
-    transition: color var(--snap);
-  }
-  .shot-key button[aria-pressed='true'] b {
-    color: var(--crimson-text);
-  }
-  .aud {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 32px;
-    margin-top: clamp(72px, 9vw, 120px);
-  }
-  .aud dl {
-    margin: 0;
-  }
-  .aud dl > div {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 24px;
-    padding-block: 22px;
-    border-top: 1px solid var(--rule);
-  }
-  .aud dt {
-    font-weight: 600;
-    font-size: var(--t-3);
-    letter-spacing: -0.015em;
-  }
-  .aud dd {
-    margin: 0;
-  }
-
-  /* ---- the Go cards: four plates that open toward the pointer ---------------------------------------- */
-  .go-cards {
-    display: flex;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    min-height: 360px;
-  }
-  .go-card {
-    position: relative;
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 26px 24px 24px;
-    background: var(--ink-1);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-panel);
-    overflow: hidden;
-    transition:
-      flex-grow 0.5s var(--ease),
-      border-color var(--snap),
-      background-color var(--snap);
-    outline-offset: 3px;
-  }
-  .go-cards:has(.go-card:is(:hover, :focus-visible)) .go-card:is(:hover, :focus-visible) {
-    flex-grow: 1.9;
-    border-color: var(--rule-3);
-    background: var(--ink-3);
-  }
-  .go-fig {
-    display: grid;
-    gap: 8px;
-    align-content: start;
-    min-height: 9.5rem;
-    margin: 0 0 28px;
-  }
-  .go-n {
-    font-size: clamp(3rem, 2rem + 3vw, 5rem);
-    font-weight: 700;
-    line-height: 0.9;
-    letter-spacing: -0.06em;
-    color: var(--chalk);
-  }
-  .go-u {
-    font-size: 0.8125rem;
-    color: var(--outline);
-    max-width: 22ch;
-  }
-  .go-card .h3 {
-    margin: 0 0 10px;
-  }
-  .go-d {
-    margin: 0;
-    font-size: var(--t-small);
-    line-height: 1.55;
-    max-width: 34em;
-  }
-  .go-card::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 2px;
-    background: var(--crimson);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.5s var(--ease);
-  }
-  .go-card:is(:hover, :focus-visible)::after {
-    transform: scaleX(1);
-  }
-  .go-bin {
-    margin-top: clamp(56px, 7vw, 96px);
-  }
-
-  .cli-grid {
-    display: grid;
-    gap: clamp(28px, 4vw, 48px);
-  }
-  .cli-grid .band-head {
-    margin-bottom: 0;
-  }
-
-  .limits-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 5vw, 72px);
-  }
-  .limits {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--rule);
-  }
-  .limits li {
-    border-bottom: 1px solid var(--rule);
-  }
-  .limits a {
-    display: grid;
-    gap: 6px;
-    padding: 20px 0;
-    color: inherit;
-    text-decoration: none;
-  }
-  .limits strong {
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 4px;
-    transition: text-decoration-color var(--snap);
-  }
-  .limits a:hover strong {
-    text-decoration-color: currentColor;
-  }
-
-  .get {
-    min-height: 120vh;
-    display: flex;
-    align-items: center;
-  }
-  .get-h {
-    font-size: clamp(2.4rem, 1rem + 3.6vw, 4.4rem);
-  }
-  .get-fact {
-    margin-top: 16px;
-  }
-  .get-fact a {
-    color: var(--chalk);
-  }
-
-  /* ---- narrower screens ------------------------------------------------------------------------------- */
-  @media (max-width: 1100px) {
-    .go-cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      min-height: 0;
-    }
-    .go-fig {
-      padding-bottom: 28px;
-    }
-    .shot-key {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  @media (max-width: 999px) {
-    /* phones and narrow tablets: the 3D holds the upper part of the screen; the words come up from below it on the ground */
-    .col {
-      width: 100%;
-    }
-    .stage {
-      min-height: 0;
-      padding-top: 58vh;
-      padding-bottom: 12vh;
-    }
-    .hero {
-      display: block;
-      min-height: 0;
-      padding-top: 50vh;
-    }
-    .stage .col {
-      position: relative;
-      padding-top: 28px;
-      background: var(--ink-2);
-      box-shadow: 0 0 0 100vmax var(--ink-2);
-      clip-path: inset(0 -100vmax -40px);
-    }
-    .forge-ui {
-      top: calc(var(--header-h) + 12px);
-      bottom: auto;
-    }
-    /* without the 3D there is nothing to leave room for */
-    :global(html[data-forge-tier='none']) :is(.stage, .hero) {
-      padding-top: clamp(56px, 10vh, 96px);
-    }
-    :global(html[data-forge-tier='none']) .hero :global(.hero-mark) {
-      display: none;
-    }
-    .aud,
-    .aud dl > div,
-    .limits-grid {
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    .aud {
-      gap: 20px;
-    }
-  }
-  @media (max-width: 560px) {
-    .go-cards,
-    .shot-key {
-      grid-template-columns: 1fr;
-    }
-    .cta .btn {
-      flex: 1 1 100%;
-    }
-  }
+  .now { margin-top: var(--section); background: var(--bed-1); color: var(--on-bed); }
+  .now-in { display: grid; gap: var(--gap); padding-block: clamp(48px, 6vw, 96px); }
+  .now-text { display: grid; gap: 22px; max-width: 42rem; }
+  .now .lede, .now p a { color: inherit; }
+  .now h2 { overflow-wrap: anywhere; margin-bottom: 14px; }
+  .row :global(.btn) { --grain-mark: var(--on-bed); }
+  .row :global([data-download]) { background: var(--on-bed); color: #fff; --grain: #4632ad; --grain-mark: #fff; }
+  .row :global(.btn-quiet) { background: none; color: var(--on-bed); box-shadow: inset 0 0 0 2px var(--on-bed); --grain: #fff; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; }
+  @media (min-width: 1000px) { .now-in { grid-template-columns: 1fr 1fr; } }
 </style>
+<script>
+  import '../scripts/home';
+</script>

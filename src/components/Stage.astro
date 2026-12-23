@@ -1,0 +1,38 @@
+---
+// Where the 3D block stands. A picture of it is there from the start; the scene takes its place
+// once the page is ready, and never comes on weak devices or without WebGL.
+import { Image } from 'astro:assets';
+import surface from '../assets/stills/surface.png';
+import bedrock from '../assets/stills/bedrock.png';
+---
+<div class="stage" data-stage>
+  <div class="stick" data-sticky>
+    <div class="stand">
+      <Image class="still on-surface" src={surface} alt="" widths={[500, 900, 1300]} sizes="(min-width: 1000px) 47vw, 100vw" format="webp" loading="lazy" />
+      <Image class="still on-bedrock" src={bedrock} alt="" widths={[500, 900, 1300]} sizes="(min-width: 1000px) 47vw, 100vw" format="webp" loading="lazy" />
+      <canvas data-block aria-hidden="true"></canvas>
+      <p class="hint" data-hint data-js-only>Drag to turn the block. Point at it to lift its columns.</p>
+    </div>
+  </div>
+</div>
+<style>
+  .stage { pointer-events: none; min-width: 0; }
+  .stick { position: sticky; top: var(--bar); z-index: 5; }
+  .stand { position: relative; height: 44vh; min-height: 260px; background: var(--ground); }
+  .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .on-bedrock { display: none; }
+  :global(html[data-theme='bedrock']) .on-bedrock { display: block; }
+  :global(html[data-theme='bedrock']) .on-surface { display: none; }
+  .stand[data-live] .still { display: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; cursor: grab; touch-action: pan-y; opacity: 0; }
+  .stand[data-live] canvas { opacity: 1; }
+  canvas[data-drag] { cursor: grabbing; }
+  .hint { position: absolute; right: var(--pad); left: var(--pad); text-align: right; bottom: 10px; font-size: 0.9rem; color: var(--ink-2); opacity: 0; transition: opacity 0.3s; }
+  .stand[data-live] .hint { opacity: 1; }
+  .stand[data-live][data-used] .hint { opacity: 0; }
+  @media (max-width: 999px) { .stage { display: contents; } .stick { border-bottom: 1.5px solid var(--line); } }
+  @media (min-width: 1000px) {
+    .stage { grid-column: 2; grid-row: 1 / 3; }
+    .stand { height: calc(100vh - var(--bar)); min-height: 480px; background: none; margin-left: -9%; }
+  }
+</style>

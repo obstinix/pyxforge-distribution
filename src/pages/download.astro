@@ -1,936 +1,143 @@
 ---
 import Base from '../layouts/Base.astro';
-import Cmd from '../components/Cmd.astro';
-import Icon from '../components/Icon.astro';
-import Verifier from '../components/Verifier.astro';
-import { latest, current, CHANNEL_INFO, fmtDate, RELEASES_URL, REPO_URL, blob, snapshot } from '../lib/site';
-import { CHANNELS, formatBytes, primaryAsset, type Channel, type Release, type Asset } from '../lib/releases';
-import { renderNotes } from '../lib/markdown';
-
-const OSES = [
-  { id: 'windows', name: 'Windows', sub: '10 (1809+) and 11, x64' },
-  { id: 'linux', name: 'Linux', sub: 'x64, X11 or Wayland' },
-  { id: 'macos', name: 'macOS', sub: 'not supported yet' },
-] as const;
-type OsId = (typeof OSES)[number]['id'];
-
-const defaultChannel: Channel = current?.channel ?? 'beta';
-const kindOrder = ['installer', 'portable', 'msix', 'deb', 'appimage', 'program', 'cli', 'checksums', 'sbom', 'other'];
-const files = (r: Release) => [...r.assets].sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind));
-const others = (r: Release, os: OsId, main: Asset | null) => r.assets.filter((a) => a.os === os && a !== main);
-// File names break only after a hyphen or a dot (the template puts a <wbr>, which is not copied with
-// the text, before each piece), never mid-word.
-const pieces = (name: string) => name.split(/(?<=[-.])/);
-const verifyCmd = (os: OsId, a: Asset) => (os === 'windows' ? `(Get-FileHash .\\${a.name} -Algorithm SHA256).Hash` : `sha256sum ${a.name}`);
-// The verify commands name a real file: the recommended Windows installer, when there is one.
-const winName = (current && primaryAsset(current, 'windows')?.name) || 'PyxForge-Setup-<version>.exe';
-const live = Object.fromEntries(CHANNELS.map((c) => [c, latest[c] ? { tag: latest[c]!.tag, publishedAt: latest[c]!.publishedAt } : null]));
+import DownloadLink from '../components/DownloadLink.astro';
+import { codeBlock } from '../lib/markdown';
+import { hashCommand, installer, LINUX_URL, release, released, RELEASES_URL, size, status, version } from '../lib/site';
+import { to } from '../lib/url';
+const bytes = installer?.size.toLocaleString('en-GB');
 ---
-
-<Base title="Download" description="Download PyxForge for Windows: the installer, the portable archive or the programs on their own, each with its SHA-256. Stable, beta and development channels, kept apart.">
-  <section class="dl-hero">
-    <div class="wrap">
-      <h1 class="h1"><span class="plate">Download PyxForge</span></h1>
-      <p class="lede">Every file comes from PyxForge’s GitHub Releases and is listed here only after its SHA-256 matched the release’s checksum list.</p>
-      <p class="live meta" data-live aria-live="polite">Release data checked against GitHub on {fmtDate(snapshot.generatedAt, 'short')}</p>
+<Base title="Download PyxForge for Windows" description={installer ? `PyxForge ${version} (${status}) for 64-bit Windows: the installer, its SHA-256 checksum, and the system requirements.` : 'PyxForge for 64-bit Windows.'}>
+  <section class="top">
+    <canvas class="rock" data-ascii="core" data-hash={installer?.sha256} aria-hidden="true"></canvas>
+    <div class="wrap inner">
+      <div class="sheet">
+        <h1 class="display">PyxForge for Windows</h1>
+        {installer && release ? (
+          <Fragment>
+            <p class="lede">{status} version {version}. This is a {status === 'Beta' ? 'test version: ready to be used, and still being improved.' : 'stable version.'}</p>
+            <DownloadLink label={`Download ${installer.name}`} class="big" />
+            <dl class="facts">
+              <div><dt>Version</dt><dd>{version}</dd></div>
+              <div><dt>Status</dt><dd>{status}{status === 'Beta' && '. There is no stable release yet'}</dd></div>
+              <div><dt>Released</dt><dd><time datetime={release.publishedAt}>{released}</time></dd></div>
+              <div><dt>Size</dt><dd>{size} ({bytes} bytes)</dd></div>
+            </dl>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <p class="lede">There is no verified Windows installer to offer right now. The files that exist are listed on GitHub.</p>
+            <DownloadLink class="big" />
+          </Fragment>
+        )}
+      </div>
     </div>
   </section>
 
-  <section class="dl wrap" data-dl>
-    <aside class="choose-rail">
-      <details class="choose" data-choose>
-        <summary>
-          <span class="label">Showing</span>
-          <span class="sum"><b data-sum-os>Windows</b>, <span data-sum-ch>{CHANNEL_INFO[defaultChannel].name}</span></span>
-          <span class="chg">Change<Icon name="chevron-down" size={16} /></span>
-        </summary>
-      <form class="controls" aria-label="Choose a release">
-      <fieldset>
-        <legend class="meta">Channel</legend>
-        <div class="seg">
-          {
-            CHANNELS.map((c) => (
-              <label class:list={['opt', { empty: !latest[c] }]}>
-                <input type="radio" name="channel" value={c} id={`ch-${c}`} checked={c === defaultChannel} />
-                <span class="opt-t">
-                  <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
-                  <span class="opt-v mono">{latest[c]?.version ?? 'none yet'}</span>
-                </span>
-              </label>
-            ))
-          }
+  {installer && (
+    <section class="check wrap" aria-labelledby="check-title">
+      <div>
+        <h2 class="display" id="check-title">Check the file</h2>
+        <p>The SHA-256 below is this exact file's fingerprint. The drawing at the top of the page is made from it: one column for each of its 64 digits.</p>
+      </div>
+      <div class="check-body">
+        <div class="hash">
+          <p id="sha">SHA-256</p>
+          <code aria-labelledby="sha">{installer.sha256}</code>
+          <button type="button" class="btn btn-quiet" data-copy={installer.sha256} data-grain hidden><span data-label>Copy SHA-256</span></button>
         </div>
-        <p class="hint" data-ch-hint>{CHANNEL_INFO[defaultChannel].blurb}</p>
-      </fieldset>
-      <fieldset>
-        <legend class="meta">System</legend>
-        <div class="seg">
-          {
-            OSES.map((o) => (
-              <label class="opt">
-                <input type="radio" name="os" value={o.id} id={`os-${o.id}`} checked={o.id === 'windows'} />
-                <span class="opt-t">
-                  <b>{o.name}</b>
-                  <span class="dim">{o.sub}</span>
-                </span>
-              </label>
-            ))
-          }
-        </div>
-      </fieldset>
-      <div class="side-links">
-        <a class="link-arrow" href="/install">One-command install</a>
-        <a class="link-arrow" href="/releases">Every earlier version</a>
+        <p>Run this in PowerShell, in the folder you downloaded to:</p>
+        <Fragment set:html={codeBlock(hashCommand!, 'powershell')} />
+        <form class="compare" data-compare={installer.sha256} data-js-only>
+          <label for="mine">Paste the result to compare it</label>
+          <input id="mine" name="mine" type="text" autocomplete="off" spellcheck="false" aria-describedby="verdict" />
+          <p id="verdict" role="status">The comparison happens in this page. Nothing is sent.</p>
+        </form>
       </div>
-    </form>
+    </section>
+  )}
 
-      </details>
-      <p class="hint" data-detected hidden></p>
-    </aside>
-    <div class="panels">
-      <p class="phone-note" data-phone hidden>PyxForge is a desktop program for Windows and Linux. Open this page on the computer you will install it on, or choose its system below.</p>
-      {
-        CHANNELS.map((c) => {
-          const r = latest[c];
-          return OSES.map((o) => {
-            const main = r ? primaryAsset(r, o.id) : null;
-            return (
-              <article class="panel" data-panel={`${c}-${o.id}`} aria-label={`${CHANNEL_INFO[c].name}, ${o.name}`}>
-                {!r ? (
-                  <div class="empty-state">
-                    <p class="meta">{CHANNEL_INFO[c].name}</p>
-                    <h2 class="h2">No {c} release yet.</h2>
-                    <p class="muted">{CHANNEL_INFO[c].blurb} {latest.beta && c === 'stable' && <>Until there is one, the Beta is the newest build meant for use.</>}</p>
-                    {latest.beta && c !== 'beta' && <label class="btn" for="ch-beta">Show the Beta</label>}
-                  </div>
-                ) : !main ? (
-                  <div class="empty-state">
-                    <p class="meta">{r.name}, {o.name}</p>
-                    {o.id === 'linux' ? (
-                      <>
-                        <h2 class="h2">No Linux file in {r.version}.</h2>
-                        <p class="muted">PyxForge supports Linux, and its <code>.deb</code>, AppImage and portable archive are built and tested in CI on Ubuntu 24.04, but no published release carries them yet. Build it from source in a few minutes, or run <code>install.sh</code> once a release has Linux files.</p>
-                        <Cmd prompt="$ " label="Build from source on Ubuntu" lines={['sudo apt-get install gcc libgl1-mesa-dev libx11-dev xorg-dev libwayland-dev libxkbcommon-dev', 'git clone https://github.com/obstinix/PyxForge.git && cd PyxForge', 'go build -o pyxforge ./cmd/pyxforge && ./pyxforge']} />
-                        <p class="dim small">Needs Go 1.27.4 or newer. <a href="/docs#build-from-source">More on building</a>.</p>
-                      </>
-                    ) : (
-                      <>
-                        <h2 class="h2">macOS is not supported yet.</h2>
-                        <p class="muted">PyxForge compiles for macOS in CI and passes <code>go vet</code>, but it has never been run there, so there is no download. Follow <a href="https://github.com/obstinix/PyxForge/issues/89">issue #89</a>.</p>
-                      </>
-                    )}
-                  </div>
-                ) : (
-                  <>
-                    <header class="panel-head">
-                      <div>
-                        <p class="meta head-meta">
-                          <span class={`channel ch-${c}`}>{CHANNEL_INFO[c].name}</span>
-                          <span>Published {fmtDate(r.publishedAt)}</span>
-                          {r.commit && (
-                            <a class="mono" href={`${REPO_URL}/commit/${r.commit}`} title={`Built from commit ${r.commit}`}>
-                              commit {r.commit.slice(0, 7)}
-                            </a>
-                          )}
-                        </p>
-                        <h2 class="h2">
-                          PyxForge <span class="ver">{r.version}</span>
-                        </h2>
-                        <p class="muted">For {o.name} {o.sub}, {main.label}</p>
-                      </div>
-                      <a class="btn btn-primary btn-lg" href={main.url} data-download={main.name} data-os={o.id} data-kind={main.kind}>
-                        <span><Icon name="download" class="nudge-down" />Download .{main.format}</span>
-                        <span class="seg">{formatBytes(main.size)}</span>
-                      </a>
-                    </header>
-                    {o.id === 'windows' && (
-                      <div class="unsigned">
-                        <p class="label">Not code-signed yet: three steps, once</p>
-                        <ol class="steps">
-                          <li><span><b>Download</b> the installer.</span></li>
-                          <li><span><b>Check its SHA-256</b> matches the one below: drop the file on <a href="#verify">the checker</a>, which never uploads it.</span></li>
-                          <li><span>SmartScreen warns because Windows cannot vouch for an unsigned program: choose <b>More info › Run anyway</b>.</span></li>
-                        </ol>
-                      </div>
-                    )}
-                    <dl class="facts">
-                      <div>
-                        <dt class="meta">File</dt>
-                        <dd class="mono">{pieces(main.name).map((part, i) => (i ? <><wbr />{part}</> : part))}</dd>
-                      </div>
-                      <div class="sha">
-                        <dt class="meta">
-                          SHA-256
-                          {main.listed ? (
-                            <span class="verified"><Icon name="shield" size={14} />Listed in {r.checksumsFile} and matches GitHub’s digest</span>
-                          ) : (
-                            <span>From GitHub’s digest</span>
-                          )}
-                        </dt>
-                        <dd class="hashbox">
-                          <code class="hash mono" id={`sha-${c}-${o.id}`} data-copy-text={main.sha256 ?? ''}>{main.sha256 ? main.sha256.match(/.{8}/g)!.map((g) => <span>{g}</span>) : 'see the checksum list'}</code>
-                          {main.sha256 && (
-                            <button class="copy" type="button" data-copy={`sha-${c}-${o.id}`} data-copy-text={main.sha256} aria-label="Copy the SHA-256">
-                              <Icon name="copy" class="copy-icon" size={15} />
-                              <Icon name="check" class="ok-icon" size={15} />
-                              <span data-copy-label>Copy</span>
-                            </button>
-                          )}
-                        </dd>
-                      </div>
-                    </dl>
-                    {o.id === 'windows' && (
-                      <div class="oneline">
-                        <p class="meta">Or install it from PowerShell: download the script, read it, run it. It checks the files the same way and installs for your user only. <code>-ExecutionPolicy Bypass</code> applies to that one run; your system’s policy does not change.</p>
-                        <Cmd prompt="PS> " label="Install from PowerShell" lines={['irm {origin}/install.ps1 -OutFile install.ps1', `powershell -ExecutionPolicy Bypass -File .\\install.ps1${c === 'stable' ? '' : ` -Channel ${c}`}`]} />
-                      </div>
-                    )}
-                    <div class="after" data-after hidden>
-                      <p class="meta">Your download has started</p>
-                      <ol>
-                        <li>
-                          Check it before running it: drop it on the <a href="#verify">checker below</a>, or run this; the result must be the SHA-256 above.
-                          <Cmd prompt={o.id === 'windows' ? 'PS> ' : '$ '} label="Verify the download" lines={[verifyCmd(o.id, main)]} />
-                        </li>
-                        {main.kind === 'installer' && <li>Run it. It installs for your account only, with no administrator rights, and keeps settings and projects when upgrading.</li>}
-                        {main.kind === 'portable' && <li>Unzip it anywhere and run <code>PyxForge.exe</code>. Nothing is installed.</li>}
-                        {o.id === 'windows' && (
-                          <li>
-                            Windows may say it “protected your PC”: the programs are not code-signed yet. Choose <b>More info › Run anyway</b> once the checksum matched.
-                          </li>
-                        )}
-                        <li>The first start opens the setup wizard, which finds or installs your compilers, QEMU and GDB.</li>
-                      </ol>
-                    </div>
-                    {others(r, o.id, main).length > 0 && (
-                      <div class="alts">
-                        <p class="meta">Other {o.name} files in {r.version}</p>
-                        <ul>
-                          {others(r, o.id, main).map((a) => (
-                            <li>
-                              <a href={a.url} data-download={a.name} data-os={o.id} data-kind={a.kind}>
-                                <span class="mono">{pieces(a.name).map((part, i) => (i ? <><wbr />{part}</> : part))}</span>
-                              </a>
-                              <span class="muted">{a.label}</span>
-                              <span class="dim mono tnum">{formatBytes(a.size)}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </>
-                )}
-              </article>
-            );
-          });
-        })
-      }
-    </div>
-  </section>
-
-  {
-    CHANNELS.map((c) => {
-      const r = latest[c];
-      return (
-        r && (
-          <section class="section files-sec" data-files={c}>
-            <div class="wrap">
-              <div class="files-head">
-                <h2 class="h3 files-title">Every file in {r.version}</h2>
-                <a class="link-arrow" href={r.url}>The release on GitHub</a>
-              </div>
-              <div class="table-scroll" tabindex="0" role="region" aria-label={`Every file in ${r.version}`}>
-                <table class="table files">
-                  <thead>
-                    <tr>
-                      <th scope="col">File</th>
-                      <th scope="col">For</th>
-                      <th scope="col">Size</th>
-                      <th scope="col">SHA-256</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {files(r).map((a) => (
-                      <tr>
-                        <td>
-                          <a class="mono" href={a.url}>{pieces(a.name).map((part, i) => (i ? <><wbr />{part}</> : part))}</a>
-                          <div class="dim small">{a.label}</div>
-                        </td>
-                        <td>{a.os === 'any' ? 'All' : `${a.os === 'windows' ? 'Windows' : 'Linux'} ${a.arch}`}</td>
-                        <td class="tnum mono">{formatBytes(a.size)}</td>
-                        <td>
-                          {a.sha256 ? (
-                            <span class="hashcell">
-                              <code class="hash mono" title={a.sha256}>{a.sha256.slice(0, 16)}…</code>
-                              <button class="copy mini" type="button" data-copy="" data-copy-text={a.sha256} aria-label={`Copy the SHA-256 of ${a.name}`}>
-                                <Icon name="copy" class="copy-icon" size={13} />
-                                <Icon name="check" class="ok-icon" size={13} />
-                                <span data-copy-label>Copy</span>
-                              </button>
-                            </span>
-                          ) : (
-                            <code class="hash mono">none</code>
-                          )}
-                          <div class="dim small">{a.kind === 'checksums' ? 'the list itself' : a.listed ? `listed in ${r.checksumsFile}` : 'from GitHub’s digest; not in the checksum list'}</div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <details class="notes">
-                <summary>Release notes for {r.version}</summary>
-                <div class="prose" set:html={renderNotes(r.notes)} />
-              </details>
-            </div>
-          </section>
-        )
-      );
-    })
-  }
-
-  <section class="section verify-sec" id="verify">
-    <div class="wrap">
-      <Verifier />
-    </div>
-    <div class="wrap grid v-more">
-      <div class="v-head">
-        <h2 class="h2">When Windows warns, check the checksum.</h2>
-      </div>
-      <div class="v-body prose">
-        <p>The programs are not code-signed yet (<a href="https://github.com/obstinix/PyxForge/issues/33">#33</a>), so Windows cannot vouch for them. The release’s <code>SHA256SUMS.txt</code> can: the checker above compares for you, or do it in a terminal.</p>
-        <Cmd prompt="PS> " label="Verify on Windows" lines={[`Get-FileHash .\\${winName} -Algorithm SHA256`]} />
-        <p>Releases that list <code>PyxForge-&lt;version&gt;.spdx.json</code> also carry signed build provenance: GitHub can confirm the file was built by PyxForge’s release workflow from the tagged commit.</p>
-        <Cmd prompt="PS> " label="Verify build provenance" lines={[`gh attestation verify .\\${winName} --repo obstinix/PyxForge`]} />
-        <p class="dim small">Earlier files are on the <a href="/releases">releases page</a> and on <a href={RELEASES_URL}>GitHub</a>. What changed is in the <a href={blob('CHANGELOG.md')}>changelog</a>.</p>
+  <section class="warn" aria-labelledby="warn-title">
+    <div class="wrap two">
+      <h2 class="display" id="warn-title">Windows may show a warning</h2>
+      <div class="prose">
+        <p>The installer is not code-signed yet, so SmartScreen may say <em>Windows protected your PC</em>. This is about the missing signature. It does not mean that something was found in the file.</p>
+        <p>If the SHA-256 matches, choose <strong>More info</strong>, check the file name, and then <strong>Run anyway</strong>. If it does not match, delete the file and download it again.</p>
       </div>
     </div>
   </section>
 
-  <script type="application/json" id="dl-build" set:html={JSON.stringify({ live, blurbs: Object.fromEntries(CHANNELS.map((c) => [c, CHANNEL_INFO[c].blurb])) })} />
+  <section class="wrap two needs" aria-labelledby="needs-title">
+    <h2 class="display" id="needs-title">What you need</h2>
+    <div class="prose">
+      <ul>
+        <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
+        <li>A graphics driver with OpenGL 2.1, which any from the last decade has</li>
+        <li>No administrator rights: it installs for your account only</li>
+      </ul>
+      <p>Git is included. Compilers, QEMU and GDB can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
+    </div>
+  </section>
+
+  <section class="wrap two needs" aria-labelledby="other-title">
+    <h2 class="display" id="other-title">Other systems and files</h2>
+    <div class="prose">
+      <p>On Linux, PyxForge is <a href={LINUX_URL}>built from source</a>. macOS is not supported.</p>
+      <p>Everything else, with earlier versions, is on <a href={RELEASES_URL}>GitHub Releases</a>. After installing, <a href={to('/docs/getting-started')}>make your first project</a>.</p>
+    </div>
+  </section>
 </Base>
-
 <style>
-  .dl-hero {
-    padding-block: clamp(48px, 7vw, 96px) clamp(28px, 4vw, 48px);
-  }
-  .live {
-    margin-top: 8px;
-  }
-  .live {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .live[data-state='stale'] {
-    color: var(--amber);
-  }
-  /* The recommended file leads; the choices that change it sit beside it behind one line. */
-  .dl {
-    display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(260px, 4fr);
-    gap: clamp(24px, 4vw, 56px);
-    padding-bottom: clamp(56px, 8vw, 112px);
-    align-items: start;
-  }
-  /* First in the reading order (phones, keyboards, screen readers); beside the file on wide screens. */
-  .choose-rail {
-    position: sticky;
-    top: calc(var(--header-h) + 24px);
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .panels {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .choose {
-    border: 1px solid var(--rule-2);
-    border-radius: var(--r-panel);
-    background: var(--ink-1);
-  }
-  .choose summary {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 2px 12px;
-    align-items: center;
-    padding: 14px 16px;
-    cursor: pointer;
-    list-style: none;
-  }
-  .choose summary::-webkit-details-marker {
-    display: none;
-  }
-  .choose summary .label {
-    grid-column: 1 / -1;
-  }
-  .sum b {
-    font-weight: 700;
-  }
-  .chg {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--t-meta);
-    font-weight: 600;
-    color: var(--graphite);
-  }
-  .chg :global(svg) {
-    transition: transform var(--snap);
-  }
-  .choose summary:hover .chg {
-    color: var(--chalk);
-  }
-  .choose[open] .chg :global(svg) {
-    transform: rotate(180deg);
-  }
-  .controls {
-    display: grid;
-    gap: 24px;
-    padding: 4px 16px 18px;
-    border-top: 1px solid var(--rule);
-  }
-  .choose-rail > .hint {
-    margin-top: 10px;
-  }
-  fieldset {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    min-width: 0;
-  }
-  legend {
-    margin-bottom: 10px;
-  }
-  .seg {
-    display: grid;
-    gap: 6px;
-  }
-  .opt {
-    position: relative;
-    display: block;
-    cursor: pointer;
-  }
-  .opt input {
-    position: absolute;
-    opacity: 0;
-    inset: 0;
-    cursor: pointer;
-  }
-  .opt-t {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 15px;
-    border: 1px solid var(--rule-2);
-    border-radius: var(--r-control);
-    transition:
-      background-color var(--snap),
-      border-color var(--snap);
-  }
-  .opt-t b {
-    font-weight: 600;
-  }
-  .opt-t .dim {
-    font-size: var(--t-meta);
-  }
-  .opt:hover .opt-t {
-    border-color: var(--rule-3);
-  }
-  /* Selected: the whole edge turns crimson and the face tints, so the choice reads at a glance. */
-  .opt input:checked + .opt-t {
-    border-color: var(--chalk);
-    background: var(--ink-3);
-  }
-  .opt input:focus-visible + .opt-t {
-    outline: 2px solid var(--chalk);
-    outline-offset: 2px;
-  }
-  .opt-v {
-    font-size: var(--t-meta);
-    color: var(--graphite);
-  }
-  .opt.empty .opt-v {
-    color: var(--outline);
-  }
-  .hint {
-    font-size: var(--t-meta);
-    color: var(--outline);
-    margin: 10px 0 0;
-  }
-  .side-links {
-    display: grid;
-    gap: 12px;
-    justify-items: start;
-  }
+  .top { position: relative; border-bottom: 1.5px solid var(--line); overflow: hidden; }
+  .rock { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .inner { position: relative; padding-block: clamp(150px, 22vw, 330px) 0; pointer-events: none; }
+  .sheet { pointer-events: auto; background: var(--ground); padding: clamp(24px, 3.4vw, 56px); margin-left: calc(var(--pad) * -1); padding-left: var(--pad); display: grid; gap: 24px; justify-items: start; max-width: 60rem; }
+  h1 { font-size: clamp(2.5rem, 6.6vw, 6.4rem); }
+  :global(html[data-theme='bedrock']) h1 { font-size: clamp(3rem, 7.8vw, 7.6rem); line-height: 0.9; }
+  :global(html[data-theme='bedrock']) .sheet { clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 40px, 100% 100%, 0 100%); }
+  .sheet :global(.big) { min-height: 72px; font-size: clamp(1rem, 1.6vw, 1.3rem); padding-inline: clamp(18px, 3vw, 40px); overflow-wrap: anywhere; }
+  .facts { display: grid; grid-template-columns: repeat(2, auto); gap: 14px clamp(28px, 5vw, 72px); }
+  .facts dt { color: var(--ink-2); font-size: 0.94rem; }
+  .facts dd { font-weight: 640; }
+  @media (max-width: 599px) { .sheet { margin-right: 24px; } .facts { grid-template-columns: 1fr; gap: 10px; } }
 
-  .panel {
-    display: none;
-    border: 1px solid var(--rule-2);
-    border-radius: var(--r-panel);
-    background: var(--glass-bg);
-    box-shadow: var(--glass-shadow);
-    padding: clamp(22px, 3vw, 40px);
-  }
-  /* The chosen channel and system pick the panel, with or without JavaScript. */
-  .dl:has(#ch-stable:checked):has(#os-windows:checked) [data-panel='stable-windows'],
-  .dl:has(#ch-stable:checked):has(#os-linux:checked) [data-panel='stable-linux'],
-  .dl:has(#ch-stable:checked):has(#os-macos:checked) [data-panel='stable-macos'],
-  .dl:has(#ch-beta:checked):has(#os-windows:checked) [data-panel='beta-windows'],
-  .dl:has(#ch-beta:checked):has(#os-linux:checked) [data-panel='beta-linux'],
-  .dl:has(#ch-beta:checked):has(#os-macos:checked) [data-panel='beta-macos'],
-  .dl:has(#ch-dev:checked):has(#os-windows:checked) [data-panel='dev-windows'],
-  .dl:has(#ch-dev:checked):has(#os-linux:checked) [data-panel='dev-linux'],
-  .dl:has(#ch-dev:checked):has(#os-macos:checked) [data-panel='dev-macos'] {
-    display: block;
-    animation: panel-in var(--settle);
-  }
-  @keyframes panel-in {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-  }
-  /* the file list follows the release card directly: the card's section already ends with room, so
-     this one opens with less (the two paddings stacked made a 220 px gap at 1440) */
-  .files-sec {
-    display: none;
-    padding-top: clamp(16px, 2vw, 32px);
-  }
-  body:has(#ch-stable:checked) [data-files='stable'],
-  body:has(#ch-beta:checked) [data-files='beta'],
-  body:has(#ch-dev:checked) [data-files='dev'] {
-    display: block;
-  }
-  .panel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 24px;
-    flex-wrap: wrap;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--rule);
-  }
-  .head-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    align-items: center;
-    margin: 0 0 10px;
-  }
-  .head-meta > * {
-    white-space: nowrap;
-  }
-  .panel-head:has(+ .unsigned) {
-    border-bottom: 0;
-  }
-  .ver {
-    font-family: var(--mono);
-    font-size: 0.62em;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--graphite);
-    vertical-align: 0.12em;
-  }
-  .facts {
-    display: grid;
-    gap: 18px;
-    margin: 24px 0 0;
-  }
-  .facts dt {
-    margin-bottom: 4px;
-  }
-  .facts dd {
-    margin: 0;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-    overflow-wrap: anywhere;
-  }
-  .facts dt {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 16px;
-    align-items: center;
-  }
-  .verified {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--sage);
-  }
-  /* The checksum: grouped in eights so a person can compare it with Get-FileHash at a glance. */
-  .hashbox {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    gap: 0 !important;
-    border-radius: var(--r-control);
-    background: var(--ink-0);
-    overflow: hidden;
-    word-break: normal !important;
-  }
-  .hashbox .hash {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 10px;
-    padding: 10px 12px;
-    background: var(--ink-0);
-    border-radius: 0;
-    font-size: 0.82rem;
-    color: var(--chalk);
-  }
-  .after {
-    margin-top: 28px;
-    padding: 20px;
-    border: 1px solid color-mix(in srgb, var(--sage) 50%, transparent);
-    border-radius: var(--r-panel);
-    background: color-mix(in srgb, var(--sage) 6%, transparent);
-  }
-  .after .meta {
-    color: var(--sage);
-  }
-  .after ol {
-    margin: 10px 0 0;
-    padding-left: 1.2em;
-    display: grid;
-    gap: 12px;
-  }
-  .after :global(.cmd) {
-    margin-top: 8px;
-  }
-  .alts {
-    margin-top: 28px;
-  }
-  .alts ul {
-    list-style: none;
-    padding: 0;
-    margin: 10px 0 0;
-  }
-  .alts li {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.4fr) auto;
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 1px solid var(--rule);
-    font-size: 0.9rem;
-    align-items: baseline;
-  }
-  .alts a {
-    overflow-wrap: anywhere;
-  }
-  .empty-state .btn {
-    margin-top: 12px;
-  }
-  .empty-state :global(.cmd) {
-    margin: 18px 0 10px;
-  }
-  .small {
-    font-size: 0.86rem;
-  }
-
-  .files-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-  .hash {
-    font-size: 0.74rem;
-    background: none !important;
-    border: 0 !important;
-    padding: 0 !important;
-    word-break: break-all;
-    color: var(--graphite);
-  }
-  .files td:first-child a {
-    overflow-wrap: anywhere;
-  }
-  .files td.tnum {
-    white-space: nowrap;
-  }
-  /* On a phone each file is a short stack (name, system and size, then its hash), not a table
-     to scroll sideways with the hash out of sight. */
-  @media (max-width: 640px) {
-    .files-sec .table-scroll table {
-      min-width: 0;
-    }
-    .files thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .files tr {
-      display: grid;
-      grid-template-columns: auto auto 1fr;
-      column-gap: 12px;
-      padding: 12px 0;
-      border-top: 1px solid var(--rule);
-    }
-    .files td {
-      display: block;
-      border: 0;
-      padding: 0;
-    }
-    .files td:first-child,
-    .files td:last-child {
-      grid-column: 1 / -1;
-    }
-    .files td:last-child {
-      margin-top: 6px;
-    }
-    .files td:nth-child(2),
-    .files td:nth-child(3) {
-      margin-top: 4px;
-      font-size: 0.86rem;
-      color: var(--graphite);
-    }
-  }
-  .dl-hero .h1 {
-    margin-bottom: 18px;
-  }
-  .empty-state .h2 {
-    margin: 6px 0 12px;
-  }
-  .v-body :global(.cmd pre) {
-    margin: 0;
-  }
-  .phone-note {
-    margin: 0 0 16px;
-    padding: 10px 12px;
-    border-radius: var(--r-control);
-    background: color-mix(in srgb, var(--amber) 9%, transparent);
-    color: var(--chalk);
-  }
-  .notes {
-    margin-top: 28px;
-    border-top: 1px solid var(--rule);
-    padding-top: 18px;
-  }
-  .notes summary {
-    cursor: pointer;
-    font-weight: 600;
-  }
-  .notes .prose {
-    margin-top: 18px;
-  }
-  .v-more {
-    margin-top: clamp(48px, 6vw, 80px);
-  }
-  .oneline {
-    margin-top: 24px;
-  }
-  .oneline .meta {
-    margin: 0 0 8px;
-    max-width: 70ch;
-  }
-  .v-head {
-    grid-column: 1 / span 4;
-  }
-  .v-body {
-    grid-column: 6 / span 7;
-  }
-  .v-body :global(.cmd) {
-    margin-bottom: 1.4em;
-  }
-  @media (max-width: 960px) {
-    .dl {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    /* On a phone the recommended file comes first; the choices that change it follow. */
-    .choose-rail,
-    .panels {
-      position: static;
-      grid-column: 1;
-      grid-row: auto;
-    }
-    .v-head,
-    .v-body {
-      grid-column: 1 / -1;
-    }
-    .v-body {
-      margin-top: 20px;
-    }
-    .alts li {
-      grid-template-columns: 1fr auto;
-    }
-    .alts li .muted {
-      display: none;
-    }
-  }
-  /* The unsigned warning, designed as the three steps it asks for, not as small print. */
-  .unsigned {
-    margin: 24px 0 0;
-    padding: 16px 0 18px;
-    border-block: 1px solid var(--rule-2);
-  }
-  .unsigned .label {
-    margin: 0 0 10px;
-    color: var(--chalk);
-    font: 600 var(--t-small) / 1.4 var(--sans);
-  }
-  .steps {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: step;
-    display: grid;
-    gap: 8px;
-  }
-  .steps li {
-    counter-increment: step;
-    display: grid;
-    grid-template-columns: 2.2ch 1fr;
-    gap: 10px;
-    font-size: var(--t-small);
-    color: var(--graphite);
-  }
-  .steps li::before {
-    content: counter(step);
-    font-family: var(--mono);
-    color: var(--outline);
-  }
-  .steps b {
-    color: var(--chalk);
-    font-weight: 600;
-  }
-  .files-title {
-    margin: 0;
-  }
-  .hashcell {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .copy.mini {
-    height: 26px;
-    padding: 0 8px;
-    font-size: var(--t-meta);
-  }
-  .notes summary {
-    list-style: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .notes summary::-webkit-details-marker {
-    display: none;
-  }
-  .notes summary::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    rotate: -45deg;
-    transition: rotate var(--snap);
-  }
-  .notes[open] summary::before {
-    rotate: 45deg;
-  }
+  h2.display { font-size: clamp(2rem, 3.6vw, 3.6rem); }
+  :global(html[data-theme='bedrock']) h2.display { font-size: clamp(2.4rem, 4.4vw, 4.4rem); }
+  .check, .two { display: grid; gap: var(--gap); }
+  .check { margin-top: clamp(64px, 8vw, 128px); }
+  .check > div:first-child { display: grid; gap: 18px; align-content: start; max-width: 34rem; }
+  .check-body { display: grid; gap: 20px; min-width: 0; }
+  .hash { background: var(--bed-2); color: var(--on-bed); padding: 22px 24px 24px; display: grid; gap: 10px; justify-items: start; }
+  .hash p { font-weight: 640; }
+  .hash code { background: none; padding: 0; font-size: clamp(1rem, 1.75vw, 1.5rem); line-height: 1.5; font-weight: 560; overflow-wrap: anywhere; }
+  .hash .btn.btn-quiet { margin-top: 6px; background: none; color: var(--on-bed); box-shadow: inset 0 0 0 2px var(--on-bed); --grain: var(--bed-1); --grain-mark: var(--on-bed); min-width: 172px; }
+  .compare { display: grid; gap: 8px; }
+  .compare label { font-weight: 640; }
+  .compare input { width: 100%; min-height: 52px; padding: 8px 14px; border: 2px solid var(--line); background: var(--panel); border-radius: 0; font-family: var(--mono); font-size: 0.86rem; font-stretch: 82%; }
+  .compare p { color: var(--ink-2); }
+  .compare p[data-ok] { color: var(--ink); font-weight: 640; border-left: 12px solid var(--bed-2); padding-left: 12px; }
+  .compare p[data-ok='no'] { border-color: var(--bed-3); }
+  .warn { margin-top: clamp(64px, 8vw, 128px); background: var(--bed-4); color: var(--on-bed); padding-block: clamp(44px, 5vw, 80px); }
+  .needs { margin-top: clamp(64px, 8vw, 128px); }
+  .prose { display: grid; gap: 16px; max-width: 42rem; font-size: 1.1rem; }
+  .prose ul { padding-left: 1.2em; display: grid; gap: 8px; }
+  @media (min-width: 1000px) { .check, .two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 </style>
-
 <script>
-  const build = JSON.parse(document.getElementById('dl-build')?.textContent || '{}') as { live: Record<string, { tag: string } | null>; blurbs: Record<string, string> };
-  const root = document.querySelector<HTMLElement>('[data-dl]')!;
-  const hint = root.querySelector<HTMLElement>('[data-ch-hint]')!;
-  const radio = (name: string, value: string) => root.querySelector<HTMLInputElement>(`input[name=${name}][value=${value}]`);
-
-  // ---- choose the visitor's system, and say so ---------------------------------------------
-  type UAData = { platform?: string; getHighEntropyValues?: (h: string[]) => Promise<{ architecture?: string; bitness?: string }> };
-  const uad = (navigator as Navigator & { userAgentData?: UAData }).userAgentData;
-  const ua = navigator.userAgent;
-  const plat = (uad?.platform || navigator.platform || '').toLowerCase();
-  const os = /win/.test(plat) || /Windows/.test(ua) ? 'windows' : /mac/.test(plat) || /Macintosh/.test(ua) ? 'macos' : /linux|x11/i.test(plat + ua) && !/Android/.test(ua) ? 'linux' : null;
-  const detected = root.querySelector<HTMLElement>('[data-detected]')!;
-  // The address keeps the choice, so a link can be shared: #linux, #windows-dev, #linux-stable.
-  const [hashOs, hashCh] = location.hash.slice(1).split('-');
-  const pick = ['windows', 'linux', 'macos'].includes(hashOs) ? hashOs : os;
-  if (pick) {
-    const r = radio('os', pick);
-    if (r) r.checked = true;
+  const form = document.querySelector<HTMLFormElement>('[data-compare]');
+  if (form) {
+    const input = form.querySelector('input')!;
+    const out = form.querySelector<HTMLElement>('[role=status]')!;
+    const rest = out.textContent!;
+    const test = () => {
+      // Get-FileHash prints a table: take the 64 digits out of whatever was pasted.
+      const text = input.value.trim();
+      const found = /(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/i.exec(text)?.[0].toLowerCase();
+      const ok = found === form.dataset.compare;
+      if (text) out.dataset.ok = ok ? 'yes' : 'no';
+      else delete out.dataset.ok;
+      out.textContent = !text ? rest : ok ? 'It matches. This is the file PyxForge published.' : found ? 'It does not match. Do not run the file; download it again.' : 'That is not a complete SHA-256: it has 64 digits, 0 to 9 and A to F.';
+    };
+    input.addEventListener('input', test);
+    form.addEventListener('submit', (e) => (e.preventDefault(), test()));
   }
-  if (hashCh) {
-    const r = radio('channel', hashCh);
-    if (r) {
-      r.checked = true;
-      hint.textContent = build.blurbs[hashCh] ?? '';
-    }
-  }
-  const phone = /Android|iPhone|iPad|iPod/.test(ua) || !!(navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile;
-  if (phone) {
-    // Said once, above the first download button, not after it.
-    root.querySelector<HTMLElement>('[data-phone]')!.hidden = false;
-  } else if (os) {
-    detected.hidden = false;
-    detected.textContent = `This looks like ${os === 'windows' ? 'Windows' : os === 'macos' ? 'macOS' : 'Linux'}. Change it above if it is not.`;
-    uad?.getHighEntropyValues?.(['architecture', 'bitness']).then((v) => {
-      if (v.architecture === 'arm') detected.textContent += ' On Arm, Windows 11 runs the x64 build through emulation.';
-    }).catch(() => {});
-  }
-
-  const sumOs = root.querySelector<HTMLElement>('[data-sum-os]');
-  const sumCh = root.querySelector<HTMLElement>('[data-sum-ch]');
-  const choose = root.querySelector<HTMLDetailsElement>('[data-choose]');
-  const summarise = () => {
-    const o = root.querySelector<HTMLInputElement>('input[name=os]:checked');
-    const ch = root.querySelector<HTMLInputElement>('input[name=channel]:checked');
-    if (sumOs && o) sumOs.textContent = o.closest('label')?.querySelector('b')?.textContent ?? o.value;
-    if (sumCh && ch) sumCh.textContent = ch.closest('label')?.querySelector('.channel')?.textContent ?? ch.value;
-  };
-  summarise();
-  if (choose && !os && !location.hash) choose.open = true;
-  root.addEventListener('change', summarise);
-  root.addEventListener('change', (e) => {
-    const t = e.target as HTMLInputElement;
-    if (t.name === 'channel') hint.textContent = build.blurbs[t.value] ?? '';
-    if (t.name === 'os' || t.name === 'channel') {
-      // The visitor chose for themselves: the detection note has done its job.
-      if (t.name === 'os') detected.hidden = true;
-      const o = root.querySelector<HTMLInputElement>('input[name=os]:checked')?.value ?? '';
-      const ch = root.querySelector<HTMLInputElement>('input[name=channel]:checked');
-      const dflt = root.querySelector<HTMLInputElement>('input[name=channel][checked]');
-      history.replaceState(null, '', `#${o}${ch && ch !== dflt ? `-${ch.value}` : ''}`);
-    }
-  });
-
-  // ---- after a click: how to check and run the file ----------------------------------------
-  document.addEventListener('click', (e) => {
-    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-download]');
-    if (!a) return;
-    const panel = a.closest('.panel');
-    const after = panel?.querySelector<HTMLElement>('[data-after]');
-    if (after) {
-      after.hidden = false;
-      after.querySelector<HTMLElement>('.meta')!.textContent = `${a.dataset.download} is downloading`;
-    }
-  });
-
-  // ---- is the build's data still the newest? ---------------------------------------------------
-  const live = root.ownerDocument.querySelector<HTMLElement>('[data-live]')!;
-  const built = build.live;
-  fetch('/api/v1/releases?limit=20', { headers: { Accept: 'application/json' } })
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((d: { stale: boolean; fetchedAt: string; releases: { tag: string; channel: string; verified: boolean; url: string }[] }) => {
-      const newer = (['stable', 'beta', 'dev'] as const)
-        .map((c) => d.releases.find((r) => r.channel === c && r.verified))
-        .filter((r): r is NonNullable<typeof r> => !!r && built[r.channel]?.tag !== r.tag);
-      const when = new Date(d.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      live.dataset.state = d.stale ? 'stale' : 'live';
-      live.textContent = newer.length
-        ? `Newer than this page: ${newer.map((r) => r.tag).join(', ')}. Reload, or see it on GitHub.`
-        : d.stale
-          ? `GitHub could not be reached; showing the release data from ${when}, your time`
-          : `Up to date with GitHub Releases, checked today at ${when}, your time`;
-    })
-    .catch(() => {
-      /* The API is optional: the page already has the data it was built with. */
-    });
 </script>

@@ -1,0 +1,17 @@
+---
+// A real screenshot of PyxForge. Pressing it opens the full picture; without scripts it is a link.
+import { getImage, Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; caption?: string; sizes: string; eager?: boolean; position?: string; ratio?: string; /** Which part a phone shows, as the picture's offset. */ focus?: string }
+const { src, alt, caption, sizes, position, ratio, focus } = Astro.props;
+const full = await getImage({ src, format: 'webp', quality: 88 });
+---
+<figure>
+  <a class="shot" href={full.src} data-zoom data-alt={alt}>
+    <span class:list={['frame', focus && 'crop']} style={focus ? `--x:${focus.split(' ')[0]};--y:${focus.split(' ')[1]}` : undefined}>
+    <Image src={src} alt={alt} widths={[480, 760, 1080, 1440]} sizes={sizes} format="webp" quality={82} loading="lazy" style={ratio ? `aspect-ratio:${ratio};object-fit:cover;object-position:${position ?? '0 0'}` : undefined} />
+    </span>
+    <span class="shot-tag" data-grain><span data-label>Enlarge</span></span>
+  </a>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

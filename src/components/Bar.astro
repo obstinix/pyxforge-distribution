@@ -1,0 +1,99 @@
+---
+// The bar and the drawer. Pressing Menu parts the page along a bed: the four routes are the layers
+// inside. Without scripts the Menu control is a link to the same list in the footer.
+import DownloadLink from './DownloadLink.astro';
+import Wordmark from './Wordmark.astro';
+import { docs } from '../lib/docs';
+import { status, version } from '../lib/site';
+import { to } from '../lib/url';
+const here = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const routes = [
+  { href: '/', name: 'Home', text: 'What PyxForge is and does' },
+  { href: '/download', name: 'Download', text: version ? `${status} ${version} for Windows` : 'PyxForge for Windows' },
+  { href: '/releases', name: 'Releases', text: 'What changed in the current version' },
+  { href: '/docs', name: 'Docs', text: 'Install, configure and use PyxForge' },
+];
+const active = (h: string) => (h === '/' ? here === '/' || here === '/index' : here === to(h) || here.startsWith(to(h) + '/'));
+---
+<header class="bar" data-sticky>
+  <div class="bar-row">
+    <a class="home" href={to('/')} aria-label="PyxForge, home"><Wordmark /></a>
+    <div class="tools">
+      <button class="tool swap" type="button" data-swap data-grain data-js-only>
+        <span data-label><span class="words">Switch to </span><span class="on-surface words">Bedrock</span><span class="on-bedrock words">Surface</span><svg class="half" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 1H19V9L1 13Z" fill="var(--bed-1)" /><path d="M1 13L19 9V19H1Z" fill="var(--bed-4)" /><path d="M1 1H19V19H1ZM1 13L19 9" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></span>
+      </button>
+      <a class="tool menu" href="#site-index" data-menu data-grain><span data-label>Menu</span></a>
+      <DownloadLink label="Download" class="bar-dl" />
+    </div>
+  </div>
+  <nav class="drawer" id="drawer" aria-label="Main" data-drawer hidden>
+    <ul class="beds">
+      {routes.map((r, i) => (
+        <li style={`--i:${i};--bed:var(--bed-${i + 1})`}>
+          <a class="link-bed" href={to(r.href)} aria-current={active(r.href) ? 'page' : undefined} data-grain>
+            <span data-label><span class="display name">{r.name}</span><span class="text">{r.text}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="topics">
+      <p id="topics-title">In the docs</p>
+      <ul aria-labelledby="topics-title">
+        {docs.map((d) => <li><a href={to(d.path)} aria-current={here === to(d.path) ? 'page' : undefined}>{d.title}</a></li>)}
+      </ul>
+    </div>
+  </nav>
+</header>
+<style>
+  .bar { position: sticky; top: 0; z-index: 40; background: var(--ground); border-bottom: 1.5px solid var(--line); }
+  .bar-row { display: flex; align-items: stretch; justify-content: space-between; height: var(--bar); padding-left: var(--pad); }
+  .home { display: flex; align-items: center; color: var(--ink); width: clamp(104px, 12vw, 164px); }
+  .home :global(.wordmark) { width: 100%; }
+  .tools { display: flex; align-items: stretch; }
+  .tool { display: inline-flex; align-items: center; justify-content: center; min-width: 84px; padding: 0 20px; border: 0; border-left: 1.5px solid var(--line); background: none; color: var(--ink); font-weight: 560; text-decoration: none; overflow: hidden; }
+  .tool:focus-visible { outline-offset: -5px; }
+  .tools :global(.bar-dl) { min-height: 0; clip-path: none; padding: 0 clamp(16px, 2.4vw, 34px); border-left: 1.5px solid var(--line); }
+  .half { display: none; width: 24px; height: 24px; }
+  .on-bedrock { display: none; }
+  :global(html[data-theme='bedrock']) .on-bedrock { display: inline; }
+  :global(html[data-theme='bedrock']) .on-surface { display: none; }
+
+  .drawer { overflow: hidden auto; max-height: calc(100dvh - var(--bar)); display: grid; grid-template-columns: 1fr minmax(220px, 24%); border-top: 1.5px solid var(--line); }
+  .beds { list-style: none; display: grid; }
+  .beds li { overflow: hidden; }
+  .link-bed { height: 100%; display: flex; align-items: flex-end; min-height: clamp(72px, 13.5vh, 128px); background: var(--bed); color: var(--on-bed); text-decoration: none; overflow: hidden; padding: 0 var(--pad); --grain: var(--panel); --grain-mark: var(--on-bed); }
+  .beds li:nth-child(2) .link-bed { --grain: var(--bed-1); }
+  :global(html[data-theme='bedrock']) .link-bed { --grain: #f6efff; }
+  .link-bed > span { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; width: 100%; }
+  .link-bed .name { font-size: clamp(2.9rem, 9.5vh, 6.2rem); line-height: 0.74; padding-bottom: 0.03em; transition: font-stretch 0.25s ease-out; font-stretch: 112%; }
+  .link-bed:hover .name, .link-bed:focus-visible .name { font-stretch: 138%; }
+  .link-bed .text { padding-bottom: 14px; font-weight: 500; text-align: right; white-space: nowrap; }
+  .link-bed[aria-current] .text::before { content: 'You are here. '; }
+  .topics { padding: 22px var(--pad) 26px 26px; background: var(--ground); }
+  .topics p { font-weight: 640; margin-bottom: 8px; }
+  .topics ul { list-style: none; }
+  .topics a { display: block; padding: 5px 0; color: var(--ink); text-decoration-color: transparent; }
+  .topics a:hover, .topics a[aria-current] { text-decoration-color: currentColor; }
+  .drawer.open { animation: part 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .drawer.open .link-bed { animation: slide 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
+  .drawer.open li:nth-child(even) .link-bed { --from: 14%; }
+  @keyframes part { from { max-height: 0; } }
+  @keyframes slide { from { transform: translateX(var(--from, -14%)); } }
+  @media (max-width: 899px) {
+    .drawer { grid-template-columns: 1fr; }
+    .topics { padding: 18px var(--pad) 28px; }
+    .topics ul { columns: 2; }
+    .topics a { min-height: 44px; display: flex; align-items: center; }
+  }
+  @media (max-width: 599px) {
+    .tool { min-width: 0; padding: 0 13px; font-size: 0.95rem; }
+    .half { display: block; }
+    .words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tools :global(.bar-dl) { padding: 0 13px; font-size: 0.95rem; }
+    .bar-row { padding-left: 16px; }
+    .home { width: 104px; }
+    .link-bed .text { display: none; }
+    .link-bed { min-height: 76px; }
+    .link-bed .name { font-size: 3.2rem; font-stretch: 100%; }
+  }
+</style>

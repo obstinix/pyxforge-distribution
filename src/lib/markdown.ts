@@ -1,29 +1,51 @@
-// Release notes are Markdown written on GitHub. They are rendered at build time; any raw HTML
-// in them is shown as text, never inserted, and links to other sites are marked as external.
-import { Marked } from 'marked';
+// Markdown to HTML at build time, for the docs and the changelog. Raw HTML in the source is shown
+// as text, images are dropped, and every internal link goes through to().
+import { Marked, type Tokens } from 'marked';
+import { esc, highlight } from './highlight';
+import { to } from './url';
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export interface Heading {
+  id: string;
+  text: string;
+  depth: number;
+}
 
-const md = new Marked({
-  gfm: true,
-  renderer: {
-    html({ text }) {
-      return esc(text);
-    },
-    link({ href, tokens }) {
-      const label = this.parser.parseInline(tokens);
-      const safe = /^(https?:|mailto:|#|\/)/i.test(href) ? href : '#';
-      const ext = /^https?:/i.test(safe) ? ' rel="noopener noreferrer"' : '';
-      return `<a href="${esc(safe)}"${ext}>${label}</a>`;
-    },
-    image({ text }) {
-      return esc(text); // no remote images in notes
-    },
-  },
-});
+const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+export const slug = (s: string) => plain(s).toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-');
 
-/** Notes as HTML; the leading "# Title" line is dropped (the page shows the release name). */
-export function renderNotes(markdown: string): string {
-  const body = markdown.replace(/^\s*#\s[^\n]*\n/, '');
-  return md.parse(body, { async: false }) as string;
+/** One code block with its copy button (the button is shown only when scripts run). */
+export function codeBlock(code: string, lang: string, label = 'Copy'): string {
+  const name = { sh: 'Shell', powershell: 'PowerShell', toml: 'pyxforge.toml', text: 'Text' }[lang] ?? lang;
+  return `<div class="code"><div class="code-bar"><span>${esc(name)}</span><button type="button" class="copy" data-copy data-grain hidden><span data-label>${esc(label)}</span></button></div><pre tabindex="0"><code>${highlight(code, lang)}</code></pre></div>`;
+}
+
+export function render(markdown: string, shift = 0): { html: string; headings: Heading[] } {
+  const headings: Heading[] = [];
+  const md = new Marked({
+    gfm: true,
+    renderer: {
+      html: ({ text }) => esc(text),
+      image: ({ text }) => esc(text),
+      heading({ tokens, depth }) {
+        const inner = this.parser.parseInline(tokens);
+        const d = Math.min(6, depth + shift);
+        let id = slug(inner);
+        while (headings.some((h) => h.id === id)) id += '-2';
+        headings.push({ id, text: plain(inner), depth: d });
+        return `<h${d} id="${id}">${inner}</h${d}>\n`;
+      },
+      link({ href, tokens }) {
+        const label = this.parser.parseInline(tokens);
+        if (/^https?:/i.test(href)) return `<a href="${esc(href)}" rel="noopener">${label}</a>`;
+        if (href.startsWith('#')) return `<a href="${esc(href)}">${label}</a>`;
+        return href.startsWith('/') ? `<a href="${esc(to(href))}">${label}</a>` : label;
+      },
+      code: ({ text, lang }: Tokens.Code) => codeBlock(text, lang ?? 'text'),
+      table(t) {
+        const cell = (c: Tokens.TableCell, tag: string) => `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>`;
+        return `<div class="table" tabindex="0" role="region" aria-label="Table: ${esc(t.header.map((h) => plain(h.text)).join(', '))}"><table><thead><tr>${t.header.map((c) => cell(c, 'th')).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => cell(c, 'td')).join('')}</tr>`).join('')}</tbody></table></div>\n`;
+      },
+    },
+  });
+  return { html: md.parse(markdown, { async: false }) as string, headings };
 }

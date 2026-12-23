@@ -1,0 +1,68 @@
+/* Two designs of one site. Surface is a printed survey map: chalk ground, flat tints, square
+   beds, type squeezed like sediment. Bedrock is a thin section under crossed polarisers: dark
+   violet, interference colours, chamfered crystals, faceted type. Selectors use the element, not
+   :root, because the break takes its picture inside an SVG, where :root is the SVG. */
+@font-face { font-family: 'Anybody'; src: url('../assets/fonts/anybody.woff2') format('woff2'); font-weight: 600 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: 'Jaro'; src: url('../assets/fonts/jaro.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Geologica'; src: url('../assets/fonts/geologica.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Martian Mono'; src: url('../assets/fonts/martian-mono.woff2') format('woff2'); font-weight: 300 700; font-stretch: 75% 100%; font-display: swap; }
+
+html {
+  --ground: #e2ece7;
+  --panel: #f0f6f3;
+  --ink: #0f2422;
+  --ink-2: #3d5551;
+  --line: #0f2422;
+  --hair: #a9bfb8;
+  --bed-1: #f7dd3a;
+  --bed-2: #5cc49a;
+  --bed-3: #ff6b4a;
+  --bed-4: #8f7bea;
+  --on-bed: #0f2422;
+  --link: #4632ad;
+  --grain: #f7dd3a;
+  --grain-mark: #7d6700;
+  --cut: 0px;
+  --display: 'Anybody', 'Arial Black', sans-serif;
+  --display-weight: 900;
+  --display-stretch: 100%;
+  --display-track: -0.02em;
+  --text: 'Geologica', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Martian Mono', Consolas, monospace;
+  --sharp: 0;
+  --bar: 64px;
+  --pad: clamp(20px, 4.4vw, 88px);
+  --gap: clamp(20px, 3vw, 48px);
+  --section: clamp(84px, 11vw, 176px);
+  --t-com: #5a6f6a;
+  --t-str: #17644a;
+  --t-key: #4632ad;
+  --t-num: #b02c0d;
+  color-scheme: light;
+}
+html[data-theme='bedrock'] {
+  --ground: #150b22;
+  --panel: #22133a;
+  --ink: #f6efff;
+  --ink-2: #c6b6df;
+  --line: #7a5cb8;
+  --hair: #452c6e;
+  --bed-1: #ffb52e;
+  --bed-2: #1fc7c1;
+  --bed-3: #f0479c;
+  --bed-4: #7d79ff;
+  --on-bed: #12071f;
+  --link: #ffc35a;
+  --grain: #4a2fa8;
+  --grain-mark: #b7a2ff;
+  --cut: 16px;
+  --display: 'Jaro', 'Arial Black', sans-serif;
+  --display-weight: 400;
+  --display-track: 0.005em;
+  --sharp: 100;
+  --t-com: #a794c6;
+  --t-str: #5fe0d2;
+  --t-key: #ffc35a;
+  --t-num: #ff8cc3;
+  color-scheme: dark;
+}

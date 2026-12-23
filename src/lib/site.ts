@@ -1,39 +1,27 @@
-// What every page needs: the navigation, the links that never change, and the release data
-// bundled at build time (src/data/releases.json, written by scripts/snapshot.mjs).
+// Release data for the pages, read at build time from the validated snapshot, and the addresses
+// that never change.
 import snapshotJson from '../data/releases.json';
-import { latestIn, recommended, sortReleases, SOURCE_REPO, type Channel, type Release, type Snapshot } from './releases';
+import { formatBytes, recommended, sortReleases, SOURCE_REPO, windowsInstaller, type Snapshot } from './releases';
 
-export const snapshot = snapshotJson as unknown as Snapshot;
-export const releases: Release[] = sortReleases(snapshot.releases);
-export const latest: Record<Channel, Release | null> = {
-  stable: latestIn(releases, 'stable'),
-  beta: latestIn(releases, 'beta'),
-  dev: latestIn(releases, 'dev'),
-};
-export const current = recommended(releases);
+const snapshot = snapshotJson as unknown as Snapshot;
+
+/** The release the site offers, and its Windows installer. Null when none is verified. */
+export const release = recommended(sortReleases(snapshot.releases));
+export const installer = windowsInstaller(release);
 
 export const REPO_URL = `https://github.com/${SOURCE_REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
 export const ISSUES_URL = `${REPO_URL}/issues`;
-export const DIST_REPO_URL = 'https://github.com/obstinix/pyxforge-distribution';
-export const blob = (path: string) => `${REPO_URL}/blob/main/${path}`;
+export const NEW_ISSUE_URL = `${REPO_URL}/issues/new/choose`;
+export const LINUX_URL = `${REPO_URL}#linux`;
+export const CHANGELOG_URL = `${REPO_URL}/blob/main/CHANGELOG.md`;
+export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
+export const PRIVACY_URL = `${REPO_URL}/blob/main/PRIVACY.md`;
 
-export const NAV = [
-  { href: '/features', label: 'Features' },
-  { href: '/download', label: 'Download' },
-  { href: '/install', label: 'Install' },
-  { href: '/releases', label: 'Releases' },
-  { href: '/docs', label: 'Docs' },
-  { href: '/architecture', label: 'Architecture' },
-  { href: '/about', label: 'About' },
-] as const;
+export const status = release?.channel === 'stable' ? 'Stable' : 'Beta';
+export const size = installer ? formatBytes(installer.size) : null;
+export const hashCommand = installer ? `Get-FileHash .\\${installer.name} -Algorithm SHA256` : null;
+export const version = release?.version ?? null;
 
-export const CHANNEL_INFO: Record<Channel, { name: string; blurb: string }> = {
-  stable: { name: 'Stable', blurb: 'Production releases. None has been published yet.' },
-  beta: { name: 'Beta', blurb: 'Betas and release candidates: used for real work, with rough edges.' },
-  dev: { name: 'Development', blurb: 'Builds from main between releases, for testing a fix.' },
-};
-
-export function fmtDate(iso: string, style: 'long' | 'short' = 'long'): string {
-  return new Date(iso).toLocaleDateString('en-GB', style === 'long' ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
-}
+export const fmtDate = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const released = release ? fmtDate(release.publishedAt) : null;

@@ -62,6 +62,9 @@ export interface Release {
   // The full commit SHA the tag points to, resolved by scripts/snapshot.mjs. Absent when GitHub
   // could not be asked; a tag can move, the commit cannot.
   commit?: string;
+  // This version's section of the application's CHANGELOG.md at that tag, Markdown without its
+  // heading. Added by scripts/snapshot.mjs; absent when the file has no such section.
+  changelog?: string;
 }
 
 // ---- versions ------------------------------------------------------------------------------
@@ -230,6 +233,17 @@ export function normalizeRelease(r: GitHubRelease): Release | null {
     verified: false,
     issues: ['not validated yet'],
   };
+}
+
+/** The body of one version's section ("## 3.1.0-beta.3 (2026-12-23)") in a changelog. */
+export function changelogSection(markdown: string, version: string): string | null {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+  const head = new RegExp(`^##\\s+\\[?v?${esc(version)}\\]?(?:\\s|$)`);
+  const from = lines.findIndex((l) => head.test(l));
+  if (from < 0) return null;
+  const rest = lines.slice(from + 1);
+  const to = rest.findIndex((l) => /^##\s/.test(l));
+  return (to < 0 ? rest : rest.slice(0, to)).join('\n').trim() || null;
 }
 
 // ---- validation ----------------------------------------------------------------------------

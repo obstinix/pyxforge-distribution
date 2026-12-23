@@ -1,0 +1,12 @@
+---
+// The one download control. It links straight to the verified file on GitHub; when no verified
+// installer exists it says so and leads to the releases there.
+import { installer, RELEASES_URL } from '../lib/site';
+interface Props { label?: string; class?: string }
+const { label = 'Download for Windows' } = Astro.props;
+---
+{installer ? (
+  <a class:list={['btn', Astro.props.class]} href={installer.url} data-grain data-download><span data-label>{label}</span></a>
+) : (
+  <a class:list={['btn', Astro.props.class]} href={RELEASES_URL} data-grain><span data-label>See releases on GitHub</span></a>
+)}

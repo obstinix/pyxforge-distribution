@@ -1,0 +1,10 @@
+---
+// The provisional wordmark: outlines, so it never waits for a font. src/assets/identity/README.md
+import mark from '../assets/identity/wordmark.svg?raw';
+interface Props { class?: string }
+---
+<span class:list={['wordmark', Astro.props.class]} set:html={mark} />
+<style>
+  .wordmark { display: inline-block; }
+  .wordmark :global(svg) { display: block; width: 100%; height: auto; }
+</style>

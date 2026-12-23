@@ -1,6 +1,6 @@
 {
   "repo": "obstinix/PyxForge",
-  "generatedAt": "2026-12-23T22:48:13.598Z",
+  "generatedAt": "2026-12-23T22:56:53.735Z",
   "releases": [
     {
       "tag": "v3.1.0-beta.3",
@@ -39,7 +39,7 @@
           "format": "exe",
           "label": "Installer for your user, no administrator rights",
           "recommended": true,
-          "downloads": 7,
+          "downloads": 8,
           "listed": true
         },
         {
@@ -68,7 +68,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 7
+          "downloads": 9
         }
       ],
       "platforms": [
@@ -80,7 +80,8 @@
       "checksumsFile": "SHA256SUMS.txt",
       "verified": true,
       "issues": [],
-      "commit": "9f4a4e12a56b1f82bdef630bca2255b15c6f9e01"
+      "commit": "9f4a4e12a56b1f82bdef630bca2255b15c6f9e01",
+      "changelog": "The Beta of PyxForge 3.1, rewritten from the ground up as a native program. It replaces the 3.0 previews and\nthe earlier betas: run the installer over any of them, and your settings, layouts, projects and toolchains\nare kept. It is still being tested and improved, and reports are welcome.\n\n### Editor\n\n- PyxForge's own code editor, with tabs, up to three groups side by side, folding, find and replace, and\n  go to line.\n- A click in the explorer shows a file in a tab that the next one takes over; a double click, or an edit,\n  keeps it.\n- Completion, hover, definitions, references, rename and formatting through language servers. C, C++, Go\n  and Rust are tested against theirs on every change.\n- Files keep their encoding and each line its own ending. A file that changed on disk is never written over\n  without asking.\n- Markdown notes that link to files, lines and symbols, with backlinks and a preview.\n\n### Build, run and debug\n\n- Debug Current File shows the call stack, arguments and variables of C, C++ and Rust programs, with\n  stepping by line, watches, and breakpoints you can change while the program runs.\n- Run Current File for C, C++, Go, Rust, Python, JavaScript, TypeScript, Java, shell, PowerShell, Lua, Ruby,\n  Perl, PHP and assembly.\n- Run and Debug in QEMU, with registers, memory, disassembly, the call stack, a boot-sector map and saved\n  machine states. Set Up Machine writes the configuration.\n- Problems lists errors from GCC, Clang, MSVC, Cargo and SARIF, and marks them in the editor.\n\n### Terminal and Git\n\n- PyxForge's own terminal: sessions side by side, WSL and Git Bash, QEMU's serial port and GDB's console.\n  Each command shows its exit status and duration, with Copy, Rerun and Send to Problems.\n- Side-by-side diffs, staging, branches, stashes, worktrees, merge and rebase with conflicts, fetch, pull and\n  push. Passwords and passphrases are asked for in the window.\n\n### Workbench\n\n- Panels that move between the sidebars and the bottom, saved layouts, and keys you can change.\n- A project graph of includes, imports, calls and linker scripts, with a colour for each folder and the most\n  used files named.\n- 24 themes on frosted glass or flat, with contrast checked for each.\n- A Welcome page with your recent projects, and a setup wizard that installs compilers, GDB, NASM, QEMU,\n  Python, a JDK and Go.\n- Help opens the documents offline.\n\n### Safety\n\n- Opening a project runs nothing from it. Builds, hooks and language servers that can run its code wait until\n  you trust the folder.\n- Downloads are pinned to a version and checked against their publisher's SHA-256.\n- The debugger port of a virtual machine is open to this computer only.\n- Built with Go 1.27.5. Every release file has a checksum, an SBOM and signed build provenance.\n\n### Fixed\n\n- Closing the window ends the program. Earlier betas stayed in memory; the installer ends copies that are\n  still running.\n- Backspace, Delete and typing act on selected lines wherever the mouse button was let go.\n- Clicks count even when the mouse moves slightly, and act at once.\n- The graph no longer makes the window stutter.\n- Move to Recycle Bin leaves the file, and says so, on drives that have no Recycle Bin. It used to delete it\n  for good.\n- Installing QEMU works again; its publisher had moved the file.\n\n### Known limits\n\n- The installer is not code-signed, so Windows SmartScreen warns the first time.\n- macOS is not supported.\n- Python, JavaScript, Go and Java are debugged at their own debugger's command line. Rust programs built for\n  the MSVC target cannot be debugged.\n- Screen readers cannot read the window."
     }
   ]
 }

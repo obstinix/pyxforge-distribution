@@ -1,30 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
+import DownloadLink from '../components/DownloadLink.astro';
+import { ISSUES_URL } from '../lib/site';
+import { to } from '../lib/url';
 ---
-
-<Base title="Not found" description="This page does not exist.">
-  <section class="nf wrap">
-    <h1 class="h1">There is no page at this address.</h1>
-    <p class="lede">The server answered 404. The page may have moved; these still exist:</p>
-    <div class="links">
-      <a class="btn btn-primary" href="/download">Download</a>
-      <a class="btn" href="/">Home</a>
-      <a class="btn" href="/docs">Documentation</a>
-      <a class="btn" href="/releases">Releases</a>
+<Base title="Page not found: PyxForge" description="This address has no page." noindex>
+  <section class="lost">
+    <canvas data-ascii="word" data-word="404" aria-hidden="true"></canvas>
+    <div class="wrap text">
+      <h1 class="display">Nothing is buried at this address</h1>
+      <p class="lede">The page may have moved, or the address may be mistyped. These are all still here:</p>
+      <ul>
+        <li><a href={to('/')}>Home</a></li>
+        <li><a href={to('/docs')}>Documentation</a></li>
+        <li><a href={to('/releases')}>What changed in the current version</a></li>
+        <li><a href={ISSUES_URL}>Report a broken link</a></li>
+      </ul>
+      <DownloadLink />
     </div>
   </section>
 </Base>
-
 <style>
-  .nf {
-    padding-block: clamp(80px, 14vw, 200px);
-  }
-  .lede {
-    margin-bottom: 32px;
-  }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
+  canvas { width: 100%; height: clamp(180px, 40vw, 640px); padding: clamp(20px, 3vw, 48px) var(--pad) 0; }
+  .text { display: grid; gap: 22px; justify-items: start; padding-top: 36px; }
+  h1 { font-size: clamp(2.2rem, 5vw, 5rem); }
+  ul { list-style: none; }
+  li a { display: inline-flex; min-height: 44px; align-items: center; }
 </style>

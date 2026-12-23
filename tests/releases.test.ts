@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import raw from './fixtures/github-releases.json';
 import beta3 from './fixtures/github-release-v3.1.0-beta.3.json';
 import {
+  changelogSection,
   channelOf,
   classifyAsset,
   compareVersions,
@@ -218,4 +219,14 @@ describe('names without a version (3.1.0-beta.3 on)', () => {
     expect(windowsInstaller({ ...release, verified: false })).toBeNull();
     expect(windowsInstaller(null)).toBeNull();
   });
+});
+
+describe('changelogSection', () => {
+  const log = '# Changelog\n\n## 3.1.0 (2027-01-10)\n\nStable.\n\n## 3.1.0-beta.3 (2026-12-23)\n\nThe Beta.\n\n### Editor\n\n- Tabs.\n\n## 3.0.0\n\nOld.\n';
+  it('takes one version, without its neighbours or its heading', () => {
+    expect(changelogSection(log, '3.1.0-beta.3')).toBe('The Beta.\n\n### Editor\n\n- Tabs.');
+    expect(changelogSection(log, '3.1.0')).toBe('Stable.');
+    expect(changelogSection(log, '3.0.0')).toBe('Old.');
+  });
+  it('is null when the version is not there', () => expect(changelogSection(log, '3.1')).toBeNull());
 });

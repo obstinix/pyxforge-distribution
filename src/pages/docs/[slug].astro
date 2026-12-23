@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import { docs } from '../../lib/docs';
+import { REPO_URL } from '../../lib/site';
+import { to } from '../../lib/url';
+export function getStaticPaths() {
+  return docs.map((d, i) => ({ params: { slug: d.slug }, props: { doc: d, prev: docs[i - 1], next: docs[i + 1] } }));
+}
+const { doc, prev, next } = Astro.props;
+const toc = doc.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+<Base title={`${doc.title}: PyxForge documentation`} description={doc.summary}>
+  <div class="wrap lay">
+    <nav class="side" aria-label="Documentation">
+      <details open>
+        <summary>All topics</summary>
+        <ul>{docs.map((d) => <li><a href={to(d.path)} aria-current={d.slug === doc.slug ? 'page' : undefined}>{d.title}</a></li>)}</ul>
+      </details>
+    </nav>
+    <article>
+      <header>
+        <p><a href={to('/docs')}>Documentation</a></p>
+        <h1 class="display">{doc.title}</h1>
+        <p class="lede">{doc.summary}</p>
+      </header>
+      {toc.length > 1 && (
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          <ul>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ul>
+        </nav>
+      )}
+      <div class="prose" set:html={doc.html} />
+      <nav class="pn" aria-label="Previous and next">
+        {prev ? <a href={to(prev.path)} rel="prev" data-grain><span data-label><span>Previous</span><strong>{prev.title}</strong></span></a> : <span></span>}
+        {next ? <a href={to(next.path)} rel="next" class="next" data-grain><span data-label><span>Next</span><strong>{next.title}</strong></span></a> : <span></span>}
+      </nav>
+      <p class="muted">Something wrong here? <a href={`${REPO_URL}/issues/new/choose`}>Open an issue</a>.</p>
+    </article>
+  </div>
+</Base>
+<style>
+  .lay { display: grid; gap: 28px; padding-top: 24px; }
+  .side ul, .toc ul { list-style: none; }
+  .side a, .toc a { color: var(--ink); text-decoration-color: transparent; display: flex; align-items: center; min-height: 38px; line-height: 1.35; }
+  .side a:hover, .toc a:hover { text-decoration-color: currentColor; }
+  .side summary { min-height: 44px; display: flex; align-items: center; font-weight: 640; cursor: pointer; }
+  .side summary::after { content: '+'; margin-left: 10px; font-family: var(--mono); }
+  .side details[open] summary::after { content: '-'; }
+  .side a[aria-current] { font-weight: 660; background: var(--bed-1); color: var(--on-bed); padding-left: 14px; margin-left: -14px; }
+  article { min-width: 0; display: grid; gap: 34px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  article header { display: grid; gap: 14px; }
+  h1 { font-size: clamp(2.3rem, 5.6vw, 5.6rem); }
+  :global(html[data-theme='bedrock']) h1 { font-size: clamp(3rem, 7.2vw, 7.2rem); line-height: 0.9; }
+  .toc p { font-weight: 640; }
+  .toc .d3 { padding-left: 18px; font-size: 0.95rem; }
+  .prose { max-width: 47rem; min-width: 0; }
+  .prose :global(> * + *) { margin-top: 1.15em; }
+  .prose :global(h2) { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(1.7rem, 2.7vw, 2.5rem); line-height: 1.05; letter-spacing: var(--display-track); font-variation-settings: normal; margin-top: 2em; padding-top: 0.6em; border-top: 1.5px solid var(--line); }
+  :global(html[data-theme='bedrock']) .prose :global(h2) { font-size: clamp(2.1rem, 3.3vw, 3.1rem); }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(h3) { font-size: 1.28rem; font-weight: 660; line-height: 1.35; margin-top: 1.9em; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; }
+  .prose :global(li + li) { margin-top: 0.45em; }
+  .prose :global(h2 code), .prose :global(h3 code) { background: none; padding: 0; font-size: 0.92em; }
+  .prose :global(.table) { overflow-x: auto; }
+  .prose :global(table) { border-collapse: collapse; width: 100%; line-height: 1.5; }
+  .prose :global(th), .prose :global(td) { text-align: left; vertical-align: top; padding: 11px 18px 11px 0; border-bottom: 1.5px solid var(--hair); }
+  .prose :global(th) { font-weight: 660; border-color: var(--line); }
+  .prose :global(th:empty) { padding: 0; }
+  .prose :global(td:first-child code) { white-space: nowrap; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; border-block: 1.5px solid var(--line); margin-top: 24px; max-width: 47rem; }
+  .pn a { color: var(--ink); text-decoration: none; padding: 18px 20px; overflow: hidden; min-width: 0; }
+  .pn a:focus-visible { outline-offset: -4px; }
+  .pn a > span { display: grid; }
+  .pn a span span { color: var(--ink-2); }
+  .pn strong { font-size: 1.2rem; }
+  .next { text-align: right; border-left: 1.5px solid var(--line); }
+  @media (min-width: 900px) {
+    .lay { grid-template-columns: 210px minmax(0, 1fr); gap: clamp(32px, 5vw, 96px); padding-top: clamp(40px, 5vw, 80px); }
+    .side { position: sticky; top: calc(var(--bar) + 32px); align-self: start; max-height: calc(100vh - var(--bar) - 48px); overflow: auto; padding-left: 14px; margin-left: -14px; }
+    .side summary { display: none; }
+  }
+  @media (min-width: 1240px) {
+    article { grid-template-columns: minmax(0, 47rem) minmax(180px, 250px); column-gap: clamp(32px, 5vw, 110px); }
+    article > * { grid-column: 1; }
+    article header { grid-column: 1 / -1; }
+    article > .toc { grid-column: 2; grid-row: 2 / 6; position: sticky; top: calc(var(--bar) + 32px); align-self: start; max-height: calc(100vh - var(--bar) - 48px); overflow: auto; }
+    .toc a { min-height: 32px; font-size: 0.96rem; }
+  }
+</style>
+<script>
+  // On narrow screens the list of topics starts closed; without scripts it stays open.
+  if (matchMedia('(max-width: 899px)').matches) document.querySelector('.side details')?.removeAttribute('open');
+</script>

@@ -9,7 +9,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeRelease, sortReleases, validateRelease, SOURCE_REPO } from '../src/lib/releases.ts';
+import { changelogSection, normalizeRelease, sortReleases, validateRelease, SOURCE_REPO } from '../src/lib/releases.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'src/data/releases.json');
@@ -39,6 +39,17 @@ async function commitOf(tag) {
     if (!res.ok) return undefined;
     const sha = (await res.json()).sha;
     return /^[0-9a-f]{40}$/.test(sha) ? sha : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// What changed, from the application's own changelog at that tag. Best effort as well: without it
+// the site shows the release notes.
+async function changelogOf(r) {
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${SOURCE_REPO}/${encodeURIComponent(r.tag)}/CHANGELOG.md`, { headers: { 'User-Agent': headers['User-Agent'] } });
+    return res.ok ? (changelogSection(await res.text(), r.version) ?? undefined) : undefined;
   } catch {
     return undefined;
   }
@@ -78,8 +89,8 @@ async function validate(r) {
     return { ...r, verified: false, issues: [`checksum list could not be read: ${e.message}`] };
   }
   const issues = validateRelease(r, sums);
-  const commit = await commitOf(r.tag);
-  return { ...r, verified: issues.length === 0, issues, ...(commit ? { commit } : {}) };
+  const [commit, changelog] = await Promise.all([commitOf(r.tag), changelogOf(r)]);
+  return { ...r, verified: issues.length === 0, issues, ...(commit ? { commit } : {}), ...(changelog ? { changelog } : {}) };
 }
 
 const strict = process.argv.includes('--strict');
