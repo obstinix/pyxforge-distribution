@@ -49,27 +49,30 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
       - name: Lint
         run: |
-          shellcheck -s sh -S warning public/install.sh
+          shellcheck -s sh -S warning public/install.sh tests/install/install-sh.sh
           dash -n public/install.sh
-      - name: Check against the real releases
+      # Against the real releases: it must say that no Linux package is published, show how to build
+      # from source, fail, and leave nothing behind. Against a stand-in release with a Linux package:
+      # install, second run, removal, and a file that was changed.
+      - name: Check against the real releases and a stand-in package
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          sh public/install.sh --channel beta --check
-          sh public/install.sh --channel dev --check
-          # stable has no release yet: the script must say so and fail
-          if sh public/install.sh --channel stable; then echo "expected a failure"; exit 1; fi
-          # a release without Linux files must fail cleanly and leave nothing behind
-          sh public/install.sh --channel beta || test ! -e "$HOME/.local/share/pyxforge"
+        run: sh tests/install/install-sh.sh
 
   install-ps1:
     name: install.ps1 (Windows, clean runner)
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
       - name: Parse and analyze
         shell: pwsh
         run: |
@@ -78,6 +81,15 @@ jobs:
           Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
           $found = Invoke-ScriptAnalyzer -Path public/install.ps1 -Severity Error
           if ($found) { $found | Format-List; exit 1 }
+      # Old and new file names, files and digests that must be refused, a real verified download of
+      # both files, and a clear failure for each channel that has no release.
+      - name: Choose, verify and refuse (Windows PowerShell 5.1)
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          & powershell -NoProfile -ExecutionPolicy Bypass -File tests/install/install-ps1.ps1; if ($LASTEXITCODE) { exit 1 }
+      # The real thing, for the newest release of every channel that has one.
       - name: Install, re-run, check, uninstall (Windows PowerShell 5.1)
         shell: powershell
         env:
@@ -85,25 +97,55 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           function Invoke-Installer { & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 @args | Out-Host; return $LASTEXITCODE }
-          if ((Invoke-Installer -Channel stable) -eq 0) { throw 'stable has no release yet; the script should have failed' }
-          if ((Invoke-Installer -Channel beta) -ne 0) { throw 'install failed' }
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{9737575F-C03A-42D7-AD71-EE54622C28BC}_is1'
-          $v = (Get-ItemProperty $key).DisplayVersion; "installed $v"
-          & "$((Get-ItemProperty $key).InstallLocation)pyxforge.com" --version
-          if ((Invoke-Installer -Channel beta) -ne 0) { throw 'second run should be a no-op' }
-          if ((Invoke-Installer -Channel beta -Check) -ne 0) { throw 'check failed' }
-          if ((Invoke-Installer -Uninstall) -ne 0) { throw 'uninstall failed' }
-          if (Test-Path $key) { throw 'the uninstall entry is still there' }
-      - name: Portable install, upgrade and removal
+          $tested = 0
+          foreach ($c in 'stable', 'beta', 'dev') {
+            $want = "$(node tests/install/channels.mjs $c)".Trim(); if ($LASTEXITCODE) { throw 'the published releases could not be read' }
+            if (-not $want) {
+              if ((Invoke-Installer -Channel $c) -eq 0) { throw "$c has no release; the script should have failed" }
+              if (Test-Path $key) { throw "$c has no release, but something was installed" }
+              continue
+            }
+            if ((Invoke-Installer -Channel $c) -ne 0) { throw "installing $c failed" }
+            $v = (Get-ItemProperty $key).DisplayVersion; "installed $v"
+            if ($v -ne $want) { throw "Windows lists $v, the newest $c release is $want" }
+            $said = & "$((Get-ItemProperty $key).InstallLocation)pyxforge.com" --version; "$said"
+            if ("$said" -notlike "*$want*") { throw "the installed program says '$said'" }
+            if ((Invoke-Installer -Channel $c) -ne 0) { throw 'second run should be a no-op' }
+            if ((Invoke-Installer -Channel $c -Force) -ne 0) { throw 'reinstalling over it failed' }
+            if ((Invoke-Installer -Channel $c -Check) -ne 0) { throw 'check failed' }
+            if ((Invoke-Installer -Uninstall) -ne 0) { throw 'uninstall failed' }
+            if (Test-Path $key) { throw 'the uninstall entry is still there' }
+            $tested++
+          }
+          if (-not $tested) { throw 'no release was installed, so nothing was tested' }
+      - name: Portable install, replacement and removal
         shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          $ErrorActionPreference = 'Stop'
           $d = Join-Path $env:RUNNER_TEMP 'pyxforge-portable'
-          & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 -Channel beta -Portable -InstallDir $d; if ($LASTEXITCODE) { throw 'portable install failed' }
-          & "$d\pyxforge.com" --version
-          & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 -Channel dev -Portable -InstallDir $d -Force; if ($LASTEXITCODE) { throw 'portable upgrade failed' }
-          & "$d\pyxforge.com" --version
-          & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 -Portable -Uninstall -InstallDir $d; if ($LASTEXITCODE) { throw 'portable removal failed' }
-          if (Test-Path $d) { throw 'the portable folder is still there' }
+          function Invoke-Portable { & powershell -NoProfile -ExecutionPolicy Bypass -File public/install.ps1 -Portable -InstallDir $d @args | Out-Host; return $LASTEXITCODE }
+          $tested = 0
+          foreach ($c in 'stable', 'beta', 'dev') {
+            $want = "$(node tests/install/channels.mjs $c)".Trim(); if ($LASTEXITCODE) { throw 'the published releases could not be read' }
+            if (-not $want) { continue }
+            if ((Invoke-Portable -Channel $c) -ne 0) { throw 'portable install failed' }
+            if ("$(& "$d\pyxforge.com" --version)" -notlike "*$want*") { throw 'the portable program is not the one asked for' }
+            # A file of the old copy must be gone after the new one is swapped in.
+            Set-Content (Join-Path $d 'left-over.txt') 'old copy'
+            if ((Invoke-Portable -Channel $c) -ne 0) { throw 'second run should be a no-op' }
+            if (-not (Test-Path (Join-Path $d 'left-over.txt'))) { throw 'the second run replaced the copy' }
+            if ((Invoke-Portable -Channel $c -Force) -ne 0) { throw 'portable replacement failed' }
+            if (Test-Path (Join-Path $d 'left-over.txt')) { throw 'the old copy is still there' }
+            if ("$(& "$d\pyxforge.com" --version)" -notlike "*$want*") { throw 'the replaced program does not run' }
+            if (Get-ChildItem (Split-Path $d) -Filter 'pyxforge-portable.old-*') { throw 'the old copy was not cleaned up' }
+            if ((Invoke-Portable -Uninstall) -ne 0) { throw 'portable removal failed' }
+            if (Test-Path $d) { throw 'the portable folder is still there' }
+            $tested++
+          }
+          if (-not $tested) { throw 'no release was installed, so nothing was tested' }
 
   deploy:
     name: Deploy to Cloudflare

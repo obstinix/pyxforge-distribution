@@ -7,7 +7,10 @@
     1. Checks this is 64-bit Windows 10 1809 or newer.
     2. Asks GitHub Releases (api.github.com, obstinix/PyxForge) for the newest release in the
        channel you chose: stable (default), beta or dev. Channels are never mixed.
-    3. Picks the release's installer (or, with -Portable, its zip) by its exact file name.
+    3. Picks the release's installer (or, with -Portable, its zip) by its exact file name:
+         PyxForge-Beta-Windows-x64.exe and PyxForge-Beta-Windows-x64-Portable.zip for a beta,
+         the same without "-Beta" for a version without a pre-release suffix, or the names used
+         before 3.1.0-beta.3: PyxForge-Setup-<version>.exe and PyxForge-Portable-<version>.zip.
     4. Reads the release's SHA256SUMS.txt and GitHub's own digest for the file; both must agree.
     5. Downloads the file over HTTPS into a new temporary folder and checks its SHA-256.
        A file that does not match is deleted and nothing is run.
@@ -30,8 +33,8 @@
   & ([scriptblock]::Create((irm <site>/install.ps1))) -Channel beta -Portable
 
 .EXAMPLE
-  .\install.ps1 -Check          # what is installed, and what is available
-  .\install.ps1 -Uninstall      # remove the installed copy (settings and projects stay)
+  .\install.ps1 -Channel beta -Check   # what is installed, and what is available
+  .\install.ps1 -Uninstall             # remove the installed copy (settings and projects stay)
 #>
 [CmdletBinding()]
 param(
@@ -97,6 +100,19 @@ function Get-Channel([string]$version, [bool]$prerelease) {
   if ($first.StartsWith('dev') -or $first -eq 'nightly') { return 'dev' }
   if ($s -and $s.Pre.Count -eq 0 -and -not $prerelease) { return 'stable' }
   return 'beta'
+}
+
+# The release's Windows file, by exact name. Releases since 3.1.0-beta.3 name it for the channel;
+# earlier ones, and the packaging tools, put the version in the name.
+function Get-WindowsAsset($release, [bool]$zip) {
+  $pre = if ((ConvertTo-Semver $release.Version).Pre.Count) { 'Beta-' } else { '' }
+  $names = if ($zip) { "PyxForge-${pre}Windows-x64-Portable.zip", "PyxForge-Portable-$($release.Version).zip" }
+  else { "PyxForge-${pre}Windows-x64.exe", "PyxForge-Setup-$($release.Version).exe" }
+  foreach ($n in $names) {
+    $a = $release.assets | Where-Object { $_.name -ceq $n } | Select-Object -First 1
+    if ($a) { return $a }
+  }
+  return $null
 }
 
 # ---- what is installed ----------------------------------------------------------------------------
@@ -184,6 +200,7 @@ if ($Version) {
 $target = $release.Version
 Write-Ok "PyxForge $target ($($release.Channel)), published $(([datetime]$release.published_at).ToString('yyyy-MM-dd'))"
 
+$asset = Get-WindowsAsset $release $Portable
 $installed = Get-Installed
 $current = if ($Portable) { Get-PortableVersion } elseif ($installed) { $installed.Version } else { $null }
 if ($Check) {
@@ -192,6 +209,7 @@ if ($Check) {
   $pv = Get-PortableVersion
   if ($pv) { Write-Host "  Portable:  $pv ($InstallDir)" }
   Write-Host "  Available: $target in the $($release.Channel) channel  $($release.html_url)"
+  Write-Host "  File:      $(if ($asset) { $asset.name } else { 'none for Windows' })"
   exit 0
 }
 if ($current -and $current -ne 'unknown' -and -not $Force -and -not $DownloadOnly) {
@@ -207,9 +225,8 @@ if (-not $Portable -and $installed -and $installed.Scope -ne 'user' -and -not $D
 }
 
 # ---- the file and its checksum ----------------------------------------------------------------------
-$want = if ($Portable) { "PyxForge-Portable-$target.zip" } else { "PyxForge-Setup-$target.exe" }
-$asset = $release.assets | Where-Object { $_.name -ceq $want } | Select-Object -First 1
-if (-not $asset) { Stop-Install "$($release.tag_name) has no $want." }
+if (-not $asset) { Stop-Install "$($release.tag_name) has no $(if ($Portable) { 'portable archive' } else { 'installer' }) for Windows." }
+$want = $asset.name
 if (-not $asset.browser_download_url.StartsWith($DownloadPrefix)) { Stop-Install "the download link for $want does not point at $Repo's releases." }
 $sumsAsset = $release.assets | Where-Object { $_.name -ceq 'SHA256SUMS.txt' } | Select-Object -First 1
 if (-not $sumsAsset) { Stop-Install "$($release.tag_name) lists no SHA256SUMS.txt, so its files cannot be checked." }

@@ -127,5 +127,6 @@ They do **not** use this site's API: they ask GitHub directly and verify each fi
 release's `SHA256SUMS` (and, on Windows, GitHub's digest as well), so a compromised or stale site
 cannot hand them a different binary. Details in [SECURITY.md](SECURITY.md).
 
-They still look for the versioned file names used before 3.1.0-beta.3 and cannot install the current
-release. The website does not mention them.
+`install.ps1` knows the fixed names used since 3.1.0-beta.3 and the versioned ones from before.
+`install.sh` finds no Linux package in today's releases: it says so, shows how to build from source and
+ends with code 3. The website does not mention either script.

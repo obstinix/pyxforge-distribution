@@ -35,24 +35,19 @@ The scripts accept two variables for testing only:
 | `PYXFORGE_GITHUB_API` | where release data comes from (default `https://api.github.com`) |
 | `PYXFORGE_DOWNLOAD_BASE` | `install.sh` only: where files come from (default the GitHub release URL) |
 
-Against the real releases (today only Windows files exist):
+Neither test installs PyxForge on your machine:
 
 ```powershell
-.\public\install.ps1 -Channel beta -Check
-.\public\install.ps1 -Channel beta -DownloadOnly
-.\public\install.ps1 -Channel beta -Portable -InstallDir $env:TEMP\pf; .\public\install.ps1 -Portable -Uninstall -InstallDir $env:TEMP\pf
+powershell -ExecutionPolicy Bypass -File tests\install\install-ps1.ps1   # -Check and -DownloadOnly
 ```
-
-Linux, with real packages built by PyxForge's own packager and a stub GitHub (WSL or any Linux):
 
 ```sh
-# in a PyxForge checkout
-go build -trimpath -ldflags "-X github.com/obstinix/PyxForge/internal/buildinfo.Version=3.1.0-beta.1" -o /tmp/pyxforge ./cmd/pyxforge
-go run ./tools/linuxpkg -version 3.1.0-beta.1 -binary /tmp/pyxforge -out /tmp/stub/dl/v3.1.0-beta.1
-# write /tmp/stub/repos/obstinix/PyxForge/releases: a JSON list with tag_name, draft, prerelease, published_at
-cd /tmp/stub && python3 -m http.server 8799 &
-HOME=$(mktemp -d) PYXFORGE_GITHUB_API=http://127.0.0.1:8799 PYXFORGE_DOWNLOAD_BASE=http://127.0.0.1:8799/dl sh install.sh --channel beta
+sh tests/install/install-sh.sh   # Linux; a stand-in package in a throwaway home folder
 ```
+
+They run against the real releases and against `tests/install/stub-github.mjs`, a local stand-in for
+GitHub with the old file names, a stable release, files that must be refused, and a Linux package.
+`tests/install/channels.mjs` reads which channels have a release, so the expectations follow GitHub.
 
 CI runs both scripts for real on clean `ubuntu-latest` and `windows-latest` runners
 (`.github/workflows/ci.yml`), including a full silent install and uninstall on Windows.

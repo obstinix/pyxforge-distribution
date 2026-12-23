@@ -17,8 +17,9 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
 - **The release data** (`src/data/releases.json`): PyxForge's published releases, validated.
 - **The release API** (`/api/v1`, a Cloudflare Worker): versioned JSON about releases, channels, files
   and checksums. The pages do not use it.
-- **The install scripts**: `public/install.ps1` and `public/install.sh`. They look for the file names
-  used before 3.1.0-beta.3 and cannot install the current release yet; the site does not link them.
+- **The install scripts**: `public/install.ps1` installs a release on Windows after checking it.
+  `public/install.sh` says that no Linux package is published and shows how to build from source; it
+  installs one once a release has it. The site offers the direct download and does not link them.
 
 ## Working on it
 
@@ -56,7 +57,7 @@ src/
   data/             releases.json (validated snapshot)
 public/             install scripts
 scripts/            snapshot, postbuild (security policy), dist check
-tests/              vitest suites with fixtures from the published releases
+tests/              vitest suites with fixtures from the published releases; install/ tests the scripts
 docs/               architecture, development, security
 ```
 

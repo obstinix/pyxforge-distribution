@@ -1,7 +1,11 @@
 #!/bin/sh
 # PyxForge installer for Linux (x86-64), from PyxForge's official GitHub Releases.
 #
-# What it does, in order:
+# NO LINUX PACKAGE IS PUBLISHED YET. Until one is, this script installs nothing: it says so, prints
+# the commands that build PyxForge from source, and ends with code 3. The same commands are on
+# https://github.com/obstinix/PyxForge#linux
+#
+# What it does once a release has a Linux package, in order:
 #   1. Checks this is Linux on x86-64 and that curl (or wget), tar and sha256sum are present.
 #   2. Asks GitHub Releases (api.github.com, obstinix/PyxForge) for the newest release in the
 #      channel you chose: stable (default), beta or dev. Channels are never mixed.
@@ -60,6 +64,18 @@ die() {
   printf '  %sThe same files are on https://github.com/%s/releases%s\n' "$D" "$REPO" "$N" >&2
   exit "${2:-1}"
 }
+# No package for Linux: say it plainly and show the way that works (exit code 3).
+no_package() {
+  printf '\n  %sNo Linux package is published%s%s\n' "$B" "${1:+ for $1}" ".$N" >&2
+  printf '  PyxForge runs on Linux, but you have to build it from source. On Ubuntu or Debian:\n\n' >&2
+  printf '    sudo apt-get install gcc libgl1-mesa-dev libx11-dev xorg-dev libwayland-dev libxkbcommon-dev\n' >&2
+  printf '    git clone https://github.com/%s.git\n' "$REPO" >&2
+  printf '    cd PyxForge\n    go build -o pyxforge ./cmd/pyxforge\n    ./pyxforge\n\n' >&2
+  printf '  It needs Go 1.27.5 or newer (Go 1.21 or later fetches it by itself).\n' >&2
+  printf '  More: https://github.com/%s#linux\n' "$REPO" >&2
+  printf '  Nothing was downloaded or changed.\n' >&2
+  exit 3
+}
 usage() { sed -n '2,/^set -eu/p' "$0" 2>/dev/null | sed -e '$d' -e 's/^# \{0,1\}//'; exit 0; }
 
 while [ $# -gt 0 ]; do
@@ -91,12 +107,12 @@ printf '\n  %sPyxForge installer%s\n' "$B" "$N"
 # ---- platform ----------------------------------------------------------------------------------
 case "$(uname -s)" in
   Linux) ;;
-  Darwin) die "macOS is not supported yet: PyxForge compiles there in CI but has never been run." ;;
+  Darwin) die "macOS is not supported." ;;
   *) die "this script is for Linux. On Windows use install.ps1." ;;
 esac
 case "$(uname -m)" in
   x86_64|amd64) ;;
-  *) die "PyxForge is built for x86-64 only; this is $(uname -m). Build it from source: https://github.com/$REPO#building-from-source" ;;
+  *) die "PyxForge is built for x86-64 only; this is $(uname -m). Build it from source: https://github.com/$REPO#linux" ;;
 esac
 need() { command -v "$1" >/dev/null 2>&1 || die "this needs $1; install it with your package manager first."; }
 need tar; need sha256sum; need uname; need mktemp
@@ -195,17 +211,25 @@ $releases
 EOF
 if [ -z "$tag" ]; then
   [ -n "$VERSION" ] && die "there is no published release $VERSION."
-  die "no $CHANNEL release has been published yet (available channels:${available:- none}; choose one with --channel)."
+  note "no $CHANNEL release has been published yet (available channels:${available:- none}; choose one with --channel)."
+  if printf '%s' "$json" | grep -qE 'linux-x64\.(tar\.gz|deb)"'; then die "there is no $CHANNEL release to install."; fi
+  no_package
 fi
 version=${tag#v}
+if [ "$MODE" = deb ]; then file="PyxForge-$version-linux-x64.deb"; else file="PyxForge-Portable-$version-linux-x64.tar.gz"; fi
+# A file's name carries its version, so finding it in the list means this release has it.
+package=no
+if printf '%s' "$json" | tr -d '\r' | grep -oE '(^|[^\\])"name"[[:space:]]*:[[:space:]]*"[^"]*"' | sed -E 's/^.*"([^"]*)"$/\1/' | grep -Fxq "$file"; then package=yes; fi
 ok "PyxForge $version ($rchannel), published $(printf '%s' "$published" | cut -c1-10)"
 
 current=$(installed_version)
 if [ "$ACTION" = check ]; then
   printf '\n  Installed: %s\n' "${current:-no}${current:+ ($([ "$MODE" = deb ] && echo 'Debian package' || echo "$PREFIX"))}"
   printf '  Available: %s in the %s channel  https://github.com/%s/releases/tag/%s\n' "$version" "$rchannel" "$REPO" "$tag"
+  if [ "$package" = yes ]; then printf '  Linux:     %s\n' "$file"; else printf '  Linux:     no package published; build from source: https://github.com/%s#linux\n' "$REPO"; fi
   exit 0
 fi
+[ "$package" = yes ] || no_package "PyxForge $version"
 if [ -n "$current" ] && [ "$FORCE" = 0 ] && [ "$ACTION" = install ]; then
   if [ "$current" = "$version" ]; then ok "PyxForge $current is already installed; nothing to do (--force reinstalls)."; exit 0; fi
   if [ "$(semver_cmp "$version" "$current")" -lt 0 ] || [ "$(channel_of "$current" true)" = dev ]; then
@@ -214,7 +238,6 @@ if [ -n "$current" ] && [ "$FORCE" = 0 ] && [ "$ACTION" = install ]; then
 fi
 
 # ---- the file and its checksum ----------------------------------------------------------------------
-if [ "$MODE" = deb ]; then file="PyxForge-$version-linux-x64.deb"; else file="PyxForge-Portable-$version-linux-x64.tar.gz"; fi
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/pyxforge-install.XXXXXX")
 keep_tmp=0
 cleanup() { [ "$keep_tmp" = 1 ] || rm -rf "$tmp"; }
@@ -225,9 +248,9 @@ for s in SHA256SUMS-linux.txt SHA256SUMS.txt; do
   if sums=$(fetch "$DOWNLOAD_BASE/$tag/$s" 2>/dev/null); then break; fi
   sums=""
 done
-[ -n "$sums" ] || die "$tag has no Linux build yet (it lists no SHA256SUMS-linux.txt). Linux packages are built in CI but not yet attached to every release; build from source: https://github.com/$REPO#building-from-source"
+[ -n "$sums" ] || die "the checksum list of $tag could not be read, so $file cannot be checked."
 expected=$(printf '%s\n' "$sums" | tr -d '\r' | awk -v f="$file" '{ n = $2; sub(/^\*/, "", n) } n == f && $1 ~ /^[0-9a-fA-F]+$/ && length($1) == 64 { print tolower($1); exit }')
-[ -n "$expected" ] || die "$tag has no Linux build ($file is not among its files). Linux packages are built in CI but not yet attached to every release; build from source: https://github.com/$REPO#building-from-source"
+[ -n "$expected" ] || die "the checksum list of $tag does not list $file, so it cannot be checked."
 
 step "downloading $file"
 fetch_to "$DOWNLOAD_BASE/$tag/$file" "$tmp/$file" || die "the download of $file failed."
