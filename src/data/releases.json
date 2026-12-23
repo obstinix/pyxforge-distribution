@@ -1,7 +1,82 @@
 {
   "repo": "obstinix/PyxForge",
-  "generatedAt": "2026-12-01T23:20:13.801Z",
+  "generatedAt": "2026-12-23T09:59:12.516Z",
   "releases": [
+    {
+      "tag": "v3.1.0-beta.2",
+      "version": "3.1.0-beta.2",
+      "name": "PyxForge 3.1.0 Beta 2",
+      "channel": "beta",
+      "prerelease": true,
+      "publishedAt": "2026-12-23T09:40:55.000Z",
+      "url": "https://github.com/obstinix/PyxForge/releases/tag/v3.1.0-beta.2",
+      "notes": "> [!CAUTION]\n> **Known problem: closing the window does not end PyxForge.** The program stays in memory until you sign out or end `PyxForge.exe` in Task Manager. It is fixed in 3.1.0 Beta 3, which follows shortly; its installer also ends the copies still running. Nothing you saved is affected.\n\n> [!WARNING]\n> **This is a Beta, not a stable release.** It is used for real work and tested on every change, but expect rough edges, and please [report them](https://github.com/obstinix/PyxForge/issues). The programs are **not code-signed** yet, so Windows SmartScreen warns the first time you run them.\n\nPyxForge is a native development environment for systems work: edit, build, boot in QEMU and debug with GDB, in one window. One Go program, no web technology, no account, no telemetry; it works offline.\n\n## Download (Windows 10 and 11, 64-bit)\n\n| File | Use it for |\n|---|---|\n| **`PyxForge-Beta-Windows-x64.exe`** | **The installer. Start here.** Installs for your user, without administrator rights; uninstall from Settings › Apps. |\n| `PyxForge-Beta-Windows-x64-Portable.zip` | No installation: unzip anywhere and run `PyxForge.exe`. |\n| `PyxForge-Beta-Windows-x64.spdx.json` | The software bill of materials (SPDX 2.3). |\n| `SHA256SUMS.txt` | The SHA-256 of each file. |\n\nYou need Windows 10 version 1809 or newer and a graphics driver with OpenGL 2.1. Git is included; compilers, QEMU, GDB and language servers are found on your computer or installed by the setup wizard. On Linux, [build from source](https://github.com/obstinix/PyxForge#building-from-source).\n\n## Install and verify\n\n1. Download the installer and compare its hash with its line in `SHA256SUMS.txt`:\n   ```powershell\n   Get-FileHash .\\PyxForge-Beta-Windows-x64.exe -Algorithm SHA256\n   ```\n2. If you have the GitHub CLI, check that this repository's release workflow built it:\n   ```powershell\n   gh attestation verify .\\PyxForge-Beta-Windows-x64.exe --repo obstinix/PyxForge\n   ```\n3. Run it. If SmartScreen shows *Windows protected your PC*, choose **More info › Run anyway**.\n4. Start PyxForge from the Start menu.\n\n**Upgrading:** run the installer over the version you have; settings, layouts, projects and installed toolchains are kept.\n\n# What changed\n\nThe second Beta: a call stack and variables when you debug C, C++ and Rust, a faster and lighter window, and a long list of fixed bugs, several of which could lose work or run a project's code before you trusted its folder. **Upgrading is recommended for everyone.** Settings, saved layouts and `pyxforge.toml` files keep working. The programs are not code-signed yet (#33), so Windows SmartScreen warns on first run.\n\n### New\n\n- **Call stack and variables for C, C++ and Rust** (#59): Debug Current File shows the calls that led to the stop, and the arguments and locals of the one you choose; structures, arrays and pointers open, and values that changed are marked. Step Over, Into and Out by line, Pause, Restart, Watch, and breakpoints you can change while the program runs. The program has a Terminal session of its own. Debug Current File in the Terminal keeps GDB's command line.\n- **Go and Rust language support is tested**: `gopls` and `rust-analyzer` run against the editor on every change, as `clangd` does.\n- **Files with mixed line endings stay as they are**: each line keeps its own ending, and the status bar says \"Mixed\".\n- **Release files named for the channel**: the installer is `PyxForge-Beta-Windows-x64.exe`, with `PyxForge-Beta-Windows-x64-Portable.zip`, the SBOM and `SHA256SUMS.txt`.\n\n### Faster\n\nMeasured on one Windows 11 computer, Beta 1 against Beta 2:\n\n- **The window opens about 0.3 s sooner**: 1.2 s instead of 1.6 s, and 1.7 s instead of 2.0 s the first time after an install. The start-up animation is a little shorter (0.6 s instead of 0.8 s), which is part of that.\n- **About a quarter less memory while idle**: 215 MB instead of 300 MB.\n- **Typing never waits for the colours**: they are worked out beside the editor, not at every key.\n- **The terminal** draws a screen about a fifth faster and reads long output with about half the memory. While a program prints 50 MB, the longest pause of the window is 1 ms instead of 33 ms.\n- **The glass** catches up at once after a resize or a change of theme: its backdrop is drawn in 12 ms instead of 234 ms.\n\n### Fixed: your files\n\n- A file with both CRLF and LF line endings was rewritten wholly as CRLF by any save.\n- Saving through a symbolic link replaced the link; on Windows a save lost the file's permissions and alternate streams; on Linux a write-protected file was replaced without a word.\n- A file replaced on disk by an older copy was written over without asking.\n- **Move to Recycle Bin** on a network share, a WSL folder or a removable drive, which have no Recycle Bin, deleted for good. PyxForge now says so and leaves the file.\n- Delete and F2 in the explorer could act on another row than the one clicked; on Windows an open folder could not be renamed, moved or recycled.\n- Discarding or staging a file named like a pattern (`[id].tsx`) also acted on the files it matched.\n- Format and Rename were applied to text that had changed since they were asked for, and a rename that could not change every file changed some.\n- Quitting with several untitled files gave up; Save As could put one file in two tabs.\n- Saved machine states were thrown away when checking them took too long, and two windows on one project could write to the same ones.\n\n### Fixed: security\n\n- **Go 1.27.5**, which fixes four vulnerabilities in the standard library.\n- Language servers that run a project's own code (rust-analyzer, gopls, pyright, TypeScript's, asm-lsp and lua-language-server) started in folders you had not trusted. They now wait for your trust; clangd and the others, which run nothing of the project's, start as before.\n- Reading a repository's log, staging, unstaging and fetching could run a program or hook the repository named, before the folder was trusted.\n- A `file://` link in a Markdown preview could start a program. Only web pages and files of the project open now.\n- Debug in QEMU opened its debugger port to the whole network; it now listens on this computer only.\n- On Windows, running a batch file, or a file with a tool that npm installed (such as `tsx`), in a folder with `&` in its name ran what followed the `&`.\n\n### Fixed: crashes and hangs\n\n- Enter over a selection of several lines, and typing in a read-only file, could crash PyxForge.\n- A language server that hung, or a program in the terminal that did not read what was pasted, froze the window.\n- Broken or endless output from a language server, GDB, QEMU or a terminal program could use up memory, or stop the terminal, the debugger or the machine.\n- Switching workspace with a dialog open kept the old workspace in memory.\n\n### Fixed: the window\n\n- Clicking an editor tab left the breadcrumb and the Outline on the file before.\n- Panels and tabs out of sight during a change of theme kept the old theme's colours.\n- In a narrow window the breadcrumb was drawn over the Commands button; it now drops folders and keeps the file's name.\n- A section just opened in the right sidebar could draw its text under the next section's header.\n- The hex view's values beside the bytes were cut off, and stayed hidden once the panel had been small.\n- Dialogs have rounded corners all round and their buttons at the right; hints, counts and paths that were too faint to read are darker; Variables has an icon of its own; the Git and Snapshots panels divide with the same thin line as the rest of the window; the graph's controls are clear of their scroll bar.\n\n### Fixed: everything else\n\n- **Install QEMU** failed for everyone with \"404 Not Found\": its publisher had moved the file.\n- Folds, breakpoints, bookmarks and problem marks follow their lines when lines are added or removed above them, and when the file is reloaded.\n- Hover, Go to Definition and the rest came back empty while a language server was still loading the project (rust-analyzer, in a project's first seconds). They now wait for the answer.\n- A language server that ends by itself is started again, up to three times.\n- QEMU's serial console shows a prompt that has no line end; images with a comma in their path boot; registers and memory are cleared when the machine stops.\n- A failed Cargo link appears in Problems. An include after `/*` in a `//` comment appears in the graph. The hex view no longer shows old bytes after a change.\n- A deleted file no longer moves every editor tab into the first group when the workspace opens.\n- Searching for whole words is right on lines with letters such as `İ`.\n\n### Still limited\n\n- Not code-signed (#33); macOS is not supported (#89); screen readers cannot read the window.\n- Python, JavaScript, Go and Java are debugged at their own debugger's command line, without a call stack or variables view (#60). Rust programs built for Windows' MSVC target cannot be debugged with GDB (#64).\n- **Updating from Beta 1**: its Check for Updates finds this release and shows its notes, but looks for the installer under an older name. Download the installer from the release page and run it; it replaces Beta 1 and keeps your settings.\n\n## Reporting bugs\n\nOpen an [issue](https://github.com/obstinix/PyxForge/issues) with what you did, what happened, and the output of `pyxforge version` and `pyxforge doctor`. For a security problem, follow [SECURITY.md](https://github.com/obstinix/PyxForge/blob/main/SECURITY.md) instead.\n",
+      "assets": [
+        {
+          "name": "PyxForge-Beta-Windows-x64-Portable.zip",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.1.0-beta.2/PyxForge-Beta-Windows-x64-Portable.zip",
+          "size": 79936523,
+          "sha256": "d16a7acb277b486cbb36a7c2b1766f65870a9c59bd4145b4b2cdb689f10ee8e2",
+          "contentType": "application/zip",
+          "os": "any",
+          "arch": "any",
+          "kind": "other",
+          "format": "zip",
+          "label": "Other file",
+          "recommended": false,
+          "downloads": 3
+        },
+        {
+          "name": "PyxForge-Beta-Windows-x64.exe",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.1.0-beta.2/PyxForge-Beta-Windows-x64.exe",
+          "size": 51969494,
+          "sha256": "211669a985db1f9af745a32cda7d078b6a6e026e3c3807ebf0cb1f1db9654f07",
+          "contentType": "application/octet-stream",
+          "os": "any",
+          "arch": "any",
+          "kind": "other",
+          "format": "exe",
+          "label": "Other file",
+          "recommended": false,
+          "downloads": 3
+        },
+        {
+          "name": "PyxForge-Beta-Windows-x64.spdx.json",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.1.0-beta.2/PyxForge-Beta-Windows-x64.spdx.json",
+          "size": 34558,
+          "sha256": "996f25156e73ec85e19335fbbf8c967e9808a96c4e2c051e1cf33f4b4376fa9a",
+          "contentType": "application/json",
+          "os": "any",
+          "arch": "any",
+          "kind": "sbom",
+          "format": "spdx.json",
+          "label": "Software bill of materials (SPDX 2.3)",
+          "recommended": false,
+          "downloads": 3
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.1.0-beta.2/SHA256SUMS.txt",
+          "size": 303,
+          "sha256": "43058483b86b889bace87858675b2415d143efff08726bf7c931c0588beecaee",
+          "contentType": "text/plain; charset=utf-8",
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt",
+          "label": "SHA-256 checksums",
+          "recommended": false,
+          "downloads": 3
+        }
+      ],
+      "platforms": [],
+      "checksumsFile": "SHA256SUMS.txt",
+      "verified": false,
+      "issues": [
+        "no package for any platform"
+      ],
+      "commit": "944fc2c134b953fae6527ebe95ac046a13bb684e"
+    },
     {
       "tag": "v3.0.0-dev.9237c75",
       "version": "3.0.0-dev.9237c75",
@@ -39,7 +114,7 @@
           "format": "exe",
           "label": "The desktop program on its own",
           "recommended": false,
-          "downloads": 6,
+          "downloads": 7,
           "listed": false
         },
         {
@@ -54,7 +129,7 @@
           "format": "zip",
           "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 11,
+          "downloads": 65,
           "listed": true
         },
         {
@@ -84,7 +159,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 13
+          "downloads": 116
         }
       ],
       "platforms": [
@@ -120,7 +195,7 @@
           "format": "zip",
           "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 8,
+          "downloads": 65,
           "listed": true
         },
         {
@@ -135,7 +210,7 @@
           "format": "exe",
           "label": "Installer for your user, no administrator rights",
           "recommended": true,
-          "downloads": 10,
+          "downloads": 73,
           "listed": true
         },
         {
@@ -150,7 +225,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 22
+          "downloads": 211
         }
       ],
       "platforms": [
