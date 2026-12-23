@@ -11,8 +11,8 @@ export type OS = 'windows' | 'linux' | 'macos' | 'any';
 export type Arch = 'x64' | 'arm64' | 'any';
 
 export type AssetKind =
-  | 'installer' // PyxForge-Setup-<v>.exe
-  | 'portable' // PyxForge-Portable-<v>.zip / -linux-x64.tar.gz
+  | 'installer' // PyxForge-Beta-Windows-x64.exe, PyxForge-Windows-x64.exe, PyxForge-Setup-<v>.exe
+  | 'portable' // PyxForge-Beta-Windows-x64-Portable.zip, PyxForge-Portable-<v>.zip / -linux-x64.tar.gz
   | 'program' // PyxForge-<v>.exe (windowed app on its own)
   | 'cli' // pyxforge-<v>.com (console build)
   | 'msix' // PyxForge-<v>-x64.msix
@@ -130,8 +130,13 @@ interface Rule {
   recommended?: boolean;
 }
 
-// The names PyxForge's own packaging writes (tools/winpkg, tools/linuxpkg, tools/msixpkg).
+// The names PyxForge's releases use. Since 3.1.0-beta.3 the Windows files carry no version: a beta
+// is PyxForge-Beta-Windows-x64, a version without a pre-release suffix PyxForge-Windows-x64
+// (docs/INSTALL.md in the application's repository). The versioned names are what the packaging
+// tools write (tools/winpkg, tools/linuxpkg, tools/msixpkg) and what earlier releases carried.
 const RULES: Rule[] = [
+  { re: () => /^PyxForge-(?:Beta-)?Windows-x64\.exe$/, os: 'windows', arch: 'x64', kind: 'installer', format: 'exe', label: 'Installer for your user, no administrator rights', recommended: true },
+  { re: () => /^PyxForge-(?:Beta-)?Windows-x64-Portable\.zip$/, os: 'windows', arch: 'x64', kind: 'portable', format: 'zip', label: 'Portable folder: unzip and run, nothing installed' },
   { re: (v) => new RegExp(`^PyxForge-Setup-${v}\\.exe$`), os: 'windows', arch: 'x64', kind: 'installer', format: 'exe', label: 'Installer for your user, no administrator rights', recommended: true },
   { re: (v) => new RegExp(`^PyxForge-Portable-${v}\\.zip$`), os: 'windows', arch: 'x64', kind: 'portable', format: 'zip', label: 'Portable folder: unzip and run, nothing installed' },
   { re: (v) => new RegExp(`^PyxForge-${v}-x64\\.msix$`), os: 'windows', arch: 'x64', kind: 'msix', format: 'msix', label: 'MSIX package (the Microsoft Store build)' },
@@ -313,6 +318,16 @@ export function latestIn(rs: Release[], channel: Channel): Release | null {
 /** What to offer someone who has not chosen: the newest stable, else the newest beta. */
 export function recommended(rs: Release[]): Release | null {
   return latestIn(rs, 'stable') ?? latestIn(rs, 'beta');
+}
+
+/**
+ * The Windows installer the site offers: a verified release's .exe installer whose digest is
+ * known. Null when there is none, and the pages then say so instead of showing a dead button.
+ */
+export function windowsInstaller(r: Release | null): (Asset & { sha256: string }) | null {
+  if (!r?.verified) return null;
+  const a = r.assets.find((x) => x.kind === 'installer' && x.os === 'windows' && x.format === 'exe' && x.sha256);
+  return a ? (a as Asset & { sha256: string }) : null;
 }
 
 export function installableAssets(r: Release): Asset[] {

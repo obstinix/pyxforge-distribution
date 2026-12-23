@@ -1,0 +1,3 @@
+1f107ec6e065ad6aeaf187629a28d45df62e72d2b9c415ed5f7ddb13bdc84f21  PyxForge-Beta-Windows-x64.exe
+5287072e980b64c45b6ff5cf21b7b87c870bff383fb7c5d2d698f13d1bb33658  PyxForge-Beta-Windows-x64-Portable.zip
+987889b51a85aea12978c8d1f8cbc32104d1abd18499a5e21cd399257fae7384  PyxForge-Beta-Windows-x64.spdx.json

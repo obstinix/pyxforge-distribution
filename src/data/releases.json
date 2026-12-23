@@ -1,6 +1,6 @@
 {
   "repo": "obstinix/PyxForge",
-  "generatedAt": "2026-12-23T18:59:25.392Z",
+  "generatedAt": "2026-12-23T22:48:13.598Z",
   "releases": [
     {
       "tag": "v3.1.0-beta.3",
@@ -18,13 +18,14 @@
           "size": 79930554,
           "sha256": "5287072e980b64c45b6ff5cf21b7b87c870bff383fb7c5d2d698f13d1bb33658",
           "contentType": "application/zip",
-          "os": "any",
-          "arch": "any",
-          "kind": "other",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "portable",
           "format": "zip",
-          "label": "Other file",
+          "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 5
+          "downloads": 5,
+          "listed": true
         },
         {
           "name": "PyxForge-Beta-Windows-x64.exe",
@@ -32,13 +33,14 @@
           "size": 51993887,
           "sha256": "1f107ec6e065ad6aeaf187629a28d45df62e72d2b9c415ed5f7ddb13bdc84f21",
           "contentType": "application/octet-stream",
-          "os": "any",
-          "arch": "any",
-          "kind": "other",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "installer",
           "format": "exe",
-          "label": "Other file",
-          "recommended": false,
-          "downloads": 7
+          "label": "Installer for your user, no administrator rights",
+          "recommended": true,
+          "downloads": 7,
+          "listed": true
         },
         {
           "name": "PyxForge-Beta-Windows-x64.spdx.json",
@@ -66,15 +68,18 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 6
+          "downloads": 7
         }
       ],
-      "platforms": [],
-      "checksumsFile": "SHA256SUMS.txt",
-      "verified": false,
-      "issues": [
-        "no package for any platform"
+      "platforms": [
+        {
+          "os": "windows",
+          "arch": "x64"
+        }
       ],
+      "checksumsFile": "SHA256SUMS.txt",
+      "verified": true,
+      "issues": [],
       "commit": "9f4a4e12a56b1f82bdef630bca2255b15c6f9e01"
     }
   ]

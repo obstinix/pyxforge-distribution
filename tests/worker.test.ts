@@ -2,6 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import raw from './fixtures/github-releases.json';
 import worker, { resetMemo, type Env } from '../src/worker/index';
 
+// The Worker falls back on, and takes validation from, the snapshot bundled at build time. The
+// real one changes with every release, so these tests bundle a fixed one: the fixture releases,
+// validated against their own SHA256SUMS.
+vi.mock('../src/data/releases.json', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { normalizeRelease, sortReleases, validateRelease } = await import('../src/lib/releases');
+  const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+  const releases = sortReleases(JSON.parse(fixture('github-releases.json')).map(normalizeRelease).filter(Boolean)).map((r) => {
+    const issues = validateRelease(r, { 'SHA256SUMS.txt': fixture(`SHA256SUMS-${r.tag}.txt`) });
+    return { ...r, verified: issues.length === 0, issues };
+  });
+  return { default: { repo: 'obstinix/PyxForge', generatedAt: '2026-12-01T00:00:00.000Z', releases } };
+});
+
 // A Cache API stand-in with the same semantics the Worker relies on (match/put by URL).
 class MemoryCache {
   store = new Map<string, string>();

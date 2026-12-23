@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import raw from './fixtures/github-releases.json';
+import beta3 from './fixtures/github-release-v3.1.0-beta.3.json';
 import {
   channelOf,
   classifyAsset,
@@ -16,6 +17,7 @@ import {
   applyVerification,
   parseSums,
   validateRelease,
+  windowsInstaller,
   type GitHubRelease,
   type Release,
 } from '../src/lib/releases';
@@ -185,4 +187,35 @@ it('formats sizes', () => {
   expect(formatBytes(512)).toBe('512 B');
   expect(formatBytes(31190538)).toBe('30 MB');
   expect(formatBytes(1536)).toBe('1.5 KB');
+});
+
+describe('names without a version (3.1.0-beta.3 on)', () => {
+  const release = verify(normalizeRelease(beta3 as GitHubRelease)!);
+  it('recognises the files of the real release', () => {
+    expect(release.assets.map((a) => [a.name, a.kind, a.os, a.arch])).toEqual([
+      ['PyxForge-Beta-Windows-x64-Portable.zip', 'portable', 'windows', 'x64'],
+      ['PyxForge-Beta-Windows-x64.exe', 'installer', 'windows', 'x64'],
+      ['PyxForge-Beta-Windows-x64.spdx.json', 'sbom', 'any', 'any'],
+      ['SHA256SUMS.txt', 'checksums', 'any', 'any'],
+    ]);
+  });
+  it('verifies it against its own checksum list and offers the installer', () => {
+    expect(release.issues).toEqual([]);
+    expect(release.channel).toBe('beta'); // though GitHub does not mark it a pre-release
+    expect(recommended([release, ...releases])?.tag).toBe('v3.1.0-beta.3');
+    const exe = windowsInstaller(release)!;
+    expect(exe.name).toBe('PyxForge-Beta-Windows-x64.exe');
+    expect(exe.sha256).toBe('1f107ec6e065ad6aeaf187629a28d45df62e72d2b9c415ed5f7ddb13bdc84f21');
+    expect(exe.size).toBe(51_993_887);
+  });
+  it('keeps offering the versioned name, and knows the stable one', () => {
+    expect(windowsInstaller(releases.find((r) => r.tag === 'v3.0.0-rc.2')!)?.name).toBe('PyxForge-Setup-3.0.0-rc.2.exe');
+    const stable = classifyAsset({ name: 'PyxForge-Windows-x64.exe', browser_download_url: '', size: 1 }, '3.1.0');
+    expect([stable.kind, stable.os, stable.recommended]).toEqual(['installer', 'windows', true]);
+    expect(classifyAsset({ name: 'NotPyxForge-Beta-Windows-x64.exe', browser_download_url: '', size: 1 }, '3.1.0').kind).toBe('other');
+  });
+  it('offers nothing from a release that did not validate', () => {
+    expect(windowsInstaller({ ...release, verified: false })).toBeNull();
+    expect(windowsInstaller(null)).toBeNull();
+  });
 });

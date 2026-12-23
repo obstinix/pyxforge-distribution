@@ -1,0 +1,47 @@
+{
+  "tag_name": "v3.1.0-beta.3",
+  "name": "PyxForge 3.1 Beta",
+  "body": "The PyxForge 3.1 Beta.",
+  "html_url": "https://github.com/obstinix/PyxForge/releases/tag/v3.1.0-beta.3",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-23T14:20:38Z",
+  "assets": [
+    {
+      "name": "PyxForge-Beta-Windows-x64-Portable.zip",
+      "browser_download_url": "https://github.com/obstinix/PyxForge/releases/download/v3.1.0-beta.3/PyxForge-Beta-Windows-x64-Portable.zip",
+      "size": 79930554,
+      "content_type": "application/zip",
+      "digest": "sha256:5287072e980b64c45b6ff5cf21b7b87c870bff383fb7c5d2d698f13d1bb33658",
+      "download_count": 0,
+      "state": "uploaded"
+    },
+    {
+      "name": "PyxForge-Beta-Windows-x64.exe",
+      "browser_download_url": "https://github.com/obstinix/PyxForge/releases/download/v3.1.0-beta.3/PyxForge-Beta-Windows-x64.exe",
+      "size": 51993887,
+      "content_type": "application/octet-stream",
+      "digest": "sha256:1f107ec6e065ad6aeaf187629a28d45df62e72d2b9c415ed5f7ddb13bdc84f21",
+      "download_count": 0,
+      "state": "uploaded"
+    },
+    {
+      "name": "PyxForge-Beta-Windows-x64.spdx.json",
+      "browser_download_url": "https://github.com/obstinix/PyxForge/releases/download/v3.1.0-beta.3/PyxForge-Beta-Windows-x64.spdx.json",
+      "size": 34558,
+      "content_type": "application/json",
+      "digest": "sha256:987889b51a85aea12978c8d1f8cbc32104d1abd18499a5e21cd399257fae7384",
+      "download_count": 0,
+      "state": "uploaded"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "browser_download_url": "https://github.com/obstinix/PyxForge/releases/download/v3.1.0-beta.3/SHA256SUMS.txt",
+      "size": 303,
+      "content_type": "text/plain; charset=utf-8",
+      "digest": "sha256:647bfb8d3f0c4750223a0e0a0d3e80a417358f513b34645ed6c8fa13bbd34c57",
+      "download_count": 0,
+      "state": "uploaded"
+    }
+  ]
+}
