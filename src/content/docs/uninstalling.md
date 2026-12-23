@@ -16,7 +16,7 @@ Compilers and other toolchains that PyxForge installed can be removed in **Run â
 pyxforge toolchains uninstall mingw-toolchain
 ```
 
-QEMU has its own entry in Windows' list of apps, because its own installer put it there.
+This also works for QEMU if PyxForge installed it. It runs QEMU's own uninstaller, so Windows asks you to approve.
 
 ## Linux
 

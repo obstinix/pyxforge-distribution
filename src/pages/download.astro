@@ -8,6 +8,7 @@ import { to } from '../lib/url';
 const digits = [...(installer?.sha256 ?? '')].map((c) => parseInt(c, 16) / 15);
 const shift = (i: number) => (digits[i] - 0.5) * 1.9 + (digits[(i * 7 + 3) % 64] - 0.5) * 0.5;
 const core = [0, 1, 2, 3].map((k) => digits.map((_, i) => `M${i} ${Math.max(0, ((k + 0.35 - shift(i)) / 5.2) * 100).toFixed(1)}h1.03V100h-1.03Z`).join(''));
+const hashParts = installer?.sha256.match(/.{16}/g) ?? [];
 const bytes = installer?.size.toLocaleString('en-GB');
 ---
 <Base title="Download PyxForge for Windows" description={installer ? `PyxForge ${version} (${status}) for 64-bit Windows: the installer, its SHA-256 checksum, and the system requirements.` : 'PyxForge for 64-bit Windows.'}>
@@ -47,7 +48,7 @@ const bytes = installer?.size.toLocaleString('en-GB');
       <div class="check-body">
         <div class="hash">
           <p id="sha">SHA-256</p>
-          <code aria-labelledby="sha"><span>{installer.sha256.slice(0, 32)}</span><span>{installer.sha256.slice(32)}</span></code>
+          <code aria-labelledby="sha">{hashParts.map((h) => <span>{h}</span>)}</code>
           <button type="button" class="btn btn-quiet" data-copy={installer.sha256} data-grain hidden><span data-label>Copy SHA-256</span></button>
         </div>
         <p>Run this in PowerShell, in the folder you downloaded to:</p>
@@ -116,6 +117,7 @@ const bytes = installer?.size.toLocaleString('en-GB');
   .hash { background: var(--bed-2); color: var(--on-bed); padding: 22px 24px 24px; display: grid; gap: 10px; justify-items: start; }
   .hash p { font-weight: 640; }
   .hash code { background: none; padding: 0; font-size: clamp(1rem, 1.75vw, 1.5rem); line-height: 1.5; font-weight: 560; overflow-wrap: anywhere; }
+  .hash code { max-width: 33ch; }
   .hash code span { display: inline-block; }
   .hash .btn.btn-quiet { margin-top: 6px; background: none; color: var(--on-bed); box-shadow: inset 0 0 0 2px var(--on-bed); --grain: var(--bed-1); --grain-mark: var(--on-bed); min-width: 172px; }
   .compare { display: grid; gap: 8px; }
