@@ -11,6 +11,7 @@ import themes from '../assets/screenshots/themes.png';
 import { codeBlock, render } from '../lib/markdown';
 import { installer, release, released, RELEASES_URL, REPO_URL, size, status, version } from '../lib/site';
 import { to } from '../lib/url';
+import { BEDS } from '../lib/beds';
 
 const bands = [
   { text: 'Edit,', id: 1 },
@@ -52,15 +53,19 @@ const levels = [
 const steps = [
   { name: 'Set up the tools', text: 'On the first start, a wizard looks for compilers, QEMU and GDB and offers to install what is missing. You can skip it.' },
   { name: 'Open a folder or make a project', text: 'New Project gives you a boot sector or a C program that builds as it is.' },
-  { name: 'Build and boot', text: 'Ctrl+Shift+B builds. Ctrl+Shift+R boots the result in QEMU.' },
-  { name: 'Debug', text: 'F9 sets a breakpoint. Ctrl+Shift+D starts the debugger.' },
+  { name: 'Build and boot', text: '`Ctrl+Shift+B` builds. `Ctrl+Shift+R` boots the result in QEMU.' },
+  { name: 'Debug', text: '`F9` sets a breakpoint. `Ctrl+Shift+D` starts the debugger.' },
 ];
 const more = [
   { name: 'Git', text: 'Side-by-side diffs, commits, branches, stashes, worktrees, merge and rebase, fetch, pull and push.' },
   { name: 'Notes', text: 'Markdown notes that link to files, lines and symbols, with backlinks and a preview.' },
-  { name: 'Binary inspection', text: 'Boot-sector checks, a hex view, ELF headers, sections and symbols, in the window or with pyxforge inspect.' },
+  { name: 'Binary inspection', text: 'Boot-sector checks, a hex view, ELF headers, sections and symbols, in the window or with `pyxforge inspect`.' },
   { name: 'One program', text: 'Written in Go. There is no browser engine inside, no account and no telemetry, and it works offline.' },
 ];
+// `Keys` and `commands` in the short texts above.
+const marked = (s: string) => s.split('`').map((t, i) => ({ t, code: i % 2 === 1, key: /^(Ctrl|F\d)/.test(t) }));
+// The map key: each kind of rock with the characters it is printed in.
+const pattern = (i: number) => Array.from({ length: 3 }, (_, r) => Array.from({ length: 60 }, (_, c) => BEDS[i].chars[(c * 7 + r * 5 + ((c * c + r) % 3)) % 4]).join('')).join('\n');
 const toml = `[project]
 name = "boot"
 
@@ -115,7 +120,7 @@ const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0])
       <p class="lede">A project is a folder with one small file that says how to build it and what to boot.</p>
     </div>
     <ol>
-      {steps.map((s, i) => <li style={`--bed:var(--bed-${i + 1})`}><h3>{s.name}</h3><p>{s.text}</p></li>)}
+      {steps.map((s, i) => <li style={`--bed:var(--bed-${i + 1})`}><h3>{s.name}</h3><p>{marked(s.text).map((m) => (m.key ? <kbd>{m.t}</kbd> : m.t))}</p></li>)}
     </ol>
     <div class="start-code">
       <Fragment set:html={codeBlock(toml, 'toml')} />
@@ -133,7 +138,7 @@ const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0])
 
   <section class="more wrap" aria-labelledby="more-title">
     <h2 id="more-title" class="display">Also in the window</h2>
-    <dl>{more.map((m) => <div><dt>{m.name}</dt><dd>{m.text}</dd></div>)}</dl>
+    <dl>{more.map((m, i) => <div style={`--bed:var(--bed-${i + 1})`}><dt><span class="key" aria-hidden="true">{pattern(i)}</span>{m.name}</dt><dd>{marked(m.text).map((x) => (x.code ? <code>{x.t}</code> : x.t))}</dd></div>)}</dl>
     <div class="themes">
       <Shot src={themes} alt="PyxForge in several of its 24 themes, dark and light, each with its name" caption="The first of 24 themes. Text meets a contrast of 4.5 to 1 in all of them." sizes="92vw" ratio="1840/660" />
     </div>
@@ -159,7 +164,10 @@ const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0])
 <style>
   .descent { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
   .hero { position: relative; container-type: inline-size; min-width: 0; }
-  .column { position: relative; --m: 88cqw; }
+  /* The measure of the words: as wide as the column allows, but never so tall that the download and
+     its version line leave the first screen. --below is what the text under the words needs, --k the
+     height of the four words and the last line for a measure of 1. */
+  .column { position: relative; --below: 18rem; --k: 1.31; --m: max(240px, min(88cqw, (100svh - var(--bar) - var(--below)) / var(--k))); }
   .rock { position: absolute; inset: 0; width: 100%; height: 100%; --edge: 1.2; }
   h1 { position: relative; line-height: 1; letter-spacing: -0.02em; text-wrap: nowrap; }
   /* Every word is set to the same measure: the width axis does the squeezing, the size follows. */
@@ -177,14 +185,25 @@ const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0])
   :global(html[data-theme='bedrock']) .b1 { --bed: #6b3f00; } :global(html[data-theme='bedrock']) .b2 { --bed: #005c5e; } :global(html[data-theme='bedrock']) .b3 { --bed: #8d1258; } :global(html[data-theme='bedrock']) .b4 { --bed: #3a2fb0; }
   :global(html[data-theme='bedrock']) .word { font-size: calc(var(--f) * 1.12); line-height: 0.72; }
   :global(html[data-theme='bedrock']) .b4 .word { line-height: 0.93; }
-  .tail { display: block; background: linear-gradient(90deg, var(--bed-4) 0 var(--solid, 100%), transparent 0); color: var(--on-bed); padding: 0.1em var(--pad) 0.3em; font-size: clamp(2.1rem, 9.4cqw, 4.6rem); font-stretch: 100%; }
+  .tail { display: block; background: linear-gradient(90deg, var(--bed-4) 0 var(--solid, 100%), transparent 0); color: var(--on-bed); padding: 0.1em var(--pad) 0.3em; font-size: calc(var(--m) * 0.108); font-stretch: 100%; }
   .intro { padding-block: 18px 40px; display: grid; gap: 24px; }
   .get { display: grid; gap: 14px; justify-items: start; }
   .get :global(.big) { min-height: 64px; padding-inline: 34px; font-size: 1.22rem; }
   .facts { color: var(--ink-2); max-width: 34em; }
-  .facts a { display: inline-block; }
+  .facts a { display: block; width: fit-content; }
 
   @media (max-width: 999px) { :global(html[data-theme='bedrock']) .b4 .word { font-size: calc(var(--f) * 0.82); line-height: 1.24; } }
+
+  /* Low phones, and everything wider: flatter, wider words. */
+  @media (min-width: 600px), (max-height: 720px) {
+    .column { --k: 1.07; }
+    .b1 { --f: calc(var(--m) / 3.86); --w: 150%; } .b2 { --f: calc(var(--m) / 3.93); --w: 125%; } .b3 { --f: calc(var(--m) / 4.1); --w: 150%; } .b4 { --f: calc(var(--m) / 4.57); --w: 75%; }
+    :global(html[data-theme='bedrock']) .b4 .word { font-size: calc(var(--f) * 1.12); line-height: 0.93; }
+  }
+  @media (min-width: 600px) {
+    .column { --below: 13.5rem; }
+    .get { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 24px; }
+  }
 
   .levels { display: grid; gap: clamp(72px, 12vh, 140px); padding: 40px var(--pad) 0; }
   .level { display: grid; gap: 18px; min-width: 0; }
@@ -197,19 +216,22 @@ const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0])
   @media (min-width: 1000px) {
     .descent { grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); }
     .hero { grid-column: 1 / -1; grid-row: 1; }
-    .levels { grid-column: 1; grid-row: 2; gap: 34vh; padding: 14vh 3vw 26vh var(--pad); }
-    .column { --m: min(52cqw - var(--pad), 65vh); }
+    .levels { grid-column: 1; grid-row: 2; gap: 34vh; padding: 14vh 3vw 12vh var(--pad); }
+    .column { --below: 12.6rem; --m: max(300px, min(52cqw - var(--pad), (100svh - var(--bar) - var(--below)) / var(--k))); }
     .rock { --edge: 0.6; }
     .band { --solid: 56%; }
-    .b1 { --f: calc(var(--m) / 3.86); --w: 150%; } .b2 { --f: calc(var(--m) / 3.93); --w: 125%; } .b3 { --f: calc(var(--m) / 4.1); --w: 150%; } .b4 { --f: calc(var(--m) / 4.57); --w: 75%; }
-    .tail { font-size: min(4.1cqw, 6.4vh); --solid: 56%; }
+    .tail { --solid: 56%; }
     .intro { width: 54%; margin-left: 0; padding-bottom: 60px; gap: 18px; }
   }
 
+  @media (min-width: 1000px) and (max-width: 1199px) { .column { --below: 19.5rem; } }
+
   .start { margin-top: var(--section); display: grid; gap: var(--gap); }
-  .start-head { display: grid; gap: 20px; max-width: 60rem; }
+  .start-head { display: grid; gap: 20px; max-width: 72rem; }
   .start ol { list-style: none; display: grid; }
   .start li { display: grid; gap: 4px; padding: 20px 24px 22px; background: var(--bed); color: var(--on-bed); }
+  :global(html[data-theme='bedrock']) .start li { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+  .start kbd { font-size: 0.86em; font-weight: 560; padding: 0.12em 0.42em; background: color-mix(in srgb, #fff 42%, transparent); white-space: nowrap; }
   .start h3 { font-size: 1.3rem; font-weight: 660; line-height: 1.3; }
   .start-code { min-width: 0; display: grid; gap: 16px; align-content: start; }
   @media (min-width: 1000px) {
@@ -228,7 +250,11 @@ const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0])
   .more dl > div { display: grid; gap: 4px; padding: 20px 0; border-bottom: 1.5px solid var(--hair); }
   .more dt { font-weight: 660; font-size: 1.3rem; line-height: 1.3; }
   .more dd { max-width: 44em; }
-  @media (min-width: 800px) { .more dl > div { grid-template-columns: 1fr 2fr; gap: var(--gap); } }
+  .more dt { display: flex; align-items: center; gap: 20px; }
+  .key { flex: none; width: clamp(76px, 9vw, 150px); height: 54px; overflow: hidden; background: var(--bed); color: var(--on-bed); font: 700 13px/18px var(--mono); letter-spacing: 0.16em; white-space: pre; }
+  :global(html[data-theme='bedrock']) .key { clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+  .more dl > div { align-items: center; }
+  @media (min-width: 800px) { .more dl > div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); } }
 
   .now { margin-top: var(--section); background: var(--bed-1); color: var(--on-bed); }
   .now-in { display: grid; gap: var(--gap); padding-block: clamp(48px, 6vw, 96px); }

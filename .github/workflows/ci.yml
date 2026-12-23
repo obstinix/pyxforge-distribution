@@ -119,6 +119,7 @@ jobs:
             $tested++
           }
           if (-not $tested) { throw 'no release was installed, so nothing was tested' }
+          exit 0 # every failure above throws; the last script run may have failed on purpose
       - name: Portable install, replacement and removal
         shell: powershell
         env:
@@ -146,6 +147,7 @@ jobs:
             $tested++
           }
           if (-not $tested) { throw 'no release was installed, so nothing was tested' }
+          exit 0 # every failure above throws; the last script run may have failed on purpose
 
   deploy:
     name: Deploy to Cloudflare
