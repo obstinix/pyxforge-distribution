@@ -61,6 +61,8 @@ export async function ascii(canvas: HTMLCanvasElement, o: AsciiOptions): Promise
   let frame = 0;
   let last = 0;
   let time = 0;
+  let phase = 0;
+  let stale = false;
   const pointer = { x: -1e4, y: -1e4, on: false };
 
   // One copy of the atlas in the bed colours, one in the ink that marks solid cells.
@@ -92,43 +94,69 @@ export async function ascii(canvas: HTMLCanvasElement, o: AsciiOptions): Promise
   };
 
   const out: Cell = { tone: 0, bed: 0 };
-  const paint = (theme: ThemeName) => {
+  /** Draws the rows that `want` picks (all of them by default). Cells sit on whole pixels. */
+  const paint = (theme: ThemeName, want: (y: number) => boolean = () => true) => {
     tint(theme);
     const deep = theme === 'bedrock';
     const cwp = atlas.width / 4;
     const chp = atlas.height / 4;
-    g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    g.clearRect(0, 0, cols * cw, rows * ch);
     const shift = time * (o.drift ?? 0);
-    for (let y = 0; y < rows; y++)
+    const X = (x: number) => Math.round(x * cw * ratio);
+    const w = X(1);
+    for (let y = 0; y < rows; y++) {
+      if (!want(y)) continue;
+      const top = Math.round(y * ch * ratio);
+      const h = Math.round((y + 1) * ch * ratio) - top;
+      g.clearRect(0, top, canvas.width, h);
+      // Solid cells of one bed that lie side by side are filled in one go.
+      let run = -1;
+      let runBed = 0;
+      const close = (x: number) => {
+        if (run < 0) return;
+        g.fillStyle = BED_COLORS.surface[runBed];
+        g.globalCompositeOperation = 'destination-over';
+        g.fillRect(X(run), top, X(x) - X(run), h);
+        g.globalCompositeOperation = 'source-over';
+        run = -1;
+      };
       for (let x = 0; x < cols; x++) {
         o.sampler((x + 0.5) / cols, (y + 0.5) / rows, x, y, out);
         const tone = out.tone - worn[y * cols + x];
-        if (tone <= 0.04) continue;
         const b = out.bed;
+        const solid = tone > 0.5 && !o.marks;
+        if (run >= 0 && (!solid || b !== runBed)) close(x);
+        if (tone <= 0.04) continue;
         // Surface marks lie in rows and drift with the bed; Bedrock marks belong to their crystal.
         const gx = deep ? Math.floor((x + y * 0.6 + noise(x * 0.11, y * 0.13 + b * 9) * 9) / 7) : 0;
         const gy = deep ? Math.floor((y - x * 0.25 + noise(x * 0.09 + 40, y * 0.12) * 7) / 5) : 0;
         const n = deep ? Math.abs(Math.sin(gx * 12.9 + gy * 78.2 + b * 3)) : noise((x + shift * (b % 2 ? -1 : 1)) * 0.9 + b * 17, y * 1.7);
         const pick = Math.min(3, Math.floor(n * 4));
-        if (tone > 0.5 && !o.marks) {
-          if (deep) {
-            // Crystals dim and brighten as the light turns with time and the pointer.
-            const e = Math.sin(n * 6.28 + time * 0.35 + (pointer.on ? pointer.x * 0.006 : 0));
-            g.fillStyle = DEEP[b][pick];
-            g.globalAlpha = 0.72 + 0.28 * e * e;
-          } else g.fillStyle = BED_COLORS.surface[b];
-          g.fillRect(x * cw, y * ch, cw + 0.4, ch + 0.4);
-          g.globalAlpha = 1;
-          g.drawImage(ink[theme]!, pick * cwp, b * chp, cwp, chp, x * cw, y * ch, cw, ch);
+        const left = X(x);
+        if (!solid) g.globalAlpha = Math.min(1, 0.35 + tone * 1.5);
+        else if (!deep) {
+          if (run < 0) {
+            run = x;
+            runBed = b;
+          }
         } else {
-          g.globalAlpha = Math.min(1, 0.35 + tone * 1.5);
-          g.drawImage(tinted[theme]!, pick * cwp, b * chp, cwp, chp, x * cw, y * ch, cw, ch);
+          // Crystals dim and brighten as the light turns with time and the pointer.
+          const e = Math.sin(n * 6.28 + time * 0.35 + (pointer.on ? pointer.x * 0.006 : 0));
+          g.fillStyle = DEEP[b][pick];
+          g.globalAlpha = 0.72 + 0.28 * e * e;
+          g.fillRect(left, top, X(x + 1) - left, h);
           g.globalAlpha = 1;
         }
+        g.drawImage((solid ? ink : tinted)[theme]!, pick * cwp, b * chp, cwp, chp, left, top, w, h);
+        g.globalAlpha = 1;
       }
+      close(cols);
+    }
   };
 
+  const wornRow = (y: number) => {
+    for (let x = 0; x < cols; x++) if (worn[y * cols + x] > 0) return true;
+    return false;
+  };
   const wear = (dt: number) => {
     let left = false;
     const heal = Math.exp(-dt * 1.5);
@@ -157,12 +185,19 @@ export async function ascii(canvas: HTMLCanvasElement, o: AsciiOptions): Promise
 
   const tick = (now: number) => {
     frame = 0;
-    if (now - last < 38) return wake(); // about 24 pictures a second is enough for rock
+    if (now - last < 40) return wake(); // about 24 pictures a second is enough for rock
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (!calm()) time += dt;
     const left = wear(dt);
-    paint(themeNow());
+    // The rock itself changes slowly, so each picture renews every sixth row; the rows under the
+    // pointer are renewed every time.
+    phase = (phase + 1) % 6;
+    const from = (pointer.y - 90) / ch;
+    const till = (pointer.y + 90) / ch;
+    if (stale) paint(themeNow());
+    else paint(themeNow(), (y) => y % 6 === phase || (left && ((y > from && y < till) || wornRow(y))));
+    stale = false;
     if (!calm() || left) wake();
   };
   const wake = () => {
@@ -209,7 +244,12 @@ export async function ascii(canvas: HTMLCanvasElement, o: AsciiOptions): Promise
     return url;
   };
   canvas.dataset.ready = '';
-  return { redraw: () => paint(themeNow()) };
+  return {
+    redraw: () => {
+      stale = true;
+      wake();
+    },
+  };
 }
 
 /** The hero's four beds: solid at the left, weathering into loose marks towards the right. */

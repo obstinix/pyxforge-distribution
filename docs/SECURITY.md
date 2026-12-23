@@ -9,7 +9,6 @@ Report vulnerabilities privately, as PyxForge's
 |---|---|
 | A tampered or corrupted download | SHA-256 of every file checked against the release's `SHA256SUMS*.txt` before anything runs; a mismatch deletes the file. On Windows the list must also agree with GitHub's own asset digest |
 | A compromised website serving other binaries | The scripts never take file URLs or checksums from this site: they ask `api.github.com` directly. On Windows every file URL must start with `https://github.com/obstinix/PyxForge/releases/download/` |
-| Piping unread code into a shell | Every page shows *download, read, run* first; the one-line form is offered second |
 | Accidental downgrade or channel mix-up | Channels are filtered exactly; older or dev-to-release changes need `-Force`/`--force` |
 | Privilege | Windows installs per-user (`/CURRENTUSER`), never elevates, and refuses to touch an all-users install. Linux installs under `~/.local` unless `--deb` is chosen, which uses `sudo apt-get` visibly |
 | Archive path traversal (Linux) | The tarball is listed first and rejected if it holds absolute paths or `..`; extracted with `--no-same-owner` into a fresh staging folder |

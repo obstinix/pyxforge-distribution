@@ -19,6 +19,7 @@ const depth = () => {
     d += Math.min(1, Math.max(0, (line - top) / (innerHeight * 0.4) + 0.4));
   });
   scene.setDepth(d);
+  stand!.toggleAttribute('data-deep', d > 0.2);
 };
 
 function strong(): boolean {

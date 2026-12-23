@@ -172,10 +172,13 @@ export function grow(f: Fracture, from: Pt, reach: number, seed: number, keep = 
   const cost = f.edges.map((e) => (e.border ? Infinity : e.length * (0.7 + rand() * 0.6)));
   const dist = f.nodes.map(() => Infinity);
   const via = f.nodes.map(() => -1);
-  let start = 0;
+  // Start at the nearest joint, but not at a corner of the sheet, where nothing can crack.
+  const away = (n: Pt) => Math.hypot(n[0] - from[0], n[1] - from[1]);
+  let start = -1;
   f.nodes.forEach((n, i) => {
-    if (Math.hypot(n[0] - from[0], n[1] - from[1]) < Math.hypot(f.nodes[start][0] - from[0], f.nodes[start][1] - from[1])) start = i;
+    if (f.at[i].some((e) => !f.edges[e].border) && (start < 0 || away(n) < away(f.nodes[start]))) start = i;
   });
+  if (start < 0) return [];
   dist[start] = 0;
   const open = new Set([start]);
   while (open.size) {

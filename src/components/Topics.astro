@@ -1,0 +1,7 @@
+---
+// The list of documentation topics, with the current one marked.
+import { docs } from '../lib/docs';
+import { to } from '../lib/url';
+interface Props { current: string }
+---
+<ul>{docs.map((d) => <li><a href={to(d.path)} aria-current={d.slug === Astro.props.current ? 'page' : undefined}>{d.title}</a></li>)}</ul>

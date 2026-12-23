@@ -3,10 +3,10 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import anybody from '../assets/fonts/anybody.woff2?url';
 import geologica from '../assets/fonts/geologica.woff2?url';
-import favicon from '../assets/identity/favicon.svg?url';
 import social from '../assets/identity/social.png';
 import Bar from '../components/Bar.astro';
 import Foot from '../components/Foot.astro';
+import { to } from '../lib/url';
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
@@ -32,7 +32,7 @@ const image = Astro.site ? new URL(social.src, Astro.site).href : social.src;
     <meta property="og:image:alt" content="PyxForge: edit, build, boot and debug in one window. Four coloured beds of rock with the words set into them." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#e2ece7" />
-    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
     <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geologica} as="font" type="font/woff2" crossorigin />
     <script is:inline>

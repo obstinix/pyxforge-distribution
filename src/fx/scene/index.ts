@@ -131,7 +131,13 @@ export async function createScene(canvas: HTMLCanvasElement, box: HTMLElement): 
   depth.defines = { USE_UV: '' };
   depth.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${MOVE}`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += cellMove();');
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${MOVE}`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      float up = cellMove();
+      transformed.y += up;
+      // Beds on their way out take their shadow with them.
+      float gone = smoothstep(2.5, 7., up);
+      transformed.xz = mix(transformed.xz, aCell.xy, gone);
+      if (gone > .99) transformed = vec3(0., -3.2, 0.);`);
   };
   const block = new Mesh(blockGeometry(), material);
   block.customDepthMaterial = depth;

@@ -32,7 +32,7 @@ import bedrock from '../assets/stills/bedrock.png';
   @media (hover: none) { .touch { display: inline; } .mouse { display: none; } }
   .stand[data-live] .hint { opacity: 1; }
   .stand[data-live][data-used] .hint { opacity: 0; }
-  @media (max-width: 999px) { .stage { display: contents; } .stick { border-bottom: 1.5px solid var(--line); } }
+  @media (max-width: 999px) { .stand[data-live][data-deep] .hint { opacity: 0; } .stage { display: contents; } .stick { border-bottom: 1.5px solid var(--line); } }
   @media (min-width: 1000px) {
     .stage { grid-column: 2; grid-row: 1 / 3; }
     .stand { height: calc(100vh - var(--bar)); min-height: 480px; background: none; margin-left: -9%; }

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Topics from '../../components/Topics.astro';
 import { docs } from '../../lib/docs';
 import { REPO_URL } from '../../lib/site';
 import { to } from '../../lib/url';
@@ -13,10 +14,12 @@ const toc = doc.headings.filter((h) => h.depth === 2 || h.depth === 3);
   <canvas class="strip" data-ascii="strip" data-seed={docs.indexOf(docs.find((d) => d.slug === doc.slug)!) + 1} aria-hidden="true"></canvas>
   <div class="wrap lay">
     <nav class="side" aria-label="Documentation">
-      <details open>
+      {/* A folded list on narrow screens, a plain one on wide ones: only one is ever shown. */}
+      <details class="fold">
         <summary>All topics</summary>
-        <ul>{docs.map((d) => <li><a href={to(d.path)} aria-current={d.slug === doc.slug ? 'page' : undefined}>{d.title}</a></li>)}</ul>
+        <Topics current={doc.slug} />
       </details>
+      <div class="flat"><Topics current={doc.slug} /></div>
     </nav>
     <article>
       <header>
@@ -41,13 +44,14 @@ const toc = doc.headings.filter((h) => h.depth === 2 || h.depth === 3);
 </Base>
 <style>
   .lay { display: grid; gap: 28px; padding-top: 24px; }
-  .side ul, .toc ul { list-style: none; }
-  .side a, .toc a { color: var(--ink); text-decoration-color: transparent; display: flex; align-items: center; min-height: 38px; line-height: 1.35; }
-  .side a:hover, .toc a:hover { text-decoration-color: currentColor; }
+  .side :global(ul), .toc ul { list-style: none; }
+  .side :global(a), .toc a { color: var(--ink); text-decoration-color: transparent; display: flex; align-items: center; min-height: 38px; line-height: 1.35; }
+  .side :global(a:hover), .toc a:hover { text-decoration-color: currentColor; }
+  .flat { display: none; }
   .side summary { min-height: 44px; display: flex; align-items: center; font-weight: 640; cursor: pointer; }
   .side summary::after { content: '+'; margin-left: 10px; font-family: var(--mono); }
   .side details[open] summary::after { content: '-'; }
-  .side a[aria-current] { font-weight: 660; background: var(--bed-1); color: var(--on-bed); padding-left: 14px; margin-left: -14px; }
+  .side :global(a[aria-current]) { font-weight: 660; background: var(--bed-1); color: var(--on-bed); padding-left: 14px; margin-left: -14px; }
   article { min-width: 0; display: grid; gap: 34px; grid-template-columns: minmax(0, 1fr); align-content: start; }
   article header { display: grid; gap: 14px; }
   h1 { font-size: clamp(2.3rem, 5.6vw, 5.6rem); }
@@ -89,7 +93,8 @@ const toc = doc.headings.filter((h) => h.depth === 2 || h.depth === 3);
   @media (min-width: 900px) {
     .lay { grid-template-columns: 210px minmax(0, 1fr); gap: clamp(32px, 5vw, 96px); padding-top: clamp(40px, 5vw, 80px); }
     .side { position: sticky; top: calc(var(--bar) + 32px); align-self: start; max-height: calc(100vh - var(--bar) - 48px); overflow: auto; padding-left: 14px; margin-left: -14px; }
-    .side summary { display: none; }
+    .fold { display: none; }
+    .flat { display: block; }
   }
   @media (min-width: 1240px) {
     article { grid-template-columns: minmax(0, 47rem) minmax(180px, 250px); column-gap: clamp(32px, 5vw, 110px); }
@@ -99,7 +104,3 @@ const toc = doc.headings.filter((h) => h.depth === 2 || h.depth === 3);
     .toc a { min-height: 32px; font-size: 0.96rem; }
   }
 </style>
-<script>
-  // On narrow screens the list of topics starts closed; without scripts it stays open.
-  if (matchMedia('(max-width: 899px)').matches) document.querySelector('.side details')?.removeAttribute('open');
-</script>

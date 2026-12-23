@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/worker", "src/lib", "src/data", "tests"]
+  "include": ["src/worker", "src/lib/releases.ts", "src/data", "tests/releases.test.ts", "tests/worker.test.ts"]
 }

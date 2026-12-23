@@ -6,6 +6,7 @@ body {
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre { margin: 0; }
 ul, ol { padding: 0; }
+p, li, dd, figcaption { text-wrap: pretty; }
 img, canvas { display: block; }
 img { max-width: 100%; height: auto; }
 button, input { font: inherit; color: inherit; }

@@ -29,13 +29,38 @@ an optional `GITHUB_TOKEN` secret raises it to 5,000. When GitHub fails, answers
 `"source": "stale-cache" | "snapshot"` and `"stale": true`, with a shorter browser cache.
 
 **Static-first pages.** Every page is prerendered with the snapshot's data and works without
-JavaScript (the download center's channel/platform switch is pure CSS `:has()`). JavaScript adds
-platform detection, a live freshness check against `/api/v1`, copy buttons, the terminal player and
-the Three.js hero, which loads only on capable desktops without reduced motion or Save-Data.
+JavaScript. The pages never call `/api/v1`. JavaScript adds the drawer, copy buttons, the character
+canvases, the breakable page and the 3D block, which loads after the page is ready and only where
+WebGL2 is available, without Save-Data. See [The website](#the-website).
 
 **Relative URLs; the domain is deferred.** Nothing hard-codes a hostname. `PUBLIC_SITE_URL` (build
-time) enables canonical links, the sitemap and absolute Open Graph URLs. Install commands show the
-page's own origin, or the scripts' raw GitHub URL without JavaScript.
+time) enables canonical links, the sitemap and absolute Open Graph URLs. Every internal address goes
+through `to()` in `src/lib/url.ts`, so a sub-path needs only `base` in `astro.config.mjs`.
+
+## The website
+
+One idea runs through it. "Low-level" is taken literally: the four things PyxForge does (edit, build,
+boot, debug) lie on top of each other as beds of rock, always in that order, each with its own colour
+and its own characters (`src/lib/beds.ts`). Two designs share the content: **Surface**, a printed
+survey map, and **Bedrock**, a thin section of rock under crossed polarisers.
+
+| Part | Where | Notes |
+|---|---|---|
+| Fracture | `src/fx/fracture.ts` | One Voronoi mosaic with rough edges. The 3D columns, the cracks and the shards all come from it. No DOM, unit-tested |
+| Breaking the page | `src/fx/shatter/` | `snapshot.ts` draws the visible page into a canvas through an SVG `foreignObject` with styles, fonts and images inlined as `data:`; `shards.ts` is a small WebGL2 renderer; `cracks.ts` draws the damage before the break. Falls back to a crossfade |
+| Character canvases | `src/fx/ascii.ts`, `fields.ts` | Canvases marked `data-ascii`. Six rows in rotation are renewed per picture, so phones keep up |
+| 3D block | `src/fx/scene/` | The only user of three.js, in its own chunk. A picture of it (`src/assets/stills`) stands in until it runs, and stays where it cannot |
+| Hover, focus, press | `src/fx/grain.ts` | Elements marked `data-grain`; the label sits in `data-label` above the canvas |
+| Docs | `src/content/docs/*.md`, `src/lib/docs.ts` | Markdown rendered at build time; `{{version}}`, `{{file}}` and `{{size}}` come from the release data |
+| Identity | `src/assets/identity/` | Provisional website assets, not PyxForge's official logo |
+
+Two things to know when changing styles: selectors use `html`, not `:root`, because inside the
+snapshot `:root` is the SVG; and shorthands with `var()` must not be combined with a longhand of the
+same family in one rule, because Chrome then drops the shorthand from `cssText`, which the snapshot
+reads.
+
+If the pictures in `src/assets/stills` need renewing, call `capture('surface')` and
+`capture('bedrock')` on the `[data-block]` canvas; both return a PNG as a `data:` address.
 
 ## Channels
 
@@ -61,10 +86,14 @@ newest is the most recently published release, since dev versions (`-dev.<commit
 
 Passing releases get `verified: true`. The Worker carries that to live data only when the live
 release has *exactly* the files and digests that were validated (`applyVerification`), so a release
-published or changed since the last run is listed but never recommended, downloaded from the
-download center's buttons, or offered as an update until validation runs again.
+published or changed since the last run is listed but never recommended, offered by the
+website's download buttons, or offered as an update until validation runs again.
 
-Asset names follow PyxForge's own packaging (`tools/winpkg`, `tools/linuxpkg`, `tools/msixpkg`);
+The script also stores the version's section of the application's `CHANGELOG.md`, which the releases
+page shows.
+
+Since 3.1.0-beta.3 the Windows files have fixed names: `PyxForge-Beta-Windows-x64.exe`, and
+`PyxForge-Windows-x64.exe` for a version without a pre-release suffix. Older names follow PyxForge's own packaging (`tools/winpkg`, `tools/linuxpkg`, `tools/msixpkg`);
 a file whose name carries another version is classified `other` and never offered.
 
 ## API
@@ -96,4 +125,7 @@ does. A dev build without `built=` gets no offer, because its version sorts belo
 
 They do **not** use this site's API: they ask GitHub directly and verify each file against the
 release's `SHA256SUMS` (and, on Windows, GitHub's digest as well), so a compromised or stale site
-cannot hand them a different binary. Details in [SECURITY.md](SECURITY.md) and on `/install`.
+cannot hand them a different binary. Details in [SECURITY.md](SECURITY.md).
+
+They still look for the versioned file names used before 3.1.0-beta.3 and cannot install the current
+release. The website does not mention them.

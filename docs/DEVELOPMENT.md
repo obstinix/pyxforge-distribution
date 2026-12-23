@@ -4,6 +4,8 @@
 
 Node.js 22.23.4 or newer (Astro 7.4's minimum), then `npm ci`.
 
+- `npm run build`, then `npx astro preview`, serves the finished pages on http://localhost:4321
+  without any server code. The security policy in `dist/_headers` is not applied there.
 - `npm run preview` builds and runs the real Worker locally (`wrangler dev`, port 8787): pages and
   `/api/v1`, reading live from GitHub. Nothing needs a Cloudflare account.
 - `npm run dev` runs Astro alone with hot reload; `/api` is absent and the pages use the snapshot.
@@ -19,9 +21,10 @@ current file; `--strict` exits 2 if any release fails validation.
 ## Tests
 
 `npm test` runs `tests/releases.test.ts` (versions, channels, asset classification, validation,
-update selection, against the real releases and their real `SHA256SUMS`) and
+update selection, against the real releases and their real `SHA256SUMS`), `tests/fracture.test.ts`
+(the mosaic closes and cracks stay connected), `tests/docs.test.ts` (the documentation's links) and
 `tests/worker.test.ts` (every route, parameter validation, caching, rate-limit and outage fallbacks,
-tamper detection).
+tamper detection), with a fixed snapshot so that a new release cannot break them.
 
 ## Testing the install scripts
 

@@ -34,7 +34,7 @@ jobs:
       - run: npm run build
       - name: Every page and file the site promises exists
         run: |
-          for f in index features download install releases docs architecture about 404; do test -s "dist/$f.html" || { echo "missing $f.html"; exit 1; }; done
+          for f in index download releases docs 404 docs/installation docs/requirements docs/getting-started docs/features docs/configuration docs/keyboard-shortcuts docs/troubleshooting docs/updating docs/uninstalling docs/faq; do test -s "dist/$f.html" || { echo "missing $f.html"; exit 1; }; done
           for f in install.sh install.ps1 robots.txt _headers favicon.svg; do test -s "dist/$f" || { echo "missing $f"; exit 1; }; done
       - run: npm audit --omit=dev --audit-level=moderate
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

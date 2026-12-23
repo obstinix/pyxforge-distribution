@@ -17,8 +17,11 @@ export async function start(canvas: HTMLCanvasElement): Promise<void> {
     };
     measure();
     new ResizeObserver(measure).observe(canvas);
-    canvas.addEventListener('bands', measure);
-    await ascii(canvas, { cell: small ? [8, 12] : [10, 15], sampler: bedsSampler(() => bands, () => edge), drift: 0.5 });
+    const field = await ascii(canvas, { cell: small ? [8, 12] : [10, 15], sampler: bedsSampler(() => bands, () => edge), drift: 0.5 });
+    canvas.addEventListener('bands', () => {
+      measure();
+      field.redraw();
+    });
   } else if (kind === 'slab') {
     const flat: Sampler = (u, v, x, y, out) => {
       const at = v * 4 + (noise(u * 4, 2) - 0.5) * 0.9 + (u > 0.63 ? 0.45 : 0) + (noise(x * 0.5, y * 0.6) - 0.5) * 0.42;
