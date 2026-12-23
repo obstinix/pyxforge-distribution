@@ -19,6 +19,8 @@ code, pre, kbd, samp { font-family: var(--mono); font-stretch: 82%; font-variati
 :not(pre) > code { font-size: 0.84em; overflow-wrap: anywhere; background: color-mix(in srgb, var(--ink) 9%, transparent); padding: 0.16em 0.36em; }
 strong { font-weight: 640; }
 
+@media (min-width: 1600px) { html { font-size: 112.5%; } }
+
 .display { font-family: var(--display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); font-variation-settings: normal; line-height: 0.98; text-wrap: balance; }
 h2.display { font-size: clamp(2.3rem, 5.2vw, 5rem); }
 h3.display { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.06; }
@@ -86,6 +88,9 @@ figcaption { margin-top: 12px; font-size: 0.94rem; color: var(--ink-2); max-widt
 
 /* ---- layers ---- */
 .fx-layer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
+/* Drawings of words need scripts; beds have a plain version. */
+html:not(.js) [data-ascii='word'], html:not(.js) .name { display: none; }
+[data-ascii='strip']:not([data-ready]) { background: linear-gradient(transparent 22%, var(--bed-1) 0 42%, var(--bed-2) 0 61%, var(--bed-3) 0 81%, var(--bed-4) 0); }
 html:not(.js) [data-js-only] { display: none !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; }
 

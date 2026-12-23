@@ -42,8 +42,11 @@ export function render(markdown: string, shift = 0): { html: string; headings: H
       },
       code: ({ text, lang }: Tokens.Code) => codeBlock(text, lang ?? 'text'),
       table(t) {
+        const section = headings.at(-1)?.text;
+        const name = `${section ? `${section}: ` : ''}${t.header.map((h) => plain(h.text)).filter(Boolean).join(', ') || 'details'}`;
+        const headed = t.header.some((h) => h.text.trim());
         const cell = (c: Tokens.TableCell, tag: string) => `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>`;
-        return `<div class="table" tabindex="0" role="region" aria-label="Table: ${esc(t.header.map((h) => plain(h.text)).join(', '))}"><table><thead><tr>${t.header.map((c) => cell(c, 'th')).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => cell(c, 'td')).join('')}</tr>`).join('')}</tbody></table></div>\n`;
+        return `<div class="table" data-cols="${t.header.length}" tabindex="0" role="region" aria-label="${esc(name)}"><table>${headed ? `<thead><tr>${t.header.map((c) => cell(c, 'th')).join('')}</tr></thead>` : ''}<tbody>${t.rows.map((r) => `<tr>${r.map((c) => cell(c, 'td')).join('')}</tr>`).join('')}</tbody></table></div>\n`;
       },
     },
   });

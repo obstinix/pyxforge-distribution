@@ -246,12 +246,19 @@ export function wordSampler(text: string, family: string, weight: number, stretc
       g.font = `${weight} ${px}px ${family}`;
       if ('fontStretch' in g) (g as unknown as { fontStretch: string }).fontStretch = stretch;
     };
+    // Each line gets an equal share of the height and is set as large as that allows.
+    const lines = text.split('\n');
+    const share = ph / lines.length;
     set(100);
-    const m = g.measureText(text);
-    const px = Math.min((pw * 0.985) / (m.width / 100), (ph * 0.96) / ((m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100));
+    const px = Math.min(...lines.map((l) => {
+      const m = g.measureText(l);
+      return Math.min((pw * 0.985) / (m.width / 100), (share * 0.94) / ((m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100));
+    }));
     set(px);
-    const q = g.measureText(text);
-    g.fillText(text, (pw - q.width) / 2, (ph + q.actualBoundingBoxAscent - q.actualBoundingBoxDescent) / 2);
+    lines.forEach((l, i) => {
+      const q = g.measureText(l);
+      g.fillText(l, lines.length > 1 ? 0 : (pw - q.width) / 2, share * i + (share + q.actualBoundingBoxAscent - q.actualBoundingBoxDescent) / 2);
+    });
     const d = g.getImageData(0, 0, c.width, c.height).data;
     map = new Float32Array(w * h);
     for (let y = 0; y < h; y++)

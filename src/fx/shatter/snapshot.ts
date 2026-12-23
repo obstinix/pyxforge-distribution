@@ -161,8 +161,15 @@ export async function snapshot(theme: ThemeName, scale: number, anchor: Element)
   canvas.height = Math.round(vh * scale);
   const g = canvas.getContext('2d', { willReadFrequently: true })!;
   g.fillStyle = getComputedStyle(document.body).backgroundColor;
-  // WebKit paints embedded fonts and images only from the second draw on.
-  for (let i = 0; i < 2; i++) g.drawImage(img, 0, 0, canvas.width, canvas.height);
+  g.drawImage(img, 0, 0, canvas.width, canvas.height);
+  if (/safari/i.test(navigator.userAgent) && !/chrom|android/i.test(navigator.userAgent)) {
+    // WebKit reports the picture ready before the fonts and images inside it are: draw it again
+    // once they have had a moment.
+    for (let i = 0; i < 3; i++) {
+      await new Promise((r) => setTimeout(r, 60));
+      g.drawImage(img, 0, 0, canvas.width, canvas.height);
+    }
+  }
   g.getImageData(0, 0, 1, 1); // throws when the canvas is tainted: the caller then crossfades
   return canvas;
 }

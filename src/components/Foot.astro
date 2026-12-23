@@ -47,7 +47,7 @@ import { to } from '../lib/url';
       </ul>
     </div>
   </nav>
-  <div class="name" aria-hidden="true"><canvas data-ascii="word" data-word="PyxForge"></canvas></div>
+  <div class="name" aria-hidden="true"><canvas data-ascii="word" data-word="PyxForge" data-word-small="Pyx Forge"></canvas></div>
 </footer>
 <style>
   .foot { margin-top: var(--section); border-top: 1.5px solid var(--line); }
@@ -75,6 +75,7 @@ import { to } from '../lib/url';
   .index a:hover { text-decoration-color: currentColor; }
   .name { height: clamp(96px, 21vw, 400px); padding: 0 calc(var(--pad) * 0.5) clamp(10px, 2vw, 28px); }
   .name canvas { width: 100%; height: 100%; }
+  @media (max-width: 699px) { .name { height: 74vw; padding: 0 var(--pad) 20px; } .pips { top: 18px; bottom: auto; } }
   @media (max-width: 899px) {
     .deep { grid-template-columns: 1fr; }
     .index { grid-template-columns: 1fr 1fr; }

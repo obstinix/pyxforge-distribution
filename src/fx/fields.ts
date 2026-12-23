@@ -40,17 +40,19 @@ export async function start(canvas: HTMLCanvasElement): Promise<void> {
     await ascii(canvas, { cell: small ? [6, 10] : [10, 15], sampler: core, drift: 0.2 });
   } else if (kind === 'strip') {
     // A bed profile across the page, weathered at the top.
+    const seed = Number(canvas.dataset.seed ?? 0) * 3.7;
     const strip: Sampler = (u, v, x, y, out) => {
-      const at = v * 4.6 - 0.6 + Math.sin(u * 7 + 1) * 0.35 + (noise(u * 9, 4) - 0.5) * 0.8 + (u > 0.58 ? -0.7 : 0);
+      const at = v * 4.6 - 0.6 + Math.sin(u * 7 + 1 + seed) * 0.35 + (noise(u * 9, 4 + seed) - 0.5) * 0.8 + (u > 0.58 - (seed % 0.4) ? -0.7 : 0);
       out.bed = Math.max(0, Math.min(3, Math.floor(at)));
       out.tone = at < 0 ? 0.4 + at * 0.9 + (noise(x * 0.8, y) - 0.5) * 0.4 : 0.95;
     };
     await ascii(canvas, { cell: small ? [8, 12] : [10, 15], sampler: strip, drift: 0.4 });
   } else if (kind === 'word') {
     await Promise.all([document.fonts.load('900 80px Anybody'), document.fonts.load('80px Jaro')]);
-    const cell: [number, number] = small ? [4, 6] : [8, 11];
+    const cell: [number, number] = small ? [5, 7] : [8, 11];
     const size = (): [number, number] => [canvas.clientWidth, canvas.clientHeight];
-    const text = canvas.dataset.word ?? '';
+    // On a phone the name takes two lines, or its letters would be too small to draw in characters.
+    const text = (small && canvas.dataset.wordSmall?.replace(' ', '\n')) || (canvas.dataset.word ?? '');
     const make = { surface: wordSampler(text, 'Anybody', 900, 'expanded', cell, size), bedrock: wordSampler(text, 'Jaro', 400, 'normal', cell, size) };
     await ascii(canvas, { cell, sampler: (...a) => make[themeNow()](...a), drift: 0.4 });
   }

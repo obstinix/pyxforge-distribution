@@ -11,7 +11,7 @@ import bedrock from '../assets/stills/bedrock.png';
       <Image class="still on-surface" src={surface} alt="" widths={[500, 900, 1300]} sizes="(min-width: 1000px) 47vw, 100vw" format="webp" loading="lazy" />
       <Image class="still on-bedrock" src={bedrock} alt="" widths={[500, 900, 1300]} sizes="(min-width: 1000px) 47vw, 100vw" format="webp" loading="lazy" />
       <canvas data-block aria-hidden="true"></canvas>
-      <p class="hint" data-hint data-js-only>Drag to turn the block. Point at it to lift its columns.</p>
+      <p class="hint" data-hint data-js-only>Drag to turn the block. <span class="mouse">Point at it</span><span class="touch">Touch it</span> to lift its columns.</p>
     </div>
   </div>
 </div>
@@ -28,6 +28,8 @@ import bedrock from '../assets/stills/bedrock.png';
   .stand[data-live] canvas { opacity: 1; }
   canvas[data-drag] { cursor: grabbing; }
   .hint { position: absolute; right: var(--pad); left: var(--pad); text-align: right; bottom: 10px; font-size: 0.9rem; color: var(--ink-2); opacity: 0; transition: opacity 0.3s; }
+  .touch { display: none; }
+  @media (hover: none) { .touch { display: inline; } .mouse { display: none; } }
   .stand[data-live] .hint { opacity: 1; }
   .stand[data-live][data-used] .hint { opacity: 0; }
   @media (max-width: 999px) { .stage { display: contents; } .stick { border-bottom: 1.5px solid var(--line); } }
