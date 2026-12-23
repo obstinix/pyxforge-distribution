@@ -11,7 +11,7 @@ import themes from '../assets/screenshots/themes.png';
 import { codeBlock, render } from '../lib/markdown';
 import { installer, release, released, RELEASES_URL, REPO_URL, size, status, version } from '../lib/site';
 import { to } from '../lib/url';
-import { BEDS } from '../lib/beds';
+import { pattern } from '../lib/beds';
 
 const bands = [
   { text: 'Edit,', id: 1 },
@@ -64,8 +64,6 @@ const more = [
 ];
 // `Keys` and `commands` in the short texts above.
 const marked = (s: string) => s.split('`').map((t, i) => ({ t, code: i % 2 === 1, key: /^(Ctrl|F\d)/.test(t) }));
-// The map key: each kind of rock with the characters it is printed in.
-const pattern = (i: number) => Array.from({ length: 3 }, (_, r) => Array.from({ length: 60 }, (_, c) => BEDS[i].chars[(c * 7 + r * 5 + ((c * c + r) % 3)) % 4]).join('')).join('\n');
 const toml = `[project]
 name = "boot"
 
@@ -138,9 +136,9 @@ const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0])
 
   <section class="more wrap" aria-labelledby="more-title">
     <h2 id="more-title" class="display">Also in the window</h2>
-    <dl>{more.map((m, i) => <div style={`--bed:var(--bed-${i + 1})`}><dt><span class="key" aria-hidden="true">{pattern(i)}</span>{m.name}</dt><dd>{marked(m.text).map((x) => (x.code ? <code>{x.t}</code> : x.t))}</dd></div>)}</dl>
+    <dl>{more.map((m, i) => <div style={`--bed:var(--bed-${i + 1})`}><dt><span class="key" aria-hidden="true">{pattern(i, 24, 3)}</span>{m.name}</dt><dd>{marked(m.text).map((x) => (x.code ? <code>{x.t}</code> : x.t))}</dd></div>)}</dl>
     <div class="themes">
-      <Shot src={themes} alt="PyxForge in several of its 24 themes, dark and light, each with its name" caption="The first of 24 themes. Text meets a contrast of 4.5 to 1 in all of them." sizes="92vw" ratio="1840/660" />
+      <Shot src={themes} alt="PyxForge in several of its 24 themes, dark and light, each with its name" caption="The first of 24 themes. Text meets a contrast of 4.5 to 1 in all of them." focus="0% -4%" sizes="(min-width: 600px) 92vw, 200vw" ratio="1840/660" />
     </div>
   </section>
 
@@ -246,6 +244,7 @@ const intro = release?.changelog ? render(release.changelog.split(/\n\s*\n/)[0])
   @media (min-width: 1000px) { .graph { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 
   .more { margin-top: var(--section); display: grid; gap: var(--gap); }
+  /* A map key: each kind of rock with the characters it is printed in. */
   .more dl { display: grid; border-top: 1.5px solid var(--line); }
   .more dl > div { display: grid; gap: 4px; padding: 20px 0; border-bottom: 1.5px solid var(--hair); }
   .more dt { font-weight: 660; font-size: 1.3rem; line-height: 1.3; }

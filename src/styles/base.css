@@ -78,7 +78,7 @@ figcaption { margin-top: 12px; font-size: 0.94rem; color: var(--ink-2); max-widt
   /* A whole window is unreadable at this width: show the part that matters, the rest on tap. */
   .crop { position: relative; aspect-ratio: 5 / 4; }
   .crop::after { position: absolute; left: 0; right: 0; bottom: 0; }
-  .shot .crop img { width: 200%; max-width: none; transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.32)); }
+  .shot .crop img { width: 200%; max-width: none; transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.32)); aspect-ratio: auto !important; object-fit: initial !important; }
 }
 .zoom { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: var(--ground); color: var(--ink); }
 .zoom::backdrop { background: var(--ground); }

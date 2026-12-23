@@ -49,6 +49,7 @@ const parts = rest.map((p) => {
   .side p { max-width: 36em; }
   .lead { font-size: 1.12rem; }
   .parts { display: grid; min-width: 0; }
+  @media (max-width: 999px) { .parts { margin-top: 16px; } }
   .parts section { border-left: clamp(14px, 2vw, 30px) solid var(--bed); padding: 0 0 clamp(36px, 4vw, 60px) clamp(18px, 2.6vw, 44px); }
   .parts section:last-child { padding-bottom: 10px; }
   .parts h2 { font-size: clamp(1.7rem, 2.8vw, 2.9rem); margin-bottom: 14px; }

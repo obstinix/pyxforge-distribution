@@ -19,7 +19,7 @@ export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const PRIVACY_URL = `${REPO_URL}/blob/main/PRIVACY.md`;
 
 export const status = release?.channel === 'stable' ? 'Stable' : 'Beta';
-export const size = installer ? formatBytes(installer.size) : null;
+export const size = installer ? formatBytes(installer.size).replace(' ', '\u00a0') : null;
 export const hashCommand = installer ? `Get-FileHash .\\${installer.name} -Algorithm SHA256` : null;
 export const version = release?.version ?? null;
 

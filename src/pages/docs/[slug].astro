@@ -81,6 +81,8 @@ const toc = doc.headings.filter((h) => h.depth === 2 || h.depth === 3);
     .prose :global([data-cols='2'] tr) { padding: 11px 0; border-bottom: 1.5px solid var(--hair); }
     .prose :global([data-cols='2'] td:first-child) { font-weight: 560; margin-bottom: 4px; }
     .prose :global([data-cols='3'] table) { min-width: 600px; }
+    .pn a { padding-inline: 12px; }
+    .pn strong { font-size: 1.05rem; }
     h1 { font-size: 2.1rem; font-stretch: 84%; }
   }
   .strip { width: 100%; height: clamp(56px, 7vw, 120px); }
@@ -90,7 +92,8 @@ const toc = doc.headings.filter((h) => h.depth === 2 || h.depth === 3);
   .pn a > span { display: grid; }
   .pn a span span { color: var(--ink-2); }
   .pn strong { font-size: 1.2rem; }
-  .next { text-align: right; border-left: 1.5px solid var(--line); }
+  .next { text-align: right; }
+  a + .next { border-left: 1.5px solid var(--line); }
   @media (min-width: 900px) {
     .lay { grid-template-columns: 210px minmax(0, 1fr); gap: clamp(32px, 5vw, 96px); padding-top: clamp(40px, 5vw, 80px); }
     .side { position: sticky; top: calc(var(--bar) + 32px); align-self: start; max-height: calc(100vh - var(--bar) - 48px); overflow: auto; padding-left: 14px; margin-left: -14px; }
