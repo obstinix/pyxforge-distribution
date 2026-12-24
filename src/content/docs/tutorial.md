@@ -71,7 +71,7 @@ Press {{key:run.debug}}. This time QEMU starts paused, GDB connects to it, and t
 
 Now step with {{key:debug.stepInstruction}}. Each press runs one instruction, and the registers it changed are marked.
 
-{{shot:debug | The boot sector paused at line 19, with registers ax, si and ip marked as changed, and memory from 0x7c00 below | Nine steps in: lodsb has loaded a letter into al and moved si on}}
+{{shot:tour-debug | The boot sector paused at line 19, with registers ax, si and ip marked as changed | Nine steps in: lodsb has loaded a letter into al and moved si on}}
 
 Step to `lodsb` and once past it. `al`, the low half of `ax`, now holds `50`, which is the letter P. `si` has moved from `7c31` to `7c32`, to the next letter.
 

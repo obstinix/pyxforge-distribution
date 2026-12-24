@@ -37,6 +37,9 @@ html.js .is-still .still { display: block; }
 /* Under it, the message the machine prints: its letters, each under its byte. */
 .try { position: absolute; right: var(--side); bottom: 4.6rem; width: var(--hang); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; padding-bottom: 0.55rem; background: var(--pane-solid); }
 .try .pane-bar { grid-column: 1 / -1; min-height: 2rem; margin-bottom: 0.4rem; }
+/* With gravity on it falls like everything else. */
+.is-down .try { transform: translateY(75vh) rotate(7deg); visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .try { transition: transform 0.55s cubic-bezier(0.3, 0, 0.7, 0.4), visibility 0.55s; } }
 .try-in { container-type: inline-size; margin-inline-start: 0.85rem; }
 .try-hex { display: grid; grid-template-columns: repeat(23, 1fr); text-align: center; font: 500 min(0.75rem, 2.55cqw)/1.5 var(--mono); color: var(--g-build); }
 .try-hex .is-off { color: var(--faint); }

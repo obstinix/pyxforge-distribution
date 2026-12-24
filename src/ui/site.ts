@@ -22,6 +22,7 @@ const showGravity = () => {
 };
 export function gravity(on = !down): void {
   down = on;
+  document.documentElement.classList.toggle('is-down', on);
   let fell = 0;
   if (on) fell = dropAll();
   else sendHome();
@@ -29,6 +30,7 @@ export function gravity(on = !down): void {
   if (on && !fell && !$('[data-graph]')) {
     // Nothing here has weight: say so, and leave the switch as it was.
     down = false;
+    document.documentElement.classList.remove('is-down');
     say('This page has no panels to drop. The home page and Explore have.');
   } else say(on ? 'Gravity is on.' : 'Gravity is off, and everything is back in its place.');
   showGravity();
@@ -48,7 +50,7 @@ document.addEventListener('loosechange', () => {
     b.hidden = n === 0;
     (b.querySelector('[data-label]') ?? b).textContent = n === 1 ? '1 panel is loose: send it home' : `${n} panels are loose: send them home`;
   }
-  if (!n && down && !$('[data-graph].is-live')) (down = false), showGravity();
+  if (!n && down && !$('[data-graph].is-live')) (down = false), document.documentElement.classList.remove('is-down'), showGravity();
 });
 
 // ---- the command palette ------------------------------------------------------------------------

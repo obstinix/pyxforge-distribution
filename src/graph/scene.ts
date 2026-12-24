@@ -500,7 +500,7 @@ export class Scene {
     if (!this.fall) return { ...s, turn: free };
     // It was hung for one distance of the camera; the heap is seen from another.
     const k = Math.min(1, 33 / s.w);
-    const [side, near] = [11, 26];
+    const [side, near] = [8, 24];
     const lie: Vec3 = [side * Math.cos(this.now.yaw) + near * Math.sin(this.now.yaw), FLOOR + s.h * 0.48 * k, near * Math.cos(this.now.yaw) - side * Math.sin(this.now.yaw)];
     if (!this.sim.gravity) {
       const e = 1 - (1 - (1 - this.fall / 1.2)) ** 3;

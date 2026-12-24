@@ -230,7 +230,7 @@ function sector(root: HTMLElement): void {
 // ---- the machine's screen and serial port ----------------------------------------------------
 function screen(root: HTMLElement): void {
   const [words, com] = [$('[data-vga]', root)!, $('[data-com]', root)!];
-  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, (cols) => ($('.pane-bar .note', root)!.textContent = `${cols} × 25 text`));
+  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, (cols) => ($('.pane-bar .note', root)!.textContent = cols === 80 ? '80 × 25 text' : '40 columns of text'));
   machine.listen(({ cpu }) => {
     words.textContent = cpu.screen.replace(/\r/g, '');
     com.textContent = cpu.serial.replace(/\r/g, '').replace(/[\0-\x09\x0b-\x1f]/g, '·').slice(-600);

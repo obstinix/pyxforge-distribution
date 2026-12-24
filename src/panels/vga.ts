@@ -1,8 +1,9 @@
-// A PC's text screen, drawn as QEMU draws it: 80 columns by 25 rows in the font of the video BIOS, or 40
-// columns where there is no room for 80, which is the other text mode every PC has.
+// A PC's text screen, drawn as QEMU draws it: 80 columns by 25 rows in the font of the video BIOS. Where
+// there is no room for 80 it is in the other text mode every PC has, with 40, and shows its last rows.
 import { VGA_FONT } from './vgafont';
 
 const ROWS = 25;
+const FEW = 13;
 /** What is on the screen when the BIOS hands over, read from QEMU's memory at 0xB8000. */
 export const BIOS = 'SeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)\n\n\niPXE (http://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+06FD2080+06F32080 CA00\n\n\n\nBooting from Hard Disk...\n';
 
@@ -38,8 +39,11 @@ export function vga(canvas: HTMLCanvasElement, mode: (cols: number) => void): (t
     const now = wide < 460 ? 40 : 80;
     if (now !== cols) mode((cols = now));
     canvas.width = cols * 8 * BY;
-    canvas.height = ROWS * 16 * BY;
-    const { rows, x } = layout(text, cols);
+    const high = cols === 40 ? FEW : ROWS;
+    canvas.height = high * 16 * BY;
+    canvas.parentElement!.style.aspectRatio = `${cols * 8} / ${high * 16}`;
+    const { rows: all, x } = layout(text, cols);
+    const rows = all.slice(-high);
     const pic = g.createImageData(canvas.width, canvas.height);
     const at = new Uint32Array(pic.data.buffer).fill(0xff000000);
     const dot = (px: number, py: number) => {

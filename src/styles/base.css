@@ -91,7 +91,7 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 .status a:hover { color: var(--strong); text-decoration: underline; }
 .status .push { margin-inline-start: auto; }
 /* Loose panels are what matters then: the facts step aside. */
-@media (max-width: 1599px) { .has-loose .status > :is(a, .facts) { display: none; } }
+@media (max-width: 1599px) { .has-loose .status > :is(a, .status-facts) { display: none; } }
 .status-btn { height: 100%; padding: 0 0.6rem; border: 0; background: none; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
 .status-btn:hover { background: var(--raised); color: var(--strong); }
 .status-btn:active { background: var(--accent); color: var(--on-accent); }
