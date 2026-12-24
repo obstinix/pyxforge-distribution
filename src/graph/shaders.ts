@@ -30,12 +30,13 @@ const SHEETS = /* glsl */ `
   }`;
 
 export const PANE_VS = /* glsl */ `${COMMON}${SHEETS}
-  out vec2 vAt; flat out float vFoot; out float vLight; out float vFog; out vec4 vState; flat out int vNode; flat out float vLift; out float vEdge;
+  out vec2 vAt; flat out float vFoot; flat out float vAbsent; out float vLight; out float vFog; out vec4 vState; flat out int vNode; flat out float vLift; out float vEdge;
   void main() {
     vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
     // As long as its text: two numbers in one, for source and for machine code.
     float both = texelFetch(uSheets, ivec2(gl_InstanceID, 1), 0).w, code = floor(both), words = fract(both) * 2.;
-    float tall = mix(words, code / 256., smoothstep(0., 1., uMix));
+    float tall = mix(words, min(code / 256., 1.), smoothstep(0., 1., uMix));
+    vAbsent = step(280., code) * smoothstep(.4, 1., uMix);
     vFoot = ${f(SHEET_H / 2)} - ${f(SHEET_H)} * tall;
     vec2 at = vec2((k.x - .5) * ${f(SHEET_W)}, k.y > 0. ? ${f(SHEET_H / 2)} : vFoot);
     vec3 face; vec4 state; int node;
@@ -52,7 +53,7 @@ export const PANE_VS = /* glsl */ `${COMMON}${SHEETS}
 
 export const PANE_FS = /* glsl */ `
   uniform vec3 uBack; uniform vec3 uPane; uniform vec3 uLine; uniform vec3 uAccent; uniform vec3 uGroups[8]; uniform int uGroupOf[80]; uniform float uMix;
-  in vec2 vAt; flat in float vFoot; in float vLight; in float vFog; in vec4 vState; flat in int vNode; flat in float vLift; in float vEdge;
+  in vec2 vAt; flat in float vFoot; flat in float vAbsent; in float vLight; in float vFog; in vec4 vState; flat in int vNode; flat in float vLift; in float vEdge;
   out vec4 color;
   void main() {
     vec2 half_ = vec2(${f(SHEET_W)}, ${f(SHEET_H)}) * .5;
@@ -61,6 +62,8 @@ export const PANE_FS = /* glsl */ `
     float line = 1. - smoothstep(.8, 1.6, min(d.x / px.x, d.y / px.y));
     float bar = 1. - smoothstep(.6, 1.4, abs(vAt.y - half_.y + .62) / px.y);
     vec3 g = uGroups[uGroupOf[vNode]];
+    // What is not in the program has a broken outline and nothing behind it.
+    line *= 1. - vAbsent * step(.5, fract((vAt.x - vAt.y) * 1.1));
     // A sheet is smoked glass: darker than the space around it below, catching light at its top edge.
     float sheen = pow(clamp(vAt.y / half_.y * .5 + .5, 0., 1.), 3.) * (1. - uMix * .7);
     vec3 c = uPane * (.55 + .75 * vLight) + g * sheen * .035 + uLine * pow(vEdge, 3.) * .25 * (1. - uMix);
@@ -69,6 +72,7 @@ export const PANE_FS = /* glsl */ `
     vec3 edge = mix(uLine, g, .5 + .5 * max(vState.x, vState.z)) * (.8 + .5 * vState.x);
     c = mix(c, edge, max(line, bar * .55) * (.5 + .5 * vLight));
     c = mix(c, uAccent, line * min(1., vLift));
+    c = mix(c, mix(uBack, edge, line), vAbsent * .85);
     c = mix(c, uBack, max(vFog, vState.y * .86));
     color = vec4(c, 1.);
   }`;
@@ -175,7 +179,7 @@ export const NAME_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     vec2 at = floor((c.xy / c.w * .5 + .5) * uView) + px;
     gl_Position = vec4((at / uView * 2. - 1.) * c.w, 0., c.w);
     if (c.w < 1. || l.z < .02) gl_Position = vec4(2.);
-    float f = fog(n.xyz) * .5;
+    float f = fog(n.xyz) * .3;
     vColor = vec4(mix(mix(uStrong, uGroups[uGroupOf[node]], .42 - .42 * l.w), uBack, f), l.z * st.w);
     vUv = vec3(atlasUv(int(aName.z), plate ? vec2(.5) : k), step(.5, uMix));
     if (plate) vColor = vec4(uBack, l.z * st.w * .8);

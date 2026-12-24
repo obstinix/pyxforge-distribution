@@ -8,7 +8,7 @@ const first = ['info', 'build'] as const;
 const files = { 'boot.asm': asm.replace(/\r/g, ''), 'pyxforge.toml': toml.replace(/\r/g, '') };
 const tries = ['pyxforge help', 'pyxforge inspect build/boot.bin', 'pyxforge run', 'pyxforge doctor'];
 ---
-<Pane kind="terminal" name="terminal" title="Terminal" note={`recorded from pyxforge ${cli.version}`}>
+<Pane kind="terminal" name="terminal" title="Terminal" note="recorded">
   <div class="term" data-kind="terminal" data-prompt={prompt}>
     <div class="term-log" tabindex="0" role="log" aria-label="Terminal output">{first.map((id) => <Fragment><span class="t-in">{`${prompt}${cli.runs[id].command}\n`}</span><span>{cli.runs[id].out.trimEnd() + '\n'}</span></Fragment>)}</div>
     <form>

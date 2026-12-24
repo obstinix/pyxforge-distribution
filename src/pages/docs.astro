@@ -36,7 +36,7 @@ const ways = [
 ] as const;
 ---
 <Base title="PyxForge documentation" description={`How to install PyxForge, build and boot a boot sector, debug it, and every command, setting and shortcut of version ${documented}.`}>
-  <div class="over wrap">
+  <div class="over wrap is-page">
     <header>
       <div>
         <h1 data-chars-type>Documentation</h1>
@@ -50,7 +50,7 @@ const ways = [
       </div>
       <div class="look">
         <Beside about={start} />
-        <p class="meta" data-beside-note>The packages behind the tutorial. Point at a page below to see what it is about.</p>
+        <p class="meta" data-beside-note>Lit: the packages the tutorial is about. Point at a page to see its own.</p>
       </div>
     </header>
     <nav class="want pane" aria-labelledby="want">
@@ -62,12 +62,15 @@ const ways = [
       <ol>{sections[0].pages.map((d) => <li data-lights={about(d)}><a href={to(d.path)}>{d.title}</a><p>{d.summary}</p></li>)}</ol>
     </section>
     <div class="parts">
-      {sections.slice(1).map((s) => (
-        <section>
-          <h2>{s.title}</h2>
-          <ul class="index">{s.pages.map((d) => <li data-lights={about(d)}><a href={to(d.path)} title={d.summary}>{d.title}</a></li>)}</ul>
-        </section>
-      ))}
+      {sections.slice(1).map((s) => {
+        const guides = s.title === 'Guides';
+        return (
+          <section class={`of-${s.title.split(' ')[0].toLowerCase()}`}>
+            <h2>{s.title}</h2>
+            <ul class="index">{s.pages.map((d) => <li data-lights={about(d)}><a href={to(d.path)}>{d.title}</a>{guides && <p>{d.summary}</p>}</li>)}</ul>
+          </section>
+        );
+      })}
     </div>
   </div>
 </Base>

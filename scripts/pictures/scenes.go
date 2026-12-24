@@ -196,6 +196,29 @@ func siteScenes() []scenario {
 			s.ClearNotes()
 			settle(s, 3)
 		}},
+		// A small 64-bit kernel (scripts/pictures/kernel64), stopped in its page allocator.
+		sc{"kernel", `W:\kernel64`, func(s *shell.Shell) {
+			f := `W:\kernel64\kmain.c`
+			s.Widths(340, 400, 240)
+			s.OpenFile(f)
+			settle(s, 20)
+			run(s, "panel.stack.to.right", "panel.registers.to.right", "panel.disasm.to.left")
+			s.BreakAt(f, 22)
+			settle(s, 10)
+			run(s, "run.debug")
+			waitIdle(s)
+			settle(s, 40)
+			run(s, "debug.continue")
+			settle(s, 60)
+			run(s, "inspector.stack", "inspector.registers")
+			settle(s, 10)
+			s.ShowSerial()
+			settle(s, 10)
+			run(s, "panel.disasm")
+			settle(s, 30)
+			s.ClearNotes()
+			settle(s, 3)
+		}},
 		// Everything about a stopped boot sector at once, six letters into its message.
 		sc{"stopped", boot, func(s *shell.Shell) {
 			s.Widths(262, 385, 250)
@@ -317,6 +340,9 @@ func siteScenes() []scenario {
 			}
 			if c.name == "pocket" {
 				size = fyne.NewSize(560, 420)
+			}
+			if c.name == "kernel" {
+				size = fyne.NewSize(1560, 980)
 			}
 			if c.name == "stopped" {
 				size = fyne.NewSize(1560, 980)

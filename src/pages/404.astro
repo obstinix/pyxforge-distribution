@@ -5,12 +5,16 @@ import '../styles/lost.css';
 const ways = [['/download', 'Download', 'The current installer, with its checksum'], ['/docs', 'Documentation', 'Guides, reference and help'], ['/explore', 'Explore', 'The source as a graph'], ['/', 'Home', 'What PyxForge is']] as const;
 ---
 <Base title="Page not found" description="This address leads nowhere on the PyxForge site." noindex>
-  <div class="lost wrap">
+  <div class="lost wrap is-page">
     <section>
       <h1 data-chars-type>No page is mapped at this address</h1>
       <p class="lede">The link may be old, or mistyped. Here is what was asked for, and what comes closest to it.</p>
       <div class="acts"><button type="button" class="btn btn-do js-only" data-palette><span>Search the site</span></button><a class="btn" href={to('/')}><span>Go home</span></a></div>
     </section>
+    <nav aria-label="Pages">
+      <h2 data-near-title>Where to go</h2>
+      <ul class="ways" data-near>{ways.map(([href, name, about]) => <li><a href={to(href)}>{name}</a><span>{about}</span></li>)}</ul>
+    </nav>
     <div class="faults">
       <section class="pane fault" data-panel="fault report" aria-label="What happened">
         <div class="pane-bar"><h2 class="pane-name">Page fault</h2><span class="note">vector 14</span><span class="push"><button type="button" data-fold aria-expanded="true">Fold</button><button type="button" data-home>Home</button><button type="button" data-loose aria-label="Pull off the fault report">Pull off</button></span></div>
@@ -25,10 +29,6 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
         <pre data-dump tabindex="0" aria-label="The address in bytes">000  2f                       /</pre>
       </section>
     </div>
-    <nav aria-label="Pages">
-      <h2 data-near-title>Where to go</h2>
-      <ul class="ways" data-near>{ways.map(([href, name, about]) => <li><a href={to(href)}>{name}</a><span>{about}</span></li>)}</ul>
-    </nav>
   </div>
 </Base>
 <script>
@@ -37,10 +37,11 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
   const path = decodeURIComponent(location.pathname).slice(0, 160);
   const bytes = new TextEncoder().encode(path);
   const rows: string[] = [];
-  // Eight to a row, so that the letters are beside their bytes on a phone too.
-  for (let i = 0; i < bytes.length; i += 8) {
-    const row = [...bytes.slice(i, i + 8)];
-    rows.push(`${i.toString(16).padStart(3, '0')}  ${row.map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(25)} ${row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}`);
+  // Eight to a row on a phone, so that the letters are beside their bytes there too.
+  const wide = innerWidth < 1100 ? 8 : 16;
+  for (let i = 0; i < bytes.length; i += wide) {
+    const row = [...bytes.slice(i, i + wide)];
+    rows.push(`${i.toString(16).padStart(3, '0')}  ${row.map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(wide * 3)} ${row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}`);
   }
   $('[data-path]')!.textContent = path;
   $('[data-size]')!.textContent = `${bytes.length} bytes`;

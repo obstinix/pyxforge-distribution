@@ -135,9 +135,16 @@ function sector(root: HTMLElement): void {
   const info: [string, number, number, number | null][] = JSON.parse($('script[type="application/json"]', root)!.textContent!);
   const value = (i: number) => machine.typed.get(i) ?? BOOT_BIN[i];
   const CODE = 0x31; // where the message starts
+  const zeros = $('[data-zeros]', root)!;
+  const open = () => grid.classList.add('is-open');
+  zeros.addEventListener('click', () => {
+    open();
+    show(0x50, true);
+  });
   let at = 0;
   let half = ''; // the first of two digits
   const show = (i: number, focus = false) => {
+    if (i >= 0x50 && i < 0x1f0) open();
     if (half) (cells[at].textContent = hex(value(at), 2)), (half = '');
     cells[at].tabIndex = -1;
     at = i;
@@ -204,6 +211,11 @@ function sector(root: HTMLElement): void {
     }
     if (e.key === 'Escape' && half) return e.stopPropagation(), show(at, true);
     const line = cells[8].offsetTop > cells[0].offsetTop ? 8 : 16;
+    // Past the folded zeros in one step.
+    if (!grid.classList.contains('is-open') && ((e.key === 'ArrowDown' && at + line >= 0x50 && at < 0x50) || (e.key === 'ArrowUp' && at >= 0x1f0 && at - line < 0x1f0))) {
+      e.preventDefault();
+      return show(e.key === 'ArrowDown' ? 0x1f0 + (at % 16) : 0x40 + (at % 16), true);
+    }
     const by = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: line, ArrowUp: -line, Home: -(at % line), End: line - 1 - (at % line), PageDown: 128, PageUp: -128 }[e.key];
     if (by === undefined) return;
     e.preventDefault();
@@ -230,7 +242,7 @@ function sector(root: HTMLElement): void {
 // ---- the machine's screen and serial port ----------------------------------------------------
 function screen(root: HTMLElement): void {
   const [words, com] = [$('[data-vga]', root)!, $('[data-com]', root)!];
-  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, (cols) => ($('.pane-bar .note', root)!.textContent = cols === 80 ? '80 × 25 text' : '40 columns'));
+  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, (cols) => ($('.pane-bar .note', root)!.textContent = `${cols} columns of text`));
   machine.listen(({ cpu }) => {
     words.textContent = cpu.screen.replace(/\r/g, '');
     com.textContent = cpu.serial.replace(/\r/g, '').replace(/[\0-\x09\x0b-\x1f]/g, '·').slice(-600);

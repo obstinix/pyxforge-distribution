@@ -36,7 +36,7 @@ const limits = parts.find((p) => p.sign === '!')?.count ?? 0;
 const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)))];
 ---
 <Base title={version ? `PyxForge ${version}: what changed` : 'PyxForge releases'} description={version ? `What is new in PyxForge ${version}, published on ${released}, what was fixed, and its known limits.` : 'PyxForge releases.'}>
-  <div class="rel wrap">
+  <div class="rel wrap is-page">
     <div class="left">
     <header>
       <h1 data-chars-type>{version ?? 'Releases'}</h1>
@@ -60,7 +60,7 @@ const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)
     </div>
     <div class="diff pane">
       <div class="pane-bar"><span class="pane-name">What changed</span><span class="note">since the 3.0 previews</span></div>
-      <pre class="stat" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}<i>{p.sign.repeat(p.count * 3)}</i></b>{'\n'}</span>)}{` ${total} changes in ${changed.length} parts${limits ? `, ${limits} known limits` : ''}`}</pre>
+      <pre class="stat" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}</b>{'\n'}</span>)}{` ${total} changes in ${changed.length} parts${limits ? `, ${limits} known limits` : ''}`}</pre>
       {parts.map((p) => (
         <section data-sign={p.sign} data-about={packages(p.name).map((n) => n.path).join(' ')} aria-labelledby={p.id}>
           <header>

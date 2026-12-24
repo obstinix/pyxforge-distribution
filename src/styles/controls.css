@@ -29,9 +29,12 @@
 .btn-get .get-name { display: block; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.035em; }
 .btn-get .get-meta { display: block; margin-top: 0.15rem; font-size: 0.8125rem; font-weight: 550; letter-spacing: -0.01em; }
 .btn-get svg { flex: none; }
-/* Pointed at, its second line is the checksum of the file, passing by. */
-.get-meta.is-sum { position: relative; overflow: hidden; white-space: nowrap; color: transparent; }
-.get-sum { position: absolute; left: 0; top: 0; color: var(--on-accent); white-space: pre; }
+/* Pointed at, the checksum of the file passes by along its foot. */
+.btn-get > .get-band { position: absolute; inset: auto 0 0; z-index: 1; height: 1.05rem; overflow: hidden; background: color-mix(in srgb, var(--on-accent) 88%, var(--accent)); opacity: 0; }
+.get-sum { display: inline-block; padding-inline-start: 1.6rem; font-size: 0.6875rem; line-height: 1.05rem; font-weight: 550; color: var(--accent-lit); white-space: pre; }
+.btn-get:is(:hover, :focus-visible) > .get-band.is-on { opacity: 1; }
+.btn-get:has(> .get-band.is-on):is(:hover, :focus-visible) > :not(.get-band) { transform: translateY(-0.4rem); }
+@media (prefers-reduced-motion: no-preference) { .btn-get > * { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; } }
 @media (max-width: 479px) { .btn-get { width: 100%; justify-content: center; } }
 @media (hover: hover), (pointer: fine) { .touch-only { display: none !important; } }
 @media (hover: none) and (pointer: coarse) { html.js .no-touch { display: none; } }
@@ -97,7 +100,7 @@ html[data-theme='binary'] .pane-bar > :is(h3, .pane-name, .note) { background: v
 .shot button.pic:hover { border-color: var(--edge); }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .shot picture { display: block; height: 100%; }
-@media (max-width: 959px) { .shot .pic.is-wide-only { aspect-ratio: var(--narrow, 1.6); } }
+@media (max-width: 959px) { .shot .pic { aspect-ratio: var(--mid, var(--ratio, 1.6)); } }
 @media (max-width: 599px) { .shot .pic { aspect-ratio: var(--narrow, var(--ratio, 1.6)); } }
 .shot figcaption { margin-top: 0.6rem; font: 450 0.8125rem/1.5 var(--mono); color: var(--dim); }
 html:not([data-theme='binary']) .in-binary, html[data-theme='binary'] .in-source { display: none !important; }
@@ -105,6 +108,11 @@ html:not([data-theme='binary']) .in-binary, html[data-theme='binary'] .in-source
 .code { position: relative; margin-block: 1.1rem; background: var(--deep); border: 1px solid var(--line); border-radius: var(--r); font: 450 0.875rem/1.65 var(--mono); }
 .code pre { padding: 0.95rem 1.1rem; overflow-x: auto; tab-size: 4; scrollbar-width: thin; }
 .code code { font-size: 1em; }
+/* Binary: every line at its address in the block. */
+html[data-theme='binary'] .code .ln::before { content: attr(data-off); margin-inline-end: 1.4rem; color: var(--faint); user-select: none; }
+/* A line longer than its block fades where it goes on. */
+.code pre, .session pre { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 1.4rem), transparent); mask: linear-gradient(90deg, #000 calc(100% - 1.4rem), transparent); }
+.bytes-box pre div { max-width: 100%; }
 .code-bar { display: flex; align-items: center; justify-content: space-between; min-height: 2.5rem; padding: 0 0.4rem 0 1.1rem; border-bottom: 1px solid var(--line); font-size: 0.8125rem; color: var(--dim); }
 .t-com { color: var(--s-com); } .t-str { color: var(--s-str); } .t-key { color: var(--s-key); font-weight: 650; } .t-num { color: var(--s-num); } .t-con { color: var(--s-con); } .t-att { color: var(--s-att); }
 

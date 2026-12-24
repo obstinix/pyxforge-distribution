@@ -13,6 +13,8 @@ export const SHEET_H = SHEET_ROWS * CH + 1.05;
 
 const TITLE_ROW = 255;
 const NONE = 0;
+/** In place of a length: this file is not in the program, and its sheet is only an outline there. */
+export const ABSENT = 1.2;
 const DOT = glyph('.');
 const DUMP_ROWS = SHEET_ROWS;
 const HEX = [...'0123456789abcdef'].map(glyph);
@@ -150,7 +152,7 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
         machine[o + 2] = g;
         machine[o + 3] = kind;
       };
-      if (!code) [...'not part of PyxForge.exe'].forEach((ch, i) => ch !== ' ' && mark(2 + i, 3, glyph(ch), 1));
+      if (!code) [...'not part of PyxForge.exe'].forEach((ch, i) => ch !== ' ' && mark(12 + i, 9, glyph(ch), 1));
       for (let i = 0; i < code.length; i++) {
         const v = code.charCodeAt(i);
         const row = i >> 3;
@@ -164,7 +166,7 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
         mark(36 + b, row, v > 32 && v < 127 ? v - 32 : DOT, v > 32 && v < 127 ? 3 : 1);
       }
       const share = (r: number) => Math.min(1, (Math.max(3, r) * CH + 1.3) / SHEET_H);
-      sheets.push({ node, file, ...place(files.length, file), long: [share(rows), share(code ? Math.ceil(code.length / 8) : 7)] });
+      sheets.push({ node, file, ...place(files.length, file), long: [share(rows), code ? share(Math.ceil(code.length / 8)) : ABSENT] });
       const title = files[file][0].slice(0, 40);
       for (let i = 0; i < title.length; i++) put(id, i, TITLE_ROW, i, TITLE_ROW, glyph(title[i]), 5, glyph(title[i]), 5);
       // Pair characters at random places, so the change from text to bytes has no direction.

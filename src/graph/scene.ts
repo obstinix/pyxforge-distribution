@@ -125,6 +125,8 @@ export class Scene {
   private linkLight: number[];
   private linkDim: number[];
   private nameAlpha: number[];
+  /** Where each name stands, over its package or under it. */
+  private nameAt: number[] = [];
   private hot: number[];
   /** How far each package is opened. */
   private open: number[];
@@ -400,7 +402,7 @@ export class Scene {
     const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
     this.graph.nodes.forEach((n, i) => {
       const off = (this.only && !this.only.has(n.group)) || (this.found && !this.found.has(i));
-      let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? 0.45 : 0;
+      let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? (this.front.size ? 0.7 : 0.45) : 0;
       // What stands behind the page's words is only a shadow there.
       const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
       if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
@@ -429,7 +431,9 @@ export class Scene {
         const front = this.built.sheets[this.built.firstSheet[s.node] + this.graph.nodes[s.node].files.length - 1];
         const z = front === s ? 0.25 : front.z + 0.9 - s.z;
         const up = 1 + this.open[s.node] * 0.8;
-        this.sheets.set(i, 0, lerp(s.x, front.x, out), lerp(s.y * up, front.y * up, out), s.z + z * out, s.scale);
+        // Held out to the front, a stack is closer together.
+        const by = this.front.has(s.node) ? 0.62 : 1;
+        this.sheets.set(i, 0, lerp(s.x, front.x, out) * by, lerp(s.y * up, front.y * up, out) * by, s.z + z * out, s.scale);
       }
       this.sheets.set(i, 1, s.yaw, s.node, out, longOf(s.long));
     });
@@ -478,6 +482,11 @@ export class Scene {
   }
 
   /** Lets the packages in front go back to their places. */
+  /** Whether the window is there, whole. */
+  get windowThere(): boolean {
+    return this.shown >= 1;
+  }
+
   release(): void {
     for (const i of this.front) this.sim.home[i] = [...this.graph.nodes[i].at];
     this.front.clear();
@@ -611,60 +620,65 @@ export class Scene {
 
   /** Decides which names can be read without covering each other; important ones first. */
   private placeNames(dt: number, near: Set<number> | null, focus: number): void {
-    const taken: [number, number, number, number][] = [];
+    const taken: [x0: number, y0: number, x1: number, y1: number][] = [];
     const order = this.graph.nodes.map((n, i) => ({ i, s: this.project(this.sim.pos[i]), n })).filter((o) => o.s.z > 2);
     const weight = (o: (typeof order)[number]) => (o.i === focus ? 1e6 : near?.has(o.i) ? 1e4 : 0) + o.n.r * 30 + Math.sqrt(o.n.lines) * 2 - o.s.z * 3;
     order.sort((a, b) => weight(b) - weight(a));
     const goal = this.graph.nodes.map(() => 0);
-    // While one way through the graph is lit, small packages beside it keep quiet.
+    // While one way through the graph is lit, everything beside it keeps quiet.
     const path = focus < 0 && !this.lit && !this.found && !this.sim.gravity ? this.path : null;
+    const [W, H] = [this.w / this.ratio, this.h / this.ratio];
+    type Box = [x0: number, y0: number, x1: number, y1: number];
+    const meet = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    // The room each package takes on the screen.
+    const rooms = new Map(order.map((o) => {
+      const many = o.n.files.length > 8;
+      const [w, h] = many ? [o.n.r * 0.8, o.n.r * 0.85] : [3.6 + 0.31 * (o.n.files.length - 1), 3.2 + 0.31 * (o.n.files.length - 1)];
+      return [o.i, [o.s.x - w * o.s.px, o.s.y - h * o.s.px, o.s.x + w * o.s.px, o.s.y + h * o.s.px] as Box];
+    }));
+    let window: Box | null = null;
+    if (this.screen && this.shown > 0.3) {
+      const place = this.placed();
+      const c = this.project(place.at);
+      window = [c.x - (place.w / 2) * c.px, c.y - (place.h / 2) * c.px, c.x + (place.w / 2) * c.px, c.y + (place.h / 2) * c.px];
+    }
     for (const o of order) {
+      const front = this.front.has(o.i);
+      const big = o.n.files.length > 8;
       const lines = Math.sqrt(o.n.lines);
-      const size = clamp((o.n.r > 9 ? 2.8 : 2.1) * o.s.px, o.i === focus ? 18 : 12.5, o.i === focus ? 34 : this.front.has(o.i) ? 22 : 28) + (lines > 60 ? 4 : 0);
-      const top = o.n.files.length > 8 ? o.n.r * 0.82 : this.front.has(o.i) ? 3.55 + o.n.files.length * 0.31 : 4.1 + o.n.files.length * 0.3;
-      this.names.set(o.i, 0, top, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
-      // A small screen names only the main packages until somebody comes closer.
+      const size = clamp((big ? 2.8 : 2.1) * o.s.px, o.i === focus ? 18 : 13, o.i === focus ? 34 : front ? 22 : 28) + (lines > 60 ? 4 : 0);
+      const above = big ? o.n.r * 0.82 : front ? 3.45 + o.n.files.length * 0.2 : 3.9 + o.n.files.length * 0.3;
+      const w = o.n.name.length * size * 0.465;
+      // Over its package, or under it: the first place where it covers nothing else.
+      const under = -above - (size * 1.15) / o.s.px;
+      const boxAt = (top: number): Box => [o.s.x - w / 2 - 6, o.s.y - top * o.s.px - size, o.s.x + w / 2 + 6, o.s.y - top * o.s.px + 3];
+      this.names.set(o.i, 0, this.nameAt[o.i] ?? above, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
       if (path && !path.has(o.i)) continue;
+      if (this.few && !this.path?.has(o.i)) continue;
       if (this.sim.gravity && lines < 30 && o.n.r < 8) continue;
       if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
-      const w = o.n.name.length * size * 0.465;
-      const y = o.s.y - top * o.s.px;
-      const box: [number, number, number, number] = [o.s.x - w / 2 - 6, y - size, o.s.x + w / 2 + 6, y + 3];
-      if (this.few && !this.path?.has(o.i)) continue;
-      // A small package has its name only where it covers nothing: pointing at the package shows it.
-      if (!near && o.n.r < 8 && lines < 30 && !this.front.has(o.i)) {
-        const over = (q: (typeof order)[number]) => {
-          const [hw, hh] = [q.n.r * q.s.px * 0.5, q.n.r * q.s.px * 0.5];
-          return q.i !== o.i && box[0] < q.s.x + hw && box[2] > q.s.x - hw && box[1] < q.s.y + hh && box[3] > q.s.y - hh;
-        };
-        if (order.some(over)) continue;
-      }
-      // A name is whole or not there: not cut by an edge, not under the page's own words.
-      const [W, H] = [this.w / this.ratio, this.h / this.ratio];
-      if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) continue;
-      // Beside an opened package, not on it.
-      if (this.chosen >= 0 && o.i !== this.chosen) {
-        const c = this.project(this.sim.pos[this.chosen]);
-        const [hw, hh] = [SHEET_W * 0.72 * c.px, SHEET_H * 0.8 * c.px];
-        if (box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh) continue;
-      }
-      // Nor on a package that is held out to the front.
-      if (!this.front.has(o.i) && [...this.front].some((i) => {
-        const c = this.project(this.sim.pos[i]);
-        const [hw, hh] = [SHEET_W * 0.6 * c.px, SHEET_H * 0.75 * c.px];
-        return box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh;
-      })) continue;
-      // Nor of a package that is hidden by another, or by the window.
-      if (this.screen && this.shown > 0.3) {
-        const c = this.project(this.placed().at);
-        const [hw, hh] = [(this.screen.w / 2) * c.px, (this.screen.h / 2) * c.px];
-        if (box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh) continue;
-      }
-      if (o.i !== focus && o.n.r < 9 && order.some((q) => q.s.z < o.s.z - o.n.r * 0.5 && Math.hypot(q.s.x - o.s.x, q.s.y - o.s.y) < q.n.r * q.s.px * 0.62)) continue;
-      if (this.quiet.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
-      if (o.i !== focus && taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
-      taken.push(box);
-      goal[o.i] = o.i === focus ? 1 : near ? (near.has(o.i) ? 0.95 : 0.12) : clamp(1.25 - o.s.z / 300, 0.62, 1);
+      const must = o.i === focus || front || big;
+      // A package that another one hides has no name either.
+      if (!must && order.some((q) => q.s.z < o.s.z && q.i !== o.i && meet([o.s.x - 2, o.s.y - 2, o.s.x + 2, o.s.y + 2], rooms.get(q.i)!))) continue;
+      const free = (box: Box): boolean => {
+        // A name is whole or not there: not cut by an edge, not under the page's own words.
+        if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) return false;
+        if (this.quiet.some((q) => meet(box, q)) || (window && meet(box, window))) return false;
+        if (taken.some((t) => meet(box, t))) return false;
+        if (o.i === focus) return true;
+        // Not on what is held in front, or opened.
+        for (const i of this.front) if (i !== o.i && rooms.has(i) && meet(box, rooms.get(i)!)) return false;
+        if (this.chosen >= 0) {
+          const c = this.project(this.sim.pos[this.chosen]);
+          if (meet(box, [c.x - SHEET_W * 0.72 * c.px, c.y - SHEET_H * 0.8 * c.px, c.x + SHEET_W * 0.72 * c.px, c.y + SHEET_H * 0.8 * c.px])) return false;
+        }
+        return big || front || !order.some((q) => q.i !== o.i && meet(box, rooms.get(q.i)!));
+      };
+      const top = free(boxAt(above)) ? above : !big && !front && free(boxAt(under)) ? under : o.i === focus ? above : null;
+      if (top === null) continue;
+      this.nameAt[o.i] = top;
+      taken.push(boxAt(top));
+      goal[o.i] = o.i === focus ? 1 : near ? (near.has(o.i) ? 0.95 : 0.12) : clamp(1.25 - o.s.z / 300, 0.82, 1);
     }
     const e = ease(dt, 8);
     this.nameAlpha = this.nameAlpha.map((a, i) => a + (goal[i] - a) * e);

@@ -32,7 +32,7 @@ async function start(): Promise<void> {
     const [w, h] = [stage().clientWidth, stage().clientHeight];
     const box = hangBox(true);
     // Above the window, right of the words; on a phone all around it.
-    const room = wide() ? { left: w * 0.535, right: w * 0.05, top: 46, bottom: box ? h - box.y + 26 : h * 0.4 } : { left: 0, right: 0, top: 10, bottom: h - (box ? box.y + box.h : h * 0.5) - 30 };
+    const room = wide() ? { left: w * 0.535, right: w * 0.05, top: 46, bottom: box ? h - box.y + 26 : h * 0.4 } : { left: 0, right: 0, top: 10, bottom: h * 0.5 };
     return best(scene, path, room, wide() ? 0.1 : 0.2, wide() ? [0.2, -0.1, 0.5] : [0.25, 0.7]);
   };
   // On a small screen the part's own packages stand above its words.
@@ -50,21 +50,29 @@ async function start(): Promise<void> {
     cover: $<HTMLElement>('.bench', host)!,
     stops: $$('[data-stop]', host).map((el) => ({ el, pose: poses[el.dataset.stop!], group: el.dataset.stop === 'hero' ? null : (el.dataset.stop as Group) })),
     panel: $<HTMLElement>('[data-package]', host) ?? undefined,
-    held: () => {
-      const window = (host.dataset.at ?? 'hero') === 'hero' ? hangBox() : null;
-      if (!window || window.y + window.h < 0) return null;
-      // Above the window, as large as there is room for: the three the headline names. In a stack every
-      // sheet stands a little lower and more to the left than the one behind it.
-      const step = 0.62 / 7.13;
-      const lean = (node: number) => ((graph.nodes[node].files.length - 1) / 2) * step;
-      const room = $('canvas', host)!.clientWidth - 14 - window.x;
-      const size = Math.min(room * 0.345, (hangBox(true)!.y - 58) / 1.36);
-      if (!wide() || size < 110) return { window, front: [] };
-      const front = verbs.map(({ node, k }, i) => {
+    held: (scene) => {
+      const c = $('canvas', host)!.getBoundingClientRect();
+      const window = wide() && (host.dataset.at ?? 'hero') === 'hero' ? hangBox() : null;
+      // The page shows its own picture of the window until the graph's is there, in the same place.
+      host.classList.toggle('has-window', wide() && scene.windowThere);
+      if ((host.dataset.at ?? 'hero') !== 'hero' || innerWidth < 600) return null;
+      if (window && window.y + window.h < 0) return null;
+      // The three the headline names, side by side over the window, or over the headline on a tablet: as
+      // large as there is room for. In a stack each sheet is a little lower and more to the left.
+      const text = $('.hero-text', host)!.getBoundingClientRect();
+      const [x0, x1, foot, high] = window ? [window.x, c.width - 16, window.y - 22, hangBox(true)!.y - 22] : [text.left - c.left, text.right - c.left, text.top - c.top - 26, text.top + scrollY - $('.bar')!.offsetHeight - 26];
+      const lean = (node: number) => ((graph.nodes[node].files.length - 1) / 2) * (0.62 / 7.13) * 0.62;
+      const wideness = verbs.reduce((sum, { node, k }) => sum + k * (1 + 2 * lean(node)), 0);
+      const size = Math.min(((x1 - x0) * 1.04) / wideness, (high - 44) / 1.22);
+      if (size < 100) return { window, front: [] };
+      const gap = (x1 - x0 - wideness * size) / 2;
+      let x = x0;
+      const front = verbs.map(({ node, k }) => {
         const w = size * k;
-        const [from, to] = [window.x + w * (0.5 + lean(node)), window.x + room - w * (0.5 + lean(node))];
-        const x = [from, 0, to][i] || window.x + room * 0.535;
-        return { node, box: { x: x - w / 2, y: window.y - 12 - w * (0.4525 + lean(node)) - w / 2, w, h: w } };
+        const all = w * (1 + 2 * lean(node));
+        const box = { x: x + all / 2 - w / 2, y: foot - w * (0.4525 + lean(node)) - w / 2, w, h: w };
+        x += all + gap;
+        return { node, box };
       });
       return { window, front };
     },
@@ -78,7 +86,7 @@ async function start(): Promise<void> {
   const have = new Set<string>();
   const show = async () => {
     const [t, size] = [theme(), wide() ? 'wide' : 'narrow'] as const;
-    if (have.has(t + size)) return;
+    if (!wide() || have.has(t + size)) return;
     have.clear();
     have.add(t + size);
     const img = new Image();

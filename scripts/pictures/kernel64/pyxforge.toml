@@ -1,0 +1,27 @@
+[project]
+name = "kernel64"
+
+[profiles.boot]
+tool = "nasm"
+args = ["-f", "elf64", "-g", "-F", "dwarf", "boot.asm", "-o", "build/boot.o"]
+
+[profiles.kmain]
+tool = "clang"
+args = ["--target=x86_64-unknown-none-elf", "-ffreestanding", "-mno-red-zone", "-mno-sse", "-fno-pic", "-g", "-Wall", "-c", "kmain.c", "-o", "build/kmain.o"]
+
+[profiles.serial]
+tool = "clang"
+args = ["--target=x86_64-unknown-none-elf", "-ffreestanding", "-mno-red-zone", "-mno-sse", "-fno-pic", "-g", "-Wall", "-c", "serial.c", "-o", "build/serial.o"]
+
+[profiles.link]
+tool = "ld.lld"
+args = ["-T", "linker.ld", "-o", "build/kernel.elf", "build/boot.o", "build/kmain.o", "build/serial.o"]
+depends_on = ["boot", "kmain", "serial"]
+
+[qemu]
+kernel = "build/kernel.elf"
+memory = "16M"
+extra_args = ["-serial", "stdio", "-display", "none"]
+
+[gdb]
+architecture = "i386:x86-64"

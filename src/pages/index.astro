@@ -52,8 +52,9 @@ const parts = [
       <div class="show">
         <div class="hang" data-source-wide={sourceWide} data-binary-wide={binaryWide} data-source-narrow={sourceNarrow} data-binary-narrow={binaryNarrow} aria-hidden="true">
           {([['source', sourceWide, sourceNarrow], ['binary', binaryWide, binaryNarrow]] as const).map(([t, big, small]) => (
-            <picture class={`in-${t}`}><source media="(max-width: 959px)" srcset={small} /><img src={big} width="1680" height="1060" alt="" loading="lazy" decoding="async" /></picture>
+            <picture class={`in-${t}`}><source media="(max-width: 599px)" srcset={small} /><img src={big} width="1680" height="1060" alt="" loading="lazy" decoding="async" /></picture>
           ))}
+          <samp data-said hidden></samp>
         </div>
         <form class="try pane js-only" data-try aria-label="Boot your own message">
           <div class="pane-bar"><span class="pane-name">boot.bin</span><span class="note" data-try-note>Type over what it prints</span></div>
@@ -73,8 +74,8 @@ const parts = [
           <a class="btn no-touch" href={to('/docs/tutorial')}><span>Read the tutorial</span></a>
         </div>
         <p class="meta">Windows 10 (1809) or later, 64-bit. <a href={to('/download')}>Checksum, SmartScreen and Linux</a></p>
+        <p class="hero-note" data-quiet>Around it is PyxForge’s own source, {n(t.lines)} lines of Go. <span class="when-live">Pull a package, click one to read it, or <button type="button" class="as-link" data-gravity-link>let it all fall</button>.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</span></p>
       </div>
-      <p class="hero-note" data-quiet>Behind it is PyxForge’s own source, {n(t.lines)} lines of Go. <span class="when-live">Pull a package, click one to read it, or <button type="button" class="as-link" data-gravity-link>let it all fall</button>.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</span></p>
     </section>
 
     <section class="bench" id="bench">
@@ -108,10 +109,10 @@ const parts = [
 
   <section class="whole wrap">
     <header>
-      <h2 data-chars-type>Stopped in the middle of a word</h2>
-      <p class="lede">A breakpoint at line 20, hit for the sixth time. The machine has printed <samp>PyxFo</samp> on its serial port, and the next letter is in <samp>al</samp>. Around the source: its disassembly, the registers, and a map of the 512 bytes.</p>
+      <h2 data-chars-type>And your own kernel</h2>
+      <p class="lede">A 64-bit kernel in C and assembly: NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB has stopped it at line 23 of <code>kmain.c</code>, in its page allocator. The call stack goes back to the jump into long mode.</p>
     </header>
-    <Shot name="stopped" narrow="narrow-stopped" wideOnly alt="PyxForge debugging a boot sector: disassembly on the left, boot.asm in the middle, registers and the map of the sector on the right, and the serial port below, which reads PyxFo" sizes="(max-width: 1700px) 94vw, 100rem" />
+    <Shot name="kernel" mid="mid-kernel" narrow="narrow-kernel" alt="PyxForge debugging a 64-bit kernel in QEMU, stopped in page_alloc at kmain.c line 23: disassembly on the left, the C source in the middle, 64-bit registers and the call stack page_alloc, kmain, long_mode on the right, and the kernel’s serial output below" sizes="(max-width: 1700px) 94vw, 100rem" />
     <div class="also">
       <p>The app draws your project as a graph, too: what includes, imports and calls what, for any folder. <a href={to('/docs/project-graph')}>The project graph</a></p>
       <p>Notes in Markdown live beside the code and link to its lines and symbols. <a href={to('/docs/notes')}>Notes</a></p>

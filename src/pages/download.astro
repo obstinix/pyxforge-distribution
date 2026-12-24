@@ -11,7 +11,7 @@ const whole = (html: string) => html.replace(/<code>([\s\S]*?)<\/code>/, (_, c: 
 const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === 'windows');
 ---
 <Base title="Download PyxForge for Windows" description={installer ? `PyxForge ${version} (${status}) for 64-bit Windows: the installer, its SHA-256 checksum, how to check it, and what Windows will ask.` : 'PyxForge for 64-bit Windows.'}>
-  <div class="get wrap">
+  <div class="get wrap is-page">
     <section>
       <h1 data-chars-type>PyxForge for Windows</h1>
       {installer && release ? (
@@ -19,14 +19,25 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
           <p class="lede">{status === 'Beta' ? 'Ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
           <div class="acts"><Download /></div>
           <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a></p>
-          <div class="ask">
+          <div class="ask" id="smartscreen">
             <h2>Windows will ask once</h2>
-            <p>The installer is not code-signed yet, so SmartScreen may stop it. Choose <strong>More info</strong>, then <strong>Run anyway</strong>. <a href="#smartscreen">Why, and what to check first</a></p>
+            <p>The installer is not code-signed yet, so SmartScreen may show a blue window that says <em>Windows protected your PC</em>. Check the SHA-256; if it matches, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+            <p>The window is about the missing signature. It does not mean that something was found in the file. If the SHA-256 does not match, delete the file.</p>
           </div>
           <dl class="facts">
             <div><dt>Published</dt><dd><time datetime={release.publishedAt}>{released}</time></dd></div>
             <div><dt>Exact size</dt><dd>{installer.size.toLocaleString('en')} bytes</dd></div>
           </dl>
+          <div class="needs" id="requirements">
+            <h2>What it needs</h2>
+            <ul>
+              <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
+              <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
+              <li>No administrator rights: it installs for your account only</li>
+            </ul>
+            <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
+            {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
+          </div>
         </Fragment>
       ) : (
         <Fragment>
@@ -63,33 +74,6 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
         </div>
       </section>
     )}
-  </div>
-
-  <div class="after wrap">
-  <section id="smartscreen">
-    <h2 data-chars-type>Why Windows asks</h2>
-    <div class="prose">
-      <p>SmartScreen may show a blue window that says <em>Windows protected your PC</em>. It is about the missing signature of the publisher. It does not mean that something was found in the file.</p>
-      <ol>
-        <li>Check the SHA-256 first.</li>
-        <li>If it matches, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
-        <li>If it does not match, delete the file and download it again.</li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="requirements">
-    <h2 data-chars-type>What it needs</h2>
-    <div class="prose">
-      <ul>
-        <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
-        <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
-        <li>No administrator rights. It installs for your account only</li>
-      </ul>
-      <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
-      {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> holds the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
-    </div>
-  </section>
   </div>
 
   <p class="others wrap"><span><strong>Linux</strong>: supported, and built from source for now, with <a href={LINUX_URL}>the commands in the README</a>.</span> <span><strong>macOS</strong>: not supported.</span> <span><strong>Earlier versions</strong>: every file is on <a href={RELEASES_URL}>GitHub Releases</a>.</span></p>

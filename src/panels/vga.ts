@@ -1,9 +1,9 @@
 // A PC's text screen, drawn as QEMU draws it: 80 columns by 25 rows in the font of the video BIOS. Where
-// there is no room for 80 it is in the other text mode every PC has, with 40, and shows its last rows.
+// there is no room for 80 it is in the other text mode every PC has, with 40. What does not fit in height
+// scrolls: the last rows are always there.
 import { VGA_FONT } from './vgafont';
 
 const ROWS = 25;
-const FEW = 13;
 /** What is on the screen when the BIOS hands over, read from QEMU's memory at 0xB8000. */
 export const BIOS = 'SeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)\n\n\niPXE (http://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+06FD2080+06F32080 CA00\n\n\n\nBooting from Hard Disk...\n';
 
@@ -34,12 +34,12 @@ export function vga(canvas: HTMLCanvasElement, mode: (cols: number) => void): (t
   // Larger than it is shown, so that it stays sharp at sizes between whole pixels.
   const BY = 2;
   const draw = () => {
-    const wide = canvas.parentElement!.clientWidth;
-    if (!wide) return;
+    const { clientWidth: wide, clientHeight: tall } = canvas.parentElement!;
+    if (!wide || !tall) return;
     const now = wide < 460 ? 40 : 80;
     if (now !== cols) mode((cols = now));
     canvas.width = cols * 8 * BY;
-    const high = cols === 40 ? FEW : ROWS;
+    const high = Math.min(ROWS, Math.max(3, Math.floor(tall / ((wide / cols) * 2))));
     canvas.height = high * 16 * BY;
     const { rows: all, x } = layout(text, cols);
     const rows = all.slice(-high);

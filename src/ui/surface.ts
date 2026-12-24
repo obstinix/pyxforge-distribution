@@ -1,31 +1,26 @@
 // What controls do while they are pointed at. The line under a control starts where the pointer comes in;
-// the rest is CSS (controls.css). The download says what it leads to: its second line becomes the
-// SHA-256 of the file, passing by.
+// the rest is CSS (controls.css). The download says what it leads to: the SHA-256 of the file passes by.
 import { $$, calm } from './env';
 
-/** The second line of the download, while it is pointed at: the checksum of the file. */
+/** The checksum of the file, along the foot of the download while it is pointed at. */
 function checksum(el: HTMLElement): void {
-  const meta = el.querySelector<HTMLElement>('.get-meta');
-  const sum = el.dataset.sha;
-  if (!meta || !sum) return;
-  let line: HTMLElement | null = null;
+  const band = document.createElement('span');
+  band.className = 'get-band is-on';
+  band.setAttribute('aria-hidden', 'true');
+  const line = document.createElement('span');
+  line.className = 'get-sum';
+  const text = `SHA-256  ${el.dataset.sha}      `;
+  line.textContent = calm() ? text : text + text;
+  band.append(line);
+  let run: Animation | null = null;
   const show = () => {
-    if (line) return;
-    meta.style.width = `${meta.offsetWidth}px`;
-    line = document.createElement('span');
-    line.className = 'get-sum';
-    line.setAttribute('aria-hidden', 'true');
-    const text = `SHA-256 ${sum}    `;
-    line.textContent = calm() ? text : text + text;
-    meta.append(line);
-    meta.classList.add('is-sum');
-    if (!calm()) line.animate([{ transform: 'none' }, { transform: 'translateX(-50%)' }], { duration: text.length * 165, delay: 700, iterations: Infinity });
+    el.append(band);
+    if (!calm()) run ??= line.animate([{ transform: 'none' }, { transform: 'translateX(-50%)' }], { duration: text.length * 150, delay: 500, iterations: Infinity });
   };
   const hide = () => {
-    line?.remove();
-    line = null;
-    meta.classList.remove('is-sum');
-    meta.style.width = '';
+    run?.cancel();
+    run = null;
+    band.remove();
   };
   el.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && show());
   el.addEventListener('pointerleave', hide);

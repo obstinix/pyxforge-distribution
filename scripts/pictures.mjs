@@ -1,6 +1,6 @@
 // Makes the pictures of the app (src/assets/shots) with PyxForge's own tools/snapshot, which draws the
-// real window without showing it. Run on Windows after a release, with Go, a C compiler, NASM, clangd,
-// QEMU and GDB on PATH:
+// real window without showing it. Run on Windows after a release, with Go, a C compiler, NASM, Clang,
+// LLD, clangd, QEMU and GDB on PATH:
 //
 //   node scripts/pictures.mjs <app checkout, in a folder called PyxForge> <empty work folder> [scene …]
 //
@@ -32,12 +32,13 @@ const PARTS = {
   'narrow-debug': { 'narrow-debug': [104, 774, 880, 658] },
   wizard: { wizard: [472, 200, 1616, 1200] },
   pocket: { 'narrow-hero': [108, 226, 910, 476] },
+  kernel: { kernel: null, 'mid-kernel': [788, 73, 2312, 1822], 'narrow-kernel': [2322, 168, 776, 1196] },
   stopped: { stopped: null, 'narrow-stopped': [630, 771, 980, 1112] },
 };
 const SCENES = ['edit', 'build', 'disasm', 'hex', 'program', 'terminal', 'palette', 'settings-machine', 'settings-appearance', 'settings-hotkeys', 'wizard', 'toolchains', 'graph', 'notes', 'git', 'hero', ...Object.keys(PARTS)];
 const wanted = only.length ? only : [...new Set(SCENES)];
 
-for (const [to, from] of [['boot-sector', join(app, 'examples', 'boot-sector')], ['hello', join(here, 'pictures', 'hello')], ['kernel', join(here, 'pictures', 'kernel')]])
+for (const [to, from] of [['boot-sector', join(app, 'examples', 'boot-sector')], ['hello', join(here, 'pictures', 'hello')], ['kernel', join(here, 'pictures', 'kernel')], ['kernel64', join(here, 'pictures', 'kernel64')]])
   if (!existsSync(join(work, to))) cpSync(from, join(work, to), { recursive: true });
 for (const d of ['home', 'temp', 'out']) mkdirSync(join(work, d), { recursive: true });
 

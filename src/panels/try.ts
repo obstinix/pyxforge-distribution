@@ -29,7 +29,13 @@ if (form) {
     document.dispatchEvent(new CustomEvent('try:boot'));
     machine.go(calm());
   });
+  // Where the graph does not draw the window, the message is written into its picture.
+  const screen = $('[data-said]')!;
   machine.listen(({ cpu, running }) => {
+    if (mine) {
+      screen.hidden = false;
+      screen.textContent = cpu.serial.trim() + (running ? '▌' : '');
+    }
     if (running && mine) note.textContent = 'Booting';
     if (!cpu.halted || running || !mine) return;
     const text = cpu.serial.trim();
