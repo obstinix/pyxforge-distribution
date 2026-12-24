@@ -61,7 +61,7 @@ async function load(slug: string, section: string): Promise<Doc> {
   }
   body = body.replace(/\{\{(\w+):([^}|]+)\}\}/g, (_, name: string, arg: string) => hold(inline(name, arg)));
   const { html } = render(body, 0, blocks);
-  if (/\{\{|@@\d/.test(html)) throw new Error(`docs: something in ${slug}.md was not filled in`);
+  if (/\{\{\w+:|@@\d/.test(html)) throw new Error(`docs: something in ${slug}.md was not filled in`);
   const headings = [...html.matchAll(/<h([23]) id="([^"]+)" class="heading">([\s\S]*?)<\/h\1>/g)].map((h) => ({ depth: Number(h[1]), id: h[2], text: h[3].replace(/<a class="anchor"[\s\S]*?<\/a>/, '').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') }));
   const text = html.replace(/<(svg|script|pre)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&\w+;/g, ' ').replace(/\s+/g, ' ');
   return { slug, path: `/docs/${slug}`, section, title: meta.title, summary: meta.summary, html, headings, text };
