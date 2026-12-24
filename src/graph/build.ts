@@ -188,15 +188,22 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
 }
 
 /** The strings the links are made of: the import path, over and over, from importer to imported. */
-export function buildLinks(graph: GraphData, spacing: number): { data: Uint16Array; count: number; perLink: number[] } {
+export function buildLinks(graph: GraphData, spacing: number, screen?: { from: number; at: number[] }): { data: Uint16Array; count: number; perLink: number[] } {
   const out: number[] = [];
   const perLink: number[] = [];
+  if (screen) {
+    const a = graph.nodes[screen.from];
+    const text = 'go build -o PyxForge.exe ./cmd/pyxforge   ';
+    const n = Math.max(1, Math.round(Math.hypot(...a.at.map((v, k) => v - screen.at[k])) / spacing / text.length)) * text.length;
+    for (let k = 0; k < n; k++) out.push(graph.links.length, k, glyph(text[k % text.length]), n);
+  }
   graph.links.forEach(([from, to], link) => {
     const a = graph.nodes[from];
     const b = graph.nodes[to];
     const len = Math.max(6, Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1], a.at[2] - b.at[2]) - (a.r + b.r) * 0.6);
-    const n = Math.ceil((len * 1.08) / spacing);
     const text = `import "${b.path}"   `;
+    // A whole number of repeats, so that the text has no seam as it runs.
+    const n = Math.max(1, Math.round((len * 1.08) / spacing / text.length)) * text.length;
     perLink.push(n);
     for (let k = 0; k < n; k++) out.push(link, k, glyph(text[k % text.length]), n);
   });

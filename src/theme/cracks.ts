@@ -8,7 +8,7 @@ interface Hit {
   begun: number;
   reach: number;
   growth: Growth[];
-  /** The first splits: straight from where it was struck to the joints around it. */
+  /** The first splits: from where it was struck to the joints around it. */
   rays: Pt[];
 }
 interface Bit {
@@ -97,11 +97,32 @@ export class Cracks {
         if (!old || to > old.to || (to === old.to && w > old.w)) drawn.set(c.edge, { to, from: c.from, w: Math.max(w, old?.w ?? 0) });
       }
     }
+    // Every piece now stands at its own small angle, and takes the light a little differently.
+    for (const [i, p] of f.shards.entries()) {
+      let k = 0;
+      for (const h of this.hits) {
+        const t = Math.min(1, (now - h.begun) / GROW_MS);
+        k = Math.max(k, 1 - Math.hypot(p.center[0] - h.at[0], p.center[1] - h.at[1]) / (h.reach * (1 - (1 - t) ** 3) * 0.95));
+      }
+      if (k <= 0 || heal) continue;
+      const tilt = Math.sin(i * 12.9898) * 43758.5453;
+      const v = tilt - Math.floor(tilt);
+      const a = v * Math.PI * 2;
+      const [dx, dy] = [Math.cos(a) * 130, Math.sin(a) * 130];
+      const lit = g.createLinearGradient(p.center[0] - dx, p.center[1] - dy, p.center[0] + dx, p.center[1] + dy);
+      const s = Math.min(1, k * 2.2);
+      lit.addColorStop(0, v > 0.45 ? `rgba(255,248,236,${0.13 * s * v})` : `rgba(0,0,0,${0.42 * s})`);
+      lit.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = lit;
+      g.beginPath();
+      p.outline.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.fill();
+    }
     // The dark gap first, then the light its edge catches: a crack in glass, not a line on it.
     for (const [dx, dy, color, k] of [
-      [1.2, 1.4, 'rgba(0,0,0,.85)', 2.4],
-      [0, 0, this.theme === 'source' ? 'rgba(255,246,232,.92)' : 'rgba(226,238,255,.95)', 0.9],
-      [-1.6, -1.2, this.theme === 'source' ? 'rgba(255,220,200,.22)' : 'rgba(150,190,240,.25)', 1.6],
+      [1, 1.2, 'rgba(0,0,0,.9)', 2],
+      [0, 0, this.theme === 'source' ? 'rgba(255,248,236,.95)' : 'rgba(230,241,255,.97)', 0.62],
+      [-1.8, -1.4, this.theme === 'source' ? 'rgba(255,214,190,.2)' : 'rgba(150,190,240,.24)', 1.1],
     ] as const) {
       g.strokeStyle = color;
       g.lineJoin = 'miter';
@@ -109,7 +130,11 @@ export class Cracks {
         const e = f.edges[i];
         const line = e.a === d.from ? e.line : [...e.line].reverse();
         const last = d.to * (line.length - 1);
-        g.lineWidth = Math.max(0.6, d.w * k);
+        g.lineWidth = Math.max(0.5, d.w * k);
+        // An edge is as bright as it faces the light.
+        const [p0, p1] = [f.nodes[e.a], f.nodes[e.b]];
+        const face = Math.abs(((p1[1] - p0[1]) * -0.59 + (p1[0] - p0[0]) * 0.81) / (e.length || 1));
+        g.globalAlpha = dx > 0 ? 1 : 0.28 + 0.72 * face * face;
         g.beginPath();
         g.moveTo(line[0][0] + dx, line[0][1] + dy);
         for (let j = 1; j <= Math.ceil(last); j++) {
@@ -120,16 +145,14 @@ export class Cracks {
         }
         g.stroke();
       }
+      g.globalAlpha = 1;
       for (const h of this.hits) {
         const t = Math.min(1, (now - h.begun) / 90) * (1 - heal);
-        g.lineWidth = 1.7 * k;
+        g.lineWidth = 2 * k;
         for (const r of h.rays) {
-          // A split wavers a little on its way, the same way every time.
-          const [mx, my] = [(h.at[0] + r[0]) / 2 + (r[1] - h.at[1]) * 0.05, (h.at[1] + r[1]) / 2 - (r[0] - h.at[0]) * 0.05];
           g.beginPath();
           g.moveTo(h.at[0] + dx, h.at[1] + dy);
-          g.lineTo(h.at[0] + (mx - h.at[0]) * t + dx, h.at[1] + (my - h.at[1]) * t + dy);
-          if (t >= 1) g.lineTo(r[0] + dx, r[1] + dy);
+          g.lineTo(h.at[0] + (r[0] - h.at[0]) * t + dx, h.at[1] + (r[1] - h.at[1]) * t + dy);
           g.stroke();
         }
       }

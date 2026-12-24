@@ -1,6 +1,7 @@
 // What controls are made of. A canvas is laid into a control while something happens to it and removed
 // afterwards. Each kind has its own way:
-//   eat      the solid surface is eaten away around the pointer into the characters it is made of
+//   eat      the rim of the solid surface comes apart into the characters it is made of, which run around
+//            it, and more of it around the pointer
 //   scatter  the outline becomes a train of characters that step aside for the pointer
 //   settle   (tabs) characters shuffle under the label until they are a line
 //   flip     (the switch between designs) bits flip across it
@@ -33,6 +34,8 @@ class Surface {
   private col = { main: '', ground: '', text: '', edge: '', lit: '' };
   private last = 0;
   private begun = 0;
+  /** The text that runs around the outline: a whole number of times, evenly spaced. */
+  private train = '';
 
   constructor(private el: HTMLElement, private kind: string, private chars: string) {
     this.canvas.className = 'fx';
@@ -108,12 +111,17 @@ class Surface {
       const range = document.createRange();
       range.selectNodeContents(c);
       const r = c.tagName.toLowerCase() === 'svg' ? c.getBoundingClientRect() : range.getBoundingClientRect();
-      return [r.left - box.left - 5, r.top - box.top - 3, r.right - box.left + 5, r.bottom - box.top + 3];
+      return [r.left - box.left - 5, r.top - box.top + 1, r.right - box.left + 5, r.bottom - box.top - 1];
     });
     const cols = Math.ceil(this.w / CW);
     const rows = Math.ceil(this.h / CH);
     const sx = this.w / cols;
     const sy = this.h / rows;
+    const around = 2 * cols;
+    const word = this.kind === 'eat' ? this.chars : `${this.chars} `;
+    const times = Math.max(1, Math.round(around / word.length));
+    this.train = Array.from({ length: around }, (_, p) => word[Math.floor(((p * times) / around) % 1 * word.length)] ?? ' ').join('');
+    if (word.length > around) this.train = word.slice(0, around);
     this.cells = [];
     for (let j = 0; j < rows; j++)
       for (let i = 0; i < cols; i++) {
@@ -146,7 +154,12 @@ class Surface {
       const cx = c.x + sx / 2;
       const cy = c.y + sy / 2;
       let goal = 0;
-      if (this.near) goal = Math.max(goal, 1 - Math.hypot(cx - this.at[0], (cy - this.at[1]) * 1.15) / (this.kind === 'eat' ? 58 : 70) + (c.r - 0.5) * 0.35);
+      if (this.near) {
+        const d = Math.hypot(cx - this.at[0], (cy - this.at[1]) * 1.15);
+        goal = Math.max(goal, 1 - d / (this.kind === 'eat' ? 58 : 70) + (c.r - 0.5) * 0.35);
+        // The rim opens outwards from the pointer.
+        if (this.kind === 'eat' && this.rim(c, sx, sy) !== -1 && d < (now - this.begun) * 0.9) goal = 1;
+      }
       for (const r of this.rings) goal = Math.max(goal, 1 - Math.abs(Math.hypot(cx - r.x, cy - r.y) - r.t * 620) / 34);
       if (busy) goal = Math.max(goal, 1 - Math.abs(((t * 0.55) % 1.3) * w - cx) / 50 + (c.r - 0.5) * 0.4);
       goal = Math.min(1, Math.max(0, goal));
@@ -166,6 +179,15 @@ class Surface {
     }
   };
 
+  /** Where in the running text a cell of the outline is: the top line, then the bottom line, as text
+      wraps. The sides between them are -2, everything inside is -1. */
+  private rim(c: Cell, sx: number, sy: number): number {
+    const i = Math.round(c.x / sx);
+    const j = Math.round(c.y / sy);
+    const cols = Math.round(this.w / sx);
+    return j === 0 ? i : j === Math.round(this.h / sy) - 1 ? cols + i : i === 0 || i === cols - 1 ? -2 : -1;
+  }
+
   private eat(c: Cell, sx: number, sy: number, step: number): void {
     const { g, col } = this;
     if (c.safe || c.e < 0.06) {
@@ -180,29 +202,26 @@ class Surface {
     g.fillStyle = col.main;
     if (s > 0) g.fillRect(c.x + (sx * (1 - s)) / 2, c.y + (sy * (1 - s)) / 2, sx * s, sy * s);
     else {
-      const away = c.e > 0.75 && (step + Math.floor(c.r * 7)) % 5 === 0;
+      const p = this.rim(c, sx, sy);
+      const n = this.train.length;
       g.fillStyle = c.e > 0.7 ? col.lit : col.main;
-      g.fillText(away ? this.chars[(step * 7 + Math.floor(c.r * 97)) % this.chars.length] : c.ch, c.x + sx / 2, c.y + sy / 2 + 0.5);
+      g.fillText(p >= 0 ? this.train[(p + Math.floor(step * 0.6)) % n] : c.ch, c.x + sx / 2, c.y + sy / 2 + 0.5);
     }
   }
 
   private scatter(c: Cell, sx: number, sy: number, t: number): void {
-    const { g, col, w, h } = this;
-    const i = Math.round(c.x / sx);
-    const j = Math.round(c.y / sy);
-    const cols = Math.round(w / sx);
-    const rows = Math.round(h / sy);
-    const rim = i === 0 || j === 0 || i === cols - 1 || j === rows - 1;
+    const { g, col, h } = this;
+    const p = this.rim(c, sx, sy);
+    const rim = p !== -1;
     if (!rim && (c.safe || c.e < 0.25)) return;
     let x = c.x + sx / 2;
     let y = c.y + sy / 2;
     if (rim) {
-      // Walk around the outline: this cell shows the character that has got this far.
-      const p = j === 0 ? i : i === cols - 1 ? cols + j : j === rows - 1 ? cols + rows + i : 2 * cols + rows + j;
-      const n = this.chars.length;
+      // The text runs along the outline: this cell shows the character that has got this far.
+      const n = this.train.length;
       g.fillStyle = c.e > 0.4 ? col.lit : col.edge;
       g.globalAlpha = 0.45 + 0.55 * c.e;
-      const ch = this.chars[(((p - Math.floor(t * 12)) % n) + n) % n];
+      const ch = p < 0 ? '|' : this.train[(p + Math.floor(t * 9)) % n];
       const dx = x - this.at[0];
       const dy = y - this.at[1];
       const d = Math.hypot(dx, dy) || 1;

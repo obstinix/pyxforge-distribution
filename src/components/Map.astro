@@ -4,11 +4,11 @@
 import data from '../data/graph.json';
 import type { GraphData } from '../graph/types';
 import { to } from '../lib/url';
-interface Props { lit?: string[]; big?: boolean }
-const { lit = [], big = false } = Astro.props;
+interface Props { lit?: string[] }
+const { lit = [] } = Astro.props;
 const graph = data as unknown as GraphData;
 const [yaw, pitch] = [0.3, 0.16];
-const [W, H] = big ? [620, 470] : [250, 190];
+const [W, H] = [250, 190];
 const flat = graph.nodes.map((n) => {
   const [x, y, z] = n.at;
   const d = x * Math.sin(yaw) + z * Math.cos(yaw);
@@ -17,25 +17,26 @@ const flat = graph.nodes.map((n) => {
 });
 const [x0, x1] = [Math.min(...flat.map((p) => p.x)), Math.max(...flat.map((p) => p.x))];
 const [y0, y1] = [Math.min(...flat.map((p) => p.y)), Math.max(...flat.map((p) => p.y))];
-const pad = big ? 46 : 20;
+const pad = 20;
 const k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
 const at = flat.map((p) => ({ x: W / 2 + (p.x - (x0 + x1) / 2) * k, y: H / 2 + (p.y - (y0 + y1) / 2) * k, d: p.d, s: p.s }));
 const on = new Set(lit.map((l) => graph.nodes.findIndex((n) => n.path === l)));
 const f = (v: number) => v.toFixed(1);
 // A package is drawn as what it is: some sheets behind each other, more for more files.
-const sheets = (i: number) => Math.min(big ? 5 : 3, Math.max(1, Math.round(Math.sqrt(graph.nodes[i].files.length))));
-const size = (i: number) => (graph.nodes[i].files.length > 60 ? 3 : graph.nodes[i].files.length > 8 ? 1.7 : 1) * (big ? 11 : 5.4) * at[i].s;
+const sheets = (i: number) => Math.min(3, Math.max(1, Math.round(Math.sqrt(graph.nodes[i].files.length))));
+const size = (i: number) => (graph.nodes[i].files.length > 60 ? 3 : graph.nodes[i].files.length > 8 ? 1.7 : 1) * 5.4 * at[i].s;
 const order = at.map((_, i) => i).sort((a, b) => Number(on.has(a)) - Number(on.has(b)) || at[a].d - at[b].d);
 ---
-<a class:list={['map', big && 'is-big']} href={`${to('/explore')}${lit[0] ? `#${lit[0]}` : ''}`} data-map aria-label={lit.length ? `Where ${lit.join(', ')} stand in PyxForge: open the graph` : 'PyxForge’s packages: open the graph'}>
-  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
-    {graph.links.map(([a, b]) => <path data-link={`${a} ${b}`} data-group={graph.nodes[b].group} class:list={[on.has(a) && on.has(b) ? 'is-on' : (on.has(a) || on.has(b)) && 'is-near']} d={`M${f(at[a].x)} ${f(at[a].y)}L${f(at[b].x)} ${f(at[b].y)}`} />)}
+<a class="map" href={`${to('/explore')}${lit[0] ? `#${lit[0]}` : ''}`}>
+  <span class="sr">Open the graph of PyxForge’s packages{lit.length ? ', here with' : ''}</span>
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
+    {graph.links.map(([a, b]) => <path data-group={graph.nodes[b].group} class:list={[on.has(a) && on.has(b) ? 'is-on' : (on.has(a) || on.has(b)) && 'is-near']} d={`M${f(at[a].x)} ${f(at[a].y)}L${f(at[b].x)} ${f(at[b].y)}`} />)}
     {order.map((i) => {
       const s = size(i);
       return (
-        <g data-at={i} data-group={graph.nodes[i].group} class:list={[on.has(i) && 'is-on']}>
-          {Array.from({ length: sheets(i) }, (_, n) => sheets(i) - 1 - n).map((n) => <rect x={f(at[i].x - s / 2 + n * (big ? 1.8 : 1))} y={f(at[i].y - s * 0.42 - n * (big ? 1.8 : 1))} width={f(s)} height={f(s * 0.84)} />)}
-          {(big || on.has(i)) && <text text-anchor={at[i].x > W - 34 ? 'end' : at[i].x < 34 ? 'start' : 'middle'} x={f(at[i].x + (at[i].x > W - 34 ? s / 2 : at[i].x < 34 ? -s / 2 : 0))} y={f(at[i].y - s * 0.42 - (big ? 11 : 6))}>{graph.nodes[i].name}</text>}
+        <g data-group={graph.nodes[i].group} class:list={[on.has(i) && 'is-on']}>
+          {Array.from({ length: sheets(i) }, (_, n) => sheets(i) - 1 - n).map((n) => <rect x={f(at[i].x - s / 2 + n)} y={f(at[i].y - s * 0.42 - n)} width={f(s)} height={f(s * 0.84)} />)}
+          {on.has(i) && <text text-anchor={at[i].x > W - 34 ? 'end' : at[i].x < 34 ? 'start' : 'middle'} x={f(at[i].x + (at[i].x > W - 34 ? s / 2 : at[i].x < 34 ? -s / 2 : 0))} y={f(at[i].y - s * 0.42 - 6)}>{graph.nodes[i].name}</text>}
         </g>
       );
     })}
@@ -52,6 +53,4 @@ const order = at.map((_, i) => i).sort((a, b) => Number(on.has(a)) - Number(on.h
   rect { fill: var(--pane-solid); stroke: color-mix(in srgb, var(--c) 55%, var(--line)); stroke-width: 0.8; }
   .is-on rect { fill: color-mix(in srgb, var(--c) 42%, var(--pane-solid)); stroke: var(--c); }
   text { font: 600 10.5px var(--mono); letter-spacing: -0.02em; fill: var(--strong); paint-order: stroke; stroke: var(--deep); stroke-width: 3.5px; }
-  .is-big g:not(.is-on) text { display: none; }
-  .is-big text { font-size: 13px; }
 </style>

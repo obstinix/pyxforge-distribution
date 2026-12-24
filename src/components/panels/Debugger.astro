@@ -4,7 +4,7 @@ import Pane from './Pane.astro';
 const cpu = reset();
 const h = (n: number, w = 4) => n.toString(16).padStart(w, '0');
 const ahead = listing(makeMemory()).slice(0, 8);
-const general = ['ip', 'sp', 'ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'cs', 'ds', 'es', 'ss'] as const;
+const general = ['ip', 'sp', 'ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'cs', 'ds', 'es', 'ss', 'fs', 'gs'] as const;
 const flags = [['zf', 'ZF', 'zero'], ['sf', 'SF', 'sign'], ['if', 'IF', 'interrupts']] as const;
 ---
 <Pane kind="debugger" name="debugger" title="Registers">
@@ -31,16 +31,16 @@ const flags = [['zf', 'ZF', 'zero'], ['sf', 'SF', 'sign'], ['if', 'IF', 'interru
   .next { font: 450 0.875rem/1.4 var(--mono); }
   .next code { color: var(--accent-lit); font-size: 1.0625rem; font-weight: 600; margin-inline-start: 0.4rem; }
   .acts { display: flex; gap: 0.4rem; margin: 0; }
-  .regs { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.8rem, 1fr)); gap: 1px; border: 1px solid var(--line); overflow: hidden; }
+  .regs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border: 1px solid var(--line); overflow: hidden; }
   .regs div { display: flex; justify-content: space-between; gap: 0.4rem; padding: 0.3rem 0.55rem; outline: 1px solid var(--line); font: 500 0.875rem/1.45 var(--mono); }
   dt { color: var(--dim); }
-  .flags { grid-template-columns: repeat(3, 1fr); }
   abbr { text-decoration: none; }
   dd { color: var(--strong); }
   .is-changed { box-shadow: inset 0 0 0 1px var(--accent); }
   .is-changed dd { color: var(--accent-lit); }
-  .dbg > .ahead { flex: 1 1 0; min-height: 0; overflow: hidden; list-style: none; padding: 0; font: 450 0.8125rem/1.6 var(--mono); }
-  .ahead li { display: grid; grid-template-columns: 2.6rem 5rem minmax(0, 1fr); white-space: nowrap; color: var(--text); }
+  /* A row that does not fit whole goes to a second column, out of sight. */
+  .dbg > .ahead { flex: 1 1 0; min-height: 0; display: flex; flex-flow: column wrap; overflow: hidden; list-style: none; padding: 0; font: 450 0.8125rem/1.6 var(--mono); }
+  .ahead li { width: 100%; display: grid; grid-template-columns: 2.6rem 5rem minmax(0, 1fr); white-space: nowrap; color: var(--text); }
   .ahead li > :first-child, .ahead li > :nth-child(2) { color: var(--faint); }
   .ahead li:first-child { color: var(--accent-lit); font-weight: 600; }
   .meta { margin-top: auto; }

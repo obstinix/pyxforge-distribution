@@ -39,6 +39,8 @@ html {
   --status-h: 1.875rem;
   --pad: clamp(1rem, 3.4vw, 3.5rem);
   --wide: 100rem;
+  /* Where everything starts and ends: the page's margin, or more when the window is wider than the page. */
+  --side: max(var(--pad), calc((100% - var(--wide)) / 2));
 }
 html[data-theme='binary'] {
   --ground: #07090c;

@@ -43,10 +43,12 @@ void main() {
   vec3 page = texture(uTex, vPx / uView).rgb;
   float k = clamp(d, 0., 1.) / L.z;
   page *= mix(.8, 1., clamp(k, 0., 1.)) + max(k - 1., 0.) * .25;
-  vec3 ref = reflect(-L, n);
-  // One band of light crosses a piece as it turns.
-  float band = smoothstep(.09, 0., abs(dot(vPx / uView.y, normalize(vec2(.8, .6))) - 1.6 * n.x - .7 - n.y));
-  page += (pow(max(ref.z, 0.), 36.) * .35 + band * .22) * (1. - smoothstep(.995, 1., abs(n.z)));
+  // The eye is near, so each point of a piece sees the lamp a little differently: a glint and a thin
+  // band of light run over it as it turns, and never fill it.
+  vec2 e = (vPx - uView * .5) / uView.y;
+  vec3 ref = reflect(-L, normalize(n + vec3(e * .5, 0.)));
+  float band = smoothstep(.022, 0., abs(dot(e, normalize(vec2(.8, .6))) - 1.6 * n.x - n.y));
+  page += (pow(max(ref.z, 0.), 90.) * .22 + band * .3) * (1. - smoothstep(.995, 1., abs(n.z)));
   if (uGone <= 0.) { o = vec4(page, 1.); return; }
   // Cell by cell the page becomes the characters it is written in, and they go out one by one.
   float t = uGone * 1.9 - r * .5;
@@ -94,7 +96,7 @@ export async function createShards(f: Fracture, page: HTMLCanvasElement, impact:
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true });
   if (!gl) throw new Error('no WebGL2');
 
-  const thick = 9;
+  const thick = 7;
   const rand = rng(seed);
   const data: number[] = [];
   const reach = Math.hypot(f.w, f.h);

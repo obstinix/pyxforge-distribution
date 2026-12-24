@@ -5,7 +5,7 @@ import sheetsUrl from '../data/sheets.json?url';
 import { clamp, lerp, type Vec3 } from '../gl/gl';
 import { calm, say, theme, type Theme } from '../ui/env';
 import { LOOKS } from './looks';
-import { Scene, type Pose, type Room } from './scene';
+import { Scene, type Pose, type Room, type ScreenPlace } from './scene';
 import { GROUP_NAMES, type GraphData, type Group, type SheetData } from './types';
 
 export const graph = graphJson as unknown as GraphData;
@@ -25,6 +25,10 @@ export interface Options {
   onChoose?: (node: number) => void;
   /** Called with the part of the work the page has come to. */
   onStop?: (group: Group | null) => void;
+  /** The app's window, hung in the graph. */
+  screen?: ScreenPlace;
+  /** Called when the window is clicked. */
+  onScreen?: () => void;
   /** What the panel and the controls cover while a package is open. */
   room: () => Room;
 }
@@ -35,6 +39,9 @@ const centre = (g: Group): Vec3 => {
   return [0, 1, 2].map((k) => n.reduce((s, x) => s + x.at[k] * x.r, 0) / w) as Vec3;
 };
 export const poseOf = (g: Group, yaw: number, pitch: number, far: number, shift: [number, number]): Pose => ({ at: centre(g), yaw, pitch, far, shift });
+
+/** Where the camera stands when everything lies on the floor. */
+const FALLEN: Pick<Pose, 'at' | 'far' | 'pitch'> = { at: [2, -47, 4], far: 78, pitch: 0.34 };
 
 export class View {
   readonly scene: Scene;
@@ -52,7 +59,7 @@ export class View {
     const canvas = host.querySelector('canvas')!;
     try {
       const sheets = (await (await fetch(sheetsUrl)).json()) as SheetData;
-      const scene = await Scene.make(canvas, graph, sheets, LOOKS, options.pose());
+      const scene = await Scene.make(canvas, graph, sheets, LOOKS, options.pose(), options.screen);
       return new View(host, scene, options);
     } catch (e) {
       console.info('graph: still picture instead,', (e as Error).message);
@@ -202,10 +209,11 @@ export class View {
       if (!moved) return;
       this.choose(-1, false);
     }
-    this.scene.lit = group;
+    this.scene.lit = this.scene.sim.gravity ? null : group;
     this.base = pose;
     this.hush();
-    this.scene.go(pose, 4.5);
+    // What has fallen is looked at where it lies.
+    this.scene.go(this.scene.sim.gravity ? { ...pose, ...FALLEN, shift: [(pose.shift?.[0] ?? 0) * 1.35, pose.shift?.[1] ?? 0] } : pose, 4.5);
     if (jump) this.scene.jump();
     this.wake();
   }
@@ -325,8 +333,9 @@ export class View {
     s.sim.setGravity(on);
     if (on) {
       this.choose(-1, false);
-      s.go({ at: [0, -47, 6], far: 104, pitch: 0.3 }, 2);
+      s.go(FALLEN, 2);
     } else if (this.base) s.go(this.base, 2);
+    this.travel();
     this.wake();
   }
 
@@ -360,7 +369,7 @@ export class View {
         return;
       }
       travelled = 0;
-      node = s.pick(p.x, p.y, e.pointerType === 'touch' ? 10 : 0);
+      node = s.onScreen(p.x, p.y) ? -1 : s.pick(p.x, p.y, e.pointerType === 'touch' ? 10 : 0);
       if (node >= 0 && e.pointerType !== 'touch') {
         s.sim.held = node;
         const at = s.sim.pos[node];
@@ -374,10 +383,12 @@ export class View {
       const was = this.pointers.get(e.pointerId);
       if (!was) {
         if (e.pointerType === 'touch') return;
-        const over = s.pick(p.x, p.y);
-        if (over !== s.hover) {
+        const screen = s.onScreen(p.x, p.y);
+        const over = screen ? -1 : s.pick(p.x, p.y);
+        if (over !== s.hover || screen !== s.screenLit) {
           s.hover = over;
-          c.style.cursor = over >= 0 ? 'pointer' : 'grab';
+          s.screenLit = screen;
+          c.style.cursor = over >= 0 || screen ? 'pointer' : 'grab';
           this.wake();
         }
         return;
@@ -407,7 +418,11 @@ export class View {
       s.sim.held = -1;
       pinch = 0;
       c.style.cursor = 'grab';
-      if (e.type === 'pointerup' && travelled < 7 && !this.pointers.size) this.choose(node >= 0 ? node : -1);
+      if (e.type === 'pointerup' && travelled < 7 && !this.pointers.size) {
+        const p = at(e);
+        if (node < 0 && s.onScreen(p.x, p.y)) this.o.onScreen?.();
+        else this.choose(node >= 0 ? node : -1);
+      }
       this.wake();
     };
     c.addEventListener('pointerup', end);

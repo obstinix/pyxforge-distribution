@@ -1,13 +1,14 @@
 ---
 // The status bar: what this site is about right now, and the way through it.
 import graph from '../data/graph.json';
-import { release, status, version, REPO_URL } from '../lib/site';
+import { named, release, REPO_URL } from '../lib/site';
 import { to } from '../lib/url';
 ---
 <div class="status" data-sticky role="region" aria-label="Status">
-  {release && <a href={to('/releases')}>{version} <span class="dim">{status}</span></a>}
+  {release && <a href={to('/releases')}>{named}</a>}
   <a href={`${REPO_URL}/tree/${graph.commit}`} class="num">{graph.commit.slice(0, 7)}</a>
   <span>{graph.totals.packages} packages, {graph.totals.links} imports</span>
+  <button type="button" class="status-btn js-only" data-bytes><span class="in-source">View this page’s source</span><span class="in-binary">View this page’s bytes</span></button>
   <span class="push"></span>
   <button type="button" class="status-btn is-home" data-send-home hidden>Send panels home</button>
   <button type="button" class="status-btn is-strike" data-strike aria-keyshortcuts="Alt+B" title="This page is glass. Four hits break it, and the other design is behind it. Alt+B">Break this page <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>

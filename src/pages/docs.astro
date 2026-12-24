@@ -1,41 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
-import DocsNav from '../components/DocsNav.astro';
-import Map from '../components/Map.astro';
-import graph from '../data/graph.json';
+import reference from '../data/reference.json';
 import { docs, sections } from '../lib/docs';
 import { documented, version } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/prose.css';
 import '../styles/docs.css';
-const get = (s: string) => docs.find((d) => d.slug === s)!;
-const start = ['installation', 'tutorial', 'cli'].map(get);
-const ids = (d: (typeof docs)[number]) => d.packages.map((p) => graph.nodes.findIndex((n) => n.path === p.path)).join(' ');
+const page = (slug: string) => {
+  const d = docs.find((x) => x.slug === slug);
+  if (!d) throw new Error(`no page ${slug}`);
+  return to(d.path);
+};
+const keys = (id: string) => {
+  const k = reference.commands.find((c) => c.id === id)?.keys;
+  if (!k) throw new Error(`no shortcut for ${id}`);
+  return k;
+};
+const command = (name: string) => {
+  if (!reference.cli.some((c) => c.name === name)) throw new Error(`no command ${name}`);
+  return `pyxforge ${name}`;
+};
+// What people come for, and the shortcut or the command that does it.
+const ways = [
+  ['Boot the image I just built', 'virtual-machine', keys('run.run')],
+  ['Stop a kernel at an address and look around', 'debugging-qemu', keys('run.debug')],
+  ['Use the cross-compiler I already have', 'toolchains', command('doctor')],
+  ['Build on a CI machine', 'cli', command('build')],
+  ['Look inside an ELF file or a disk image', 'binary-inspection', command('inspect')],
+  ['Know what opening a folder can run', 'trust', null],
+  ['Find out why it does not build', 'troubleshooting', null],
+] as const;
 ---
 <Base title="PyxForge documentation" description={`How to install PyxForge, build and boot a boot sector, debug it, and every command, setting and shortcut of version ${documented}.`}>
-  <div class="docs">
-    <DocsNav />
-    <div class="doc over">
-      <header>
-        <div>
+  <div class="over wrap">
+    <header>
+      <div>
         <h1 data-chars-type>Documentation</h1>
         <p class="lede">For PyxForge {documented}. Lists of commands, settings, keys and shortcuts are generated from its source, and the output shown is what the released program printed.</p>
         {version && version !== documented && <p class="meta">The current release is {version}. What is new in it is under <a href={to('/releases')}>Releases</a>.</p>}
-        <div class="acts">{start.map((d, i) => <a class:list={['btn', i === 1 && 'btn-main']} href={to(d.path)}><span>{['Install', 'Boot your first sector', 'Command line'][i]}</span></a>)}</div>
+        <div class="acts">
+          <a class="btn btn-main" href={page('tutorial')}><span>Boot your first sector</span></a>
+          <a class="btn" href={page('installation')}><span>Install</span></a>
+          <a class="btn" href={page('cli')}><span>Command line</span></a>
         </div>
-        <Map big lit={get('tutorial').packages.map((p) => p.path)} />
-      </header>
-      <div class="parts">
+      </div>
+      <nav class="want pane" aria-labelledby="want">
+        <div class="pane-bar"><h2 id="want" class="pane-name">I want to</h2></div>
+        <ul>{ways.map(([what, slug, how]) => <li><a href={page(slug)}>{what}</a>{how && (how.startsWith('pyx') ? <code>{how}</code> : <kbd>{how}</kbd>)}</li>)}</ul>
+      </nav>
+    </header>
+    <div class="parts">
       {sections.map((s) => (
-        <section>
+        <section class={`of-${s.title.split(' ')[0].toLowerCase()}`}>
           <h2>{s.title}</h2>
-          <ul class="index">{s.pages.map((d) => <li data-lights={ids(d)}><a href={to(d.path)}>{d.title}</a><span>{d.summary}</span></li>)}</ul>
+          <ul class="index">{s.pages.map((d) => <li><a href={to(d.path)}>{d.title}</a><span>{d.summary}</span></li>)}</ul>
         </section>
       ))}
-      </div>
     </div>
   </div>
 </Base>
-<script>
-  import '../ui/docs';
-</script>

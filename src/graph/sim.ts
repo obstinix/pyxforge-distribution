@@ -61,7 +61,12 @@ export class Sim {
         const v = this.vel[i];
         const f: Vec3 = [0, 0, 0];
         for (let k = 0; k < 3; k++) f[k] = (this.home[i][k] - p[k]) * spring;
-        if (this.gravity) f[1] -= 46;
+        if (this.gravity) {
+          f[1] -= 46;
+          // The floor is a shallow bowl: what falls gathers in a heap.
+          f[0] -= p[0] * 0.55;
+          f[2] -= p[2] * 0.55;
+        }
         for (const [j, link] of this.neighbours[i]) {
           if (this.gravity) {
             // A link is a rope: slack until it is longer than it was.

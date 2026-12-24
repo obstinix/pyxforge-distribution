@@ -27,9 +27,12 @@ describe('fracture', () => {
     expect(fracture(800, 600, [400, 300], 60, 5)).toEqual(fracture(800, 600, [400, 300], 60, 5));
   });
   it('reaches everywhere with a full-strength blow, so every shard comes loose', () => {
-    const f = fracture(1280, 800, [640, 400], 90, 11);
-    const touched = new Set(grow(f, [640, 400], 1e5, 1, 1).flatMap((c) => [f.edges[c.edge].a, f.edges[c.edge].b]));
-    const inner = f.edges.filter((e) => !e.border).flatMap((e) => [e.a, e.b]);
-    expect(inner.every((n) => touched.has(n))).toBe(true);
+    for (const [w, h, at] of [[1280, 800, [640, 400]], [390, 844, [370, 820]], [1920, 1080, [12, 540]]] as const)
+      for (let seed = 1; seed < 30; seed++) {
+        const f = fracture(w, h, at, 90, seed);
+        const touched = new Set([...around(f, at), ...grow(f, at, 1e5, 1, 1).flatMap((c) => [f.edges[c.edge].a, f.edges[c.edge].b])]);
+        const inner = f.edges.filter((e) => !e.border).flatMap((e) => [e.a, e.b]);
+        expect(inner.filter((n) => !touched.has(n)), `${w}×${h}, seed ${seed}`).toEqual([]);
+      }
   });
 });

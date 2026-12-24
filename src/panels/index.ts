@@ -2,15 +2,39 @@
 // machine, the listing, all 512 bytes, and one recorded session in the terminal.
 import cliUrl from '../data/cli.json?url';
 import { $, $$, calm, say, theme } from '../ui/env';
-import { decodeAt, machine, ORG, type Moment } from './machine';
+import { BOOT_BIN } from './bootbin';
+import { machine, ORG, type Moment } from './machine';
 
 const hex = (n: number, w = 4) => n.toString(16).padStart(w, '0');
 
 // ---- boot.asm --------------------------------------------------------------------------------
 function editor(root: HTMLElement): void {
   // The same address is a line of the source and a line of the disassembly.
-  const all = $$('[data-at]', root);
+  let all = $$('[data-at]', root);
+  // The listing follows the bytes: when some are typed over it is read again from them.
+  const dis = $('#file-dis ol', root)!;
+  const row = dis.firstElementChild!;
+  let version = 0;
+  const relist = () => {
+    dis.replaceChildren(
+      ...machine.listing().map((i) => {
+        const li = row.cloneNode(true) as HTMLElement;
+        li.dataset.at = String(i.at);
+        li.classList.remove('is-now');
+        const b = li.querySelector<HTMLElement>('[data-break]')!;
+        b.dataset.break = String(i.at);
+        b.textContent = hex(i.at);
+        b.setAttribute('aria-pressed', String(machine.breaks.has(i.at)));
+        const code = li.querySelector('code')!;
+        code.firstElementChild!.textContent = i.bytes.map((x) => hex(x, 2)).join(' ').padEnd(11);
+        code.lastChild!.textContent = i.text;
+        return li;
+      }),
+    );
+    all = $$('[data-at]', root);
+  };
   const follow = (m: Moment) => {
+    if (m.version !== version) (version = m.version), relist();
     const at = m.cpu.halted ? m.cpu.ip : m.next.at;
     for (const l of all) {
       const on = Number(l.dataset.at) === at;
@@ -64,7 +88,7 @@ function debuggerPanel(root: HTMLElement): void {
   const flash = (el: HTMLElement, changed: boolean) => el.classList.toggle('is-changed', changed);
   machine.listen((m: Moment) => {
     const { cpu, was } = m;
-    for (const k of ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'ip', 'cs', 'ds', 'es', 'ss'] as const) {
+    for (const k of ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'sp', 'bp', 'ip', 'cs', 'ds', 'es', 'ss', 'fs', 'gs'] as const) {
       const el = reg.get(k)!;
       el.querySelector('dd')!.textContent = hex(cpu[k]);
       flash(el, !!was && was[k] !== cpu[k]);
@@ -78,15 +102,16 @@ function debuggerPanel(root: HTMLElement): void {
     now.textContent = m.next.text;
     let a = m.next.at;
     for (const li of ahead) {
-      const i = decodeAt(a);
+      const i = machine.decodeAt(a);
       li.children[0].textContent = hex(i.at);
       li.children[1].textContent = i.bytes.map((b) => hex(b, 2)).join(' ');
       li.children[2].textContent = i.text;
       a += i.len;
     }
-    const paused = m.running ? 'Running' : cpu.halted ? `Halted after ${cpu.steps} instructions` : cpu.steps ? `Paused at ${hex(cpu.ip)}, ${cpu.steps} ${cpu.steps === 1 ? 'instruction' : 'instructions'} run` : `Paused at ${hex(ORG)}, before the first instruction`;
+    const stuck = cpu.fault && (cpu.fault === 'refused' ? 'The BIOS did not start it: the sector does not end in 55 aa' : `Stopped at ${hex(cpu.ip)}: this small emulator does not know ${m.next.text}`);
+    const paused = stuck ? stuck : m.running ? 'Running' : cpu.halted ? `Halted after ${cpu.steps} instructions` : cpu.steps ? `Paused at ${hex(cpu.ip)}, ${cpu.steps} ${cpu.steps === 1 ? 'instruction' : 'instructions'} run` : `Paused at ${hex(ORG)}, before the first instruction`;
     state.textContent = paused;
-    goBtn.querySelector('[data-label]')!.textContent = m.running ? 'Pause' : cpu.halted ? 'Run again' : 'Run';
+    goBtn.querySelector('[data-label]')!.textContent = m.running ? 'Pause' : cpu.halted || cpu.fault ? 'Run again' : 'Run';
   });
   root.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>('[data-step], [data-go], [data-reset]');
@@ -103,25 +128,58 @@ function sector(root: HTMLElement): void {
   const cells = $$('[data-i]', root);
   const what = $('[data-what]', root)!;
   const grid = $('.hex', root)!;
+  const field = $<HTMLInputElement>('[data-byte]', root)!;
+  const undo = $<HTMLButtonElement>('[data-restore]', root)!;
+  const note = $('.pane-bar .note', root)!;
   const info: [string, number, number, number | null][] = JSON.parse($('script[type="application/json"]', root)!.textContent!);
+  const value = (i: number) => machine.typed.get(i) ?? BOOT_BIN[i];
+  const CODE = 0x31; // where the message starts
   let at = 0;
+  let half = ''; // the first of two digits
   const show = (i: number, focus = false) => {
+    if (half) (cells[at].textContent = hex(value(at), 2)), (half = '');
     cells[at].tabIndex = -1;
     at = i;
     const c = cells[i];
     c.tabIndex = 0;
     if (focus) c.focus();
-    const v = parseInt(c.textContent!, 16);
+    const v = value(i);
     const span = info.find(([, from, n]) => i >= from && i < from + n)!;
-    cells.forEach((x, k) => x.classList.toggle('is-same', k >= span[1] && k < span[1] + span[2] && span[2] < 100));
-    what.textContent = `${hex(i, 3)}  ${hex(v, 2)}  ${v}  ${v > 31 && v < 127 ? `'${String.fromCharCode(v)}'` : '·'}   ${span[0]}${span[3] ? `, line ${span[3]}` : ''}`;
+    let [name, from, n] = span as [string, number, number, number | null];
+    if (machine.typed.size && i < CODE) {
+      const ins = machine.listing().find((x) => i + ORG >= x.at && i + ORG < x.at + x.len);
+      if (ins) [name, from, n] = [ins.text, ins.at - ORG, ins.len];
+    }
+    cells.forEach((x, k) => x.classList.toggle('is-same', k >= from && k < from + n && n < 100));
+    const was = machine.typed.has(i) ? `, was ${hex(BOOT_BIN[i], 2)}` : span[3] ? `, line ${span[3]}` : '';
+    what.textContent = `${hex(i, 3)}  ${hex(v, 2)}  ${v > 31 && v < 127 ? `'${String.fromCharCode(v)}'` : ' · '}  ${name.replace(/^message: (?=“)/, 'message ')}${was}`;
+    if (document.activeElement !== field) field.value = hex(v, 2);
   };
+  // ---- typing over a byte
+  const put = (v: number) => {
+    half = '';
+    machine.type(at, v);
+    say(`Byte ${hex(at, 3)} is now ${hex(v, 2)}. ${what.textContent}`);
+  };
+  field.addEventListener('focus', () => field.select());
+  field.addEventListener('input', () => {
+    field.value = field.value.toLowerCase().replace(/[^0-9a-f]/g, '').slice(0, 2);
+    if (field.value.length === 2) put(parseInt(field.value, 16));
+  });
+  field.addEventListener('blur', () => (field.value = hex(value(at), 2)));
+  undo.addEventListener('click', () => {
+    machine.restore();
+    grid.focus();
+    say('The sector is as it was built.');
+  });
+  let version = 0;
   let mine = false; // a visitor is reading bytes: the machine no longer moves the reading
   grid.addEventListener('pointerleave', () => (mine = false));
   grid.addEventListener('pointerover', (e) => {
     mine = true;
     const c = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
-    if (c) show(Number(c.dataset.i));
+    // While a byte is being written, looking at others does not take it away.
+    if (c && !grid.contains(document.activeElement) && document.activeElement !== field) show(Number(c.dataset.i));
   });
   grid.addEventListener('focusin', (e) => {
     const c = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
@@ -132,15 +190,39 @@ function sector(root: HTMLElement): void {
     if (c) show(Number(c.dataset.i), true);
   });
   grid.addEventListener('keydown', (e) => {
-    const by = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 16, ArrowUp: -16, Home: -(at % 16), End: 15 - (at % 16), PageDown: 128, PageUp: -128 }[e.key];
+    if (!e.ctrlKey && !e.altKey && !e.metaKey && /^[0-9a-f]$/i.test(e.key)) {
+      e.preventDefault();
+      if (!half) {
+        half = e.key.toLowerCase();
+        cells[at].textContent = `${half}_`;
+        return;
+      }
+      put(parseInt(half + e.key, 16));
+      if (at < 511) show(at + 1, true);
+      return;
+    }
+    if (e.key === 'Escape' && half) return e.stopPropagation(), show(at, true);
+    const line = cells[8].offsetTop > cells[0].offsetTop ? 8 : 16;
+    const by = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: line, ArrowUp: -line, Home: -(at % line), End: line - 1 - (at % line), PageDown: 128, PageUp: -128 }[e.key];
     if (by === undefined) return;
     e.preventDefault();
     show(Math.min(511, Math.max(0, at + by)), true);
   });
   machine.listen((m) => {
-    const at = m.next.at - ORG;
-    cells.forEach((c, i) => c.classList.toggle('is-now', i >= at && i < at + m.next.len));
-    if (!mine && !grid.contains(document.activeElement)) show(at);
+    const now = m.next.at - ORG;
+    if (m.version !== version) {
+      version = m.version;
+      cells.forEach((c, i) => {
+        c.textContent = hex(value(i), 2);
+        c.classList.toggle('is-typed', machine.typed.has(i));
+      });
+      const n = machine.typed.size;
+      undo.hidden = !n;
+      note.textContent = n ? `512 bytes, ${n} changed` : '512 bytes';
+      show(at);
+    }
+    cells.forEach((c, i) => c.classList.toggle('is-now', !m.cpu.fault && i >= now && i < now + m.next.len));
+    if (!mine && now >= 0 && now < 512 && !root.contains(document.activeElement)) show(now);
   });
 }
 
@@ -148,12 +230,12 @@ function sector(root: HTMLElement): void {
 function screen(root: HTMLElement): void {
   const [vga, com, idle] = [$('[data-vga]', root)!, $('[data-com]', root)!, $('[data-idle]', root)!];
   machine.listen(({ cpu }) => {
-    vga.textContent = cpu.screen.replace(/\r/g, '');
-    com.textContent = cpu.serial.replace(/\r/g, '');
+    const text = (s: string) => s.replace(/\r/g, '').replace(/[\0-\x09\x0b-\x1f]/g, '·').slice(-900);
+    vga.textContent = text(cpu.screen);
+    com.textContent = text(cpu.serial);
     root.classList.toggle('is-halted', cpu.halted);
     root.classList.toggle('is-blank', !cpu.screen);
-    idle.textContent = cpu.steps ? 'Nothing printed yet: the first letter has just been loaded.' : 'Not started. Boot it, or step.';
-    if (cpu.steps && cpu.steps !== 9) idle.textContent = 'Nothing printed yet.';
+    idle.textContent = cpu.steps ? 'Nothing printed yet.' : 'Not started. Boot it, or step.';
   });
 }
 
@@ -275,7 +357,7 @@ function terminal(root: HTMLElement): void {
   });
 }
 
-/** Goes to line 19 when the bench comes into view, so that it is never found dead. */
+/** Boots it once when the bench comes into view and stops in the middle of the message, at line 19. */
 function begin(): void {
   const bench = $('.grid');
   if (!bench) return;
@@ -283,14 +365,8 @@ function begin(): void {
     (list) => {
       if (!list.some((e) => e.isIntersecting)) return;
       seen.disconnect();
-      if (machine.now.cpu.steps) return;
-      let n = 9;
-      const next = () => {
-        if (machine.now.running || !n--) return;
-        machine.step();
-        setTimeout(next, calm() ? 0 : 110);
-      };
-      next();
+      if (machine.now.cpu.steps || machine.now.running) return;
+      machine.go(calm(), (c) => c.screen.length === 6 && c.ip === ORG + 0x11, 2);
     },
     { rootMargin: '0px 0px -25% 0px' },
   );

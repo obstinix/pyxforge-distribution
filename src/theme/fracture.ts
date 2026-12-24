@@ -1,4 +1,4 @@
-// How the glass over the page breaks. One planar fracture (a Voronoi mosaic with roughened edges)
+// How the glass over the page breaks. One planar fracture (rays from the blow, and rings across them)
 // gives the cracks in the page and the pieces it falls into, so a crack always runs exactly where
 // two pieces will part. No DOM in here.
 
@@ -69,10 +69,10 @@ export interface Fracture {
   at: number[][];
 }
 
-/** Roughens a straight edge by displacing midpoints; the ends stay where they are. */
+/** Glass breaks nearly straight: an edge only wavers a little. The ends stay where they are. */
 function roughen(a: Pt, b: Pt, rand: () => number): Pt[] {
   let line: Pt[] = [a, b];
-  let amp = 0.085;
+  let amp = 0.016;
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const steps = len > 160 ? 4 : len > 60 ? 3 : len > 18 ? 2 : 1;
   for (let s = 0; s < steps; s++) {
@@ -90,22 +90,38 @@ function roughen(a: Pt, b: Pt, rand: () => number): Pt[] {
 }
 
 /**
- * Breaks a w × h sheet around a point: small pieces at the impact, large ones far away, a little
- * longer sideways than upright.
+ * Breaks a w × h sheet around a point, as a blow breaks a pane: long splits run away from it, others
+ * join them in rings, close together where it was struck and far apart at the edges. The pieces are
+ * the cells of points set on such rings; points at one angle in two rings share the split beside them.
  */
 export function fracture(w: number, h: number, impact: Pt, count: number, seed: number): Fracture {
   const rand = rng(seed);
   const reach = Math.hypot(Math.max(impact[0], w - impact[0]), Math.max(impact[1], h - impact[1]));
   const sites: Pt[] = [];
-  const gapAt = (d: number) => reach * (0.03 + 0.21 * Math.pow(d / reach, 0.8)) * Math.sqrt(70 / count);
-  for (let tries = 0; sites.length < count && tries < count * 60; tries++) {
-    const r = reach * Math.pow(rand(), 1.35);
-    const t = rand() * Math.PI * 2;
-    const p: Pt = [impact[0] + Math.cos(t) * r * 1.15, impact[1] + Math.sin(t) * r];
-    if (p[0] < 2 || p[1] < 2 || p[0] > w - 2 || p[1] > h - 2) continue;
-    const gap = gapAt(r);
-    if (sites.every((q) => Math.hypot((q[0] - p[0]) * 0.82, q[1] - p[1]) > gap)) sites.push(p);
+  const rays = 9 + Math.floor(rand() * 3);
+  const turn = rand() * Math.PI * 2;
+  let angles = Array.from({ length: rays }, (_, i) => turn + ((i + (rand() - 0.5) * 0.45) / rays) * Math.PI * 2);
+  let ring = 0;
+  for (let r = reach * 0.045; r < reach * 1.1; r *= 1.3 + 28 / count, ring++) {
+    for (const t of angles) {
+      const far = r * (0.86 + rand() * 0.28);
+      const p: Pt = [impact[0] + Math.cos(t) * far, impact[1] + Math.sin(t) * far];
+      if (p[0] > 2 && p[1] > 2 && p[0] < w - 2 && p[1] < h - 2) sites.push(p);
+    }
+    // Farther out there is room for a new split between two old ones.
+    if (ring === 1 || ring === 3) {
+      const old = [...angles].sort((x, y) => x - y);
+      angles = old.flatMap((t, i) => {
+        const gap = (old[(i + 1) % old.length] - t + Math.PI * 4) % (Math.PI * 2);
+        return rand() < 0.86 ? [t, t + gap * (0.4 + rand() * 0.2)] : [t];
+      });
+    }
   }
+  return mosaic(sites, w, h, impact, rand);
+}
+
+/** The pieces around a set of points, with their joints and shared edges. */
+function mosaic(sites: Pt[], w: number, h: number, impact: Pt, rand: () => number): Fracture {
   const cells = voronoi(sites, w, h);
 
   const nodes: Pt[] = [];
@@ -126,6 +142,7 @@ export function fracture(w: number, h: number, impact: Pt, count: number, seed: 
   const byKey = new Map<string, number>();
   const onBorder = (p: Pt, q: Pt) =>
     (p[0] < 0.5 && q[0] < 0.5) || (p[1] < 0.5 && q[1] < 0.5) || (p[0] > w - 0.5 && q[0] > w - 0.5) || (p[1] > h - 0.5 && q[1] > h - 0.5);
+  const own: number[][] = []; // the edges of each piece
   const shards = cells.map((poly, i) => {
     const ids = poly.map(node).filter((id, j, all) => id !== all[(j + 1) % all.length]);
     const outline: Pt[] = [];
@@ -146,6 +163,7 @@ export function fracture(w: number, h: number, impact: Pt, count: number, seed: 
       const line = a === lo ? edges[e].line : [...edges[e].line].reverse();
       outline.push(...line.slice(0, -1));
     });
+    own.push(ids.map((a, j) => byKey.get(`${Math.min(a, ids[(j + 1) % ids.length])}-${Math.max(a, ids[(j + 1) % ids.length])}`)!));
     return { center: sites[i], outline };
   });
   const at: number[][] = nodes.map(() => []);
@@ -153,6 +171,15 @@ export function fracture(w: number, h: number, impact: Pt, count: number, seed: 
     at[e.a].push(i);
     at[e.b].push(i);
   });
+  // A split that only cuts off a corner of the sheet would hang on nothing: the point that makes it goes.
+  let from = -1;
+  nodes.forEach((n, i) => {
+    if (at[i].some((e) => !edges[e].border) && (from < 0 || Math.hypot(n[0] - impact[0], n[1] - impact[1]) < Math.hypot(nodes[from][0] - impact[0], nodes[from][1] - impact[1]))) from = i;
+  });
+  const met = new Set([from]);
+  for (const n of met) for (const e of at[n] ?? []) if (!edges[e].border) met.add(edges[e].a).add(edges[e].b);
+  const loose = own.findIndex((all) => all.some((e) => !edges[e].border && !met.has(edges[e].a)) && all.every((e) => edges[e].border || !met.has(edges[e].a)));
+  if (loose >= 0) return mosaic(sites.filter((_, i) => i !== loose), w, h, impact, rand);
   return { w, h, nodes, edges, shards, at };
 }
 

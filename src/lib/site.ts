@@ -23,6 +23,8 @@ export const status = release?.channel === 'stable' ? 'Stable' : 'Beta';
 export const size = installer ? formatBytes(installer.size).replace(' ', '\u00a0') : null;
 export const hashCommand = installer ? `Get-FileHash .\\${installer.name} -Algorithm SHA256` : null;
 export const version = release?.version ?? null;
+/** The version with its status, unless its number already says it. */
+export const named = version && (version.includes(status.toLowerCase()) ? version : `${version} (${status.toLowerCase()})`);
 /** The release the documentation, the graph and the recorded output were made from. */
 export const documented = reference.tag.replace(/^v/, '');
 

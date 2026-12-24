@@ -1,7 +1,8 @@
-// A tiny 8086 real-mode emulator for exactly the instructions in examples/boot-sector/build/boot.bin.
-// The debugger panel steps through the real 512 bytes with it: disassembly, registers
-// and flags come from executing them, not from a script. Anything outside this set stops the machine
-// with "unsupported", which the tests prove never happens on the real bytes.
+// A tiny 8086 real-mode emulator for the instructions in examples/boot-sector/build/boot.bin, and some
+// more that are useful to somebody who types over its bytes. The debugger panel steps through the 512
+// bytes with it: disassembly, registers and flags come from executing them, not from a script. Anything
+// outside this set stops the machine with "unsupported", which the tests prove never happens on the
+// real bytes.
 //
 // The machine around the program is the minimum the boot sector touches: BIOS int 0x10 AH=0x0E
 // (teletype to the screen) and the COM1 UART at 0x3F8 (its line status register at 0x3FD always
@@ -30,6 +31,8 @@ export interface Cpu {
   ds: number;
   es: number;
   ss: number;
+  fs: number;
+  gs: number;
   ip: number;
   zf: boolean;
   sf: boolean;
@@ -44,17 +47,28 @@ export interface Cpu {
 const h = (n: number, w = 4) => '0x' + n.toString(16).padStart(w, '0');
 const s8 = (b: number) => (b & 0x80 ? b - 0x100 : b);
 
-export function makeMemory(): Uint8Array {
+/** Memory as the BIOS leaves it: the sector at 0x7C00, with the bytes a visitor has typed over. */
+export function makeMemory(typed: ReadonlyMap<number, number> = new Map()): Uint8Array {
   const mem = new Uint8Array(0x10000); // the first 64 KiB is all this program reaches
   mem.set(BOOT_BIN, ORG);
+  for (const [i, v] of typed) mem[ORG + i] = v;
   return mem;
 }
+
+/** A BIOS boots a disk only when its first sector ends in 55 AA. */
+export const bootable = (m: Uint8Array): boolean => m[ORG + 510] === 0x55 && m[ORG + 511] === 0xaa;
+/** What SeaBIOS, the BIOS that QEMU brings, prints otherwise. */
+export const REFUSED = 'Booting from Hard Disk...\r\nBoot failed: not a bootable disk\r\n\r\nNo bootable device.';
 
 export function reset(): Cpu {
   // As the BIOS hands over: CS:IP = 0000:7C00, DL = boot drive 0x80; other registers as QEMU's
   // SeaBIOS leaves them are not specified, so they start at zero here.
-  return { ax: 0, bx: 0, cx: 0, dx: 0x0080, si: 0, di: 0, sp: 0x6f00, bp: 0, cs: 0, ds: 0, es: 0, ss: 0, ip: ORG, zf: false, sf: false, intr: false, halted: false, fault: null, screen: '', serial: '', steps: 0 };
+  return { ax: 0, bx: 0, cx: 0, dx: 0x0080, si: 0, di: 0, sp: 0x6f00, bp: 0, cs: 0, ds: 0, es: 0, ss: 0, fs: 0, gs: 0, ip: ORG, zf: false, sf: false, intr: false, halted: false, fault: null, screen: '', serial: '', steps: 0 };
 }
+
+const REG = ['ax', 'cx', 'dx', 'bx', 'sp', 'bp', 'si', 'di'] as const;
+/** Arithmetic on AL with one byte. */
+const ALU: Record<number, string> = { 0x04: 'add', 0x0c: 'or', 0x24: 'and', 0x2c: 'sub', 0x34: 'xor', 0x3c: 'cmp' };
 
 const rd16 = (m: Uint8Array, a: number) => m[a & 0xffff] | (m[(a + 1) & 0xffff] << 8);
 
@@ -62,7 +76,13 @@ const rd16 = (m: Uint8Array, a: number) => m[a & 0xffff] | (m[(a + 1) & 0xffff] 
 export function decode(m: Uint8Array, at: number): Ins {
   const b = m[at];
   const ins = (len: number, text: string): Ins => ({ at, len, bytes: Array.from(m.slice(at, at + len)), text });
+  if (b >= 0x40 && b < 0x50) return ins(1, `${b < 0x48 ? 'inc' : 'dec'} ${REG[b & 7]}`);
+  if (b >= 0xb8 && b < 0xc0) return ins(3, `mov ${REG[b & 7]}, ${h(rd16(m, at + 1))}`);
+  if (ALU[b]) return ins(2, `${ALU[b]} al, ${h(m[at + 1], 2)}`);
   switch (b) {
+    case 0x90: return ins(1, 'nop');
+    case 0xb0: return ins(2, `mov al, ${h(m[at + 1], 2)}`);
+    case 0x75: return ins(2, `jnz ${h((at + 2 + s8(m[at + 1])) & 0xffff)}`);
     case 0xfa: return ins(1, 'cli');
     case 0xfb: return ins(1, 'sti');
     case 0xf4: return ins(1, 'hlt');
@@ -78,9 +98,6 @@ export function decode(m: Uint8Array, at: number): Ins {
       const r = ({ 0xd8: 'ds', 0xc0: 'es', 0xd0: 'ss' } as Record<number, string>)[m[at + 1]];
       return r ? ins(2, `mov ${r}, ax`) : ins(1, 'db ' + h(b, 2));
     }
-    case 0xbc: return ins(3, `mov sp, ${h(rd16(m, at + 1))}`);
-    case 0xbe: return ins(3, `mov si, ${h(rd16(m, at + 1))}`);
-    case 0xba: return ins(3, `mov dx, ${h(rd16(m, at + 1))}`);
     case 0xb4: return ins(2, `mov ah, ${h(m[at + 1], 2)}`);
     case 0xa8: return ins(2, `test al, ${h(m[at + 1], 2)}`);
     case 0xcd: return ins(2, `int ${h(m[at + 1], 2)}`);
@@ -125,7 +142,21 @@ export function step(c: Cpu, m: Uint8Array): Ins | null {
     return rd16(m, a);
   };
   c.ip = next;
-  switch (m[at]) {
+  const op = m[at];
+  if (op >= 0x40 && op < 0x50) {
+    const r = REG[op & 7];
+    c[r] = (c[r] + (op < 0x48 ? 1 : -1)) & 0xffff;
+    flagsFrom(c[r], 16);
+  } else if (op >= 0xb8 && op < 0xc0) c[REG[op & 7]] = rd16(m, at + 1);
+  else if (ALU[op]) {
+    const by = m[at + 1];
+    const v = { add: al + by, or: al | by, and: al & by, sub: al - by, xor: al ^ by, cmp: al - by }[ALU[op]]! & 0xff;
+    if (op !== 0x3c) c.ax = (c.ax & 0xff00) | v;
+    flagsFrom(v, 8);
+  } else switch (op) {
+    case 0x90: break;
+    case 0xb0: c.ax = (c.ax & 0xff00) | m[at + 1]; break;
+    case 0x75: if (!c.zf) c.ip = (next + s8(m[at + 1])) & 0xffff; break;
     case 0xfa: c.intr = false; break;
     case 0xfb: c.intr = true; break;
     case 0xf4: c.halted = true; c.ip = (c.ip - 1) & 0xffff; break; // stays on hlt, as a debugger shows it
@@ -149,9 +180,6 @@ export function step(c: Cpu, m: Uint8Array): Ins | null {
       else c.ss = c.ax;
       break;
     }
-    case 0xbc: c.sp = rd16(m, at + 1); break;
-    case 0xbe: c.si = rd16(m, at + 1); break;
-    case 0xba: c.dx = rd16(m, at + 1); break;
     case 0xb4: c.ax = (m[at + 1] << 8) | al; break;
     case 0xa8: flagsFrom(al & m[at + 1], 8); break;
     case 0xcd:

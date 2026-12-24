@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Download from '../components/Download.astro';
 import { codeBlock } from '../lib/markdown';
-import { hashCommand, installer, LINUX_URL, release, released, RELEASES_URL, size, status, version } from '../lib/site';
+import { hashCommand, installer, LINUX_URL, release, released, RELEASES_URL, status, version } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/prose.css';
 import '../styles/download.css';
+// These commands break between words only: a line that starts with half an option cannot be read.
+const whole = (html: string) => html.replace(/<code>([\s\S]*?)<\/code>/, (_, c: string) => `<code>${c.replace(/(<[^>]+>)|([^\s<]+)/g, (_m, tag, word) => tag ?? `<span class="word">${word}</span>`)}</code>`);
 const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === 'windows');
 ---
 <Base title="Download PyxForge for Windows" description={installer ? `PyxForge ${version} (${status}) for 64-bit Windows: the installer, its SHA-256 checksum, how to check it, and what Windows will ask.` : 'PyxForge for 64-bit Windows.'}>
@@ -14,14 +16,16 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       <h1 data-chars-type>PyxForge for Windows</h1>
       {installer && release ? (
         <Fragment>
-          <p class="lede">{status === 'Beta' ? 'This is a beta: ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
+          <p class="lede">{status === 'Beta' ? 'Ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
           <Download />
           <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a></p>
+          <div class="ask">
+            <h2>Windows will ask once</h2>
+            <p>The installer is not code-signed yet, so SmartScreen may stop it. Choose <strong>More info</strong>, then <strong>Run anyway</strong>. <a href="#smartscreen">Why, and what to check first</a></p>
+          </div>
           <dl class="facts">
-            <div><dt>Version</dt><dd>{version}</dd></div>
-            <div><dt>Status</dt><dd>{status}</dd></div>
             <div><dt>Published</dt><dd><time datetime={release.publishedAt}>{released}</time></dd></div>
-            <div><dt>Size</dt><dd>{size}, {installer.size.toLocaleString('en')} bytes</dd></div>
+            <div><dt>Exact size</dt><dd>{installer.size.toLocaleString('en')} bytes</dd></div>
           </dl>
         </Fragment>
       ) : (
@@ -36,8 +40,12 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       <section class="hash pane" data-hash data-sha={installer.sha256} aria-labelledby="hash-title">
         <div class="pane-bar"><h2 id="hash-title" class="pane-name">SHA-256</h2><span class="note">{installer.name}</span></div>
         <div class="hash-in">
-          <p class="digits"><span class="sr">{installer.sha256}</span>{[...installer.sha256].map((c) => <span aria-hidden="true">{c}</span>)}</p>
-          <p class="bits in-binary" aria-hidden="true">{[...installer.sha256].map((c) => <span>{parseInt(c, 16).toString(2).padStart(4, '0')}</span>)}</p>
+          <p class="digits"><span class="sr">{installer.sha256}</span>{installer.sha256.match(/../g)!.map((two) => (
+            <span class="byte" aria-hidden="true">
+              <span class="two">{[...two].map((c) => <span data-digit>{c}</span>)}</span>
+              <span class="bits in-binary">{[...two].map((c) => <span data-nibble>{parseInt(c, 16).toString(2).padStart(4, '0')}</span>)}</span>
+            </span>
+          ))}</p>
           <div class="acts"><button type="button" class="btn copy" data-copy={installer.sha256} hidden><span data-label>Copy SHA-256</span></button></div>
           <div class="drop js-only" data-drop>
             <p><strong>Drop the file you downloaded here</strong> and this page works out its SHA-256 on your computer. Nothing is sent.</p>
@@ -56,17 +64,17 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       <h2 data-chars-type>Check it yourself</h2>
       <div class="prose">
         <p>PowerShell can do the same. Run this in the folder you downloaded to and compare the result with the digits above.</p>
-        <Fragment set:html={codeBlock(hashCommand!, 'powershell')} />
+        <Fragment set:html={whole(codeBlock(hashCommand!, 'powershell'))} />
         <p>Every release file also carries signed build provenance. With the <a href="https://cli.github.com/">GitHub CLI</a>, this checks that the file was built by the project’s own release workflow:</p>
-        <Fragment set:html={codeBlock(`gh attestation verify .\\${installer.name} --repo obstinix/PyxForge`, 'powershell')} />
+        <Fragment set:html={whole(codeBlock(`gh attestation verify .\\${installer.name} --repo obstinix/PyxForge`, 'powershell'))} />
       </div>
     </section>
   )}
 
   <section id="smartscreen">
-    <h2 data-chars-type>Windows will ask once</h2>
+    <h2 data-chars-type>Why Windows asks</h2>
     <div class="prose">
-      <p>The installer is not code-signed yet, so SmartScreen may show a blue window that says <em>Windows protected your PC</em>. It is about the missing signature. It does not mean that something was found in the file.</p>
+      <p>SmartScreen may show a blue window that says <em>Windows protected your PC</em>. It is about the missing signature of the publisher. It does not mean that something was found in the file.</p>
       <ol>
         <li>Check the SHA-256 first.</li>
         <li>If it matches, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>

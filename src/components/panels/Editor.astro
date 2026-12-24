@@ -47,6 +47,8 @@ const can = (n: number) => at.has(n) && at.get(n)! < ORG + 0x31;
   ol { list-style: none; padding: 0; width: max-content; min-width: 100%; }
   li { display: flex; padding-inline-end: 1rem; }
   code { white-space: pre; font-size: 1em; }
+  /* A line longer than the panel fades out where it goes on. */
+  .lines { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 2.2rem), transparent); mask: linear-gradient(90deg, #000 calc(100% - 2.2rem), transparent); }
   .gutter { flex: none; position: relative; width: 3.4rem; margin-inline-end: 0.9rem; padding: 0 0.7rem 0 0; text-align: end; font: inherit; color: var(--faint); background: none; border: 0; }
   button.gutter { cursor: pointer; }
   button.gutter::before { content: ''; position: absolute; left: 0.65rem; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: transparent; }

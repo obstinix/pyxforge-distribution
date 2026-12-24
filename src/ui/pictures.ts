@@ -127,7 +127,7 @@ async function heading(el: HTMLElement, gl: Cells): Promise<void> {
   const tick = (now: number) => {
     const t = Math.min(1, (now - begun) / 1000);
     gl.draw(c, pic, { show: 0.12 + t * 0.88, time: now / 1000, cell: size, type: true });
-    el.style.setProperty('--formed', String(Math.max(0, (t - 0.55) / 0.45)));
+    el.style.setProperty('--formed', String(0.42 + 0.58 * t * t));
     if (t < 1) return void requestAnimationFrame(tick);
     c.remove();
     gl.drop(pic);
@@ -149,8 +149,8 @@ export function mountPictures(): void {
       }),
     { threshold: 0.6 },
   );
-  // Type that is already being read when this runs is left alone.
+  // Type that is on the screen already when this runs is left alone.
   $$('[data-chars-type]')
-    .filter((t) => t.getBoundingClientRect().top > innerHeight * 0.85)
+    .filter((t) => t.getBoundingClientRect().top > innerHeight)
     .forEach((t) => seen.observe(t));
 }

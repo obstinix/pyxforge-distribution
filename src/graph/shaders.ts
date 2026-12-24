@@ -1,6 +1,6 @@
 // The graph's shaders. Positions come from tables (textures) so that moving a package, its sheets,
 // its links and its name costs the processor one row of numbers.
-import { ATLAS_GLSL } from '../gl/atlas';
+import { ATLAS_GLSL, glyph } from '../gl/atlas';
 import { CH, CW, SHEET_H, SHEET_ROWS, SHEET_W } from './build';
 
 const f = (n: number) => n.toFixed(5);
@@ -163,7 +163,8 @@ export const NAME_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     vec4 n = texelFetch(uNodes, ivec2(node, 0), 0), st = texelFetch(uNodes, ivec2(node, 2), 0), l = texelFetch(uNames, ivec2(node, 0), 0);
     vec4 c = uCamera * vec4(n.xyz + vec3(0., l.x, 0.), 1.);
     vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-    vec2 px = vec2((float(aName.y) - float(aName.w) * .5 + k.x) * .465, 1. - k.y) * l.y;
+    bool plate = aName.z == PLATEu;
+    vec2 px = plate ? vec2((k.x - .5) * (float(aName.w) * .465 + .5), .86 - k.y * .98) * l.y : vec2((float(aName.y) - float(aName.w) * .5 + k.x) * .465, 1. - k.y) * l.y;
     // On whole pixels, so names stay sharp.
     vec2 at = floor((c.xy / c.w * .5 + .5) * uView) + px;
     // As near as the front of its package: whatever stands before that hides the name.
@@ -172,8 +173,9 @@ export const NAME_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     if (c.w < 1. || l.z < .02) gl_Position = vec4(2.);
     float f = fog(n.xyz) * .5;
     vColor = vec4(mix(mix(uStrong, uGroups[uGroupOf[node]], .42 - .42 * l.w), uBack, f), l.z * st.w);
-    vUv = vec3(atlasUv(int(aName.z), k), step(.5, uMix));
-  }`;
+    vUv = vec3(atlasUv(int(aName.z), plate ? vec2(.5) : k), step(.5, uMix));
+    if (plate) vColor = vec4(uBack, l.z * st.w * .8);
+  }`.replace('PLATEu', `${glyph('█')}u`);
 
 export const DUST_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
   uniform vec3 uFaint; uniform vec3 uBack; uniform float uFloor;
@@ -190,6 +192,40 @@ export const DUST_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     float f = fog(p);
     vColor = vec4(uFaint, (cross_ ? .85 : .5) * (1. - f) * smoothstep(185., 80., length(p.xz)));
     vUv = vec3(atlasUv(cross_ ? 11 : 14, k), step(.5, uMix));
+  }`;
+
+// The program all of this compiles to: a picture of its window, which arrives as characters.
+export const SCREEN_VS = /* glsl */ `${COMMON}
+  uniform vec3 uAt; uniform vec2 uSize; uniform vec4 uTurn;
+  out vec2 vUv; out float vFog;
+  void main() {
+    vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+    vec3 p = uAt + turn(uTurn, vec3((k - .5) * uSize, 0.));
+    vUv = vec2(k.x, 1. - k.y); vFog = fog(p);
+    gl_Position = uCamera * vec4(p, 1.);
+  }`;
+export const SCREEN_FS = /* glsl */ `
+  uniform sampler2D uPicA; uniform sampler2D uPicB; uniform mediump sampler2DArray uAtlas; uniform vec2 uSize; uniform float uShow; uniform float uMix; uniform float uTime; uniform float uLight;
+  uniform vec3 uBack; uniform vec3 uLine; uniform vec3 uText; uniform vec3 uAccent;
+  in vec2 vUv; in float vFog; out vec4 color;
+  ${ATLAS_GLSL}
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  void main() {
+    vec2 cells = vec2(96., 96. * uSize.y / uSize.x * .5), cell = floor(vUv * cells), in_ = fract(vUv * cells);
+    float r = hash(cell);
+    float t = uShow * 1.6 - r * .45 - vUv.y * .15;
+    if (t < .12) discard;
+    float side = step(.5, clamp(uMix * 1.7 - r * .7, 0., 1.));
+    vec4 a = texture(uPicA, vUv, -.6), b = texture(uPicB, vUv, -.6);
+    vec3 pic = mix(a.rgb, b.rgb, side);
+    vec3 mean = mix(textureLod(uPicA, (cell + .5) / cells, 4.).rgb, textureLod(uPicB, (cell + .5) / cells, 4.).rgb, side);
+    int g = 1 + int(hash(cell + floor(uTime * 12. + r * 7.)) * 93.);
+    float ink = texture(uAtlas, vec3(atlasUv(g, in_), side), -.5).r;
+    vec3 c = mix(uBack + (uText * .35 + mean * 1.6) * ink, pic, smoothstep(.62, .74, t));
+    vec2 px = fwidth(vUv), d = min(vUv, 1. - vUv);
+    float line = 1. - smoothstep(1.2, 2., min(d.x / px.x, d.y / px.y));
+    c = mix(c, mix(uLine * 1.4, uAccent, uLight), line);
+    color = vec4(mix(c, uBack, vFog * .6), 1.);
   }`;
 
 export const ROWS_OF_TEXT = SHEET_ROWS;

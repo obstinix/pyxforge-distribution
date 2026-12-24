@@ -94,7 +94,7 @@ html:not([data-theme='binary']) .in-binary, html[data-theme='binary'] .in-source
 .tab > .fx, [role='tab'] > .fx, .design .fx { inset: 0; }
 .design button, [data-chars-type] { position: relative; }
 .type-fx { inset: 0; width: 100%; height: 100%; }
-.is-forming { -webkit-text-fill-color: color-mix(in srgb, var(--strong) calc(var(--formed, 0) * 100%), transparent); }
+.is-forming { -webkit-text-fill-color: color-mix(in srgb, var(--strong) calc(var(--formed, 0.42) * 100%), transparent); }
 .fx-layer { position: fixed; inset: 0; width: 100vw; height: 100%; z-index: 70; pointer-events: none; }
 
 /* The command palette and the picture dialog. */
@@ -116,6 +116,15 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .palette mark { background: none; color: var(--accent-lit); }
 .palette-none { padding: 1.4rem 0.8rem; color: var(--dim); }
 .palette-foot { display: flex; gap: 1.4rem; padding: 0.55rem 1.1rem; border-top: 1px solid var(--line); font: 450 0.75rem/1.6 var(--mono); color: var(--dim); }
+.bytes { width: min(62rem, calc(100vw - 1.5rem)); max-width: none; height: min(46rem, 86svh); margin: auto; background: var(--pane-solid); overflow: hidden; }
+.bytes[open] { display: flex; flex-direction: column; }
+.bytes-box { flex: 1; min-height: 0; overflow: auto; background: var(--deep); scrollbar-width: thin; }
+.bytes-box:focus-visible { outline-offset: -2px; }
+.bytes-box pre { padding-inline: 1.1rem; width: max-content; min-width: 100%; font: 450 0.8125rem/22px var(--mono); }
+.bytes-box pre div { display: flex; gap: 1.6rem; height: 22px; white-space: pre; }
+.bytes-box .is-now { background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: -1.1rem 0 color-mix(in srgb, var(--accent) 20%, transparent); }
+html:not([data-theme='binary']) .bytes-box pre div { gap: 0; }
+html:not([data-theme='binary']) .bytes-box .t-com { margin-inline-end: 1.6rem; }
 .zoom { width: min(100rem, 96vw); max-width: none; max-height: 94svh; margin: auto; background: var(--pane-solid); overflow: hidden; }
 .zoom-box { overflow: auto; max-height: calc(94svh - 2.5rem); }
 .zoom-box img { max-width: none; width: max(100%, 80rem); }

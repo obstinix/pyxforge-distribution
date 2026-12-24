@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BOOT_BIN } from '../src/panels/bootbin';
-import { decode, listing, makeMemory, reset, run, step, ORG } from '../src/panels/emu86';
+import { bootable, decode, listing, makeMemory, reset, run, step, ORG } from '../src/panels/emu86';
 
 describe('emu86 on the real boot.bin', () => {
   it('has the bytes of NASM\'s listing', () => {
@@ -45,5 +45,29 @@ describe('emu86 on the real boot.bin', () => {
     expect(c.si).toBe(0x7c31);
     step(c, m); // lodsb
     expect(c.ax & 0xff).toBe('P'.charCodeAt(0));
+  });
+});
+
+describe('a sector somebody typed over', () => {
+  it('prints another message, and leaves the original alone', () => {
+    const c = run(reset(), makeMemory(new Map([[0x31, 0x4a]])));
+    expect(c.screen).toBe('JyxForge boot sector OK\r\n');
+    expect(run(reset(), makeMemory()).screen).toBe('PyxForge boot sector OK\r\n');
+  });
+  it('runs the instructions a visitor may write', () => {
+    // mov al, 0x41; add al, 1; cmp al, 0x42; jnz +2; inc bx; nop; hlt
+    const code = [0xb0, 0x41, 0x04, 0x01, 0x3c, 0x42, 0x75, 0x02, 0x43, 0x90, 0xf4];
+    const c = run(reset(), makeMemory(new Map(code.map((v, i) => [i, v]))));
+    expect([c.ax & 0xff, c.bx, c.halted, c.fault]).toEqual([0x42, 1, true, null]);
+    expect(listing(makeMemory(new Map(code.map((v, i) => [i, v]))), ORG + 11).map((i) => i.text)).toEqual(['mov al, 0x41', 'add al, 0x01', 'cmp al, 0x42', 'jnz 0x7c0a', 'inc bx', 'nop', 'hlt']);
+  });
+  it('stops at a byte it does not know, and says so', () => {
+    const c = run(reset(), makeMemory(new Map([[0, 0x0f]])));
+    expect(c.fault).toContain('0x0f');
+    expect(c.ip).toBe(ORG);
+  });
+  it('is not booted without 55 AA at its end', () => {
+    expect(bootable(makeMemory())).toBe(true);
+    expect(bootable(makeMemory(new Map([[511, 0]])))).toBe(false);
   });
 });

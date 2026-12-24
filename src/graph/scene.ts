@@ -4,10 +4,18 @@
 import { atlas } from '../gl/atlas';
 import { clamp, dot, ease, lerp, length, lookAt, multiply, normal, perspective, programs, quatMul, quatYawPitch, sub, Table, type Program, type Quat, type Vec3 } from '../gl/gl';
 import { build, buildLinks, CH, SHEET_H, SHEET_W, type Built } from './build';
-import { CHAR_FS, CHAR_VS, DUST_VS, LINK_VS, NAME_VS, PANE_FS, PANE_VS } from './shaders';
+import { CHAR_FS, CHAR_VS, DUST_VS, LINK_VS, NAME_VS, PANE_FS, PANE_VS, SCREEN_FS, SCREEN_VS } from './shaders';
 import { FLOOR, Sim } from './sim';
 import { GROUPS, type GraphData, type SheetData } from './types';
 import { glyph } from '../gl/atlas';
+
+/** Where the picture of the app's window hangs, how large it is and which way it is turned. */
+export interface ScreenPlace {
+  at: Vec3;
+  w: number;
+  h: number;
+  yaw: number;
+}
 
 export interface Look {
   back: Vec3;
@@ -48,7 +56,7 @@ export class Scene {
   private links: Table;
   private names: Table;
   private atlas!: WebGLTexture;
-  private prog!: Record<'pane' | 'char' | 'link' | 'name' | 'dust', Program>;
+  private prog!: Record<'pane' | 'char' | 'link' | 'name' | 'dust' | 'screen', Program>;
   private vao: Record<'none' | 'char' | 'link' | 'name', WebGLVertexArrayObject>;
   private charBuffer: WebGLBuffer;
   private linkCount: number;
@@ -102,24 +110,29 @@ export class Scene {
   drawn = 0;
   arrive = 0;
 
-  static async make(canvas: HTMLCanvasElement, graph: GraphData, sheets: SheetData, looks: [Look, Look], pose: Pose): Promise<Scene> {
+  /** The package that becomes the program. */
+  private get main(): number {
+    return this.graph.nodes.findIndex((n) => n.path === 'cmd/pyxforge');
+  }
+
+  static async make(canvas: HTMLCanvasElement, graph: GraphData, sheets: SheetData, looks: [Look, Look], pose: Pose, screen?: ScreenPlace): Promise<Scene> {
     // A browser that draws WebGL on the processor would crawl: it refuses here and keeps the picture.
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
     if (!gl) throw new Error('no WebGL2 on a graphics card');
-    const compiled = programs(gl, [[PANE_VS, PANE_FS], [CHAR_VS, CHAR_FS], [LINK_VS, CHAR_FS], [NAME_VS, CHAR_FS], [DUST_VS, CHAR_FS]]);
-    const s = new Scene(gl, canvas, graph, await build(graph, sheets), looks, pose);
+    const compiled = programs(gl, [[PANE_VS, PANE_FS], [CHAR_VS, CHAR_FS], [LINK_VS, CHAR_FS], [NAME_VS, CHAR_FS], [DUST_VS, CHAR_FS], [SCREEN_VS, SCREEN_FS]]);
+    const s = new Scene(gl, canvas, graph, await build(graph, sheets), looks, pose, screen);
     s.atlas = await atlas(gl);
-    const [pane, char, link, name, dust] = await compiled;
-    s.prog = { pane, char, link, name, dust };
+    const [pane, char, link, name, dust, pic] = await compiled;
+    s.prog = { pane, char, link, name, dust, screen: pic };
     return s;
   }
 
-  private constructor(private gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly graph: GraphData, private built: Built, private looks: [Look, Look], pose: Pose) {
+  private constructor(private gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly graph: GraphData, private built: Built, private looks: [Look, Look], pose: Pose, readonly screen?: ScreenPlace) {
     this.sim = new Sim(graph);
     const n = graph.nodes.length;
-    this.nodes = new Table(gl, n, 3);
+    this.nodes = new Table(gl, n + 1, 3); // the last is the window
     this.sheets = new Table(gl, this.built.sheets.length, 2);
-    this.links = new Table(gl, graph.links.length, 2);
+    this.links = new Table(gl, graph.links.length + 1, 2);
     this.names = new Table(gl, n, 1);
     this.built.sheets.forEach((s, i) => {
       this.sheets.set(i, 0, s.x, s.y, s.z, s.scale);
@@ -153,7 +166,8 @@ export class Scene {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribDivisor(i, 1);
     }
-    const link = buildLinks(graph, 0.27);
+    this.groupOf[n] = GROUPS.indexOf('window');
+    const link = buildLinks(graph, 0.27, screen && { from: this.main, at: screen.at });
     this.linkCount = link.count;
     gl.bindVertexArray(this.vao.link);
     buffer(link.data);
@@ -161,7 +175,10 @@ export class Scene {
     gl.vertexAttribIPointer(0, 4, gl.UNSIGNED_SHORT, 0, 0);
     gl.vertexAttribDivisor(0, 1);
     const letters: number[] = [];
-    graph.nodes.forEach((p, i) => [...p.name].forEach((ch, k) => letters.push(i, k, glyph(ch), p.name.length)));
+    graph.nodes.forEach((p, i) => {
+      letters.push(i, 0, glyph('█'), p.name.length);
+      [...p.name].forEach((ch, k) => letters.push(i, k, glyph(ch), p.name.length));
+    });
     this.nameCount = letters.length / 4;
     gl.bindVertexArray(this.vao.name);
     buffer(new Uint16Array(letters));
@@ -361,10 +378,10 @@ export class Scene {
       let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? 0.3 : 0;
       // What stands behind the page's words is only a shadow there.
       const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
-      if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 0.86);
+      if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
       this.dimGoal[i] = dim;
       this.dim[i] += (dim - this.dim[i]) * quick;
-      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : path?.has(i) ? 0.5 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
+      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : path?.has(i) ? 0.5 : focus < 0 && !this.path && !off ? 0.3 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
       this.light[i] += (this.lightGoal[i] - this.light[i]) * quick;
       // On arrival the graph is assembled from the window outwards.
       const wait = i === shell ? 0 : 0.12 + 0.6 * clamp(length(sub(n.at, this.graph.nodes[shell].at)) / 90, 0, 1);
@@ -401,7 +418,50 @@ export class Scene {
       this.links.set(i, 0, a, b, left, Math.min(4, Math.sqrt(files)));
       this.links.set(i, 1, this.linkLight[i], this.linkDim[i], (((i * 37) % 11) / 11) * 0.16 - 0.05, clamp((clock - this.graph.nodes[b].level) / Math.max(1, this.graph.nodes[a].level - this.graph.nodes[b].level), 0, 1));
     });
+    if (this.screen) {
+      const n = this.graph.nodes.length;
+      const want = this.chosen < 0 && !this.lit && !this.found && !this.sim.gravity && this.arrive > 0.8 && this.pics.some(Boolean) ? 1 : 0;
+      this.shown = clamp(this.shown + Math.sign(want - this.shown) * Math.min(Math.abs(want - this.shown), this.still ? 1 : dt / 1.1), 0, 1);
+      const top = Math.max(...this.graph.nodes.map((x) => x.level));
+      const built = Math.exp(-((clock - top - 1.4) ** 2) * 0.9);
+      this.glow += ((this.screenLit ? 1 : built) - this.glow) * quick;
+      this.nodes.set(n, 0, ...this.screen.at, 0);
+      this.nodes.set(n, 1, 0, 0, 0, 1);
+      this.nodes.set(n, 2, 0, 0, 0, this.shown);
+      const a = this.sim.pos[this.main];
+      this.links.set(this.graph.links.length, 0, this.main, n, dot(sub(this.screen.at, a), this.right) < 0 ? 1 : 0, 2);
+      this.links.set(this.graph.links.length, 1, 0.55 + this.glow * 0.45, 1 - this.shown, 0.04, 0);
+    }
     this.placeNames(dt, near, focus);
+  }
+  private glow = 0;
+
+  // ---- the window -----------------------------------------------------------------------
+  private pics: [WebGLTexture | null, WebGLTexture | null] = [null, null];
+  /** 0 is not there, 1 is the sharp picture; between them it is made of characters. */
+  private shown = 0;
+  screenLit = false;
+
+  /** Gives the window its picture in one of the designs. */
+  picture(which: 0 | 1, img: TexImageSource): void {
+    const { gl } = this;
+    const t = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE5 + which);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    this.pics[which] = t;
+  }
+
+  /** Whether a point of the canvas is on the window. */
+  onScreen(x: number, y: number): boolean {
+    if (!this.screen || this.shown < 0.9) return false;
+    const c = this.project(this.screen.at);
+    return c.z > 1 && Math.abs(x - c.x) < (this.screen.w / 2) * c.px && Math.abs(y - c.y) < (this.screen.h / 2) * c.px;
   }
 
   private look(): void {
@@ -447,7 +507,7 @@ export class Scene {
     const goal = this.graph.nodes.map(() => 0);
     for (const o of order) {
       const lines = Math.sqrt(o.n.lines);
-      const size = clamp((o.n.r > 9 ? 2.8 : 1.9) * o.s.px, o.i === focus ? 18 : 11.5, o.i === focus ? 34 : 28) + (lines > 60 ? 4 : 0);
+      const size = clamp((o.n.r > 9 ? 2.8 : 2.1) * o.s.px, o.i === focus ? 18 : 12.5, o.i === focus ? 34 : 28) + (lines > 60 ? 4 : 0);
       const top = o.n.files.length > 8 ? o.n.r * 0.82 : 4.1 + o.n.files.length * 0.3;
       this.names.set(o.i, 0, top, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
       // A small screen names only the main packages until somebody comes closer.
@@ -459,8 +519,13 @@ export class Scene {
       // A name is whole or not there: not cut by an edge, not under the page's own words.
       const [W, H] = [this.w / this.ratio, this.h / this.ratio];
       if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) continue;
-      // Nor half behind another package.
-      if (o.i !== focus && order.some((q) => q.s.z < o.s.z - o.n.r * 0.5 && Math.abs(q.s.x - o.s.x) < q.n.r * q.s.px * 0.62 + w / 2 && q.s.y - q.n.r * q.s.px * 0.62 < box[3] && q.s.y + q.n.r * q.s.px * 0.62 > box[1])) continue;
+      // Nor half behind another package, or behind the window.
+      if (this.screen && this.shown > 0.3) {
+        const c = this.project(this.screen.at);
+        const [hw, hh] = [(this.screen.w / 2) * c.px, (this.screen.h / 2) * c.px];
+        if (c.z < o.s.z && box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh) continue;
+      }
+      if (o.i !== focus && o.n.r < 9 && order.some((q) => q.s.z < o.s.z - o.n.r * 0.5 && Math.abs(q.s.x - o.s.x) < q.n.r * q.s.px * 0.62 + w / 2 && q.s.y - q.n.r * q.s.px * 0.62 < box[3] && q.s.y + q.n.r * q.s.px * 0.62 > box[1])) continue;
       if (this.quiet.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       if (o.i !== focus && taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box);
@@ -527,8 +592,28 @@ export class Scene {
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.built.sheets.length);
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
+    if (this.screen && this.shown > 0.01) {
+      const p = this.prog.screen;
+      use(p);
+      const [a, b] = [this.pics[0] ?? this.pics[1], this.pics[1] ?? this.pics[0]];
+      for (const [k, tex] of [[0, a], [1, b]] as const) {
+        gl.activeTexture(gl.TEXTURE5 + k);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+      }
+      gl.uniform1i(p.u('uPicA'), 5);
+      gl.uniform1i(p.u('uPicB'), 6);
+      gl.uniform3fv(p.u('uAt'), this.screen.at);
+      gl.uniform2f(p.u('uSize'), this.screen.w, this.screen.h);
+      gl.uniform4fv(p.u('uTurn'), quatYawPitch(this.screen.yaw + Math.sin(this.time * 0.4) * 0.015, Math.sin(this.time * 0.31) * 0.01));
+      gl.uniform1f(p.u('uShow'), this.shown);
+      gl.uniform1f(p.u('uLight'), this.glow);
+      gl.bindVertexArray(this.vao.none);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
     gl.depthMask(false);
     use(this.prog.dust);
+    gl.bindVertexArray(this.vao.none);
     gl.uniform1f(this.prog.dust.u('uFloor'), FLOOR);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 72 * 72);
 

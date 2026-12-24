@@ -26,11 +26,12 @@ const actions: Entry[] = [
   { k: 'Do', t: 'Change the design: Source or Binary', w: 'theme switch dark colour plain', x: 'Alt+T', do: () => void change() },
   { k: 'Do', t: 'Break this page', w: 'strike hit glass theme shatter crack design', x: 'Alt+B', do: () => setTimeout(() => strike(), 120) },
   { k: 'Do', t: 'Turn gravity on or off', w: 'drop panels physics fall throw', x: 'Alt+G', do: () => document.dispatchEvent(new CustomEvent('site:gravity')) },
+  { k: 'Do', t: 'Show this page as lines or as bytes', w: 'view source html hex dump address', do: () => setTimeout(() => document.dispatchEvent(new CustomEvent('site:bytes')), 60) },
   { k: 'Do', t: 'Copy the SHA-256 of the installer', w: 'hash checksum verify', do: press('[data-hash] [data-copy]') },
 ];
 
 const KIND: Record<string, string> = { Do: 'Do now', Page: 'Pages', Doc: 'Documentation', Command: 'Commands of the app', CLI: 'Command line', Setting: 'Settings of the app', Key: 'pyxforge.toml', Package: 'Packages' };
-const LIMIT: Record<string, number> = { Do: 4, Page: 5, Doc: 7, Command: 6, CLI: 4, Setting: 4, Key: 4, Package: 5 };
+const LIMIT: Record<string, number> = { Do: 5, Page: 5, Doc: 7, Command: 6, CLI: 4, Setting: 4, Key: 4, Package: 5 };
 
 /** How well an entry answers: 0 is not at all. Every word must be found. */
 export function score(e: { t: string; w?: string; k: string }, words: string[]): number {

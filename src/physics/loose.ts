@@ -2,18 +2,21 @@
 // then a body: it can be thrown, it hits the others and the edges of the window, and comes to rest at
 // the foot of it. The page keeps its place, drawn in characters, and it goes on working all the while.
 // A panel left lying folds to its title bar and parks in a stack at the right edge, so it never lies over
-// what somebody is reading; its button opens it again.
+// what somebody is reading; its button opens it again. Away from the part of the page they came from the
+// stack is out of sight, and the button that sends them home remains.
 import { $$, calm, say } from '../ui/env';
 import { step, wake, type Box, type World } from './bodies';
 
 const BAR_W = 236;
 const LIE = 1700; // ms a panel lies open before it folds
-const LOOSE = { w: 440, h: 330 }; // the size of each when several are let go, so that they have room to fall
+const LOOSE = { w: 380, h: 262 }; // the size of each when several are let go, so that they have room to fall
 
 interface Loose extends Box {
   el: HTMLElement;
   slot: HTMLElement;
   full: { w: number; h: number };
+  /** Its size on the page. */
+  own: { w: number; h: number };
   folded: boolean;
   /** Folded and on its way to, or at, its place in the stack at the right edge. */
   parked: boolean;
@@ -33,6 +36,7 @@ let top = 1;
 const name = (el: HTMLElement) => el.dataset.panel ?? 'panel';
 const announce = () => {
   document.documentElement.classList.toggle('has-loose', loose.size > 0);
+  near();
   document.dispatchEvent(new CustomEvent('loosechange', { detail: loose.size }));
 };
 
@@ -70,7 +74,7 @@ function detach(el: HTMLElement, small = false): Loose {
   el.style.height = `${r.height}px`;
   carry(el, () => layer.append(el));
   el.classList.add('is-loose');
-  const b: Loose = { el, slot, x: r.left + r.width / 2, y: r.top + r.height / 2, a: 0, vx: 0, vy: 0, va: 0, w: r.width, h: r.height, full: small ? { w: Math.min(r.width, LOOSE.w), h: Math.min(r.height, LOOSE.h) } : { w: r.width, h: Math.min(r.height, innerHeight * 0.72) }, folded: false, parked: false, landed: 0, z: ++top };
+  const b: Loose = { el, slot, x: r.left + r.width / 2, y: r.top + r.height / 2, a: 0, vx: 0, vy: 0, va: 0, w: r.width, h: r.height, own: { w: r.width, h: Math.min(r.height, innerHeight * 0.72) }, full: small ? { w: Math.min(r.width, LOOSE.w), h: Math.min(r.height, LOOSE.h) } : { w: r.width, h: Math.min(r.height, innerHeight * 0.72) }, folded: false, parked: false, landed: 0, z: ++top };
   back.addEventListener('click', () => home(b));
   el.style.zIndex = String(b.z);
   loose.set(el, b);
@@ -86,6 +90,7 @@ function fold(b: Loose, on: boolean): void {
   if (b.folded === on) return;
   b.folded = on;
   b.parked = on;
+  if (on) b.full = b.own; // opened again, it has room for what it shows
   b.held = false;
   const bar = b.el.querySelector<HTMLElement>('.pane-bar')!;
   b.el.classList.toggle('is-folded', on);
@@ -147,23 +152,32 @@ export function sendHome(): void {
 /** Lets go of every panel on the page that can be seen, or of all when none can. */
 export function dropAll(): number {
   const all = $$('[data-panel]').filter((p) => !loose.has(p) && p.offsetParent);
-  const near = all.filter((p) => {
+  const seen = all.filter((p) => {
     const r = p.getBoundingClientRect();
     return r.bottom > 0 && r.top < innerHeight;
   });
-  near.forEach((p, i) => {
+  seen.forEach((p, i) => {
     const b = detach(p, true);
     // Not all at once: each has its own nudge, turn and moment.
-    b.vx = (i - (near.length - 1) / 2) * 40 + (Math.random() - 0.5) * 420;
-    b.vy = -Math.random() * 520;
-    b.va = (Math.random() - 0.5) * 5;
+    b.vx = (i - (seen.length - 1) / 2) * 40 + (Math.random() - 0.5) * 420;
+    b.vy = -Math.random() * 260;
+    b.va = (Math.random() - 0.5) * 3.4;
   });
-  if (near.length) say(`${near.length} ${near.length === 1 ? 'panel' : 'panels'} let go.`);
+  if (seen.length) say(`${seen.length} ${seen.length === 1 ? 'panel' : 'panels'} let go.`);
   wake(world);
   rouse();
-  return near.length;
+  return seen.length;
 }
 export const looseCount = (): number => loose.size;
+
+/** Whether the place the panels came from can be seen. */
+function near(): void {
+  const here = [...loose.values()].some((b) => {
+    const r = b.slot.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight;
+  });
+  document.documentElement.classList.toggle('is-away', loose.size > 0 && !here);
+}
 
 function rouse(): void {
   if (raf) return;
@@ -228,7 +242,7 @@ function move(now: number): boolean {
     if (b.held || b.asleep) continue;
     // An open panel rights itself as it settles.
     const lean = Math.atan2(Math.sin(b.a), Math.cos(b.a));
-    if (Math.hypot(b.vx, b.vy) < 220) b.va -= lean * 22 * dt;
+    if (Math.hypot(b.vx, b.vy) < 520) b.va = (b.va - lean * 70 * dt) * Math.exp(-dt * 3);
   }
   if (step(world, dt)) busy = true;
   for (const b of loose.values()) {
@@ -240,7 +254,7 @@ function move(now: number): boolean {
       busy = true;
       b.landed = 0;
       b.seat?.();
-    } else if (b.asleep) {
+    } else if (b.asleep || Math.hypot(b.vx, b.vy) < 60) {
       if (!b.landed) b.landed = now;
       const used = b.el.matches(':hover, :focus-within') || b.el.dataset.keep === 'true';
       if (used) b.landed = now;
@@ -412,6 +426,7 @@ export function mountLoose(): void {
   addEventListener(
     'scroll',
     () => {
+      if (loose.size) near();
       if (Math.abs(scrollY - from) < innerHeight * 0.3) return;
       from = scrollY;
       for (const b of loose.values()) if (!b.folded && !b.held && b.el.dataset.keep !== 'true') fold(b, true);

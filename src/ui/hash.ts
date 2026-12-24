@@ -4,8 +4,8 @@ import { $, $$, calm, say } from './env';
 const box = $('[data-hash]');
 if (box) {
   const want = box.dataset.sha!;
-  const digits = $$('.digits [aria-hidden]', box);
-  const bits = $$('.bits span', box);
+  const digits = $$('[data-digit]', box);
+  const bits = $$('[data-nibble]', box);
   const put = (i: number, c: string) => {
     digits[i].textContent = c;
     if (bits[i]) bits[i].textContent = parseInt(c, 16).toString(2).padStart(4, '0');

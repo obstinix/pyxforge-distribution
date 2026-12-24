@@ -3,7 +3,7 @@
 import { dropAll, looseCount, mountLoose, sendHome } from '../physics/loose';
 import { mountGlass } from '../theme/glass';
 import { mountCopy } from './copy';
-import { $, $$, calm, say } from './env';
+import { $, $$, calm, say, theme } from './env';
 import { mountSurfaces } from './surface';
 
 mountCopy();
@@ -34,10 +34,11 @@ export function gravity(on = !down): void {
   showGravity();
 }
 document.addEventListener('click', (e) => {
-  const t = (e.target as HTMLElement).closest?.<HTMLElement>('[data-gravity], [data-send-home], [data-palette], [data-zoom]');
+  const t = (e.target as HTMLElement).closest?.<HTMLElement>('[data-gravity], [data-send-home], [data-palette], [data-zoom], [data-bytes]');
   if (!t) return;
   if (t.hasAttribute('data-gravity')) gravity();
   else if (t.hasAttribute('data-send-home')) down ? gravity(false) : sendHome();
+  else if (t.hasAttribute('data-bytes')) bytes();
   else if (t.hasAttribute('data-zoom')) void import('./zoom').then((m) => m.zoom(t));
   else void openPalette(t.dataset.palette === 'menu');
 });
@@ -45,7 +46,7 @@ document.addEventListener('loosechange', () => {
   const n = looseCount();
   for (const b of $$('[data-send-home]')) {
     b.hidden = n === 0;
-    (b.querySelector('[data-label]') ?? b).textContent = n === 1 ? 'Send the panel home' : `Send ${n} panels home`;
+    (b.querySelector('[data-label]') ?? b).textContent = n === 1 ? '1 panel is loose. Send it home' : `${n} panels are loose. Send them home`;
   }
   if (!n && down && !$('[data-graph].is-live')) (down = false), showGravity();
 });
@@ -80,13 +81,13 @@ if (strings.length && !calm()) {
   pull();
 }
 
-// ---- Binary counts: every heading carries its own offset down the page -----------------------------
-const heads = $$('main h2').filter((h) => !h.closest('.pane, .plist, .package, nav, aside'));
-if (heads.length) {
-  const number = () => heads.forEach((h) => (h.dataset.at = Math.round(h.getBoundingClientRect().top + scrollY).toString(16).padStart(4, '0')));
-  number();
-  new ResizeObserver(number).observe(document.body);
+// ---- the page as a file: a heading carries its address in it -------------------------------------
+const bytes = (at = 0) => void import('./bytes').then((m) => m.showBytes(at));
+for (const h of $$('main h2[data-addr]').filter((h) => !h.closest('.pane, .plist, .package, nav, aside'))) {
+  h.dataset.at = h.dataset.addr;
+  h.addEventListener('click', (e) => theme() === 'binary' && e.offsetY < 20 && bytes(parseInt(h.dataset.at!, 16)));
 }
+document.addEventListener('site:bytes', () => bytes());
 
 // ---- once the page has settled ------------------------------------------------------------------
 const later = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));
