@@ -52,6 +52,17 @@ describe('panels as bodies', () => {
     expect(a.asleep).toBe(false);
   });
 
+  it('stays finite when time stands still and when bodies change size', () => {
+    const boxes = Array.from({ length: 6 }, (_, i) => box({ x: 300 + i * 70, y: 200 + (i % 3) * 90, w: 320, h: 260, va: i - 3, vx: i * 90 }));
+    const w = room(...boxes);
+    for (let i = 0; i < 300; i++) {
+      for (const b of boxes) (b.w += (120 - b.w) * 0.1), (b.h += (40 - b.h) * 0.1);
+      if (i % 50 === 0) wake(w);
+      step(w, i % 7 ? 1 / 60 : 0);
+    }
+    for (const b of boxes) expect([b.x, b.y, b.a, b.vx, b.vy, b.va].every(Number.isFinite)).toBe(true);
+  });
+
   it('finds a contact between overlapping boxes, pointing from the first to the second', () => {
     const m = touch(box({ x: 100, y: 100 }), box({ x: 100, y: 135 }));
     expect(m?.n[1]).toBeCloseTo(1);

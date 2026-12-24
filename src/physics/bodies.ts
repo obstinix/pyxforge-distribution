@@ -179,6 +179,7 @@ const softness = (c: Contact, d: V): number => {
 
 /** Moves the world on by dt seconds. Returns false once everything is asleep. */
 export function step(w: World, dt: number): boolean {
+  if (dt <= 0) return true;
   const n = Math.max(1, Math.ceil(dt / 0.006));
   const h = dt / n;
   for (let s = 0; s < n; s++) {

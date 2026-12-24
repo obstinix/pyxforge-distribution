@@ -8,6 +8,7 @@ import { step, wake, type Box, type World } from './bodies';
 
 const BAR_W = 268;
 const LIE = 1700; // ms a panel lies open before it folds
+const LOOSE = { w: 430, h: 310 }; // a loose panel is smaller, so that several have room to fall
 
 interface Loose extends Box {
   el: HTMLElement;
@@ -16,6 +17,8 @@ interface Loose extends Box {
   folded: boolean;
   landed: number;
   z: number;
+  /** While it is held: puts it back under the hand after it has changed size. */
+  seat?: () => void;
 }
 
 const loose = new Map<HTMLElement, Loose>();
@@ -53,11 +56,12 @@ function detach(el: HTMLElement): Loose {
   el.classList.add('is-loose');
   el.style.width = `${r.width}px`;
   el.style.height = `${r.height}px`;
-  const b: Loose = { el, slot, x: r.left + r.width / 2, y: r.top + r.height / 2, a: 0, vx: 0, vy: 0, va: 0, w: r.width, h: r.height, full: { w: r.width, h: r.height }, folded: false, landed: 0, z: ++top };
+  const b: Loose = { el, slot, x: r.left + r.width / 2, y: r.top + r.height / 2, a: 0, vx: 0, vy: 0, va: 0, w: r.width, h: r.height, full: { w: Math.min(r.width, LOOSE.w), h: Math.min(r.height, LOOSE.h) }, folded: false, landed: 0, z: ++top };
   back.addEventListener('click', () => home(b));
   el.style.zIndex = String(b.z);
   loose.set(el, b);
   world.boxes.push(b);
+  wake(world);
   announce();
   place(b);
   return b;
@@ -86,6 +90,7 @@ function fold(b: Loose, on: boolean): void {
   b.el.style.width = `${w}px`;
   b.el.style.height = `${h}px`;
   place(b);
+  wake(world);
   rouse();
 }
 
@@ -130,8 +135,10 @@ export function dropAll(): number {
   });
   near.forEach((p, i) => {
     const b = detach(p);
-    b.vx = (i - (near.length - 1) / 2) * 60 + (Math.random() - 0.5) * 120;
-    b.va = (Math.random() - 0.5) * 1.4;
+    // Not all at once: each has its own nudge, turn and moment.
+    b.vx = (i - (near.length - 1) / 2) * 40 + (Math.random() - 0.5) * 420;
+    b.vy = -Math.random() * 520;
+    b.va = (Math.random() - 0.5) * 5;
   });
   if (near.length) say(`${near.length} ${near.length === 1 ? 'panel' : 'panels'} let go.`);
   wake(world);
@@ -147,9 +154,13 @@ function rouse(): void {
 }
 
 function tick(now: number): void {
-  raf = 0;
+  raf = move(now) ? requestAnimationFrame(tick) : 0;
+}
+
+/** One picture's worth of time. Returns whether anything still moves. */
+function move(now: number): boolean {
   room();
-  const dt = Math.min(0.033, (now - last) / 1000);
+  const dt = Math.min(0.033, Math.max(0, (now - last) / 1000));
   last = now;
   if (calm()) {
     // No flight: whatever was let go lies folded in the corner at once.
@@ -166,9 +177,20 @@ function tick(now: number): void {
       b.landed = now;
       place(b);
     }
-    return;
+    return false;
   }
   let busy = false;
+  // A panel just taken off the page draws together to its loose size.
+  for (const b of loose.values()) {
+    if (b.folded || (Math.abs(b.w - b.full.w) < 0.5 && Math.abs(b.h - b.full.h) < 0.5)) continue;
+    const e = 1 - Math.exp(-dt * 13);
+    b.w += (b.full.w - b.w) * e;
+    b.h += (b.full.h - b.h) * e;
+    b.el.style.width = `${b.w}px`;
+    b.el.style.height = `${b.h}px`;
+    b.asleep = false;
+    busy = true;
+  }
   // Folded bars lean to the right, where they pile up in the corner.
   for (const b of loose.values()) {
     if (b.folded && !b.held && !b.asleep) b.vx += 900 * dt;
@@ -183,6 +205,7 @@ function tick(now: number): void {
     if (b.held) {
       busy = true;
       b.landed = 0;
+      b.seat?.();
     } else if (b.asleep) {
       if (!b.landed) b.landed = now;
       const used = b.el.matches(':hover, :focus-within') || b.el.dataset.keep === 'true';
@@ -194,7 +217,7 @@ function tick(now: number): void {
     } else b.landed = 0;
     place(b);
   }
-  if (busy) raf = requestAnimationFrame(tick);
+  return busy;
 }
 
 function grab(el: HTMLElement, id: number, sx: number, sy: number): void {
@@ -210,13 +233,18 @@ function grab(el: HTMLElement, id: number, sx: number, sy: number): void {
   const c = Math.cos(-b.a);
   const s = Math.sin(-b.a);
   const arm = [c * (sx - b.x) - s * (sy - b.y), s * (sx - b.x) + c * (sy - b.y)];
+  // Where on the panel it was taken, as a share of its size: it may still be drawing together.
+  const share = [arm[0] / b.w, arm[1] / b.h];
   let [px, py, pt] = [sx, sy, performance.now()];
   let gone = 0;
   const seat = () => {
+    arm[0] = share[0] * b.w;
+    arm[1] = share[1] * b.h;
     b.x = px - (Math.cos(b.a) * arm[0] - Math.sin(b.a) * arm[1]);
     b.y = py - (Math.sin(b.a) * arm[0] + Math.cos(b.a) * arm[1]);
   };
-  const move = (e: PointerEvent) => {
+  b.seat = seat;
+  const follow = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
     e.preventDefault();
     const now = performance.now();
@@ -232,11 +260,12 @@ function grab(el: HTMLElement, id: number, sx: number, sy: number): void {
   };
   const up = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
-    removeEventListener('pointermove', move);
+    removeEventListener('pointermove', follow);
     removeEventListener('pointerup', up);
     removeEventListener('pointercancel', up);
     el.classList.remove('is-held');
     b.held = false;
+    b.seat = undefined;
     if (performance.now() - pt > 90) b.vx = b.vy = 0;
     b.vx = Math.max(-3800, Math.min(3800, b.vx));
     b.vy = Math.max(-3800, Math.min(3800, b.vy));
@@ -245,7 +274,7 @@ function grab(el: HTMLElement, id: number, sx: number, sy: number): void {
     wake(world);
     rouse();
   };
-  addEventListener('pointermove', move, { passive: false });
+  addEventListener('pointermove', follow, { passive: false });
   addEventListener('pointerup', up);
   addEventListener('pointercancel', up);
 }

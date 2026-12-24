@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Package from '../components/Package.astro';
+import PackageList from '../components/PackageList.astro';
+import data from '../data/graph.json';
+import { GROUP_NAMES, GROUPS } from '../graph/types';
+import { REPO_URL } from '../lib/site';
+import '../styles/home.css';
+import '../styles/explore.css';
+import still from '../assets/still/source.webp';
+import stillB from '../assets/still/binary.webp';
+const t = data.totals;
+---
+<Base title="Explore the source of PyxForge" description={`PyxForge’s own source code as a graph you can fly through: ${t.packages} packages, ${t.files} files and ${t.links} imports, drawn from the release.`} foot={false}>
+  <div class="explore" data-graph data-graph-explore>
+    <aside class="side" aria-label="Packages">
+      <h1>Explore the source</h1>
+      <p class="dim">PyxForge is written in Go. These are its {t.packages} packages at <a href={`${REPO_URL}/tree/${data.commit}`}>{data.commit.slice(0, 7)}</a>, joined by the {t.links} imports between them.</p>
+      <div class="js-only">
+        <label class="sr" for="graph-find">Find a package</label>
+        <input id="graph-find" class="field" type="search" placeholder="Find a package" autocomplete="off" spellcheck="false" />
+        <div class="filters" role="group" aria-label="Show only">
+          {GROUPS.map((g) => <button type="button" data-group={g} data-filter={g} aria-pressed="false">{GROUP_NAMES[g]}</button>)}
+        </div>
+        <p class="meta" data-count role="status">{t.packages} packages</p>
+      </div>
+      <PackageList />
+    </aside>
+    <div class="stage">
+      <canvas tabindex="0" role="application" aria-roledescription="3D graph" aria-label="The packages of PyxForge as a graph. Arrow keys turn it, plus and minus zoom, comma and full stop go from package to package, Enter opens one, Escape closes it. The list beside it has the same."></canvas>
+      <div class="still" aria-hidden="true"><img class="in-source" src={still.src} width={still.width} height={still.height} alt="" loading="lazy" /><img class="in-binary" src={stillB.src} width={stillB.width} height={stillB.height} alt="" loading="lazy" /></div>
+      <Package />
+      <p class="how meta">Drag to turn, <kbd>Shift</kbd> + drag to move, <kbd>Ctrl</kbd> + wheel to zoom. Pull a package to feel what hangs on it.</p>
+      <div class="graph-tools" role="group" aria-label="Graph">
+        <button type="button" class="btn btn-icon btn-small" data-graph-do="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
+        <button type="button" class="btn btn-icon btn-small" data-graph-do="out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>
+        <button type="button" class="btn btn-small" data-graph-do="home"><span>Reset</span></button>
+        <button type="button" class="btn btn-small" data-gravity aria-pressed="false"><span data-label>Gravity off</span></button>
+      </div>
+    </div>
+  </div>
+</Base>
+<script>
+  import '../graph/explore';
+</script>

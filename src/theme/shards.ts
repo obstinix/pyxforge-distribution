@@ -164,10 +164,10 @@ export async function createShards(f: Fracture, page: HTMLCanvasElement, impact:
   gl.enable(gl.BLEND);
 
   // The same pull as on the loose panels, seen a little slowed.
-  const g = f.h * 1.9;
+  const g = f.h * 1.35;
   return {
     canvas,
-    duration: 2.5,
+    duration: 2.7,
     draw(time) {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -176,7 +176,7 @@ export async function createShards(f: Fracture, page: HTMLCanvasElement, impact:
         const t = Math.max(0, time - b.delay);
         const jolt = Math.min(1, Math.max(0, time) / 0.18); // the last blow loosens every joint
         const e = t * t * (3 - 2 * Math.min(1, t)) * 0.5 + t * 0.5;
-        return { b, move: [b.v[0] * t, b.v[1] * t + (g * t * t) / 2, b.v[2] * t - jolt * 1.5] as const, rot: rotation(b.axis, b.spin * e + jolt * 0.012 * Math.sign(b.spin)), lift: Math.min(1, t * 5), gone: Math.min(1, Math.max(0, (t - 0.22) / 1.15)) };
+        return { b, move: [b.v[0] * t, b.v[1] * t + (g * t * t) / 2, b.v[2] * t - jolt * 1.5] as const, rot: rotation(b.axis, b.spin * e + jolt * 0.012 * Math.sign(b.spin)), lift: Math.min(1, t * 5), gone: Math.min(1, Math.max(0, (t - 0.25) / 1.25)) };
       });
       // Glass is clear, so far pieces are drawn before near ones.
       state.sort((m, n) => m.move[2] - n.move[2]);
