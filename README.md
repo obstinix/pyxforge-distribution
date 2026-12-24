@@ -99,10 +99,24 @@ More in [Architecture](docs/ARCHITECTURE.md), [Development](docs/DEVELOPMENT.md)
 
 ## Deployment
 
-One Worker serves `dist/` and `/api/*` (`wrangler.jsonc`). CI deploys from `main` once the repository has
-the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets; until then it skips the step. No domain is
-hard-coded: set `PUBLIC_SITE_URL` at build time for canonical links, the sitemap and absolute picture
-addresses. To serve the site under a sub-path, set `base` in `astro.config.mjs`.
+The site is at https://pyxforge.obstinix.workers.dev. One Worker, `pyxforge`, serves `dist/` and `/api/*`
+(`wrangler.jsonc`). The Worker's name is the first part of the address: with another name a deploy goes
+somewhere else, and the live site stays as it was.
+
+The address itself is in no page and no code. It has to be given to every build that goes online, or the
+sitemap is empty, pages have no canonical link, and the picture for shared links is not found:
+
+```sh
+PUBLIC_SITE_URL=https://pyxforge.obstinix.workers.dev npm run deploy    # needs `npx wrangler login` once
+```
+
+In PowerShell, set it first: `$env:PUBLIC_SITE_URL = 'https://pyxforge.obstinix.workers.dev'`.
+
+CI deploys from `main` once the repository has the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets;
+until then it skips the step. It takes the address from the repository variable `PUBLIC_SITE_URL` (Settings,
+Secrets and variables, Actions, Variables), which needs the same value.
+
+To serve the site under a sub-path, set `base` in `astro.config.mjs`.
 
 ## License
 

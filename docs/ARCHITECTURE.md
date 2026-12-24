@@ -33,8 +33,8 @@ call `/api/v1`. The background, the block, the graph and the engraving load afte
 a graphics card with WebGL2; everywhere else pictures of them stand in, in the same places. See
 [The website](#the-website).
 
-**Relative URLs; the domain is deferred.** Nothing hard-codes a hostname. `PUBLIC_SITE_URL` (build
-time) enables canonical links, the sitemap and absolute Open Graph URLs. Every internal address goes
+**Relative URLs.** The site is at https://pyxforge.obstinix.workers.dev, but no page and no code names it:
+`PUBLIC_SITE_URL` (build time) enables canonical links, the sitemap and absolute Open Graph URLs. Every internal address goes
 through `to()` in `src/lib/url.ts`, so a sub-path needs only `base` in `astro.config.mjs`.
 
 ## The website
