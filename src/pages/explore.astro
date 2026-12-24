@@ -7,8 +7,7 @@ import { GROUP_NAMES, GROUPS } from '../graph/types';
 import { REPO_URL } from '../lib/site';
 import '../styles/home.css';
 import '../styles/explore.css';
-import still from '../assets/still/source.webp';
-import stillB from '../assets/still/binary.webp';
+import Still from '../components/Still.astro';
 const t = data.totals;
 ---
 <Base title="Explore the source of PyxForge" description={`PyxForge’s own source code as a graph you can fly through: ${t.packages} packages, ${t.files} files and ${t.links} imports, drawn from the release.`} foot={false}>
@@ -28,7 +27,7 @@ const t = data.totals;
     </aside>
     <div class="stage">
       <canvas tabindex="0" role="application" aria-roledescription="3D graph" aria-label="The packages of PyxForge as a graph. Arrow keys turn it, plus and minus zoom, comma and full stop go from package to package, Enter opens one, Escape closes it. The list beside it has the same."></canvas>
-      <div class="still" aria-hidden="true"><img class="in-source" src={still.src} width={still.width} height={still.height} alt="" loading="lazy" /><img class="in-binary" src={stillB.src} width={stillB.width} height={stillB.height} alt="" loading="lazy" /></div>
+      <Still />
       <Package />
       <p class="how meta">Drag to turn, <kbd>Shift</kbd> + drag to move, <kbd>Ctrl</kbd> + wheel to zoom. Pull a package to feel what hangs on it.</p>
       <div class="graph-tools" role="group" aria-label="Graph">

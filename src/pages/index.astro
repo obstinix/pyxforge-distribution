@@ -13,23 +13,22 @@ import data from '../data/graph.json';
 import { release, released, REPO_URL, status, version } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/home.css';
-import still from '../assets/still/source.webp';
-import stillB from '../assets/still/binary.webp';
+import Still from '../components/Still.astro';
 
 const t = data.totals;
 const n = (x: number) => x.toLocaleString('en');
 const parts = [
-  { id: 'edit', title: 'Edit', text: 'Tabs in up to three groups, folding, find and replace, and highlighting for the usual languages. Language servers add completion, hover, definitions, references, rename and formatting. Files keep their encoding and every line its own ending.', shot: 'edit', alt: 'The editor with boot.asm and pyxforge.toml side by side', links: [['Editor', '/docs/editor'], ['Language servers', '/docs/language-servers']] },
-  { id: 'build', title: 'Build', text: 'Build steps live in one pyxforge.toml. Errors from GCC, Clang, NASM, MSVC, Cargo and SARIF land in Problems and are marked in the editor. A single file in C, C++, Go, Rust, Python and more runs without any project.', shot: 'problems', alt: 'A C file with two errors, listed in the Problems panel and underlined in the editor', links: [['Building', '/docs/building'], ['pyxforge.toml', '/docs/pyxforge-toml']] },
-  { id: 'boot', title: 'Boot', text: 'Run starts QEMU with the image you just built. The guest’s serial port is a terminal session you can type into, QEMU’s monitor is one line away, and a machine’s state can be saved and restored.', shot: 'boot', alt: 'The boot sector running in QEMU: its serial output reads PyxForge boot sector OK', links: [['Virtual machine', '/docs/virtual-machine'], ['Terminal', '/docs/terminal']] },
-  { id: 'debug', title: 'Debug', text: 'GDB drives both sides: a C, C++ or Rust program on your computer, or the guest inside QEMU, 16-bit real mode included. Registers with decoded flags, memory, disassembly, the call stack and a map of the boot sector.', shot: 'debug', alt: 'A boot sector paused in the debugger, with the registers that changed marked and memory below', links: [['Debugging in QEMU', '/docs/debugging-qemu'], ['Debugging programs', '/docs/debugging-programs']] },
+  { id: 'edit', title: 'Edit', text: 'Tabs in up to three groups, folding, find and replace, and highlighting for the usual languages. Language servers add completion, hover, definitions, references, rename and formatting. Files keep their encoding and every line its own ending.', shot: 'tour-edit', alt: 'The editor with pyxforge.toml and boot.asm side by side, and the outline of boot.asm', links: [['Editor', '/docs/editor'], ['Language servers', '/docs/language-servers']] },
+  { id: 'build', title: 'Build', text: 'Build steps live in one pyxforge.toml. Errors from GCC, Clang, NASM, MSVC, Cargo and SARIF land in Problems and are marked in the editor. A single file in C, C++, Go, Rust, Python and more runs without any project.', shot: 'tour-problems', alt: 'A C file with two errors, listed in the Problems panel and underlined in the editor', links: [['Building', '/docs/building'], ['pyxforge.toml', '/docs/pyxforge-toml']] },
+  { id: 'boot', title: 'Boot', text: 'Run starts QEMU with the image you just built. The guest’s serial port is a terminal session you can type into, QEMU’s monitor is one line away, and a machine’s state can be saved and restored.', shot: 'tour-boot', alt: 'The boot sector running in QEMU: its serial output reads PyxForge boot sector OK', links: [['Virtual machine', '/docs/virtual-machine'], ['Terminal', '/docs/terminal']] },
+  { id: 'debug', title: 'Debug', text: 'GDB drives both sides: a C, C++ or Rust program on your computer, or the guest inside QEMU, 16-bit real mode included. Registers with decoded flags, memory, disassembly, the call stack and a map of the boot sector.', shot: 'tour-debug', alt: 'A boot sector paused in the debugger, with the registers that changed marked and memory below', links: [['Debugging in QEMU', '/docs/debugging-qemu'], ['Debugging programs', '/docs/debugging-programs']] },
 ] as const;
 ---
 <Base title="PyxForge: a native code editor that builds, boots and debugs operating systems" description="PyxForge puts an editor, a terminal, QEMU and GDB in one native Windows window. Write a boot sector or a kernel, build it, boot it and step through it. Free, offline, no telemetry.">
   <div class="world" data-graph data-graph-home>
     <div class="stage" data-sticky>
       <canvas tabindex="0" role="application" aria-roledescription="3D graph" aria-label="The source code of PyxForge as a graph of its packages. Arrow keys turn it, plus and minus zoom, comma and full stop go from package to package, Enter opens one, Escape closes it. Explore has the same as a list."></canvas>
-      <div class="still" aria-hidden="true"><img class="in-source" src={still.src} width={still.width} height={still.height} alt="" loading="lazy" /><img class="in-binary" src={stillB.src} width={stillB.width} height={stillB.height} alt="" loading="lazy" /></div>
+      <Still />
       <Package />
       <div class="graph-tools" role="group" aria-label="Graph">
         <button type="button" class="btn btn-icon btn-small" data-graph-do="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>

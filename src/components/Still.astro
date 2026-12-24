@@ -1,0 +1,11 @@
+---
+// The graph as a picture, for a browser that cannot draw it, taken from the scene itself.
+import sw from '../assets/still/source-wide.webp';
+import st from '../assets/still/source-tall.webp';
+import bw from '../assets/still/binary-wide.webp';
+import bt from '../assets/still/binary-tall.webp';
+const all = [['source', 'wide', sw], ['source', 'tall', st], ['binary', 'wide', bw], ['binary', 'tall', bt]] as const;
+---
+<div class="still" aria-hidden="true">
+  {all.map(([t, shape, p]) => <img class={`in-${t} ${shape}`} src={p.src} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" />)}
+</div>

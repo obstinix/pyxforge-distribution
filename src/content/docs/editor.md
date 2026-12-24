@@ -2,7 +2,7 @@
 title: The editor
 summary: Tabs and groups, finding and replacing, folding, and how files are kept exactly as they were.
 ---
-{{shot:edit | Two editor groups, with boot.asm on the left and pyxforge.toml on the right | Two groups side by side}}
+{{shot:edit | Two editor groups with pyxforge.toml and boot.asm, and the outline of boot.asm beside them | Two groups side by side}}
 
 ## Opening files
 

@@ -78,7 +78,7 @@ export function block(name: string, arg: string): string {
       if (!page) throw new Error(`docs: no settings page ${arg}`);
       return table(`Settings on the page ${page.title}`, ['Setting', 'What it does', 'At first'], page.settings.map((s) => {
         const x = s as { title: string; description?: string; default?: unknown; options?: string[]; control?: string };
-        const first = x.default === undefined || x.default === null || x.default === '' ? (x.control === 'button' ? 'A button' : '–') : esc(String(x.default === true ? 'On' : x.default === false ? 'Off' : x.default));
+        const first = x.default === undefined || x.default === null || x.default === '' ? '–' : esc(String(x.default === true ? 'On' : x.default === false ? 'Off' : x.default));
         return [`<strong>${esc(x.title)}</strong>`, `${esc(x.description ?? '')}${x.options?.length ? `<br><span class="dim">${x.options.length > 14 ? `${x.options.length} choices` : `Choices: ${x.options.map(esc).join(', ')}`}</span>` : ''}`, first];
       }));
     }

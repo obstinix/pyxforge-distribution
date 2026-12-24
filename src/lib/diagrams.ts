@@ -22,7 +22,7 @@ interface Diagram {
   links: [string, string, string?][];
 }
 
-const CW = 200;
+const CW = 214;
 const RH = 128;
 const W = 164;
 const H = 78;

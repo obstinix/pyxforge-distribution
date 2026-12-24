@@ -21,6 +21,8 @@
 .btn-get .get-name { display: block; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.035em; }
 .btn-get .get-meta { display: block; margin-top: 0.15rem; font-size: 0.8125rem; font-weight: 550; letter-spacing: -0.01em; }
 .btn-get svg { flex: none; }
+html[data-theme='binary'] .btn:not(.fx-on, [disabled]) { --d: transparent calc(50% - 0.8px), var(--edge) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px); background-image: linear-gradient(to top right, var(--d)), linear-gradient(to top right, var(--d)); background-size: 10px 10px; background-position: 100% 0, 0 100%; background-origin: border-box; background-repeat: no-repeat; }
+html[data-theme='binary'] .btn.btn-main, html[data-theme='binary'] .btn.btn-bare { background-image: none; }
 html[data-theme='binary'] .btn { clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
 html[data-theme='binary'] .btn:focus-visible { clip-path: none; }
 html[data-theme='binary'] .btn-main { font-weight: 600; }

@@ -59,7 +59,7 @@ async function start(): Promise<void> {
       history.replaceState(null, '', i >= 0 ? `#${items.find((li) => Number(li.dataset.node) === i)!.querySelector('a')!.textContent}` : location.pathname);
     },
   });
-  if (!view) return;
+  if (!view) return void host.classList.add('is-still');
   const v = view;
   for (const li of items) {
     const i = Number(li.dataset.node);

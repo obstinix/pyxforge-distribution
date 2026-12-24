@@ -44,7 +44,7 @@ async function load(slug: string, section: string): Promise<Doc> {
   const raw = files[`../content/docs/${slug}.md`];
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(raw ?? '');
   if (!m) throw new Error(`docs: ${slug}.md is missing or has no front matter`);
-  const meta = Object.fromEntries(m[1].split(/\r?\n/).map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
+  const meta = Object.fromEntries(m[1].split(/\r?\n/).map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim().replace(/^"(.*)"$/, '$1')]));
   const blocks: string[] = [];
   const hold = (html: string) => `@@${blocks.push(html) - 1}@@`;
   let body = m[2]
