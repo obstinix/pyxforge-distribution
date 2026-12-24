@@ -9,7 +9,6 @@ if (form) {
   const input = $<HTMLInputElement>('input', form)!;
   const cells = $$('[data-try-hex] span', form);
   const note = $('[data-try-note]', form)!;
-  const first = note.textContent;
   const show = () => {
     const bytes = message(input.value);
     cells.forEach((c, i) => {
@@ -19,24 +18,23 @@ if (form) {
   };
   input.addEventListener('input', () => {
     show();
-    note.textContent = 'Now boot it';
+    note.textContent = 'Now boot it, or press Enter';
   });
+  let said = '';
+  let mine = false;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    mine = true;
     machine.write(message(input.value));
     document.dispatchEvent(new CustomEvent('try:boot'));
     machine.go(calm());
   });
-  let said = '';
   machine.listen(({ cpu, running }) => {
-    if (!cpu.halted || running || !machine.typed.size) return;
+    if (running && mine) note.textContent = 'Booting';
+    if (!cpu.halted || running || !mine) return;
     const text = cpu.serial.trim();
     note.textContent = `Printed in ${cpu.steps} instructions`;
     if (text !== said) say(`The machine printed: ${(said = text) || 'nothing'}`);
-  });
-  // The panels further down can change the same bytes.
-  document.addEventListener('try:reset', () => {
-    note.textContent = first;
   });
   show();
 }

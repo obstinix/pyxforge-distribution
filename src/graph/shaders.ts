@@ -228,6 +228,7 @@ export const SCREEN_FS = /* glsl */ `
     vec3 pic = mix(a.rgb, b.rgb, side);
     // What the machine prints arrives as it does on a serial line: rows at once, the message by letters.
     vec2 q = (vUv - uTerm.xy) / uTerm.zw;
+    float tall_ = fwidth(q.y);
     if (q.x > -.5 && vUv.x < uRows.y && q.y > 0. && q.y < uRows.x) {
       float row = floor(q.y), last = uRows.x - 1., typed = (uBoot - last * .2 - .5) * 15.;
       bool hide = row < last ? uBoot < row * .2 : q.x > typed && typed < 24.;
@@ -239,7 +240,7 @@ export const SCREEN_FS = /* glsl */ `
       if (row == last && uSays >= 0) {
         int k = int(floor(q.x));
         pic = mix(texture(uPicA, vec2(uTerm.x, uRows.z)).rgb, texture(uPicB, vec2(uTerm.x, uRows.z)).rgb, side);
-        if (k >= 0 && k < uSays) pic = mix(pic, uText, texture(uAtlas, vec3(atlasUv(uSay[k], fract(q)), side), -.8).r);
+        if (k >= 0 && k < uSays) pic = mix(pic, uText, textureLod(uAtlas, vec3(atlasUv(uSay[k], fract(q)), side), max(0., log2(64. * tall_)) - .4).r);
         else if (k == uSays && uBoot < 90.) pic = uText;
       }
     }

@@ -3,8 +3,8 @@
 // `narrow`, small screens get a picture of their own, closer to what it is about.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-interface Props { name: string; narrow?: string; alt: string; caption?: string; sizes?: string }
-const { name, narrow, alt, caption, sizes = '(max-width: 800px) 94vw, 48rem' } = Astro.props;
+interface Props { name: string; narrow?: string; wideOnly?: boolean; alt: string; caption?: string; sizes?: string }
+const { name, narrow, wideOnly = false, alt, caption, sizes = '(max-width: 800px) 94vw, 48rem' } = Astro.props;
 const all = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.webp', { eager: true });
 const make = async (n: string, t: string) => {
   const src = all[`../assets/shots/${n}-${t}.webp`]?.default;
@@ -16,10 +16,10 @@ const wide = await Promise.all(['source', 'binary'].map((t) => make(name, t)));
 const small = narrow ? await Promise.all(['source', 'binary'].map((t) => make(narrow, t))) : null;
 ---
 <figure class="shot">
-  <button type="button" class="pic" style={`--ratio:${wide[0].ratio};--narrow:${(small ?? wide)[0].ratio}`} data-chars-pic data-zoom aria-label={`Enlarge: ${alt}`}>
+  <button type="button" class:list={['pic', wideOnly && 'is-wide-only']} style={`--ratio:${wide[0].ratio};--narrow:${(small ?? wide)[0].ratio}`} data-chars-pic data-zoom aria-label={`Enlarge: ${alt}`}>
     {wide.map((p, i) => (
       <picture class={`in-${p.t}`}>
-        {small && <source media="(max-width: 599px)" srcset={small[i].set} sizes="92vw" width={small[i].width} height={small[i].height} />}
+        {small && <source media={`(max-width: ${wideOnly ? 959 : 599}px)`} srcset={small[i].set} sizes="92vw" width={small[i].width} height={small[i].height} />}
         <img src={p.src} srcset={p.set} sizes={sizes} width={p.width} height={p.height} alt={alt} loading="lazy" decoding="async" />
       </picture>
     ))}

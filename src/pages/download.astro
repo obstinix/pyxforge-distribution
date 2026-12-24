@@ -53,24 +53,19 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
             <input id="pick" type="file" accept=".exe" class="sr" />
             <p class="verdict meta" data-verdict role="status"></p>
           </div>
+          <div class="by-hand">
+            <h3>Or by hand</h3>
+            <p>In the folder you downloaded to. Compare the result with the digits above.</p>
+            <Fragment set:html={whole(codeBlock(hashCommand!, 'powershell'))} />
+            <p>Every file also carries signed build provenance. With the <a href="https://cli.github.com/">GitHub CLI</a> this checks that the project’s own release workflow built it:</p>
+            <Fragment set:html={whole(codeBlock(`gh attestation verify .\\${installer.name} --repo obstinix/PyxForge`, 'powershell'))} />
+          </div>
         </div>
       </section>
     )}
   </div>
 
   <div class="after wrap">
-  {installer && (
-    <section>
-      <h2 data-chars-type>Check it yourself</h2>
-      <div class="prose">
-        <p>PowerShell can do the same. Run this in the folder you downloaded to and compare the result with the digits above.</p>
-        <Fragment set:html={whole(codeBlock(hashCommand!, 'powershell'))} />
-        <p>Every release file also carries signed build provenance. With the <a href="https://cli.github.com/">GitHub CLI</a>, this checks that the file was built by the project’s own release workflow:</p>
-        <Fragment set:html={whole(codeBlock(`gh attestation verify .\\${installer.name} --repo obstinix/PyxForge`, 'powershell'))} />
-      </div>
-    </section>
-  )}
-
   <section id="smartscreen">
     <h2 data-chars-type>Why Windows asks</h2>
     <div class="prose">

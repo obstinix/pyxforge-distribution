@@ -10,6 +10,10 @@ html.js .is-still .still { display: block; }
 .still .tall { display: none; }
 /* What a picture of the graph cannot do is not offered. */
 [data-graph]:not(.is-live) .when-live { display: none; }
+/* On the home page the graph's controls come when somebody has taken it in hand. */
+.world .graph-tools { visibility: hidden; top: 1rem; bottom: auto; }
+.world:is(.is-moved, .has-package) .graph-tools, .world .graph-tools:focus-within { visibility: visible; }
+.world.has-package .graph-tools { top: auto; bottom: 1rem; }
 .graph-tools { position: absolute; right: var(--side); bottom: 1rem; display: flex; gap: 0.35rem; opacity: 0; }
 .is-live .graph-tools { opacity: 1; }
 /* The graph has the keyboard: the ring lies over everything in it. */
@@ -32,10 +36,13 @@ html.js .is-still .still { display: block; }
 /* The place of the app's window: the graph hangs it there (src/graph/home.ts); without the graph it is a
    picture. Beside the headline, as wide as the headline leaves room. */
 .hero { --words: calc(10.4 * clamp(2.1rem, 1.2rem + 3.2vw, 4.25rem)); }
-.hang { position: absolute; right: var(--side); bottom: 11.9rem; width: var(--hang); aspect-ratio: 1680 / 880; pointer-events: none !important; }
 .hero { --hang: min(43%, 48rem, calc(100% - 2 * var(--side) - var(--words) - 2rem)); }
-/* Under it, the message the machine prints: its letters, each under its byte. */
-.try { position: absolute; right: var(--side); bottom: 4.6rem; width: var(--hang); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; padding-bottom: 0.55rem; background: var(--pane-solid); }
+/* The window and, under it as one piece, the message the machine prints: its letters, each under its byte. */
+.show { position: absolute; right: var(--side); bottom: 1.5rem; width: var(--hang); pointer-events: none; }
+.show > * { pointer-events: auto; }
+.hang { aspect-ratio: 1680 / 880; pointer-events: none !important; }
+.try { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; padding-bottom: 0.55rem; background: var(--pane-solid); border-color: var(--edge); border-top: 0; border-radius: 0 0 var(--r) var(--r); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme='binary'] .try { box-shadow: none; }
 .try .pane-bar { grid-column: 1 / -1; min-height: 2rem; margin-bottom: 0.4rem; }
 /* With gravity on it falls like everything else. */
 .is-down .try { transform: translateY(75vh) rotate(7deg); visibility: hidden; }
@@ -47,10 +54,10 @@ html.js .is-still .still { display: block; }
 .try input:hover { border-color: var(--dim); }
 .try:focus-within input { border-color: var(--accent); box-shadow: 0 1px var(--accent); }
 .try .btn { margin-inline-end: 0.7rem; }
-@media (min-width: 960px) and (max-height: 700px) { .try { display: none; } .hang { bottom: 4.6rem; } }
-.hang img { width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--edge); border-radius: var(--r); }
+@media (min-width: 960px) and (max-height: 640px) { .try { display: none; } }
+.hang img { width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--edge); border-radius: var(--r) var(--r) 0 0; }
 html.js .world:not(.is-still) .hang img { visibility: hidden; }
-.has-package :is(.hang, .try) { visibility: hidden; }
+.has-package .show { visibility: hidden; }
 .hero h1 { max-width: var(--words); }
 .hero .lede { margin-top: 1.4rem; max-width: min(33em, var(--words)); }
 .hero .meta { margin-top: 1rem; }
@@ -120,9 +127,9 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
 }
 @media (max-width: 959px) {
   /* A phone sees the graph first and the words under it, then the graph between the parts. */
-  .hero { --hang: min(34rem, 100vw - 2 * var(--pad)); --under: calc(var(--hang) * 0.633 + 4rem); justify-content: flex-start; padding-top: 3.75rem; padding-bottom: 1.5rem; min-height: 0; margin-bottom: 8svh; }
-  .hang { position: relative; right: auto; bottom: auto; width: var(--hang); aspect-ratio: 894 / 566; margin-bottom: 1.75rem; }
-  .try { position: relative; order: 3; right: auto; bottom: auto; width: min(34rem, 100%); margin-top: 1.6rem; }
+  .hero { --hang: min(34rem, 100vw - 2 * var(--pad)); --under: calc(var(--hang) * 0.523 + 4rem); justify-content: flex-start; padding-top: 3.75rem; padding-bottom: 1.5rem; min-height: 0; margin-bottom: 8svh; }
+  .hang { width: var(--hang); aspect-ratio: 910 / 476; margin-bottom: 1.75rem; }
+  .try { order: 3; width: min(34rem, 100%); margin-top: 1.6rem; border-top: 1px solid var(--edge); border-radius: var(--r); }
   .hero .hero-note { order: 4; }
   .try-hex { font-size: 2.9cqw; }
   .try input { height: 2.5rem; }
@@ -139,6 +146,7 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
   .hero .lede { font-size: 1.0625rem; line-height: 1.5; }
   .graph-tools { bottom: auto; top: 0.75rem; }
   .world .graph-tools { display: none; }
+  .show { display: contents; }
   .part { min-height: 150svh; align-items: flex-end; padding: 60svh var(--pad) 5rem; }
   .package { top: 42%; bottom: 0.75rem; left: 0.75rem; right: 0.75rem; width: auto; }
   .start, .now { grid-template-columns: minmax(0, 1fr); }

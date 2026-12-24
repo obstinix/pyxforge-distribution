@@ -32,6 +32,7 @@ const ways = [
   ['Look inside an ELF file or a disk image', 'binary-inspection', command('inspect')],
   ['Know what opening a folder can run', 'trust', 'Trust'],
   ['Find out why it does not build', 'troubleshooting', 'Troubleshooting'],
+  ['Look up a shortcut or a command', 'keyboard-shortcuts', keys('view.commands')],
 ] as const;
 ---
 <Base title="PyxForge documentation" description={`How to install PyxForge, build and boot a boot sector, debug it, and every command, setting and shortcut of version ${documented}.`}>
@@ -42,7 +43,7 @@ const ways = [
         <p class="lede">For PyxForge {documented}. Lists of commands, settings, keys and shortcuts are generated from its source, and the output shown is what the released program printed.</p>
         {version && version !== documented && <p class="meta">The current release is {version}. What is new in it is under <a href={to('/releases')}>Releases</a>.</p>}
         <div class="acts">
-          <a class="btn btn-main" href={page('tutorial')}><span>Boot your first sector</span></a>
+          <a class="btn btn-do" href={page('tutorial')}><span>Read the tutorial</span></a>
           <a class="btn" href={page('installation')}><span>Install</span></a>
           <a class="btn" href={page('cli')}><span>Command line</span></a>
         </div>

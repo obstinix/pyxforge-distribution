@@ -219,7 +219,7 @@ function sector(root: HTMLElement): void {
       });
       const n = machine.typed.size;
       undo.hidden = !n;
-      note.textContent = n ? `512 bytes, ${n} changed` : '512 bytes';
+      note.textContent = n ? `${n} changed` : '512 bytes';
       show(at);
     }
     cells.forEach((c, i) => c.classList.toggle('is-now', !m.cpu.fault && i >= now && i < now + m.next.len));

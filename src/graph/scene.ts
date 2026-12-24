@@ -16,6 +16,18 @@ export interface WindowPicture {
   /** Rows of text, where they end on the right, and a height where the terminal is empty. */
   rows: [count: number, right: number, blank: number];
 }
+/** A box of the canvas, in CSS pixels. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** What the page holds in front of the graph: the window, and packages as large as a box is wide. */
+export interface Held {
+  window: Box | null;
+  front: { node: number; box: Box }[];
+}
 /** Where it hangs, how large it is and which way it is turned. */
 interface Place {
   at: Vec3;
@@ -265,7 +277,7 @@ export class Scene {
       let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
       for (let i = 0; i < this.graph.nodes.length; i++) {
         if (some?.size && !some.has(i)) continue;
-        const d = sub(this.sim.home[i], at);
+        const d = sub(this.graph.nodes[i].at, at);
         const z = Math.max(8, far - dot(d, back));
         const r = this.sim.r[i] * 0.8;
         x0 = Math.min(x0, ((dot(d, right) - r) * f) / z);
@@ -374,6 +386,7 @@ export class Scene {
     for (let k = 0; k < 3; k++) this.now.at[k] += (this.goal.at[k] - this.now.at[k]) * e;
     for (let k = 0; k < 2; k++) this.now.shift[k] += (this.goal.shift[k] - this.now.shift[k]) * e;
     this.look();
+    this.hold();
 
     this.sim.step(dt, (i) => this.facing(i));
 
@@ -393,7 +406,7 @@ export class Scene {
       if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
       this.dimGoal[i] = dim;
       this.dim[i] += (dim - this.dim[i]) * quick;
-      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : path?.has(i) ? 0.85 : focus < 0 && !this.path && !off ? 0.3 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
+      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : this.front.has(i) ? 0.7 : path?.has(i) ? 0.85 : focus < 0 && !this.path && !off ? 0.3 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
       this.light[i] += (this.lightGoal[i] - this.light[i]) * quick;
       // On arrival the graph is assembled from the window outwards.
       const wait = i === shell ? 0 : 0.12 + 0.6 * clamp(length(sub(n.at, this.graph.nodes[shell].at)) / 90, 0, 1);
@@ -452,19 +465,38 @@ export class Scene {
   private fall = 0;
   screenLit = false;
 
-  /** Hangs it so that, seen from a pose, it fills a box of the canvas, given in CSS pixels. */
-  hang(box: { x: number; y: number; w: number; h: number } | null, from: Pose): void {
-    if (!box || box.w < 60) return void (this.screen = null);
-    const was = this.now;
-    this.now = { ...from, at: [...from.at], shift: from.shift ?? [0, 0] };
-    this.look();
-    const depth = from.far * 0.5;
+  /** Asked before every picture: what the page holds in front of the graph now. */
+  held: (() => Held | null) | null = null;
+  /** Packages that are held out to the front. */
+  readonly front = new Set<number>();
+
+  /** The point in space that is seen in the middle of a box, as far away as `depth`, and its scale there. */
+  private place(box: Box, depth: number): { at: Vec3; unit: number } {
     const back = normal(sub(this.eye, this.now.at));
     const at = this.under(box.x + box.w / 2, box.y + box.h / 2, [0, 1, 2].map((k) => this.eye[k] - back[k] * depth) as Vec3);
-    const unit = (depth / this.focal) * this.ratio;
-    this.screen = { at, w: box.w * unit, h: box.h * unit };
-    this.now = was;
-    this.look();
+    return { at, unit: (depth / this.focal) * this.ratio };
+  }
+
+  private hold(): void {
+    if (this.chosen >= 0) return;
+    const now = this.sim.gravity ? null : (this.held?.() ?? null);
+    if (this.screen && now?.window) {
+      const { at, unit } = this.place(now.window, this.now.far * 0.5);
+      this.screen = { at, w: now.window.w * unit, h: now.window.h * unit };
+    }
+    const first = !this.front.size && this.arrive < 0.3;
+    for (const i of [...this.front]) {
+      if (now?.front.some((f) => f.node === i)) continue;
+      this.sim.home[i] = [...this.graph.nodes[i].at];
+      this.front.delete(i);
+    }
+    for (const { node, box } of now?.front ?? []) {
+      // As near as makes a sheet of it as wide as the box.
+      const { at } = this.place(box, (SHEET_W * this.focal) / this.ratio / box.w);
+      this.sim.home[node] = at;
+      if (first) this.sim.pos[node] = [...at];
+      this.front.add(node);
+    }
   }
 
   /** What the machine of this page has printed on its serial port so far. The terminal shows that from now on. */
@@ -561,7 +593,7 @@ export class Scene {
     const p = this.sim.pos[i];
     const d = sub(this.eye, p);
     if (n.files.length > 8) return quatYawPitch(this.time * (n.files.length > 60 ? 0.035 : 0.06) + i + (i === this.chosen ? 0 : 0), 0);
-    const close = i === this.chosen ? 1 : 0.8;
+    const close = i === this.chosen ? 1 : this.front.has(i) ? 0.95 : 0.8;
     const yaw = Math.atan2(d[0], d[2]) + (1 - close) * Math.sin(i * 2.4) * 2.2 + Math.sin(this.time * 0.35 + i * 1.7) * 0.05;
     const pitch = -Math.atan2(d[1], Math.hypot(d[0], d[2])) * 0.75 * close;
     const q = quatYawPitch(yaw, pitch);
@@ -574,7 +606,6 @@ export class Scene {
   /** Decides which names can be read without covering each other; important ones first. */
   private placeNames(dt: number, near: Set<number> | null, focus: number): void {
     const taken: [number, number, number, number][] = [];
-    const W0 = this.w / this.ratio;
     const order = this.graph.nodes.map((n, i) => ({ i, s: this.project(this.sim.pos[i]), n })).filter((o) => o.s.z > 2);
     const weight = (o: (typeof order)[number]) => (o.i === focus ? 1e6 : near?.has(o.i) ? 1e4 : 0) + o.n.r * 30 + Math.sqrt(o.n.lines) * 2 - o.s.z * 3;
     order.sort((a, b) => weight(b) - weight(a));
@@ -583,16 +614,25 @@ export class Scene {
     const path = focus < 0 && !this.lit && !this.found && !this.sim.gravity ? this.path : null;
     for (const o of order) {
       const lines = Math.sqrt(o.n.lines);
-      const size = clamp((o.n.r > 9 ? 2.8 : 2.1) * o.s.px, o.i === focus ? 18 : 12.5, o.i === focus ? 34 : 28) + (lines > 60 ? 4 : 0);
-      const top = o.n.files.length > 8 ? o.n.r * 0.82 : 4.1 + o.n.files.length * 0.3;
+      const size = clamp((o.n.r > 9 ? 2.8 : 2.1) * o.s.px, o.i === focus ? 18 : 12.5, o.i === focus ? 34 : this.front.has(o.i) ? 22 : 28) + (lines > 60 ? 4 : 0);
+      const top = o.n.files.length > 8 ? o.n.r * 0.82 : this.front.has(o.i) ? 3.55 + o.n.files.length * 0.31 : 4.1 + o.n.files.length * 0.3;
       this.names.set(o.i, 0, top, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
       // A small screen names only the main packages until somebody comes closer.
-      if ((path ? !path.has(o.i) : this.sim.gravity) && lines < 30 && o.n.r < 8) continue;
-      if (this.few ? !this.path?.has(o.i) : W0 < 700 && !near && this.now.far > 70 && lines < 27 && o.n.r < 8) continue;
+      if (path && !path.has(o.i)) continue;
+      if (this.sim.gravity && lines < 30 && o.n.r < 8) continue;
       if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
       const w = o.n.name.length * size * 0.465;
       const y = o.s.y - top * o.s.px;
       const box: [number, number, number, number] = [o.s.x - w / 2 - 6, y - size, o.s.x + w / 2 + 6, y + 3];
+      if (this.few && !this.path?.has(o.i)) continue;
+      // A small package has its name only where it covers nothing: pointing at the package shows it.
+      if (!near && o.n.r < 8 && lines < 30 && !this.front.has(o.i)) {
+        const over = (q: (typeof order)[number]) => {
+          const [hw, hh] = [q.n.r * q.s.px * 0.5, q.n.r * q.s.px * 0.5];
+          return q.i !== o.i && box[0] < q.s.x + hw && box[2] > q.s.x - hw && box[1] < q.s.y + hh && box[3] > q.s.y - hh;
+        };
+        if (order.some(over)) continue;
+      }
       // A name is whole or not there: not cut by an edge, not under the page's own words.
       const [W, H] = [this.w / this.ratio, this.h / this.ratio];
       if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) continue;

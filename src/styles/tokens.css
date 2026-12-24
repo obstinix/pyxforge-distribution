@@ -68,7 +68,7 @@ html[data-theme='binary'] {
   /* Pure Black. */
   --s-com: #a3a3a3; --s-key: #ffffff; --s-str: #9ed8a4; --s-num: #f5c08a; --s-con: #f2b866; --s-att: #d0c4ff;
   --mono: 'PF Binary', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  --display-weight: 330;
+  --display-weight: 400;
   --head-weight: 560;
   --display-track: -0.06em;
   --r: 0px;
@@ -77,5 +77,5 @@ html[data-theme='binary'] {
   --pane-shadow: 0 0 0 1px var(--ground), 0 0 0 2px var(--line);
 }
 @media (max-width: 959px) {
-  html { --status-h: 0rem; }
+  html { --status-h: 2.75rem; }
 }

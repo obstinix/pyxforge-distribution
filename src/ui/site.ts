@@ -19,6 +19,7 @@ const showGravity = () => {
     const label = b.querySelector('[data-label]') ?? b;
     label.textContent = down ? 'Turn gravity off' : 'Turn gravity on';
   }
+  for (const b of $$('[data-gravity-link]')) b.textContent = down ? 'pick it all up' : 'let it all fall';
 };
 export function gravity(on = !down): void {
   down = on;
@@ -36,9 +37,9 @@ export function gravity(on = !down): void {
   showGravity();
 }
 document.addEventListener('click', (e) => {
-  const t = (e.target as HTMLElement).closest?.<HTMLElement>('[data-gravity], [data-send-home], [data-palette], [data-zoom], [data-bytes]');
+  const t = (e.target as HTMLElement).closest?.<HTMLElement>('[data-gravity], [data-gravity-link], [data-send-home], [data-palette], [data-zoom], [data-bytes]');
   if (!t) return;
-  if (t.hasAttribute('data-gravity')) gravity();
+  if (t.hasAttribute('data-gravity') || t.hasAttribute('data-gravity-link')) gravity();
   else if (t.hasAttribute('data-send-home')) down ? gravity(false) : sendHome();
   else if (t.hasAttribute('data-bytes')) bytes();
   else if (t.hasAttribute('data-zoom')) void import('./zoom').then((m) => m.zoom(t));
@@ -94,8 +95,7 @@ heads.forEach((h, i) => {
   h.dataset.size = Math.max(0, end - address(h)).toLocaleString('en');
   h.addEventListener('click', (e) => theme() === 'binary' && e.offsetY < 20 && bytes(address(h)));
 });
-document.documentElement.classList.toggle('has-addresses', heads.length > 0);
-if (heads.length > 1) void import('./rail').then((m) => m.mountRail(heads));
+if (heads.length > 1 && !$('.docs-nav')) void import('./rail').then((m) => m.mountRail(heads));
 document.addEventListener('site:bytes', () => bytes());
 
 // ---- once the page has settled ------------------------------------------------------------------

@@ -5,7 +5,7 @@ import sheetsUrl from '../data/sheets.json?url';
 import { clamp, lerp, type Vec3 } from '../gl/gl';
 import { calm, say, theme, type Theme } from '../ui/env';
 import { LOOKS } from './looks';
-import { Scene, type Pose, type Room } from './scene';
+import { Scene, type Held, type Pose, type Room } from './scene';
 import { GROUP_NAMES, type GraphData, type Group, type SheetData } from './types';
 
 export const graph = graphJson as unknown as GraphData;
@@ -26,8 +26,8 @@ export interface Options {
   onChoose?: (node: number) => void;
   /** Called with the part of the work the page has come to. */
   onStop?: (group: Group | null) => void;
-  /** The box of the canvas the app's window hangs in at first, or null when there is no room. */
-  window?: () => { x: number; y: number; w: number; h: number } | null;
+  /** What the page holds in front of the graph at the moment: the app's window, and some packages. */
+  held?: (scene: Scene) => Held | null;
   /** Something solid between two parts of the page: while it fills the screen nothing is drawn. */
   cover?: HTMLElement;
   /** Called when the window is clicked. */
@@ -63,7 +63,7 @@ export class View {
     const canvas = host.querySelector('canvas')!;
     try {
       const sheets = (await (await fetch(sheetsUrl)).json()) as SheetData;
-      const scene = await Scene.make(canvas, graph, sheets, LOOKS, options.pose(), !!options.window);
+      const scene = await Scene.make(canvas, graph, sheets, LOOKS, options.pose(), !!options.held);
       return new View(host, scene, options);
     } catch (e) {
       console.info('graph: still picture instead,', (e as Error).message);
@@ -80,6 +80,7 @@ export class View {
       scene.compile = 0;
       scene.still = true;
     }
+    if (o.held) scene.held = () => o.held!(scene);
     host.classList.add('is-live');
     new ResizeObserver(() => this.resize()).observe(this.canvas);
     this.resize();
@@ -111,7 +112,6 @@ export class View {
     const max = r.width < 700 ? 2 : 1.75;
     this.scene.resize(this.canvas.clientWidth, this.canvas.clientHeight, Math.max(0.75, Math.min(max, devicePixelRatio || 1) * this.quality));
     this.dirty = 2;
-    if (this.o.window) this.scene.hang(this.o.window(), this.o.stops?.[0].pose(this.scene) ?? this.o.pose(this.scene));
     if (this.scene.chosen < 0) this.travel();
     this.wake();
   }
@@ -234,7 +234,13 @@ export class View {
       .map((r) => [r.left - c.left - 8, r.top - c.top - 8, r.right - c.left + 8, r.bottom - c.top + 8]);
   }
 
+  /** Somebody has taken the graph in hand: its controls are of use now. */
+  private moved(): void {
+    this.host.classList.add('is-moved');
+  }
+
   home(): void {
+    this.host.classList.remove('is-moved');
     this.choose(-1, false);
     if (this.base) this.scene.go(this.base, 3);
     this.wake();
@@ -417,8 +423,11 @@ export class View {
           c.style.cursor = 'grabbing';
           hold(p);
         }
-      } else if (e.shiftKey || e.buttons === 4) s.pan(dx, dy);
-      else s.turn(dx, e.pointerType === 'touch' ? dy * 0.4 : dy);
+      } else {
+        if (e.shiftKey || e.buttons === 4) s.pan(dx, dy);
+        else s.turn(dx, e.pointerType === 'touch' ? dy * 0.4 : dy);
+        if (travelled > 12) this.moved();
+      }
       this.wake();
     });
     const end = (e: PointerEvent) => {
@@ -449,6 +458,7 @@ export class View {
         if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         s.zoom(Math.exp(clamp(e.deltaY, -60, 60) * 0.0062));
+        this.moved();
         this.wake();
       },
       { passive: false },

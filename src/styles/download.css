@@ -26,18 +26,21 @@
 .verdict:not(:empty) { margin-top: 0.8rem; font-size: 0.875rem; }
 [data-result='same'] .verdict { color: var(--ok); }
 [data-result='other'] .verdict { color: var(--bad); }
-.after { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 3.5vw, 3.5rem); margin-top: clamp(3rem, 6vw, 5rem); padding-top: 2.25rem; border-top: 1px solid var(--line); }
+.after { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); margin-top: clamp(3rem, 6vw, 5rem); padding-top: 2.25rem; border-top: 1px solid var(--line); }
 .after h2 { font-size: 1.5rem; letter-spacing: -0.04em; }
 .after .prose { margin-top: 0.8rem; font-size: 1rem; }
-.after .code { font-size: 0.8125rem; }
-.after .code pre { white-space: pre-wrap; }
+.by-hand .code { margin-block: 0.7rem 1rem; font-size: 0.8125rem; }
+.by-hand .code pre { white-space: pre-wrap; }
+.by-hand { margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: 0.9688rem; }
+.by-hand h3 { font-size: 1rem; }
+.by-hand > :last-child { margin-bottom: 0; }
 .word { white-space: nowrap; }
 .ask { margin-top: 1.6rem; padding: 0.9rem 1.1rem 1rem; border: 1px solid var(--line); border-inline-start: 2px solid var(--warn); border-radius: var(--r-s); }
 .ask h2 { font-size: 1.0625rem; letter-spacing: -0.02em; font-weight: 600; }
 .ask h2::before { display: none !important; }
 .ask p { margin-top: 0.3rem; }
 .others { display: flex; flex-wrap: wrap; gap: 0.4rem 2.5rem; margin-top: clamp(2.75rem, 5vw, 4.25rem); padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--dim); }
-@media (max-width: 1199px) { .after { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 899px) { .after { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 899px) {
   .get { grid-template-columns: minmax(0, 1fr); }
   .digits { font-size: clamp(1.05rem, 3.4vw, 1.75rem); }

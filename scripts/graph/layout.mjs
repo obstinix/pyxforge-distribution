@@ -60,6 +60,9 @@ export function layout(nodes, links) {
         continue;
       }
       for (let k = 0; k < 3; k++) p[i][k] += Math.max(-2, Math.min(2, v[i][k])) * (0.25 + heat * 0.75);
+      // None drifts off alone: all stay inside one body, wider than it is high or deep.
+      const out = Math.hypot(p[i][0] / 80, p[i][1] / 44, p[i][2] / 50);
+      if (out > 1) p[i] = p[i].map((x) => x / out);
     }
   }
   return p;

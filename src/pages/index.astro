@@ -29,7 +29,7 @@ const parts = [
   { id: 'edit', title: 'Edit', text: 'Tabs in up to three groups, folding, find and replace, and highlighting for the usual languages. Language servers add completion, hover, definitions, references, rename and formatting. Files keep their encoding and every line its own ending.', shot: 'tour-edit', alt: 'The editor with pyxforge.toml and boot.asm side by side, and the outline of boot.asm', links: [['Editor', '/docs/editor'], ['Language servers', '/docs/language-servers']] },
   { id: 'build', title: 'Build', text: 'Build steps live in one pyxforge.toml. Errors from GCC, Clang, NASM, MSVC, Cargo and SARIF land in Problems and are marked in the editor. A single file in C, C++, Go, Rust, Python and more runs without any project.', shot: 'tour-problems', alt: 'A C file with two errors, listed in the Problems panel and underlined in the editor', links: [['Building', '/docs/building'], ['pyxforge.toml', '/docs/pyxforge-toml']] },
   { id: 'boot', title: 'Boot', text: 'Run starts QEMU with the image you just built. The guest’s serial port is a terminal session you can type into, QEMU’s monitor is one line away, and a machine’s state can be saved and restored.', shot: 'tour-boot', alt: 'The boot sector running in QEMU: its serial output reads PyxForge boot sector OK', links: [['Virtual machine', '/docs/virtual-machine'], ['Terminal', '/docs/terminal']] },
-  { id: 'debug', title: 'Debug', text: 'GDB drives both sides: a C, C++ or Rust program on your computer, or the guest inside QEMU, 16-bit real mode included. Registers with decoded flags, memory, disassembly, the call stack and a map of the boot sector.', shot: 'tour-debug', alt: 'A boot sector paused in the debugger, with the registers that changed marked and memory below', links: [['Debugging in QEMU', '/docs/debugging-qemu'], ['Debugging programs', '/docs/debugging-programs']] },
+  { id: 'debug', title: 'Debug', text: 'GDB drives both sides: a C, C++ or Rust program on your computer, or the guest inside QEMU, 16-bit real mode included. Registers with decoded flags, memory, disassembly, the call stack and a map of the boot sector.', shot: 'panel-debug', alt: 'A boot sector paused at line 19 in the debugger, with the registers ax, si and ip marked as changed', links: [['Debugging in QEMU', '/docs/debugging-qemu'], ['Debugging programs', '/docs/debugging-programs']] },
 ] as const;
 ---
 <Base title="PyxForge: a native code editor that builds, boots and debugs operating systems" description="PyxForge puts an editor, a terminal, QEMU and GDB in one native Windows window. Write a boot sector or a kernel, build it, boot it and step through it. Free, offline, no telemetry.">
@@ -49,30 +49,32 @@ const parts = [
 
     <section class="hero" data-stop="hero">
       <div class="hero-shade" data-quiet aria-hidden="true"></div>
-      <div class="hang" data-source-wide={sourceWide} data-binary-wide={binaryWide} data-source-narrow={sourceNarrow} data-binary-narrow={binaryNarrow} aria-hidden="true">
-        {([['source', sourceWide, sourceNarrow], ['binary', binaryWide, binaryNarrow]] as const).map(([t, big, small]) => (
-          <picture class={`in-${t}`}><source media="(max-width: 959px)" srcset={small} /><img src={big} width="1680" height="1060" alt="" loading="lazy" decoding="async" /></picture>
-        ))}
-      </div>
-      <form class="try pane js-only" data-try aria-label="Boot your own message">
-        <div class="pane-bar"><span class="pane-name">boot.bin</span><span class="note" data-try-note>Type over what it prints, and boot it</span></div>
-        <div class="try-in">
-          <p class="try-hex" data-try-hex aria-hidden="true">{[...'PyxForge boot sector OK'].map((c) => <span>{c.charCodeAt(0).toString(16)}</span>)}</p>
-          <label class="sr" for="try-text">The message the boot sector prints</label>
-          <input id="try-text" type="text" value="PyxForge boot sector OK" maxlength="23" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+      <div class="show">
+        <div class="hang" data-source-wide={sourceWide} data-binary-wide={binaryWide} data-source-narrow={sourceNarrow} data-binary-narrow={binaryNarrow} aria-hidden="true">
+          {([['source', sourceWide, sourceNarrow], ['binary', binaryWide, binaryNarrow]] as const).map(([t, big, small]) => (
+            <picture class={`in-${t}`}><source media="(max-width: 959px)" srcset={small} /><img src={big} width="1680" height="1060" alt="" loading="lazy" decoding="async" /></picture>
+          ))}
         </div>
-        <button type="submit" class="btn btn-main"><span>Boot it</span></button>
-      </form>
+        <form class="try pane js-only" data-try aria-label="Boot your own message">
+          <div class="pane-bar"><span class="pane-name">boot.bin</span><span class="note" data-try-note>Type over what it prints</span></div>
+          <div class="try-in">
+            <p class="try-hex" data-try-hex aria-hidden="true">{[...'PyxForge boot sector OK'].map((c) => <span>{c.charCodeAt(0).toString(16)}</span>)}</p>
+            <label class="sr" for="try-text">The message the boot sector prints</label>
+            <input id="try-text" type="text" value="PyxForge boot sector OK" maxlength="23" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+          </div>
+          <button type="submit" class="btn btn-do"><span>Boot it</span></button>
+        </form>
+      </div>
       <div class="hero-text">
         <h1 data-chars-type>A native editor that builds, boots and debugs operating systems.</h1>
         <p class="lede">PyxForge puts the editor, the terminal, QEMU and GDB in one window, around one small project file. It is a single program written in Go, with no browser engine inside, no account and no telemetry.</p>
         <div class="acts">
           <Download />
-          <a class="btn no-touch" href={to('/docs/tutorial')}><span>Boot your first sector</span></a>
+          <a class="btn no-touch" href={to('/docs/tutorial')}><span>Read the tutorial</span></a>
         </div>
         <p class="meta">Windows 10 (1809) or later, 64-bit. <a href={to('/download')}>Checksum, SmartScreen and Linux</a></p>
       </div>
-      <p class="hero-note" data-quiet>PyxForge’s own source, {n(t.lines)} lines of Go, and the window it compiles to. <span class="when-live">Pull a package, or click one to read it.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</span></p>
+      <p class="hero-note" data-quiet>Behind it is PyxForge’s own source, {n(t.lines)} lines of Go. <span class="when-live">Pull a package, click one to read it, or <button type="button" class="as-link" data-gravity-link>let it all fall</button>.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</span></p>
     </section>
 
     <section class="bench" id="bench">
@@ -81,7 +83,7 @@ const parts = [
         <h2 data-chars-type>Take it apart</h2>
         <p class="lede">The same sector, all 512 bytes of it, and the machine that runs them. Step through it, set a breakpoint, or type over any byte: every panel shows the same machine. Take one by its title bar, pull it off the page and throw it.</p>
         <div class="acts">
-          <button type="button" class="btn btn-main" data-act="boot"><span>Boot it</span></button>
+          <button type="button" class="btn btn-do" data-act="boot"><span>Boot it</span></button>
           <button type="button" class="btn" data-gravity aria-pressed="false"><span data-label>Turn gravity on</span></button>
         </div>
       </header>
@@ -97,7 +99,7 @@ const parts = [
         <div class="part-text pane" data-quiet>
           <h2 data-chars-type>{p.title}</h2>
           <p>{p.text}</p>
-          <Shot name={p.shot} narrow={p.shot.replace('tour-', 'narrow-')} alt={p.alt} sizes="42rem" />
+          <Shot name={p.shot} narrow={p.shot.replace(/^\w+-/, 'narrow-')} alt={p.alt} sizes="42rem" />
           <p class="part-links">{p.links.map(([label, href]) => <a href={to(href)}>{label}</a>)}</p>
         </div>
       </section>
@@ -107,9 +109,9 @@ const parts = [
   <section class="whole wrap">
     <header>
       <h2 data-chars-type>Stopped in the middle of a word</h2>
-      <p class="lede">A breakpoint at line 20, hit for the sixth time. The machine has printed <samp>PyxFo</samp> on its serial port; the next letter is in <samp>al</samp>. Around the source are its disassembly from memory, the registers that changed, and which of the 512 bytes are used.</p>
+      <p class="lede">A breakpoint at line 20, hit for the sixth time. The machine has printed <samp>PyxFo</samp> on its serial port, and the next letter is in <samp>al</samp>. Around the source: its disassembly, the registers, and a map of the 512 bytes.</p>
     </header>
-    <Shot name="stopped" narrow="narrow-stopped" alt="PyxForge debugging a boot sector: disassembly on the left, boot.asm in the middle, registers and the map of the sector on the right, and the serial port below, which reads PyxFo" sizes="(max-width: 1700px) 94vw, 100rem" />
+    <Shot name="stopped" narrow="narrow-stopped" wideOnly alt="PyxForge debugging a boot sector: disassembly on the left, boot.asm in the middle, registers and the map of the sector on the right, and the serial port below, which reads PyxFo" sizes="(max-width: 1700px) 94vw, 100rem" />
     <div class="also">
       <p>The app draws your project as a graph, too: what includes, imports and calls what, for any folder. <a href={to('/docs/project-graph')}>The project graph</a></p>
       <p>Notes in Markdown live beside the code and link to its lines and symbols. <a href={to('/docs/notes')}>Notes</a></p>

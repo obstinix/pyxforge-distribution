@@ -5,7 +5,7 @@ import Pane from './Pane.astro';
 <Pane kind="machine" name="machine" title="Machine" note="80 × 25 text">
   <div class="out">
     <div class="tube">
-      <canvas data-tube aria-hidden="true"></canvas>
+      <canvas width="640" height="400" data-tube aria-hidden="true"></canvas>
       <pre class="words"><span>{BIOS}</span><span data-vga></span></pre>
     </div>
     <div class="com"><h4>COM1</h4><pre data-com role="region" aria-label="Serial port, COM1" tabindex="0"></pre></div>
@@ -13,9 +13,8 @@ import Pane from './Pane.astro';
 </Pane>
 <style>
   .out { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem 0.75rem; }
-  .tube { position: relative; background: #000; overflow: hidden; }
-  :global(html.js) .tube { aspect-ratio: 80 / 50; }
-  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .tube { flex: none; max-height: calc(100% - 2.6rem); position: relative; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100%; height: auto; }
   /* The words are there for a screen reader, and for everybody where the canvas is not drawn. */
   .words { padding: 0.5rem; font: 450 0.8125rem/1.35 var(--mono); color: #aaa; white-space: pre-wrap; overflow-wrap: anywhere; }
   :global(html.js) .words { position: absolute; inset: 0; clip-path: inset(50%); }

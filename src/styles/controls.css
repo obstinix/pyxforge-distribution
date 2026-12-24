@@ -1,8 +1,14 @@
-/* Controls. Every one is complete without scripts; src/ui/surface.ts lays a line of characters along the
-   foot of a control while it is pointed at, focused or busy, and takes it away again. */
-.btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.55rem 1.15rem; font: 600 0.9375rem/1.25 var(--mono); letter-spacing: -0.02em; color: var(--strong); text-decoration: none; background: var(--pane-solid); border: 1px solid var(--edge); border-radius: var(--r-s); cursor: pointer; user-select: none; touch-action: manipulation; }
+/* Controls. Every one is complete without scripts. Pointed at, a control is underlined from the place
+   where the pointer came in (src/ui/surface.ts says where), like the tab of an open file. */
+.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.55rem 1.15rem; font: 600 0.9375rem/1.25 var(--mono); letter-spacing: -0.02em; color: var(--strong); text-decoration: none; background: var(--pane-solid); border: 1px solid var(--edge); border-radius: var(--r-s); cursor: pointer; user-select: none; touch-action: manipulation; }
 .btn > :not(.fx) { position: relative; z-index: 1; }
-.btn .fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.btn::after, .tab::before, [role='tab']::before, .design button::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: var(--from, 0) 50%; pointer-events: none; }
+.btn-main::after { background: currentColor; }
+:is(.btn:not([disabled]):hover, .btn:focus-visible)::after, :is(.tab, [role='tab']):hover::before, .design button:hover::after { transform: none; }
+.btn[aria-busy='true']::after { animation: busy 0.9s linear infinite; }
+@keyframes busy { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) { .btn::after, .tab::before, [role='tab']::before, .design button::after { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); } }
+@media (prefers-reduced-motion: reduce) { .btn[aria-busy='true']::after { animation: none; transform: none; } }
 .btn:hover { border-color: var(--strong); }
 .btn:active { background: var(--raised); translate: 0 1px; }
 .btn[disabled], .btn[aria-disabled='true'] { color: var(--faint); border-style: dashed; border-color: var(--line); background: none; cursor: not-allowed; translate: none; }
@@ -14,6 +20,10 @@
 .btn-main:focus-visible { outline-color: var(--strong); }
 .btn-main[disabled] { color: var(--faint); }
 
+/* What acts on this page. Solid colour is kept for the download. */
+.btn-do { color: var(--accent-lit); border-color: var(--accent); }
+.btn-do:hover { border-color: var(--accent-lit); }
+
 /* Download: the one large control of a page. */
 .btn-get { min-height: 4.25rem; padding: 0.8rem 1.6rem; justify-content: flex-start; gap: 1.1rem; text-align: start; }
 .btn-get .get-name { display: block; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.035em; }
@@ -22,15 +32,15 @@
 /* Pointed at, its second line is the checksum of the file, passing by. */
 .get-meta.is-sum { position: relative; overflow: hidden; white-space: nowrap; color: transparent; }
 .get-sum { position: absolute; left: 0; top: 0; color: var(--on-accent); white-space: pre; }
-@media (max-width: 720px) { .btn-get { width: 100%; } }
+@media (max-width: 479px) { .btn-get { width: 100%; justify-content: center; } }
 @media (hover: hover), (pointer: fine) { .touch-only { display: none !important; } }
 @media (hover: none) and (pointer: coarse) { html.js .no-touch { display: none; } }
 /* On a phone the file is for another computer: the link comes first, the file after it. */
 @media (hover: none) and (pointer: coarse) {
   /* Its place is kept from the start, so that nothing moves when the script is there. */
   html.js .acts > .touch-only[hidden] { display: inline-flex !important; }
-  html.js .acts:has(> .touch-only) > .touch-only { order: -1; min-height: 3.75rem; padding-inline: 1.4rem; font-size: 1.0625rem; font-weight: 700; color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
-  html.js .acts:has(> .touch-only) > .btn-get { min-height: 3.75rem; color: var(--strong); background: var(--pane-solid); border-color: var(--edge); }
+  html.js .acts:has(> .touch-only) > .touch-only { order: -1; min-height: 4rem; padding-inline: 1.4rem; font-size: 1.0625rem; font-weight: 700; color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  html.js .acts:has(> .touch-only) > .btn-get { min-height: 4rem; padding-block: 0.4rem; color: var(--strong); background: var(--pane-solid); border-color: var(--edge); }
 }
 @media (max-width: 420px) { .btn-get { gap: 0.8rem; padding-inline: 1.1rem !important; } .btn-get .get-name { font-size: 1.0625rem; } }
 html[data-theme='binary'] .btn:not([disabled]) { --d: transparent calc(50% - 0.8px), var(--edge) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px); background-image: linear-gradient(to top right, var(--d)), linear-gradient(to top right, var(--d)); background-size: 10px 10px; background-position: 100% 0, 0 100%; background-origin: border-box; background-repeat: no-repeat; }
@@ -87,6 +97,7 @@ html[data-theme='binary'] .pane-bar > :is(h3, .pane-name, .note) { background: v
 .shot button.pic:hover { border-color: var(--edge); }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .shot picture { display: block; height: 100%; }
+@media (max-width: 959px) { .shot .pic.is-wide-only { aspect-ratio: var(--narrow, 1.6); } }
 @media (max-width: 599px) { .shot .pic { aspect-ratio: var(--narrow, var(--ratio, 1.6)); } }
 .shot figcaption { margin-top: 0.6rem; font: 450 0.8125rem/1.5 var(--mono); color: var(--dim); }
 html:not([data-theme='binary']) .in-binary, html[data-theme='binary'] .in-source { display: none !important; }
@@ -102,8 +113,7 @@ html:not([data-theme='binary']) .in-binary, html[data-theme='binary'] .in-source
 }
 
 /* Characters laid over things by src/ui. */
-.fx, .type-fx { position: absolute; pointer-events: none; }
-.tab > .fx, [role='tab'] > .fx, .design .fx { left: 0; top: 0; width: 100%; height: 100%; }
+.type-fx { position: absolute; pointer-events: none; }
 .design button, [data-chars-type] { position: relative; }
 .type-fx { inset: 0; width: 100%; height: 100%; }
 .is-forming { -webkit-text-fill-color: color-mix(in srgb, var(--strong) calc(var(--formed, 0.42) * 100%), transparent); }
@@ -128,7 +138,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .palette mark { background: none; color: var(--accent-lit); }
 .palette-none { padding: 1.4rem 0.8rem; color: var(--dim); }
 .palette-foot { display: flex; gap: 1.4rem; padding: 0.55rem 1.1rem; border-top: 1px solid var(--line); font: 450 0.75rem/1.6 var(--mono); color: var(--dim); }
-.bytes { width: min(62rem, calc(100vw - 1.5rem)); max-width: none; height: min(46rem, 86svh); margin: auto; background: var(--pane-solid); overflow: hidden; }
+html[data-theme='binary'] .bytes { width: min(46rem, calc(100vw - 1.5rem)); }
+.bytes { width: min(62rem, calc(100vw - 1.5rem)); max-width: none; height: min(calc(2.5rem + 22px * 32 + 4px), 86svh); margin: auto; background: var(--pane-solid); overflow: hidden; }
 .bytes[open] { display: flex; flex-direction: column; }
 .bytes-box { flex: 1; min-height: 0; overflow: auto; background: var(--deep); scrollbar-width: thin; }
 .bytes-box:focus-visible { outline-offset: -2px; }

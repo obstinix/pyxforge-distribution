@@ -12,7 +12,15 @@ async function start(host: HTMLElement): Promise<void> {
   const small = host.clientWidth < 420;
   const base = document.querySelector<HTMLAnchorElement>('.brand')!.getAttribute('href')!.replace(/\/$/, '');
   const view = await View.mount(host, {
-    pose: (scene) => scene?.poseAll(0.3, 0.14, small ? { left: 26, right: 26, top: 30, bottom: 12 } : { left: 14, right: 14, top: 34, bottom: 8 }, about) ?? { at: [0, 0, 0], yaw: 0.3, pitch: 0.14, far: 150 },
+    // From the side that fills the frame best.
+    pose: (scene) => {
+      if (!scene) return { at: [0, 0, 0], yaw: 0.3, pitch: 0.14, far: 150 };
+      const room = small ? { left: 26, right: 26, top: 30, bottom: 12 } : { left: 24, right: 24, top: 46, bottom: 20 };
+      const tall = host.clientHeight > host.clientWidth;
+      const best = (tall ? [0.3, 0.8, 1.3, 1.8] : [0.3, -0.1, 0.6]).map((yaw) => scene.poseAll(yaw, tall ? 0.45 : 0.14, room, about)).reduce((a, b) => (b.far < a.far ? b : a));
+      // What stands near the eye is larger than its place: a step back.
+      return { ...best, far: best.far * (tall ? 1.22 : 1.06) };
+    },
     room: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
     onPick: (i) => (location.href = `${base}/explore#${graph.nodes[i].path}`),
   });

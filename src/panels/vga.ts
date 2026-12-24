@@ -41,7 +41,6 @@ export function vga(canvas: HTMLCanvasElement, mode: (cols: number) => void): (t
     canvas.width = cols * 8 * BY;
     const high = cols === 40 ? FEW : ROWS;
     canvas.height = high * 16 * BY;
-    canvas.parentElement!.style.aspectRatio = `${cols * 8} / ${high * 16}`;
     const { rows: all, x } = layout(text, cols);
     const rows = all.slice(-high);
     const pic = g.createImageData(canvas.width, canvas.height);
