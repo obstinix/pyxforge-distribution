@@ -1,0 +1,34 @@
+.get { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem clamp(2rem, 6vw, 6rem); align-items: start; padding-top: clamp(2.5rem, 6vw, 5.5rem); }
+.get .lede { margin-block: 1.1rem 1.8rem; }
+.get .btn-get { min-height: 5rem; padding-inline: 1.9rem; }
+.get .btn-get + .meta { margin-top: 0.9rem; overflow-wrap: anywhere; }
+.facts { margin-top: 2rem; border-top: 1px solid var(--line); font: 500 0.9375rem/1.5 var(--mono); }
+.facts div { display: grid; grid-template-columns: 8rem 1fr; padding-block: 0.6rem; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--dim); }
+.facts dd { color: var(--strong); }
+.hash .pane-bar h2 { font: inherit; }
+.hash.is-over { border-color: var(--accent); }
+.hash-in { padding: 1.4rem 1.5rem 1.5rem; }
+.digits { display: grid; grid-template-columns: repeat(16, 1fr); font: 500 clamp(1.05rem, 2.35vw, 2.1rem)/1.42 var(--mono); color: var(--strong); text-align: center; margin-inline: -0.4rem; }
+.digits .same { color: var(--ok); }
+.digits .other { color: var(--ground); background: var(--bad); }
+[data-result='busy'] .digits { color: var(--faint); }
+.hash .acts { margin-top: 1rem; }
+.drop { margin-top: 1.3rem; padding: 1rem 1.1rem 1.1rem; border: 1px dashed var(--edge); border-radius: var(--r-s); }
+.is-over .drop { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.drop .btn { margin-top: 0.8rem; }
+.drop input:focus-visible ~ .verdict { outline: 2px solid var(--accent); }
+.drop:has(input:focus-visible) .btn { outline: 2px solid var(--accent); outline-offset: 3px; }
+.verdict:not(:empty) { margin-top: 0.8rem; font-size: 0.875rem; }
+[data-result='same'] .verdict { color: var(--ok); }
+[data-result='other'] .verdict { color: var(--bad); }
+.how-check { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 1.2rem clamp(2rem, 6vw, 6rem); padding-top: clamp(3.5rem, 8vw, 6.5rem); }
+.how-check h2 { font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.1rem); }
+.others { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin-top: clamp(3.5rem, 8vw, 6.5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.others h2 { font-size: 1.125rem; letter-spacing: -0.02em; font-weight: 600; }
+.others p { margin-top: 0.35rem; }
+@media (max-width: 899px) {
+  .get, .how-check, .others { grid-template-columns: minmax(0, 1fr); }
+  .digits { font-size: clamp(1.05rem, 5.2vw, 2rem); }
+}
+@media (max-width: 420px) { .hash-in { padding-inline: 1rem; } .facts div { grid-template-columns: 6rem 1fr; } }

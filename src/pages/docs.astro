@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import DocsNav from '../components/DocsNav.astro';
+import { docs, sections } from '../lib/docs';
+import { version } from '../lib/site';
+import { to } from '../lib/url';
+import '../styles/prose.css';
+import '../styles/docs.css';
+const get = (s: string) => docs.find((d) => d.slug === s)!;
+const first = ['installation', 'tutorial', 'cli'].map(get);
+---
+<Base title="PyxForge documentation" description={`How to install PyxForge, build and boot a boot sector, debug it, and every command, setting and shortcut of version ${version}.`}>
+  <div class="docs">
+    <DocsNav />
+    <div class="doc over">
+      <header>
+        <h1 data-chars-type>Documentation</h1>
+        <p class="lede">For PyxForge {version}. Lists of commands, settings, keys and shortcuts are generated from its source, and the output shown is what the released program printed.</p>
+        <button type="button" class="field js-only" data-palette>Search the documentation <kbd>Ctrl K</kbd></button>
+      </header>
+      <ul class="firsts">{first.map((d) => <li><a href={to(d.path)}>{d.title}</a><p>{d.summary}</p></li>)}</ul>
+      {sections.map((s) => (
+        <section>
+          <h2>{s.title}</h2>
+          <ul class="index">{s.pages.map((d) => <li><a href={to(d.path)}>{d.title}</a><span>{d.summary}</span></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>

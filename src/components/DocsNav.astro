@@ -1,0 +1,24 @@
+---
+import { sections } from '../lib/docs';
+import { to } from '../lib/url';
+interface Props { current?: string }
+const { current } = Astro.props;
+const now = sections.flatMap((s) => s.pages).find((p) => p.slug === current);
+---
+<nav class="docs-nav" aria-label="Documentation" data-sticky>
+  <details open data-docs-menu>
+    <summary><span>Documentation</span>{now && <span class="now">{now.title}</span>}</summary>
+    <a class="top" href={to('/docs')} aria-current={current ? undefined : 'page'}>Overview</a>
+    {sections.map((s) => (
+      <section>
+        <h2>{s.title}</h2>
+        <ul>{s.pages.map((p) => <li><a href={to(p.path)} aria-current={p.slug === current ? 'page' : undefined}>{p.title}</a></li>)}</ul>
+      </section>
+    ))}
+  </details>
+</nav>
+<script is:inline>
+  // On a phone the menu starts closed; without scripts it stays open.
+  if (matchMedia('(max-width: 959px)').matches) document.querySelector('[data-docs-menu]').open = false;
+  else { var c = document.querySelector('.docs-nav [aria-current]'), n = document.querySelector('.docs-nav'); if (c && c.offsetTop > n.clientHeight * 0.7) n.scrollTop = c.offsetTop - n.clientHeight / 2; }
+</script>

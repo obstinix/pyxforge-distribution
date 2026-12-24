@@ -12,7 +12,6 @@
 .filters button[aria-pressed='true'] { background: var(--c); color: var(--ground); font-weight: 650; }
 .filters button:active { translate: 0 1px; }
 .how { position: absolute; left: 1.1rem; bottom: 1.1rem; max-width: calc(100% - 23rem); pointer-events: none; }
-html:not(.js) .js-only { display: none; }
 .explore [data-node] { position: relative; }
 .explore [data-node].is-on { box-shadow: inset 2px 0 var(--c); padding-inline-start: 0.7rem; background: var(--raised); }
 .explore [data-node] .show { min-height: 1.75rem; margin-top: 0.25rem; padding: 0; font: 500 0.8125rem/1.4 var(--mono); color: var(--dim); background: none; border: 0; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.22em; cursor: pointer; }

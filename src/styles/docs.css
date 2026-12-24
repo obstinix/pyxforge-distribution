@@ -1,0 +1,88 @@
+/* The documentation: the list of pages, the page, and what is on it. */
+.docs { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr) 15rem; gap: 0 clamp(1.5rem, 3.5vw, 4rem); max-width: 100rem; margin-inline: auto; }
+.docs-nav, .on-page { position: sticky; top: var(--bar-h); align-self: start; height: calc(100svh - var(--bar-h) - var(--status-h)); overflow-y: auto; padding-block: 1.75rem 2.5rem; scrollbar-width: thin; font: 450 0.875rem/1.4 var(--mono); }
+.docs-nav { padding-inline: clamp(0.75rem, 1.6vw, 1.5rem) 0.9rem; border-inline-end: 1px solid var(--line); background: linear-gradient(90deg, var(--deep), transparent); }
+.docs-nav summary { display: none; }
+.docs-nav h2, .on-page h2 { font: 600 0.8125rem/1.5 var(--mono); letter-spacing: 0; color: var(--strong); }
+.docs-nav section { margin-top: 1.4rem; }
+.docs-nav ul, .on-page ul { list-style: none; padding: 0; margin-top: 0.35rem; }
+.docs-nav a { display: block; padding: 0.32rem 0.7rem; color: var(--dim); text-decoration: none; border-inline-start: 1px solid var(--line); }
+.docs-nav .top { border: 0; padding-inline-start: 0; }
+.docs-nav a:hover, .on-page a:hover { color: var(--strong); }
+.docs-nav a:active { background: var(--raised); }
+.docs-nav a[aria-current] { color: var(--strong); border-inline-start-color: var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent); }
+.docs-nav .top[aria-current] { background: none; }
+.on-page { padding-inline-end: 1.2rem; }
+.on-page a { display: block; padding: 0.25rem 0; color: var(--dim); text-decoration: none; overflow-wrap: anywhere; }
+.on-page .d3 a { padding-inline-start: 1rem; font-size: 0.8125rem; }
+.on-page a[aria-current] { color: var(--accent-lit); }
+.on-page-small { display: none; }
+.doc { padding-block: clamp(1.75rem, 3vw, 3rem) 2rem; min-width: 0; }
+.doc header { max-width: 46rem; margin-bottom: 2.25rem; }
+.doc h1 { font-size: clamp(2rem, 1.3rem + 2vw, 3.1rem); }
+.doc header .meta { margin-bottom: 0.7rem; }
+.doc header .lede { margin-top: 0.9rem; color: var(--dim); }
+.turn { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; max-width: 46rem; margin-top: 3.5rem; }
+.turn a { display: block; padding: 0.85rem 1.1rem; font: 600 1rem/1.4 var(--mono); letter-spacing: -0.02em; text-decoration: none; border: 1px solid var(--line); border-radius: var(--r-s); }
+.turn a:hover { border-color: var(--strong); }
+.turn a:active { background: var(--raised); }
+.turn a span { display: block; font: 450 0.8125rem/1.5 var(--mono); letter-spacing: 0; color: var(--dim); }
+.turn [rel='next'] { text-align: end; }
+.wrong { margin-top: 1.25rem; }
+.run pre { max-height: 34rem; overflow: auto; }
+.run .code-bar { padding-inline-end: 1.1rem; }
+.run .code-bar span:first-child { color: var(--strong); font-weight: 600; overflow-wrap: anywhere; }
+
+.over header .field { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; color: var(--dim); cursor: pointer; }
+html:not(.js) .over header .field { display: none; }
+.firsts { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 62rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--pane); }
+.firsts li { padding: 1.2rem 1.3rem 1.35rem; }
+.firsts li + li { border-inline-start: 1px solid var(--line); }
+.firsts a { font: 600 1.1875rem/1.3 var(--mono); letter-spacing: -0.035em; }
+.firsts p { margin-top: 0.4rem; color: var(--dim); font-size: 0.9688rem; }
+.over section { margin-top: 2.75rem; max-width: 62rem; }
+.over h2 { font-size: 1.375rem; }
+.index { list-style: none; padding: 0; margin-top: 0.7rem; border-top: 1px solid var(--line); }
+.index li { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.index a { font: 550 0.9375rem/1.5 var(--mono); letter-spacing: -0.02em; }
+.index span { color: var(--dim); font-size: 0.9688rem; }
+
+/* Diagrams: sheets and strings, as in the graph. */
+.diagram-box { overflow-x: auto; padding: 1.1rem; background: var(--deep); border: 1px solid var(--line); border-radius: var(--r); scrollbar-width: thin; }
+.diagram svg { display: block; height: auto; max-width: 100%; min-width: 34rem; margin-inline: auto; font-family: var(--mono); }
+.diagram figcaption { margin-top: 0.6rem; font: 450 0.875rem/1.5 var(--read); color: var(--dim); }
+.diagram .sheet { fill: var(--pane-solid); stroke: color-mix(in srgb, var(--c) 60%, var(--line)); }
+.diagram .behind { fill: var(--deep); stroke: color-mix(in srgb, var(--c) 35%, var(--line)); }
+.diagram .band { fill: color-mix(in srgb, var(--c) 26%, var(--pane-solid)); stroke: color-mix(in srgb, var(--c) 60%, var(--line)); }
+.diagram .outside .sheet { stroke-dasharray: 3 4; fill: none; stroke: var(--edge); }
+.diagram .name { font-size: 13px; font-weight: 600; fill: var(--strong); letter-spacing: -0.02em; }
+.diagram .outside .name { font-weight: 450; fill: var(--text); font-size: 12.5px; }
+.diagram .line { font-size: 12px; fill: var(--dim); letter-spacing: -0.02em; }
+.diagram .string { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 5 3; opacity: 0.8; }
+.diagram .tip { fill: none; stroke: var(--c); stroke-width: 1.5; }
+.diagram .word { font-size: 11.5px; fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--deep); stroke-width: 5px; }
+
+@media (max-width: 1279px) {
+  .docs { grid-template-columns: 16rem minmax(0, 1fr); padding-inline-end: var(--pad); }
+  .on-page { display: none; }
+  .on-page-small { display: block; max-width: 46rem; margin-bottom: 2rem; border: 1px solid var(--line); border-radius: var(--r-s); font: 450 0.9063rem/1.5 var(--mono); }
+  .on-page-small summary { min-height: 2.75rem; padding: 0.65rem 1rem; cursor: pointer; }
+  .on-page-small ul { list-style: none; padding: 0 1rem 0.8rem; }
+  .on-page-small a { display: block; padding: 0.3rem 0; }
+  .on-page-small .d3 a { padding-inline-start: 1rem; }
+}
+@media (max-width: 959px) {
+  .docs { display: block; padding: 0; }
+  .doc { padding-inline: var(--pad); }
+  .docs-nav { position: static; height: auto; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: var(--deep); }
+  .docs-nav summary { display: flex; align-items: center; gap: 0.75rem; min-height: 2.875rem; padding: 0 var(--pad); cursor: pointer; color: var(--strong); font-weight: 600; }
+  .docs-nav summary .now { color: var(--dim); font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .docs-nav details[open] { padding-bottom: 1.25rem; }
+  .docs-nav :is(section, .top) { margin-inline: var(--pad); }
+  .docs-nav a { padding-block: 0.55rem; }
+  .firsts { grid-template-columns: 1fr; }
+  .firsts li + li { border-inline-start: 0; border-top: 1px solid var(--line); }
+  .index li { grid-template-columns: 1fr; gap: 0.1rem; }
+  .turn { grid-template-columns: 1fr; }
+  .turn > span { display: none; }
+}

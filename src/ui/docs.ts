@@ -1,0 +1,29 @@
+// The documentation's own scripts: which heading is being read, and heading links that copy themselves.
+import { $, $$, say } from './env';
+
+const spy = $('[data-spy]');
+if (spy) {
+  const links = new Map($$<HTMLAnchorElement>('a', spy).map((a) => [a.hash.slice(1), a]));
+  const heads = [...links.keys()].map((id) => document.getElementById(id)!).filter(Boolean);
+  let now: HTMLElement | undefined;
+  const mark = () => {
+    const line = 0.22 * innerHeight;
+    // At the very end the last heading may never reach the line: the end of the page belongs to it.
+    const end = scrollY + innerHeight > document.documentElement.scrollHeight - 4;
+    const next = end ? heads.at(-1) : (heads.filter((h) => h.getBoundingClientRect().top < line).at(-1) ?? heads[0]);
+    if (next === now || !next) return;
+    if (now) links.get(now.id)!.removeAttribute('aria-current');
+    now = next;
+    const a = links.get(next.id)!;
+    a.setAttribute('aria-current', 'location');
+    if (a.offsetTop < spy.scrollTop || a.offsetTop > spy.scrollTop + spy.clientHeight - 40) spy.scrollTop = a.offsetTop - spy.clientHeight / 2;
+  };
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+}
+
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('.anchor');
+  if (!a || !navigator.clipboard) return;
+  void navigator.clipboard.writeText(a.href).then(() => say('Link to this heading copied.'), () => {});
+});

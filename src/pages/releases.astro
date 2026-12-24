@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Download from '../components/Download.astro';
+import { render } from '../lib/markdown';
+import { CHANGELOG_URL, installer, NEW_ISSUE_URL, release, released, RELEASES_URL, status, version } from '../lib/site';
+import { to } from '../lib/url';
+import '../styles/prose.css';
+import '../styles/releases.css';
+// The changelog's own headings are level 3 under the version; here they come under the h1.
+const source = release?.changelog ?? release?.notes ?? '';
+const [lead, ...rest] = source.split(/\n(?=### )/);
+const sign: Record<string, string> = { Fixed: '~', 'Known limits': '!' };
+const parts = rest.map((p) => {
+  const [head, ...body] = p.split('\n');
+  const name = head.replace(/^#+\s*/, '');
+  return { name, id: name.toLowerCase().replace(/[^a-z]+/g, '-'), sign: sign[name] ?? '+', html: render(body.join('\n')).html };
+});
+---
+<Base title={version ? `PyxForge ${version}: what changed` : 'PyxForge releases'} description={version ? `What is new in PyxForge ${version}, published on ${released}, what was fixed, and its known limits.` : 'PyxForge releases.'}>
+  <div class="rel wrap">
+    <header>
+      <h1 data-chars-type>{version ?? 'Releases'}</h1>
+      {release ? <p class="lede">{status}, published on <time datetime={release.publishedAt}>{released}</time></p> : <p class="lede">There is no verified release to show right now.</p>}
+      <div class="intro prose"><Fragment set:html={render(lead).html} /></div>
+      <div class="acts"><Download /></div>
+      {installer && <p class="meta"><a href={to('/download')}>Checksum and requirements</a></p>}
+      <ul class="more">
+        <li><a href={CHANGELOG_URL}>Every version, in the changelog</a></li>
+        <li><a href={RELEASES_URL}>Every file, on GitHub Releases</a></li>
+        <li><a href={NEW_ISSUE_URL}>Report a problem</a></li>
+      </ul>
+    </header>
+    <div class="diff pane">
+      <div class="pane-bar"><span class="pane-name">What changed</span><span class="note">since 3.0</span></div>
+      {parts.map((p) => (
+        <section data-sign={p.sign} aria-labelledby={p.id}>
+          <h2 id={p.id}>{p.name}</h2>
+          <Fragment set:html={p.html} />
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>

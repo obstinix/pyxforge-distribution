@@ -35,6 +35,12 @@ code, samp { font-size: 0.9em; }
 .lede { font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); color: var(--text); max-width: 38em; }
 .meta { font: 450 0.8125rem/1.5 var(--mono); color: var(--dim); }
 .dim { color: var(--dim); }
+html:not(.js) .js-only { display: none; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.8rem; }
+.ways { list-style: none; padding: 0; }
+.ways li { display: grid; padding: 0.85rem 0; border-top: 1px solid var(--line); }
+.ways a { font: 600 1.125rem/1.4 var(--mono); letter-spacing: -0.03em; }
+.ways span { color: var(--dim); font-size: 0.9375rem; }
 .num { font-variant-numeric: tabular-nums; }
 kbd { display: inline-block; padding: 0.05em 0.42em; font-size: 0.8em; line-height: 1.5; white-space: nowrap; color: var(--strong); background: var(--raised); border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 4px; }
 html[data-theme='binary'] kbd { border-bottom-width: 1px; border-radius: 0; background: none; }

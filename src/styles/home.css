@@ -18,7 +18,6 @@
 .hero-text { position: relative; width: min(38rem, 100%); }
 .hero h1 { max-width: 13.5em; }
 .hero .lede { margin-top: 1.4rem; max-width: 33em; }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.8rem; }
 .hero .meta { margin-top: 1rem; }
 .hero .hero-note { position: absolute; left: var(--pad); bottom: 1.15rem; max-width: min(62rem, calc(100% - 26rem)); color: var(--dim); }
 .has-package .hero-note { visibility: hidden; }
@@ -55,10 +54,6 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
 
 .now { padding-top: clamp(5rem, 11vw, 10rem); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: end; }
 .now .lede { margin-top: 1rem; }
-.ways { list-style: none; padding: 0; }
-.ways li { display: grid; padding: 0.85rem 0; border-top: 1px solid var(--line); }
-.ways a { font: 600 1.125rem/1.4 var(--mono); letter-spacing: -0.03em; }
-.ways span { color: var(--dim); font-size: 0.9375rem; }
 
 @media (max-width: 1159px) {
   .grid { grid-template-rows: 30rem 14.5rem 25rem 25rem; }

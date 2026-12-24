@@ -15,11 +15,12 @@ export const slug = (s: string) => plain(s).toLowerCase().replace(/[^\w\s-]/g, '
 
 /** One code block with its copy button (the button is shown only when scripts run). */
 export function codeBlock(code: string, lang: string, label = 'Copy'): string {
-  const name = { sh: 'Shell', powershell: 'PowerShell', toml: 'pyxforge.toml', text: 'Text' }[lang] ?? lang;
-  return `<div class="code"><div class="code-bar"><span>${esc(name)}</span><button type="button" class="copy" data-copy data-grain hidden><span data-label>${esc(label)}</span></button></div><pre tabindex="0"><code>${highlight(code, lang)}</code></pre></div>`;
+  const name = { sh: 'Shell', powershell: 'PowerShell', toml: 'pyxforge.toml', text: 'Text', nasm: 'Assembly', c: 'C', json: 'JSON', output: 'Output' }[lang] ?? lang;
+  return `<div class="code"><div class="code-bar"><span>${esc(name)}</span><button type="button" class="btn copy" data-copy hidden><span data-label>${esc(label)}</span></button></div><pre tabindex="0"><code>${highlight(code, lang)}</code></pre></div>`;
 }
 
-export function render(markdown: string, shift = 0): { html: string; headings: Heading[] } {
+/** Markdown to HTML. blocks are finished pieces of HTML, put in for lines that read @@0@@, @@1@@ … */
+export function render(markdown: string, shift = 0, blocks: string[] = []): { html: string; headings: Heading[] } {
   const headings: Heading[] = [];
   const md = new Marked({
     gfm: true,
@@ -32,7 +33,7 @@ export function render(markdown: string, shift = 0): { html: string; headings: H
         let id = slug(inner);
         while (headings.some((h) => h.id === id)) id += '-2';
         headings.push({ id, text: plain(inner), depth: d });
-        return `<h${d} id="${id}">${inner}</h${d}>\n`;
+        return `<h${d} id="${id}" class="heading"><a class="anchor" href="#${id}" aria-label="Link to ${esc(plain(inner))}">#</a>${inner}</h${d}>\n`;
       },
       link({ href, tokens }) {
         const label = this.parser.parseInline(tokens);
@@ -50,5 +51,6 @@ export function render(markdown: string, shift = 0): { html: string; headings: H
       },
     },
   });
-  return { html: md.parse(markdown, { async: false }) as string, headings };
+  const html = (md.parse(markdown, { async: false }) as string).replace(/<p>@@(\d+)@@<\/p>/g, (_, i) => blocks[Number(i)]).replace(/@@(\d+)@@/g, (_, i) => blocks[Number(i)]);
+  return { html, headings };
 }

@@ -1,0 +1,27 @@
+// What each key of pyxforge.toml is for, with an example. The keys, their types and their defaults come
+// from the source; tests/docs.test.ts fails when one is missing here or no longer exists.
+export const CONFIG: Record<string, [about: string, example: string]> = {
+  '[project] name': ['The project’s name. It may not be empty.', 'name = "pyxos"'],
+  '[project] description': ['One line about the project, shown by <code>pyxforge info</code>.', 'description = "A teaching kernel"'],
+  '[profiles.<name>] tool': ['The program to run. It is found the same way as every other tool: Doctor’s path first, then toolchains and <code>PATH</code>.', 'tool = "nasm"'],
+  '[profiles.<name>] description': ['One line about the step, shown in the list of targets.', 'description = "Assemble the boot sector"'],
+  '[profiles.<name>] source_dir': ['The folder the tool runs in, relative to the project’s root. It has to lie inside the project.', 'source_dir = "boot"'],
+  '[profiles.<name>] output_dir': ['A folder that is made before the tool runs. It has to lie inside the project.', 'output_dir = "build"'],
+  '[profiles.<name>] args': ['The arguments, one string each. They are passed to the tool as they are, never through a shell.', 'args = ["-f", "bin", "boot.asm"]'],
+  '[profiles.<name>] env': ['Environment variables for this step, added to PyxForge’s own.', 'env = { CC = "x86_64-elf-gcc" }'],
+  '[profiles.<name>] depends_on': ['Steps that are built first, each once.', 'depends_on = ["bootloader"]'],
+  '[profiles.<name>.gdb] executable': ['The GDB for this step’s output, instead of the one under <code>[gdb]</code>.', 'executable = "gdb-multiarch"'],
+  '[profiles.<name>.gdb] architecture': ['The architecture for this step’s output, instead of the one under <code>[gdb]</code>.', 'architecture = "i386:x86-64"'],
+  '[qemu] executable': ['The emulator to start.', 'executable = "qemu-system-i386"'],
+  '[qemu] machine': ['QEMU’s <code>-machine</code>.', 'machine = "q35"'],
+  '[qemu] memory': ['QEMU’s <code>-m</code>.', 'memory = "64M"'],
+  '[qemu] boot_image': ['The raw disk image to boot, relative to the root. Either this or <code>kernel</code> is needed.', 'boot_image = "build/boot.bin"'],
+  '[qemu] kernel': ['A kernel for QEMU to load itself, with <code>-kernel</code>.', 'kernel = "build/kernel.elf"'],
+  '[qemu] extra_args': ['More arguments for QEMU, one string each.', 'extra_args = ["-serial", "stdio"]'],
+  '[qemu] snapshots': ['Boots the image through an overlay, so that machine states can be saved.', 'snapshots = true'],
+  '[qemu.debug] enabled': ['Whether Debug starts the machine paused, with a GDB stub.', 'enabled = true'],
+  '[qemu.debug] gdb_port': ['The port of the stub. It is open to this computer only.', 'gdb_port = 1235'],
+  '[gdb] executable': ['The GDB to start.', 'executable = "gdb-multiarch"'],
+  '[gdb] architecture': ['The architecture GDB is told the guest has.', 'architecture = "i386"'],
+  '[notes] dir': ['The folder Forge Notes are kept in. It has to lie inside the project.', 'dir = "docs/notes"'],
+};
