@@ -250,7 +250,8 @@ export class Scene {
 
   /** The pose that shows one package so that its text can be read: its front sheet, whole, in what is free. */
   poseFor(i: number, room: Room): Pose {
-    const p = this.sim.pos[i];
+    // Where it is going to be: it may still be on its way back from a pull.
+    const p = this.sim.gravity ? this.sim.pos[i] : this.sim.home[i];
     const n = this.graph.nodes[i];
     const drum = n.files.length > 8;
     const [w, h] = [this.w / this.ratio, this.h / this.ratio];
@@ -373,7 +374,13 @@ export class Scene {
       const goal = i === this.hotSheet ? 1 : 0;
       this.hot[i] += (goal - this.hot[i]) * quick;
       const out = this.hot[i];
-      this.sheets.set(i, 0, s.x + Math.sin(s.yaw) * out * 1.6, s.y + (s.yaw ? 0 : out * 3), s.z + Math.cos(s.yaw) * out * 1.6, s.scale * (1 + out * 0.12));
+      if (this.graph.nodes[s.node].files.length > 8) this.sheets.set(i, 0, s.x + Math.sin(s.yaw) * out * 1.6, s.y, s.z + Math.cos(s.yaw) * out * 1.6, s.scale * (1 + out * 0.12));
+      else {
+        // In a stack the sheet that is asked for comes to the front of it.
+        const front = this.built.sheets[this.built.firstSheet[s.node] + this.graph.nodes[s.node].files.length - 1];
+        const z = front === s ? 0.25 : front.z + 0.9 - s.z;
+        this.sheets.set(i, 0, lerp(s.x, front.x, out), lerp(s.y, front.y, out), s.z + z * out, s.scale);
+      }
       this.sheets.set(i, 1, s.yaw, s.node, out, 0);
     });
     this.graph.links.forEach(([a, b, files], i) => {

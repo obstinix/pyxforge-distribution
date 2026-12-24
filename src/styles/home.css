@@ -19,7 +19,7 @@ html.js .is-still .still { display: block; }
 .hero > *, .part > * { pointer-events: auto; }
 .hero { min-height: calc(100svh - var(--bar-h) - var(--status-h)); margin-top: calc(-1 * (100svh - var(--bar-h) - var(--status-h))); display: flex; flex-direction: column; justify-content: center; padding: 2rem var(--pad) 5rem; }
 .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ground) 6%, color-mix(in srgb, var(--ground) 82%, transparent) 34%, transparent 54%), radial-gradient(ellipse 60% 9.5rem at 0 100%, var(--ground) 45%, transparent); pointer-events: none; }
-.hero-text { position: relative; width: min(43rem, 100%); }
+.hero-text { position: relative; width: min(46rem, 100%); }
 .hero h1 { max-width: 16em; }
 .hero .lede { margin-top: 1.4rem; max-width: 33em; }
 .hero .meta { margin-top: 1rem; }

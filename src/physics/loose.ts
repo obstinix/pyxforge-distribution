@@ -202,10 +202,11 @@ function move(now: number): boolean {
   // Folded bars lean to the right, where they pile up in the corner.
   for (const b of loose.values()) {
     if (b.folded && !b.held && !b.asleep) b.vx += 900 * dt;
-    if (!b.folded && !b.held) {
-      // An open panel rights itself as it settles.
+    if (!b.held && !b.asleep) {
+      // A panel rights itself as it settles, a folded one from any side: its name has to be read.
       const lean = Math.atan2(Math.sin(b.a), Math.cos(b.a));
-      if (Math.hypot(b.vx, b.vy) < 220) b.va -= lean * 22 * dt;
+      if (b.folded || Math.hypot(b.vx, b.vy) < 220) b.va -= lean * (b.folded ? 70 : 22) * dt;
+      if (b.folded && Math.abs(lean) < 0.04) (b.a = lean * 0.8), (b.va *= 0.7);
     }
   }
   if (step(world, dt)) busy = true;

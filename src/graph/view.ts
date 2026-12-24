@@ -319,7 +319,7 @@ export class View {
     s.sim.setGravity(on);
     if (on) {
       this.choose(-1, false);
-      s.go({ at: [0, -36, 6], far: Math.max(96, s.pose.far), pitch: Math.max(0.2, s.pose.pitch) }, 2);
+      s.go({ at: [0, -47, 6], far: 104, pitch: 0.3 }, 2);
     } else if (this.base) s.go(this.base, 2);
     this.wake();
   }
