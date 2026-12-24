@@ -1,0 +1,107 @@
+package shell
+
+// Added by the website's reference script (scripts/reference), never part of PyxForge: reads the
+// commands, panels and settings from a real, windowless shell.
+
+import (
+	"fmt"
+	"strings"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/widget"
+	"github.com/obstinix/PyxForge/internal/ui/kit"
+)
+
+type SiteCommand struct {
+	ID       string `json:"id"`
+	Category string `json:"category"`
+	Title    string `json:"title"`
+	Keys     string `json:"keys,omitempty"`
+	Rebind   bool   `json:"rebindable,omitempty"`
+}
+type SiteSetting struct {
+	Title       string   `json:"title"`
+	Description string   `json:"description,omitempty"`
+	Preference  string   `json:"preference,omitempty"`
+	Control     string   `json:"control,omitempty"`
+	Default     string   `json:"default,omitempty"`
+	Options     []string `json:"options,omitempty"`
+}
+type SitePage struct {
+	ID       string        `json:"id"`
+	Title    string        `json:"title"`
+	Settings []SiteSetting `json:"settings"`
+}
+type SitePanel struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Home  string `json:"home"`
+	Shown bool   `json:"shownAtFirst"`
+}
+
+func (s *Shell) SiteCommands() (out []SiteCommand) {
+	for _, c := range s.cmds.All() {
+		out = append(out, SiteCommand{c.ID, c.Category, c.Title, c.Keys, c.Keys != "" && s.rebindable(c.ID)})
+	}
+	return out
+}
+
+func (s *Shell) SitePanels() (out []SitePanel) {
+	for _, id := range s.panelOrder {
+		p := s.panels[id]
+		out = append(out, SitePanel{id, p.title(), p.home.label(), p.where != nil})
+	}
+	return out
+}
+
+func describe(o fyne.CanvasObject, r *SiteSetting) {
+	switch c := o.(type) {
+	case *kit.Switch:
+		r.Control, r.Default = "switch", map[bool]string{true: "on", false: "off"}[c.On]
+	case *kit.Dropdown:
+		r.Control, r.Default, r.Options = "choice", c.Selected, c.Options
+	case *kit.Slider:
+		v := func(f float64) string {
+			if c.Format != nil {
+				return c.Format(f)
+			}
+			return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.*f", c.Decimals, f), "0"), ".")
+		}
+		if c.Decimals == 0 && c.Format == nil {
+			v = func(f float64) string { return fmt.Sprintf("%.0f", f) }
+		}
+		r.Control, r.Default, r.Options = "slider", v(c.Value), []string{v(c.Min), v(c.Max)}
+	case *kit.Button:
+		if r.Control == "" {
+			r.Control = "button"
+		}
+	case *widget.Entry:
+		r.Control, r.Default = "text", c.Text
+	case *fyne.Container:
+		for _, k := range c.Objects {
+			describe(k, r)
+		}
+	}
+}
+
+func (s *Shell) SiteSettings() (out []SitePage) {
+	s.indexing = true // the shells of this computer are not part of the reference
+	m := s.newSettingsModal()
+	s.indexing = false
+	pref := map[*kit.SettingRow]string{}
+	for k, r := range m.rows {
+		pref[r] = k
+	}
+	for _, p := range m.pages {
+		page := SitePage{ID: p.id, Title: p.title}
+		for _, r := range p.rows {
+			row := SiteSetting{Title: r.Title, Description: r.Description, Preference: pref[r]}
+			if r.Control != nil {
+				describe(r.Control, &row)
+			}
+			page.Settings = append(page.Settings, row)
+		}
+		out = append(out, page)
+	}
+	return out
+}

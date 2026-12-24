@@ -1,0 +1,16 @@
+package cli
+
+// Added by the website's reference script (scripts/reference), never part of PyxForge.
+
+type SiteCommand struct {
+	Name    string `json:"name"`
+	Args    string `json:"args"`
+	Summary string `json:"summary"`
+}
+
+func SiteCommands() (out []SiteCommand) {
+	for _, c := range commands {
+		out = append(out, SiteCommand{c.name, c.args, c.summary})
+	}
+	return out
+}

@@ -1,0 +1,129 @@
+// Command sitedump prints what the website's reference documents, as JSON. It is added to a
+// checkout of PyxForge by scripts/reference.mjs through Go's -overlay flag.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"fyne.io/fyne/v2/test"
+	"github.com/alecthomas/chroma/v2/lexers"
+	"github.com/obstinix/PyxForge/internal/cli"
+	"github.com/obstinix/PyxForge/internal/config"
+	"github.com/obstinix/PyxForge/internal/lsp"
+	"github.com/obstinix/PyxForge/internal/managed"
+	"github.com/obstinix/PyxForge/internal/runfile"
+	"github.com/obstinix/PyxForge/internal/shipdocs"
+	"github.com/obstinix/PyxForge/internal/templates"
+	"github.com/obstinix/PyxForge/internal/toolchain"
+	"github.com/obstinix/PyxForge/internal/ui/shell"
+	"github.com/obstinix/PyxForge/internal/ui/theme"
+)
+
+type m = map[string]any
+
+func main() {
+	shell.WallpaperPath = func() string { return "" }
+	a := test.NewApp()
+	queue := make(chan func(), 4096)
+	s := shell.NewWithOptions(a, "", shell.Options{Editor: true, Dispatch: func(f func()) { queue <- f }})
+
+	var themes, accents, tools, packages, servers, runs, presets, docs []m
+	for _, p := range theme.Palettes {
+		pol := "dark"
+		if p.Polarity == theme.Light {
+			pol = "light"
+		}
+		family := p.Family
+		if family == "" {
+			family = "PyxForge"
+		}
+		themes = append(themes, m{"id": p.ID, "name": p.Name, "polarity": pol, "family": family, "credit": p.Credit, "ownAccent": p.Fixed != nil})
+	}
+	for _, x := range theme.Accents {
+		accents = append(accents, m{"id": x.ID, "name": x.Name})
+	}
+	for _, t := range toolchain.Tools {
+		tools = append(tools, m{"id": t.ID, "label": t.Label, "area": t.Area, "optional": t.Optional, "feature": t.Feature,
+			"windows": t.Hint["windows"], "linux": t.Hint["linux"], "looksFor": t.Candidates})
+	}
+	for _, p := range managed.Packages {
+		packages = append(packages, m{"id": p.ID, "name": p.Name, "version": p.Version, "os": p.GOOS, "bytes": p.Size, "about": p.About, "license": p.License, "url": p.URL, "sha256": p.SHA256, "installer": p.IsInstaller(), "provides": p.Provides})
+	}
+	for _, x := range lsp.Servers {
+		var exts []string
+		for e := range x.Exts {
+			exts = append(exts, e)
+		}
+		sort.Strings(exts)
+		servers = append(servers, m{"name": x.Name, "commands": x.Commands, "extensions": exts, "needsTrust": x.RunsProject, "rootMarkers": x.Markers})
+	}
+	dir, _ := os.MkdirTemp("", "sitedump")
+	defer os.RemoveAll(dir)
+	name := func(p string) string {
+		p = strings.ReplaceAll(filepath.ToSlash(p), filepath.ToSlash(dir), "")
+		return p
+	}
+	step := func(st runfile.Step) string {
+		out := []string{strings.TrimSuffix(filepath.Base(st.Tool), ".exe")}
+		if strings.HasPrefix(name(st.Tool), "/cache") {
+			out[0] = "<program>"
+		}
+		for _, x := range st.Args {
+			x = name(x)
+			if i := strings.Index(x, "/cache"); i >= 0 {
+				x = x[:i] + "<program>"
+			}
+			out = append(out, strings.TrimPrefix(x, "/"))
+		}
+		return strings.Join(out, " ")
+	}
+	have := func(n string) (string, error) {
+		if n == "deno" {
+			return "", os.ErrNotExist
+		}
+		return n, nil
+	}
+	for _, ext := range []string{".c", ".cpp", ".cc", ".cxx", ".rs", ".go", ".asm", ".nasm", ".s", ".py", ".pyw", ".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".java", ".ps1", ".bat", ".cmd", ".lua", ".rb", ".pl", ".php", ".html", ".htm", ".svg"} {
+		f := filepath.Join(dir, "file"+ext)
+		os.WriteFile(f, []byte("org 0x7c00\nclass file {}\n"), 0o644)
+		p, err := runfile.For(f, filepath.Join(dir, "cache"), have)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, ext, err)
+			continue
+		}
+		var build []string
+		for _, b := range p.Build {
+			build = append(build, step(b))
+		}
+		run := step(p.Run)
+		if p.Open != "" {
+			run = "opened in the browser"
+		}
+		runs = append(runs, m{"extension": ext, "language": p.Language, "build": build, "run": run})
+		os.Remove(f)
+	}
+	for _, p := range templates.Presets {
+		presets = append(presets, m{"id": p.ID, "name": p.Name, "description": p.Description})
+	}
+	for _, d := range shipdocs.List {
+		docs = append(docs, m{"title": d.Title, "file": d.Name})
+	}
+	out := m{
+		"cli": cli.SiteCommands(), "exitCodes": m{"ok": cli.ExitOK, "problem": cli.ExitFailure, "usage": cli.ExitUsage},
+		"config": config.SiteKeys(), "gdbArchitectures": config.ValidGdbArchitectures,
+		"commands": s.SiteCommands(), "panels": s.SitePanels(), "settings": s.SiteSettings(),
+		"themes": themes, "accents": accents, "tools": tools, "toolchains": packages, "languageServers": servers,
+		"runFile": runs, "projectPresets": presets, "shippedDocs": docs, "highlightedLanguages": len(lexers.Names(false)),
+	}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", " ")
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(out); err != nil {
+		panic(err)
+	}
+}

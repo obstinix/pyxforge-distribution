@@ -1,0 +1,11 @@
+---
+import anyA from '../assets/fonts/pf-source.woff2?url';
+import anyB from '../assets/fonts/pf-binary.woff2?url';
+---
+<!doctype html><html><head><meta charset="utf-8"><style set:html={`@font-face{font-family:'PF Source';src:url(${anyA});font-weight:300 800}@font-face{font-family:'PF Binary';src:url(${anyB});font-weight:300 800}html,body{margin:0;height:100%;background:#0f0d0b}canvas{width:100vw;height:100vh;display:block}`}></style></head><body><canvas></canvas>
+<script>
+import graph from '../data/graph.json'; import sheetsUrl from '../data/sheets.json?url'; import { Scene } from '../graph/scene'; import { LOOKS } from '../graph/looks';
+const c=document.querySelector('canvas')!;const s=new Scene(c,graph as any,await (await fetch(sheetsUrl)).json(),LOOKS,{at:[0,-2,-6],yaw:.35,pitch:.2,far:128});
+await s.ready();const size=()=>s.resize(innerWidth,innerHeight,Math.min(2,devicePixelRatio));size();addEventListener('resize',size);
+let l=performance.now();const f=(n:number)=>{const d=Math.min(.05,(n-l)/1000);l=n;s.update(d);s.draw();requestAnimationFrame(f)};requestAnimationFrame(f);(window as any).s=s;
+</script></body></html>

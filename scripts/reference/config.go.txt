@@ -1,0 +1,74 @@
+package config
+
+// Added by the website's reference script (scripts/reference), never part of PyxForge: lists every
+// key pyxforge.toml accepts, read from the file's own types, with the defaults Parse applies.
+
+import (
+	"reflect"
+	"strings"
+)
+
+type SiteKey struct {
+	Table    string `json:"table"`
+	Key      string `json:"key"`
+	Type     string `json:"type"`
+	Default  any    `json:"default"`
+	Required bool   `json:"required"`
+}
+
+func siteType(t reflect.Type) string {
+	if t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	switch t.Kind() {
+	case reflect.Slice:
+		return "list of strings"
+	case reflect.Map:
+		return "table of strings"
+	case reflect.Bool:
+		return "boolean"
+	case reflect.Uint16:
+		return "integer, 0 to 65535"
+	}
+	return "string"
+}
+
+func SiteKeys() []SiteKey {
+	c, err := Parse("[project]\nname = \"x\"\n[profiles.p]\ntool = \"t\"\n[profiles.p.gdb]\n[qemu]\n[qemu.debug]\n[gdb]\n[notes]\n")
+	if err != nil {
+		panic(err)
+	}
+	var out []SiteKey
+	add := func(table string, file any, parsed any) {
+		ft, pv := reflect.TypeOf(file), reflect.ValueOf(parsed)
+		for i := range ft.NumField() {
+			f := ft.Field(i)
+			key := f.Tag.Get("toml")
+			if (table == "[qemu]" && key == "debug") || (strings.HasPrefix(table, "[profiles") && key == "gdb") {
+				continue // a table of its own
+			}
+			k := SiteKey{Table: table, Key: key, Type: siteType(f.Type)}
+			if v := pv.FieldByName(f.Name); v.IsValid() {
+				k.Default = v.Interface()
+				if (v.Kind() == reflect.Slice || v.Kind() == reflect.Map) && v.Len() == 0 {
+					k.Default = nil
+				}
+			}
+			if key == "name" && table == "[project]" || key == "tool" {
+				k.Required, k.Default = true, nil
+			}
+			if s, ok := k.Default.(string); ok && s == "" {
+				k.Default = nil
+			}
+			out = append(out, k)
+		}
+	}
+	add("[project]", fileProject{}, c.Project)
+	add("[profiles.<name>]", fileProfile{}, *c.Profiles["p"])
+	add("[profiles.<name>.gdb]", fileProfileGdb{}, *c.Profiles["p"].Gdb)
+	add("[qemu]", fileQemu{}, *c.Qemu)
+	add("[qemu.debug]", fileQemuDebug{}, c.Qemu.Debug)
+	add("[gdb]", fileGdb{}, *c.Gdb)
+	add("[notes]", fileNotes{}, c.Notes)
+	return out
+}
