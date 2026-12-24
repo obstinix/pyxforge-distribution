@@ -568,7 +568,7 @@ export class Scene {
     // Once the last package is built the program is linked, and runs.
     const since = clock - Math.max(...this.graph.nodes.map((x) => x.level)) - 1.2;
     this.boot = this.said ? (this.saying ? 50 : 99) : clock > -5 && since > 0 ? since / 1.55 : 99;
-    this.glow += ((this.screenLit ? 1 : Math.exp(-((since - 0.2) ** 2) * 0.9)) - this.glow) * quick;
+    this.glow += ((this.screenLit ? 1 : 0.5 * Math.exp(-((since - 0.2) ** 2) * 1.6)) - this.glow) * quick;
     this.fall = this.sim.gravity ? Math.min(6, this.fall + (this.still ? 6 : dt)) : Math.max(0, this.still ? 0 : Math.min(this.fall, 1.2) - dt);
     this.nodes.set(n, 0, ...this.placed().at, 0);
     this.nodes.set(n, 1, 0, 0, 0, 1);

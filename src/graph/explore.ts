@@ -48,28 +48,41 @@ find.addEventListener('keydown', (e) => {
 /** What is shown one after the other until somebody takes over. */
 const TOUR = ['internal/qemu', 'internal/gdb', 'internal/build', 'internal/lsp', 'internal/git', 'internal/term'];
 /** The names of the eight parts, over where each of them is, while the whole can be seen. */
-const lands = $$('[data-land]', host);
+const lands = $$('[data-land]', host).map((el) => ({ el, on: -1 }));
+type Rect = [x0: number, y0: number, x1: number, y1: number];
+const meet = (a: Rect, b: Rect) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 function name(scene: Scene): void {
   const on = scene.whole && !scene.sim.gravity && !scene.found && scene.chosen < 0;
-  const taken: number[][] = [];
+  for (const { el } of lands) el.style.opacity = on ? '1' : '0';
+  if (!on) return;
   const [W, H] = [scene.canvas.clientWidth, scene.canvas.clientHeight];
-  const all = lands.map((el) => {
-    // Over the largest package of the part.
-    const i = scene.graph.nodes.reduce((a, p, k) => (p.group === el.dataset.land && (a < 0 || p.files.length > scene.graph.nodes[a].files.length) ? k : a), -1);
-    const [s, p] = [scene.project(scene.sim.pos[i]), scene.graph.nodes[i]];
+  const all = scene.graph.nodes.map((p, i) => {
+    const s = scene.project(scene.sim.pos[i]);
     const m = p.files.length;
-    return { el, x: s.x, y: s.y - (m > 8 ? p.r * 0.85 : 3.3 + 0.31 * (m - 1)) * s.px };
+    const [w, h] = m > 8 ? [p.r * 0.8, p.r * 0.85] : [3.6 + 0.31 * (m - 1), 3.2 + 0.31 * (m - 1)];
+    return { p, i, z: s.z, x: s.x, box: [s.x - w * s.px, s.y - h * s.px, s.x + w * s.px, s.y + h * s.px] as Rect };
   });
-  for (const { el, x, y } of all.sort((a, b) => a.y - b.y)) {
+  // A line above a package that is lit, whose own name is there.
+  const up = scene.lead ? 19 : 4;
+  const taken: Rect[] = [];
+  for (const land of lands) {
+    const { el } = land;
     const [w, h] = [el.offsetWidth, el.offsetHeight];
-    const left = Math.min(W - w - 8, Math.max(8, x - w / 2));
-    // A line above it, where the name of a package that is lit has its place.
-    let t = Math.max(8, y - h - 20);
-    // Two parts that begin at the same height: the second name goes under the first.
-    for (const q of taken) if (left < q[2] && left + w > q[0] && t < q[3] && t + h > q[1]) t = q[3] + 2;
-    taken.push([left, t, left + w, t + h]);
-    el.style.transform = `translate(${Math.round(left)}px, ${Math.round(Math.min(t, H - h - 8))}px)`;
-    el.style.opacity = on ? '1' : '0';
+    const places = all.filter((o) => o.p.group === el.dataset.land).map((o) => {
+      const x = Math.min(W - w - 8, Math.max(8, o.x - w / 2));
+      const y = Math.min(H - h - 8, Math.max(8, o.box[1] - h - up));
+      const r: Rect = [x, y, x + w, y + h];
+      // Best over a large package, on nothing of another part, and clear of the other names. It stays with
+      // the package it is at until another is clearly better, or it would jump as the graph turns.
+      const over = all.filter((q) => q.p.group !== o.p.group && meet(r, q.box)).length;
+      const hidden = all.some((q) => q.z < o.z && q.p.group !== o.p.group && meet(q.box, [o.x - 2, o.box[1], o.x + 2, o.box[1] + 8]));
+      const cost = over + (hidden ? 1.5 : 0) + taken.filter((t) => meet(r, t)).length * 9 - Math.min(3, o.p.files.length * 0.25) - (o.i === land.on ? 1.2 : 0);
+      return { o, r, cost };
+    });
+    const best = places.reduce((a, b) => (b.cost < a.cost ? b : a));
+    land.on = best.o.i;
+    taken.push(best.r);
+    el.style.transform = `translate(${Math.round(best.r[0])}px, ${Math.round(best.r[1])}px)`;
   }
 }
 
@@ -141,7 +154,8 @@ async function start(): Promise<void> {
     words.replaceChildren(Object.assign(document.createElement('strong'), { textContent: graph.nodes[i].path }), names.length ? ` uses ${names.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : ' stands alone');
     v.wake();
   };
-  next();
+  // Where there is room for the names of both, the parts and what is lit.
+  if (wide()) next();
   const timer = calm() ? 0 : window.setInterval(() => !document.hidden && v.scene.lead && next(), 6000);
   const stop = () => {
     clearInterval(timer);
