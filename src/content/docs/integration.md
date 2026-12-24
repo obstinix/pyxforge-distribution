@@ -19,7 +19,7 @@ pyxforge build && pyxforge inspect build/boot.bin
 `pyxforge build --json` gives one result with every step and every diagnostic. For instance, to print each error on a line of its own:
 
 ```sh
-pyxforge build --json | jq -r '.steps[].diagnostics[]? | "\(.file):\(.line): \(.message)"'
+pyxforge build --json | jq -r '.steps[].diagnostics[]? | select(.severity == "error") | "\(.file):\(.line): \(.message)"'
 ```
 
 ## In an editor
