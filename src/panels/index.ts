@@ -116,7 +116,7 @@ function debuggerPanel(root: HTMLElement): void {
         const row = machine.peek(from + k * 8, 8);
         const li = document.createElement('li');
         const first = Object.assign(document.createElement('b'), { textContent: hex(row[0], 2) });
-        li.append(Object.assign(document.createElement('span'), { textContent: hex(from + k * 8) }), ' ', k || !inside ? hex(row[0], 2) : first, ` ${row.slice(1).map((x) => hex(x, 2)).join(' ')}  ${row.map((x) => (x > 31 && x < 127 ? String.fromCharCode(x) : '.')).join('')}`);
+        li.append(Object.assign(document.createElement('span'), { textContent: hex(from + k * 8) }), ' ', k || !inside ? hex(row[0], 2) : first, ` ${row.slice(1).map((x) => hex(x, 2)).join(' ')} ${row.map((x) => (x > 31 && x < 127 ? String.fromCharCode(x) : '.')).join('')}`);
         return li;
       }),
     );
@@ -255,7 +255,7 @@ function sector(root: HTMLElement): void {
 // ---- the machine's screen and serial port ----------------------------------------------------
 function screen(root: HTMLElement): void {
   const [words, com] = [$('[data-vga]', root)!, $('[data-com]', root)!];
-  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, (cols) => ($('.pane-bar .note', root)!.textContent = `${cols} columns of text`));
+  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, (cols) => ($('.pane-bar .note', root)!.textContent = `${cols} columns`));
   machine.listen(({ cpu }) => {
     words.textContent = cpu.screen.replace(/\r/g, '');
     com.textContent = cpu.serial.replace(/\r/g, '').replace(/[\0-\x09\x0b-\x1f]/g, '·').slice(-600);

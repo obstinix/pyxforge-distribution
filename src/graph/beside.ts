@@ -3,7 +3,8 @@
 // only once the page has nothing else to do; until then, and without WebGL, there is the flat map.
 import { $$ } from '../ui/env';
 
-const host = $$('[data-beside]').find((h) => h.offsetParent);
+// Not on small screens: there the flat map says the same for nothing.
+const host = innerWidth < 960 ? undefined : $$('[data-beside]').find((h) => h.offsetParent);
 
 async function start(host: HTMLElement): Promise<void> {
   const { graph, View } = await import('./view');
@@ -71,7 +72,17 @@ async function start(host: HTMLElement): Promise<void> {
   }
 }
 if (host) {
-  const go = () => ('requestIdleCallback' in window ? requestIdleCallback(() => void start(host), { timeout: 1500 }) : setTimeout(() => void start(host), 400));
+  // Only when somebody comes near it: at the foot of a page many never do.
+  const near = new IntersectionObserver(
+    (list) => {
+      if (!list.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      if ('requestIdleCallback' in window) requestIdleCallback(() => void start(host), { timeout: 1500 });
+      else setTimeout(() => void start(host), 400);
+    },
+    { rootMargin: '400px' },
+  );
+  const go = () => near.observe(host);
   if (document.readyState === 'complete') go();
   else addEventListener('load', go);
 }

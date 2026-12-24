@@ -48,43 +48,64 @@ find.addEventListener('keydown', (e) => {
 /** What is shown one after the other until somebody takes over. */
 const TOUR = ['internal/qemu', 'internal/gdb', 'internal/build', 'internal/lsp', 'internal/git', 'internal/term'];
 /** The names of the eight parts, over where each of them is, while the whole can be seen. */
-const lands = $$('[data-land]', host).map((el) => ({ el, on: -1 }));
+const lands = $$('[data-land]', host).map((el) => ({ el, on: -1, w: 0, h: 0 }));
 type Rect = [x0: number, y0: number, x1: number, y1: number];
 const meet = (a: Rect, b: Rect) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+let shown = false;
+let chosen = 0; // when the places were last chosen
 function name(scene: Scene): void {
   const on = scene.whole && !scene.sim.gravity && !scene.found && scene.chosen < 0;
-  for (const { el } of lands) el.style.opacity = on ? '1' : '0';
+  if (on !== shown) for (const { el } of lands) el.style.opacity = on ? '1' : '0';
+  shown = on;
   if (!on) return;
   const [W, H] = [scene.canvas.clientWidth, scene.canvas.clientHeight];
-  const all = scene.graph.nodes.map((p, i) => {
+  const { nodes } = scene.graph;
+  const box = (i: number) => {
     const s = scene.project(scene.sim.pos[i]);
+    const p = nodes[i];
     const m = p.files.length;
     const [w, h] = m > 8 ? [p.r * 0.8, p.r * 0.85] : [3.6 + 0.31 * (m - 1), 3.2 + 0.31 * (m - 1)];
     return { p, i, z: s.z, x: s.x, box: [s.x - w * s.px, s.y - h * s.px, s.x + w * s.px, s.y + h * s.px] as Rect };
-  });
+  };
   // A line above a package that is lit, whose own name is there.
   const up = scene.lead ? 19 : 4;
-  const taken: Rect[] = [];
-  for (const land of lands) {
-    const { el } = land;
-    const [w, h] = [el.offsetWidth, el.offsetHeight];
-    const places = all.filter((o) => o.p.group === el.dataset.land).map((o) => {
-      const x = Math.min(W - w - 8, Math.max(8, o.x - w / 2));
-      const y = Math.min(H - h - 8, Math.max(8, o.box[1] - h - up));
-      const r: Rect = [x, y, x + w, y + h];
-      // Best over a large package, on nothing of another part, and clear of the other names. It stays with
-      // the package it is at until another is clearly better, or it would jump as the graph turns.
-      const over = all.filter((q) => q.p.group !== o.p.group && meet(r, q.box)).length;
-      const hidden = all.some((q) => q.z < o.z && q.p.group !== o.p.group && meet(q.box, [o.x - 2, o.box[1], o.x + 2, o.box[1] + 8]));
-      const cost = over + (hidden ? 1.5 : 0) + taken.filter((t) => meet(r, t)).length * 9 - Math.min(3, o.p.files.length * 0.25) - (o.i === land.on ? 1.2 : 0);
-      return { o, r, cost };
-    });
-    const best = places.reduce((a, b) => (b.cost < a.cost ? b : a));
-    land.on = best.o.i;
-    taken.push(best.r);
-    el.style.transform = `translate(${Math.round(best.r[0])}px, ${Math.round(best.r[1])}px)`;
+  const over = (o: ReturnType<typeof box>, w: number, h: number): Rect => {
+    const x = Math.min(W - w - 8, Math.max(8, o.x - w / 2));
+    const y = Math.min(H - h - 8, Math.max(8, o.box[1] - h - up));
+    return [x, y, x + w, y + h];
+  };
+  // Where each name is best is worked out a few times a second; in between it moves with its package.
+  const now = performance.now();
+  if (now - chosen > 280) {
+    chosen = now;
+    const all = nodes.map((_, i) => box(i));
+    const taken: Rect[] = all.filter((o) => scene.lead?.uses.has(o.i)).map((o) => [o.x - o.p.name.length * 4.6 - 6, o.box[1] - 19, o.x + o.p.name.length * 4.6 + 6, o.box[1] + 2]);
+    for (const land of lands) {
+      if (!land.w) [land.w, land.h] = [land.el.offsetWidth, land.el.offsetHeight];
+      const places = all.filter((o) => o.p.group === land.el.dataset.land).map((o) => {
+        const r = over(o, land.w, land.h);
+        // Best over a large package, on nothing of another part, and clear of the other names. It stays
+        // with the package it is at until another is clearly better, or it would jump as the graph turns.
+        let cost = -Math.min(3, o.p.files.length * 0.25) - (o.i === land.on ? 1.2 : 0);
+        let hidden = 0;
+        for (const q of all) {
+          if (q.p.group === o.p.group) continue;
+          if (meet(r, q.box)) cost += q.p.files.length > 8 ? 3 : 1;
+          if (q.z < o.z && meet(q.box, [o.x - 2, o.box[1], o.x + 2, o.box[1] + 8])) hidden = 1.5;
+        }
+        return { i: o.i, r, cost: cost + hidden + taken.filter((t) => meet(r, t)).length * 9 };
+      });
+      const best = places.reduce((a, b) => (b.cost < a.cost ? b : a));
+      land.on = best.i;
+      taken.push(best.r);
+    }
+  }
+  for (const { el, on: i, w, h } of lands) {
+    const [x, y] = over(box(i), w, h);
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 }
+addEventListener('resize', () => lands.forEach((l) => (l.w = 0)));
 
 async function start(): Promise<void> {
   const { View } = await import('./view');
@@ -159,6 +180,7 @@ async function start(): Promise<void> {
   const timer = calm() ? 0 : window.setInterval(() => !document.hidden && v.scene.lead && next(), 6000);
   const stop = () => {
     clearInterval(timer);
+    host.classList.add('is-taken');
     if (!v.scene.lead) return;
     v.scene.lead = null;
     words.textContent = '';

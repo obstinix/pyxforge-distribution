@@ -117,9 +117,9 @@ const parts = [
   <section class="whole wrap">
     <header>
       <h2 data-chars-type>A 64-bit kernel, stopped in its page allocator</h2>
-      <p class="lede">It is C and assembly. NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB stopped it at line 23 of <code>kmain.c</code>. The call stack goes back to the jump into long mode.</p>
+      <p class="lede">It is C and assembly. NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB stopped it at <button type="button" class="points" data-m="line">line 23 of kmain.c</button>. The <button type="button" class="points" data-m="stack">call stack</button> goes back to <button type="button" class="points" data-m="long">the jump into long mode</button>.</p>
     </header>
-    <Shot name="kernel" mid="mid-kernel" narrow="narrow-kernel" alt="PyxForge debugging a 64-bit kernel in QEMU, stopped in page_alloc at kmain.c line 23: disassembly on the left, the C source in the middle, 64-bit registers and the call stack page_alloc, kmain, long_mode on the right, and the kernel’s serial output below" sizes="(max-width: 1700px) 94vw, 100rem" />
+    <div class="proof"><Shot name="kernel" mid="mid-kernel" narrow="narrow-kernel" alt="PyxForge debugging a 64-bit kernel in QEMU, stopped in page_alloc at kmain.c line 23: disassembly on the left, the C source in the middle, 64-bit registers and the call stack page_alloc, kmain, long_mode on the right, and the kernel’s serial output below" sizes="(max-width: 1700px) 94vw, 100rem" /><i class="ring" aria-hidden="true"></i></div>
     <div class="also">
       <p>The app draws your project as a graph, too: what includes, imports and calls what, for any folder. <a href={to('/docs/project-graph')}>The project graph</a></p>
       <p>Notes in Markdown live beside the code and link to its lines and symbols. <a href={to('/docs/notes')}>Notes</a></p>

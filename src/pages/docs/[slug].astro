@@ -31,8 +31,8 @@ const contents = top.length > 1 ? (top.length < 12 ? doc.headings.filter((h) => 
       )}
       <div class="prose" set:html={doc.html} />
       {doc.packages.length > 0 && (
-        <section class="behind" aria-labelledby="behind">
-          <h2 id="behind">The code behind this page</h2>
+        <section class="made-from" aria-labelledby="made-from">
+          <h2 id="made-from">The code behind this page</h2>
           <ul class="made-of" aria-label="The packages this page describes">
             {doc.packages.map((p) => <li data-group={p.group}><a href={`${to('/explore')}#${p.path}`}>{p.path.replace(/^internal\//, '')}</a></li>)}
           </ul>

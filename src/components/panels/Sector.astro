@@ -24,7 +24,7 @@ const rows = Array.from({ length: 32 }, (_, r) => bytes.slice(r * 16, r * 16 + 1
         {row.map((b) => <span role="gridcell" class={kind(b.value, b.offset)} data-i={b.offset} tabindex={b.offset === 0 ? 0 : -1}>{h(b.value)}</span>)}
       </div>
     ))}
-    <div class="star js-only" role="row"><span role="gridcell"><button type="button" data-zeros>*<i>  416 zeros</i></button></span></div>
+    <div class="star js-only" role="row"><span role="gridcell"><button type="button" data-zeros>*<i>    416 zeros</i></button></span></div>
   </div>
   <div class="what"><p data-what>000 fa cli, line 8</p><label class="js-only"><span class="sr">Change this byte to</span><input data-byte value="fa" maxlength="2" size="2" autocomplete="off" autocapitalize="off" spellcheck="false" /></label></div>
   <script type="application/json" set:html={JSON.stringify(spans)} />
@@ -37,7 +37,7 @@ const rows = Array.from({ length: 32 }, (_, r) => bytes.slice(r * 16, r * 16 + 1
   .hex { display: flex; flex-direction: column; }
   .is-last { order: 2; }
   .star { order: 1; }
-  .star button { padding: 0 0 0 0.2rem; font: inherit; color: var(--dim); background: none; border: 0; cursor: pointer; }
+  .star button { padding: 0; font: inherit; color: var(--dim); background: none; border: 0; cursor: pointer; }
   .star i { font-style: normal; color: var(--faint); white-space: pre; }
   .star button:hover { color: var(--strong); }
   :global(html.js) .hex:not(.is-open) .is-zeros, .hex.is-open .star { display: none; }

@@ -17,7 +17,7 @@ html[data-theme='binary'] h2 { font-weight: var(--head-weight); letter-spacing: 
 h1 { font-size: clamp(2.1rem, 1.2rem + 3.2vw, 4.25rem); line-height: 1.02; }
 h2 { font-size: clamp(1.6rem, 1.15rem + 1.7vw, 2.75rem); line-height: 1.08; }
 h3 { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
-html[data-theme='binary'] h2[data-at]::before { cursor: pointer; content: attr(data-at) '  ' attr(data-size) ' bytes'; white-space: pre; display: block; margin-bottom: 0.45rem; font: 500 0.8125rem/1 var(--mono); letter-spacing: 0; word-spacing: 0; color: var(--accent); }
+html[data-theme='binary'] h2[data-at]::before { cursor: pointer; content: 'offset ' attr(data-at) ', ' attr(data-size) ' bytes'; display: block; margin-bottom: 0.45rem; font: 500 0.8125rem/1 var(--mono); letter-spacing: 0; word-spacing: 0; color: var(--accent); }
 p { text-wrap: pretty; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--strong); text-decoration: underline; text-decoration-color: var(--edge); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
@@ -43,7 +43,7 @@ html:not(.js) .js-only { display: none; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.8rem; }
 .ways { list-style: none; padding: 0; }
 .ways li { display: grid; padding: 0.85rem 0; border-top: 1px solid var(--line); }
-.ways a { font: 550 1.125rem/1.4 var(--mono); letter-spacing: -0.03em; text-decoration: none; }
+.ways a { font: 550 1.125rem/1.4 var(--read); text-decoration: none; }
 .ways a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
 .ways span { color: var(--dim); font-size: 0.9375rem; }
 .num { font-variant-numeric: tabular-nums; }
@@ -60,7 +60,7 @@ html[data-theme='binary'] .bar { background: var(--deep); -webkit-backdrop-filte
 .brand { font: 700 1.0625rem/1 var(--mono); letter-spacing: -0.05em; color: var(--strong); text-decoration: none; padding: 0.7rem 0.9rem 0.7rem 0; }
 html[data-theme='binary'] .brand { font-weight: 400; }
 /* The command field begins where the right column of the pages does. */
-@media (min-width: 1100px) { .find { position: absolute; left: calc(100% - var(--side) - var(--right)); width: min(27rem, var(--right) - 8rem); align-self: center; top: calc((var(--bar-h) - 2.125rem) / 2); } }
+@media (min-width: 1100px) { .find { position: absolute; left: calc(100% - var(--side) - var(--right)); width: calc(var(--right) - 7.5rem); max-width: none; align-self: center; top: calc((var(--bar-h) - 2.125rem) / 2); } }
 .tabs { align-self: stretch; display: flex; }
 .tab { position: relative; display: flex; align-items: center; padding-inline: 0.95rem; color: var(--dim); text-decoration: none; border-inline-end: 1px solid transparent; }
 .tab::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: transparent; }
@@ -72,7 +72,7 @@ html[data-theme='binary'] .tab { border-inline-end-color: var(--line); }
 html[data-theme='binary'] .tab:first-child { border-inline-start: 1px solid var(--line); }
 html[data-theme='binary'] .tab[aria-current] { background: var(--ground); }
 html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
-.find { flex: 1 1 14rem; max-width: 27rem; margin-inline: auto;  min-width: 0; height: 2.125rem; display: flex; align-items: center; gap: 0.6rem; padding: 0 0.4rem 0 0.75rem; text-align: start; color: var(--dim); background: var(--pane-solid); border: 1px solid var(--line); border-radius: var(--r-s); cursor: pointer; }
+.find { flex: 1 1 14rem; max-width: 27rem; margin-inline: auto 0;  min-width: 0; height: 2.125rem; display: flex; align-items: center; gap: 0.6rem; padding: 0 0.4rem 0 0.75rem; text-align: start; color: var(--dim); background: var(--pane-solid); border: 1px solid var(--line); border-radius: var(--r-s); cursor: pointer; }
 .find span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .find:hover { border-color: var(--edge); color: var(--text); }
 .find:active { background: var(--raised); }
@@ -98,6 +98,8 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 .status:has(> .is-home:not([hidden])) .behind { display: none; }
 .status-btn:focus-visible { outline-offset: -2px; }
 .pips { display: inline-flex; gap: 2px; }
+.is-hit .status .behind { display: none; }
+.left:not(:empty)::before { content: ': '; }
 .pips i { width: 5px; height: 9px; background: var(--edge); }
 .pips i.on { background: var(--accent); }
 

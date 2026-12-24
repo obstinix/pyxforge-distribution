@@ -29,7 +29,7 @@ const PARTS = {
   'tour-problems': { 'tour-problems': [104, 392, 1132, 708], 'narrow-problems': [104, 460, 896, 660] },
   'tour-boot': { 'tour-boot': [104, 352, 1440, 898], 'narrow-boot': [104, 784, 920, 460] },
   'tour-debug': { 'tour-debug': null },
-  'card-debug': { 'panel-debug': [118, 226, 1190, 720] },
+  'card-debug': { 'panel-debug': [118, 225, 1034, 716] },
   'narrow-debug': { 'narrow-debug': [104, 774, 880, 658] },
   wizard: { wizard: [472, 200, 1616, 1200] },
   pocket: { 'narrow-hero': [108, 226, 910, 476] },

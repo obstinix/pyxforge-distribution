@@ -19,15 +19,15 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
           <p class="lede">{status === 'Beta' ? 'Ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
           <div class="acts"><Download /></div>
           <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a></p>
-          <div class="ask" id="smartscreen">
-            <h2>Windows will ask once</h2>
-            <p>The installer is not code-signed yet, so SmartScreen stops it with a window like this. It is about the missing signature. It does not mean that something was found in the file.</p>
-            <div class="smart" role="img" aria-label="A drawing of the window: it says Windows protected your PC. First choose More info, then Run anyway.">
-              <strong>Windows protected your PC</strong>
-              <span>… an unrecognized app from starting. <u>More info</u><b>1</b></span>
-              <span class="smart-end"><i>Run anyway<b>2</b></i><i class="is-no">Don’t run</i></span>
-            </div>
-            <p>Check the SHA-256 first. If it matches, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If it does not, delete the file.</p>
+          <div class="needs" id="requirements">
+            <h2>What it needs</h2>
+            <ul>
+              <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
+              <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
+              <li>No administrator rights: it installs for your account only</li>
+            </ul>
+            <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
+            {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
           </div>
           <dl class="facts">
             <div><dt>Published</dt><dd><time datetime={release.publishedAt}>{released}</time></dd></div>
@@ -44,18 +44,8 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
 
     {installer && (
       <div>
-          <div class="needs" id="requirements">
-            <h2>What it needs</h2>
-            <ul>
-              <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
-              <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
-              <li>No administrator rights: it installs for your account only</li>
-            </ul>
-            <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
-            {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
-          </div>
       <section class="hash pane" data-hash data-sha={installer.sha256} aria-labelledby="hash-title">
-        <div class="pane-bar"><h2 id="hash-title" class="pane-name">SHA-256</h2><span class="note">{installer.name}</span></div>
+        <div class="pane-bar"><h2 id="hash-title" class="pane-name">Check the file</h2><span class="note">{installer.name}</span></div>
         <div class="hash-in">
           <p class="digits"><span class="sr">{installer.sha256}</span>{installer.sha256.match(/../g)!.map((two) => (
             <span class="byte" aria-hidden="true">
@@ -79,6 +69,16 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
           </details>
         </div>
       </section>
+          <div class="ask" id="smartscreen">
+            <h2>Windows will ask once</h2>
+            <p>The installer is not code-signed yet, so SmartScreen stops it with a window like this. It is about the missing signature. It does not mean that something was found in the file.</p>
+            <div class="smart" role="img" aria-label="A drawing of the window: it says Windows protected your PC. First choose More info, then Run anyway.">
+              <strong>Windows protected your PC</strong>
+              <span>… an unrecognized app from starting. <u>More info</u><b>1</b></span>
+              <span class="smart-end"><i>Run anyway<b>2</b></i><i class="is-no">Don’t run</i></span>
+            </div>
+            <p>If the SHA-256 above matched, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If it did not, delete the file.</p>
+          </div>
       </div>
     )}
   </div>

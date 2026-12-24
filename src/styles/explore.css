@@ -12,6 +12,8 @@
 .filters button[aria-pressed='true'] { background: var(--c); color: var(--ground); font-weight: 650; }
 .filters button:active { translate: 0 1px; }
 .has-package .how { display: none; }
+.is-taken .how { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .is-taken .how { transition: opacity 0.6s 4s, visibility 0s 4.6s; } }
 .how .tour { display: block; margin-bottom: 0.35rem; color: var(--text); font-size: 0.9375rem; }
 .how .tour:empty { display: none; }
 .how { position: absolute; left: 0.75rem; bottom: 0.75rem; padding: 0.55rem 0.8rem 0.6rem; max-width: calc(100% - 26rem); pointer-events: none; background: color-mix(in srgb, var(--ground) 88%, transparent); border: 1px solid var(--line); border-radius: var(--r-s); }

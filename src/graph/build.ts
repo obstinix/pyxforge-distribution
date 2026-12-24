@@ -68,7 +68,7 @@ function place(files: number, file: number): Omit<SheetPlace, 'node' | 'file' | 
   return { x: Math.sin(a) * radius, z: Math.cos(a) * radius, y: ((rows - 1) / 2 - row) * 7 * scale + Math.sin(a * 3) * 0.35, scale, yaw: a };
 }
 
-const pause = () => new Promise<void>((r) => setTimeout(r));
+export const pause = () => new Promise<void>((r) => setTimeout(r));
 
 /** Builds the records package by package, giving way to the page every few milliseconds. */
 export async function build(graph: GraphData, data: SheetData): Promise<Built> {
@@ -182,6 +182,10 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
     // The package's records in random order, so that any first part of them is an even sample.
     const words = new Uint32Array(bytes.buffer, from * 12, (n - from) * 3);
     for (let i = n - from - 1; i > 0; i--) {
+      if (!(i & 4095) && performance.now() - began > 7) {
+        await pause();
+        began = performance.now();
+      }
       const j = Math.floor(rand() * (i + 1));
       for (let k = 0; k < 3; k++) {
         const t = words[i * 3 + k];
@@ -191,6 +195,7 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
     }
     range.push([from, n - from]);
   }
+  await pause();
   return { sheets, firstSheet, chars: bytes.buffer.slice(0, n * 12), range, charCount: n };
 }
 

@@ -13,7 +13,8 @@ export interface Program {
  * say without waiting, the page goes on meanwhile.
  */
 export async function programs(gl: WebGL2RenderingContext, sources: [vertex: string, fragment: string][]): Promise<Program[]> {
-  const started = sources.map(([vertex, fragment]) => {
+  const started: { p: WebGLProgram; shaders: WebGLShader[] }[] = [];
+  for (const [vertex, fragment] of sources) {
     const p = gl.createProgram()!;
     const shaders = ([[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const).map(([type, src]) => {
       const s = gl.createShader(type)!;
@@ -23,14 +24,18 @@ export async function programs(gl: WebGL2RenderingContext, sources: [vertex: str
       return s;
     });
     gl.linkProgram(p);
-    return { p, shaders };
-  });
+    started.push({ p, shaders });
+    await new Promise((r) => setTimeout(r));
+  }
   const ext = gl.getExtension('KHR_parallel_shader_compile');
   if (ext) while (!started.every(({ p }) => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 12));
-  return started.map(({ p, shaders }) => {
+  const done: Program[] = [];
+  for (const { p, shaders } of started) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`shader: ${shaders.map((s) => gl.getShaderInfoLog(s)).join(' ')} ${gl.getProgramInfoLog(p)}`);
-    return wrap(gl, p);
-  });
+    done.push(wrap(gl, p));
+    await new Promise((r) => setTimeout(r));
+  }
+  return done;
 }
 
 function wrap(gl: WebGL2RenderingContext, p: WebGLProgram): Program {

@@ -27,6 +27,8 @@ const accent = () => getComputedStyle(document.documentElement).getPropertyValue
 const show = () => {
   document.documentElement.dataset.hits = String(hits);
   for (const p of $$('.pips')) [...p.children].forEach((c, i) => c.classList.toggle('on', i < hits));
+  for (const b of $$('[data-left]')) b.textContent = hits ? `${HITS - hits} more, or Esc to mend it` : '';
+  document.documentElement.classList.toggle('is-hit', hits > 0);
 };
 
 /** The plain change. */

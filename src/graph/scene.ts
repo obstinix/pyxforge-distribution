@@ -3,7 +3,7 @@
 // the page: src/graph/view.ts connects the two.
 import { atlas } from '../gl/atlas';
 import { clamp, dot, ease, lerp, length, lookAt, multiply, normal, perspective, programs, quatMul, quatYawPitch, sub, Table, type Program, type Quat, type Vec3 } from '../gl/gl';
-import { build, buildLinks, CH, SHEET_H, SHEET_W, type Built } from './build';
+import { build, buildLinks, pause, CH, SHEET_H, SHEET_W, type Built } from './build';
 import { CHAR_FS, CHAR_VS, DUST_VS, LINK_VS, NAME_VS, PANE_FS, PANE_VS, SCREEN_FS, SCREEN_VS } from './shaders';
 import { FLOOR, Sim } from './sim';
 import { GROUPS, type GraphData, type SheetData } from './types';
@@ -144,9 +144,15 @@ export class Scene {
     // A browser that draws WebGL on the processor would crawl: it refuses here and keeps the picture.
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
     if (!gl) throw new Error('no WebGL2 on a graphics card');
+    // Every step here may wait for the graphics card: the page goes on between them.
+    await pause();
     const compiled = programs(gl, [[PANE_VS, PANE_FS], [CHAR_VS, CHAR_FS], [LINK_VS, CHAR_FS], [NAME_VS, CHAR_FS], [DUST_VS, CHAR_FS], [SCREEN_VS, SCREEN_FS]]);
-    const s = new Scene(gl, canvas, graph, await build(graph, sheets), looks, pose, window);
+    const built = await build(graph, sheets);
+    await pause();
+    const s = new Scene(gl, canvas, graph, built, looks, pose, window);
+    await pause();
     s.atlas = await atlas(gl);
+    await pause();
     const [pane, char, link, name, dust, pic] = await compiled;
     s.prog = { pane, char, link, name, dust, screen: pic };
     return s;
@@ -422,7 +428,7 @@ export class Scene {
     const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
     this.graph.nodes.forEach((n, i) => {
       const off = (this.only && !this.only.has(n.group)) || (this.found && !this.found.has(i));
-      let dim = off ? 0.92 : this.aside && this.front.has(i) ? 0.62 : near && !near.has(i) ? (this.lead?.uses === near ? 0.22 : 0.55) : this.lit && n.group !== this.lit ? (length(sub(this.sim.pos[i], this.eye)) < this.now.far * 0.62 ? 1.15 : 0.34) : path && !path.has(i) ? (this.front.size ? 0.7 : 0.45) : 0;
+      let dim = off ? 0.92 : this.aside && this.front.has(i) ? 0.62 : near && !near.has(i) ? (this.lead?.uses === near ? 0.22 : 0.55) : this.lit && n.group !== this.lit ? (length(sub(this.sim.pos[i], this.eye)) < this.now.far * 0.62 ? 1.15 : 0.34) : path && !path.has(i) ? (this.front.size ? 0.84 : 0.45) : 0;
       // What stands behind the page's words is only a shadow there.
       const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
       if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
@@ -459,8 +465,11 @@ export class Scene {
       this.sheets.set(i, 1, s.yaw, s.node, out, longOf(s.long));
     });
     this.graph.links.forEach(([a, b, files], i) => {
-      const on = focus >= 0 ? ((a === focus || b === focus) && near!.has(a) && near!.has(b) ? 1 : 0) : path?.has(a) && path.has(b) ? 1 : 0;
-      const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : this.chosen >= 0 && !on ? 1 : focus >= 0 && !on ? (this.lead?.uses === near ? 0.45 : 0.72) : 0;
+      const mine = focus >= 0 ? ((a === focus || b === focus) && near!.has(a) && near!.has(b) ? 1 : 0) : path?.has(a) && path.has(b) ? 1 : 0;
+      // While the whole is looked at every import can be seen: it is what makes this a graph.
+      const calmly = this.whole && this.hover < 0 && this.chosen < 0;
+      const on = calmly ? Math.max(mine, 0.55) : mine;
+      const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : this.chosen >= 0 && !on ? 1 : focus >= 0 && !on ? 0.72 : 0;
       this.linkLight[i] += (on - this.linkLight[i]) * quick;
       this.linkDim[i] += (off - this.linkDim[i]) * quick;
       const pa = this.sim.pos[a];

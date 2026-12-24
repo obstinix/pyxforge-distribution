@@ -22,7 +22,7 @@ const flags = [['zf', 'ZF', 'zero'], ['sf', 'SF', 'sign'], ['if', 'IF', 'interru
     </dl>
     <div class="mem">
       <p><span class="dim">Memory at si</span> <span data-mem-at>not in the sector yet</span></p>
-      <ol data-mem>{[0, 1, 2].map((k) => { const row = [...makeMemory().subarray(0x7c31 + k * 8, 0x7c39 + k * 8)]; return <li><span>{h(0x7c31 + k * 8)}</span>{` ${row.map((b) => h(b, 2)).join(' ')}  ${row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}`}</li>; })}</ol>
+      <ol data-mem>{[0, 1, 2].map((k) => { const row = [...makeMemory().subarray(0x7c31 + k * 8, 0x7c39 + k * 8)]; return <li><span>{h(0x7c31 + k * 8)}</span>{` ${row.map((b) => h(b, 2)).join(' ')} ${row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}`}</li>; })}</ol>
       <p><span class="dim">Stack at sp</span> <span data-stack>empty</span></p>
     </div>
     <p class="meta" data-state>Paused at 7c00, before the first instruction</p>
@@ -41,7 +41,8 @@ const flags = [['zf', 'ZF', 'zero'], ['sf', 'SF', 'sign'], ['if', 'IF', 'interru
   dd { color: var(--strong); }
   .is-changed { box-shadow: inset 0 0 0 1px var(--accent); }
   .is-changed dd { color: var(--accent-lit); }
-  .mem { font: 450 0.8125rem/1.65 var(--mono); color: var(--strong); }
+  .mem { font: 450 0.8125rem/1.65 var(--mono); color: var(--strong); container-type: inline-size; }
+  .mem ol { font-size: min(0.8125rem, 4.25cqw); }
   .mem ol { margin-block: 0.15rem 0.5rem; padding: 0; list-style: none; white-space: pre; overflow: hidden; }
   .mem ol :global(span) { color: var(--faint); }
   .mem ol :global(b) { color: var(--accent-lit); box-shadow: 0 1px var(--accent); }
