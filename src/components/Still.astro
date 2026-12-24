@@ -1,10 +1,15 @@
 ---
-// The graph as a picture, for a browser that cannot draw it, taken from the scene itself.
+// The graph as a picture, for a browser that cannot draw it, taken from the scene itself (DEVELOPMENT.md
+// says how). The wide pictures of the home page have the app's window in them.
 import sw from '../assets/still/source-wide.webp';
 import st from '../assets/still/source-tall.webp';
 import bw from '../assets/still/binary-wide.webp';
 import bt from '../assets/still/binary-tall.webp';
-const all = [['source', 'wide', sw], ['source', 'tall', st], ['binary', 'wide', bw], ['binary', 'tall', bt]] as const;
+import se from '../assets/still/source-explore.webp';
+import be from '../assets/still/binary-explore.webp';
+interface Props { explore?: boolean }
+const { explore = false } = Astro.props;
+const all = [['source', 'wide', explore ? se : sw], ['source', 'tall', st], ['binary', 'wide', explore ? be : bw], ['binary', 'tall', bt]] as const;
 ---
 <div class="still" aria-hidden="true">
   {all.map(([t, shape, p]) => <img class={`in-${t} ${shape}`} src={p.src} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" />)}

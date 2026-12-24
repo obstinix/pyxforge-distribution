@@ -57,7 +57,7 @@ const parts = [
         </div>
         <p class="meta">Windows 10 (1809) or later, 64-bit. <a href={to('/download')}>Checksum, SmartScreen and Linux</a></p>
       </div>
-      <p class="hero-note" data-quiet>PyxForge’s own source, {n(t.lines)} lines of Go, and the window it compiles to. Drag it, pull it, click a package to read it. The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</p>
+      <p class="hero-note" data-quiet>PyxForge’s own source, {n(t.lines)} lines of Go, and the window it compiles to. <span class="when-live">Drag it, pull it, click a package to read it.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</span></p>
     </section>
 
     {parts.map((p, i) => (
@@ -75,7 +75,7 @@ const parts = [
   <section class="whole wrap">
     <header>
       <h2 data-chars-type>It draws your project, too</h2>
-      <p class="lede">The graph above is this website’s. This one is in the app: what includes, imports and calls what, for any folder you open. Here PyxForge has its own source open, at the file that lays the graph out.</p>
+      <p class="lede">The graph above is this website’s own. This one is in the app: what includes, imports and calls what, for any folder you open. Here PyxForge has its own source open, at the file that lays the graph out.</p>
     </header>
     <Shot name="whole" narrow="narrow-whole" alt="PyxForge with layout.go in the editor on the left and, on the right, the graph of its own 342 source files, coloured by folder" sizes="(max-width: 1700px) 94vw, 100rem" />
     <p class="part-links"><a href={to('/docs/project-graph')}>The project graph</a><a href={to('/docs/notes')}>Notes that link to code</a></p>

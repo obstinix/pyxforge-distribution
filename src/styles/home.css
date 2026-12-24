@@ -8,6 +8,8 @@
 html.js .still { display: none; }
 html.js .is-still .still { display: block; }
 .still .tall { display: none; }
+/* What a picture of the graph cannot do is not offered. */
+[data-graph]:not(.is-live) .when-live { display: none; }
 .graph-tools { position: absolute; right: var(--side); bottom: 1rem; display: flex; gap: 0.35rem; opacity: 0; }
 .is-live .graph-tools { opacity: 1; }
 /* The graph has the keyboard: the ring lies over everything in it. */

@@ -16,7 +16,7 @@ const groups = GROUPS.map((g) => ({ g, list: graph.nodes.map((n, i) => ({ n, i }
         {list.map(({ n, i }) => (
           <li data-node={i} data-find={`${n.path} ${n.about}`.toLowerCase()}>
             <a href={`${REPO_URL}/tree/${graph.tag ?? graph.commit}/${n.path}`}>{n.path}</a>
-            <p>{n.about}</p>
+            <p>{n.about.split(/(\b[a-z]\w*\.[A-Z]\w*)/).map((w, k) => (k % 2 ? <code>{w}</code> : w))}</p>
             <p class="uses">{linked(i).length ? `Uses ${linked(i).join(', ')}.` : 'Uses none of the others.'}</p>
           </li>
         ))}
@@ -33,5 +33,6 @@ const groups = GROUPS.map((g) => ({ g, list: graph.nodes.map((n, i) => ({ n, i }
   li { padding-block: 0.55rem; border-bottom: 1px solid var(--line); }
   a { font: 550 0.875rem/1.5 var(--mono); }
   p { color: var(--dim); }
+  p code { color: var(--text); }
   .uses { font: 450 0.8125rem/1.5 var(--mono); color: var(--faint); overflow-wrap: anywhere; }
 </style>
