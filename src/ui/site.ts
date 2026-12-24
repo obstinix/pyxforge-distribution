@@ -56,8 +56,12 @@ document.addEventListener('loosechange', () => {
 
 // ---- the command palette ------------------------------------------------------------------------
 async function openPalette(menu = false): Promise<void> {
-  const m = await import('./palette');
-  m.open(menu);
+  try {
+    (await import('./palette')).open(menu);
+  } catch {
+    // The module did not arrive: every page there is stands on the documentation's overview.
+    location.href = $<HTMLAnchorElement>('.tab[href$="/docs"]')!.href;
+  }
 }
 addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
