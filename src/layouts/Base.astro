@@ -32,10 +32,12 @@ const image = Astro.site ? new URL(social.src, Astro.site).href : social.src;
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="PyxForge's own source code as a graph of files, drawn in characters on black." />
+    <meta property="og:image:alt" content="The PyxForge logo, and PyxForge's own source code as a graph of files around its window." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0f0d0b" />
+    <link rel="icon" href={to('/favicon.ico')} sizes="32x32" />
     <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={to('/apple-touch-icon.png')} />
     <link rel="preload" href={source} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={read} as="font" type="font/woff2" crossorigin />
     <script is:inline>

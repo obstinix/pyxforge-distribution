@@ -58,8 +58,11 @@ html[data-theme='binary'] kbd { border-bottom-width: 1px; border-radius: 0; back
 .bar { position: sticky; top: 0; z-index: 40; height: var(--bar-h); display: flex; align-items: stretch; gap: 0.25rem; padding-inline: var(--side); font-family: var(--mono); font-size: 0.875rem; background: color-mix(in srgb, var(--ground) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 html[data-theme='binary'] .bar { background: var(--deep); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .bar > * { align-self: center; }
-.brand { font: 700 1.0625rem/1 var(--mono); letter-spacing: -0.05em; color: var(--strong); text-decoration: none; padding: 0.7rem 0.9rem 0.7rem 0; }
-html[data-theme='binary'] .brand { font-weight: 400; }
+.brand { flex: none; display: flex; align-items: center; gap: 0.3rem; padding: 0.7rem 0.9rem 0.7rem 0; }
+.logo-p { fill: #f3ecdf; } .logo-f { fill: #ec5f74; } .logo-top { fill: #7a2734; }
+html[data-theme='binary'] .logo-p { fill: #eef2f8; } html[data-theme='binary'] .logo-f { fill: #ffb224; } html[data-theme='binary'] .logo-top { fill: #7a4f08; }
+/* Where the tabs leave no room for the name, the block stands alone, on whole pixels too. */
+@media (max-width: 419px), (min-width: 560px) and (max-width: 659px) { .logo-word { display: none; } .logo-mark { width: 32px; height: 32px; } }
 /* The command field begins where the right column of the pages does. */
 @media (min-width: 1100px) { .find { position: absolute; left: calc(100% - var(--side) - var(--right)); width: calc(var(--right) - 7.5rem); max-width: none; align-self: center; top: calc((var(--bar-h) - 2.125rem) / 2); } }
 .tabs { align-self: stretch; display: flex; }
@@ -180,6 +183,9 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 }
 @media (forced-colors: active) {
   .btn, .pane, .tab { border: 1px solid; }
+  html .brand .logo-p, html .brand .logo-f { fill: CanvasText; }
+  html .brand .logo-mark path { stroke: Canvas; stroke-width: 0.6; }
+  html .brand .logo-top { fill: none; stroke: none; }
 }
 @media print {
   .bar, .status, .foot, .world .stage { display: none; }
