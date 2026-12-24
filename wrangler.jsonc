@@ -1,9 +1,9 @@
 // One Worker serves the built site (dist/) and the release API (/api/*).
-// No route or custom domain is configured: deploys go to <name>.<account>.workers.dev until a
-// domain is chosen (see README.md, Deployment).
+// No route or custom domain is configured: a deploy goes to <name>.<account>.workers.dev, so the name
+// has to stay that of the live site, https://pyxforge.obstinix.workers.dev (see README.md, Deployment).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "pyxforge-distribution",
+  "name": "pyxforge",
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
