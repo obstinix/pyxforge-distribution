@@ -9,7 +9,7 @@ import { Scene, type Pose } from './scene';
 import { GROUP_NAMES, type GraphData, type Group, type SheetData } from './types';
 
 export const graph = graphJson as unknown as GraphData;
-const sourceOf = (path: string) => `https://github.com/${graph.repo}/tree/${graph.tag ?? graph.commit}/${path}`;
+const sourceOf = (path: string) => `${graph.repo}/tree/${graph.tag ?? graph.commit}/${path}`;
 
 export interface Stop {
   /** The element whose middle, at the middle of the screen, means the camera is here. */

@@ -1,5 +1,6 @@
 // Release data for the pages, read at build time from the validated snapshot, and the addresses
 // that never change.
+import reference from '../data/reference.json';
 import snapshotJson from '../data/releases.json';
 import { formatBytes, recommended, sortReleases, SOURCE_REPO, windowsInstaller, type Snapshot } from './releases';
 
@@ -22,6 +23,8 @@ export const status = release?.channel === 'stable' ? 'Stable' : 'Beta';
 export const size = installer ? formatBytes(installer.size).replace(' ', '\u00a0') : null;
 export const hashCommand = installer ? `Get-FileHash .\\${installer.name} -Algorithm SHA256` : null;
 export const version = release?.version ?? null;
+/** The release the documentation, the graph and the recorded output were made from. */
+export const documented = reference.tag.replace(/^v/, '');
 
 export const fmtDate = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const released = release ? fmtDate(release.publishedAt) : null;

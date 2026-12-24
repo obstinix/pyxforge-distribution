@@ -72,11 +72,11 @@ describe('reference', () => {
     const page = text.get('settings')!;
     for (const p of reference.settings) if (p.id !== 'about') expect(page).toContain(`{{settings:${p.id}}}`);
   });
-  it('was made from one release, the one the site offers', () => {
-    const tag = releases.releases[0].tag;
-    expect(reference.tag).toBe(tag);
-    expect(graph.tag).toBe(tag);
-    expect(cli.version).toBe(tag.slice(1));
+  it('was made from one published release', () => {
+    // A newer release may be out before the documentation is made again: the site then says so.
+    expect(releases.releases.map((r) => r.tag)).toContain(reference.tag);
+    expect(graph.tag).toBe(reference.tag);
+    expect(cli.version).toBe(reference.tag.slice(1));
     expect(new Set([reference.commit, graph.commit, sheets.commit, cli.commit]).size).toBe(1);
   });
   it('holds no personal paths', () => {

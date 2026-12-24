@@ -18,13 +18,35 @@ Rebuild (`npm run build`) after changing pages; `wrangler dev` serves `dist/`.
 Commit it when it changes. CI's `releases.yml` does this automatically. `--offline` keeps the
 current file; `--strict` exits 2 if any release fails validation.
 
+## The documentation and the graph
+
+After a PyxForge release, make them again on Windows, with Go, a C compiler, NASM and QEMU:
+
+```sh
+git clone --branch v<version> https://github.com/obstinix/PyxForge.git ../app
+(cd ../app && go build -o ../pyxforge.exe ./cmd/pyxforge)          # with symbols, for the machine code
+node scripts/graph.mjs ../app ../pyxforge.exe
+node scripts/reference.mjs ../app
+node scripts/capture.mjs <app folder> <work folder> <tools folder>  # the released program's own output
+```
+
+The head of each script says what it needs. A new package has to be given a part of the work in
+`scripts/graph.mjs`, and a new key of `pyxforge.toml` a description in `src/lib/config-keys.ts`; both stop
+with a message until that is done. The pictures in `src/assets/shots` come from PyxForge's own
+`tools/snapshot`, once in Smoked Kraft with the crimson accent and once in Pure Black with amber.
+
 ## Tests
 
-`npm test` runs `tests/releases.test.ts` (versions, channels, asset classification, validation,
-update selection, against the real releases and their real `SHA256SUMS`), `tests/fracture.test.ts`
-(the mosaic closes and cracks stay connected), `tests/docs.test.ts` (the documentation's links) and
-`tests/worker.test.ts` (every route, parameter validation, caching, rate-limit and outage fallbacks,
-tamper detection), with a fixed snapshot so that a new release cannot break them.
+`npm test` runs all of these:
+
+| File | What it checks |
+|---|---|
+| `releases.test.ts`, `worker.test.ts` | Versions, channels, validation and updates against real releases and their `SHA256SUMS`; every API route, its limits and its fallbacks |
+| `docs.test.ts` | Links, pictures, and that pages, lists and settings match the generated data |
+| `bodies.test.ts` | Panels fall, stack, stay in the window and come to rest |
+| `fracture.test.ts` | The mosaic closes, and cracks stay connected |
+| `emu86.test.ts`, `sector.test.ts` | The boot sector's bytes against NASM's listing, and what they do |
+| `commands.test.ts` | Windows paths in commands that can be copied |
 
 ## Testing the install scripts
 

@@ -1,5 +1,6 @@
 // The documentation: one Markdown file per topic in src/content/docs. A page can hold
 //   {{version}} {{file}} {{size}}            the current release, from its data
+//   {{documented}}                           the release this documentation was made from
 //   {{key:build.run}} {{cmd:build.run}}      a command's shortcut or name, from PyxForge's source
 //   {{run:build}} {{config:[qemu]}} …        on a line of its own: a block of src/lib/blocks.ts
 //   {{shot:debug | what it shows | caption}} on a line of its own: a picture of the app
@@ -10,7 +11,7 @@ import { block, inline } from './blocks';
 import { SECTIONS } from './docs-order';
 import { esc } from './highlight';
 import { render, type Heading } from './markdown';
-import { installer, size, version } from './site';
+import { documented, installer, size, version } from './site';
 
 export interface Doc {
   slug: string;
@@ -52,12 +53,13 @@ async function load(slug: string, section: string): Promise<Doc> {
   const hold = (html: string) => `@@${blocks.push(html) - 1}@@`;
   let body = m[2]
     .replaceAll('{{version}}', version ?? 'the current version')
+    .replaceAll('{{documented}}', documented)
     .replaceAll('{{file}}', installer?.name ?? 'the-installer.exe')
     .replaceAll('{{size}}', size ?? 'size on GitHub');
   for (const [all, name, arg] of [...body.matchAll(/^\{\{(\w+)(?::(.+?))?\}\}$/gm)]) body = body.replace(all, () => `\n${name === 'shot' ? hold('') : hold(block(name, arg ?? ''))}\n`);
   // Pictures are made last, because they take a moment: find them again by their place.
   let n = -1;
-  const wanted = [...m[2].matchAll(/^\{\{(\w+)(?::(.+?))?\}\}$/gm)].filter((x) => !['version', 'file', 'size'].includes(x[1]));
+  const wanted = [...m[2].matchAll(/^\{\{(\w+)(?::(.+?))?\}\}$/gm)].filter((x) => !['version', 'documented', 'file', 'size'].includes(x[1]));
   for (const [, name, arg] of wanted) {
     n++;
     if (name === 'shot') blocks[n] = await shot(arg);

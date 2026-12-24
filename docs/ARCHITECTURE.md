@@ -28,10 +28,9 @@ GitHub's anonymous limit (60 requests an hour per IP) is therefore never reached
 an optional `GITHUB_TOKEN` secret raises it to 5,000. When GitHub fails, answers say
 `"source": "stale-cache" | "snapshot"` and `"stale": true`, with a shorter browser cache.
 
-**Static-first pages.** Every page is prerendered with the snapshot's data and works without
-JavaScript. The pages never call `/api/v1`. JavaScript adds the drawer, copy buttons, the character
-canvases, the breakable page and the 3D block, which loads after the page is ready and only where
-WebGL2 is available, without Save-Data. See [The website](#the-website).
+**Static-first pages.** Every page is prerendered and complete without JavaScript, and the pages never
+call `/api/v1`. The graph loads after the page is ready, and only on a graphics card with WebGL2;
+everywhere else a picture of it stands in. See [The website](#the-website).
 
 **Relative URLs; the domain is deferred.** Nothing hard-codes a hostname. `PUBLIC_SITE_URL` (build
 time) enables canonical links, the sitemap and absolute Open Graph URLs. Every internal address goes
@@ -39,28 +38,40 @@ through `to()` in `src/lib/url.ts`, so a sub-path needs only `base` in `astro.co
 
 ## The website
 
-One idea runs through it. "Low-level" is taken literally: the four things PyxForge does (edit, build,
-boot, debug) lie on top of each other as beds of rock, always in that order, each with its own colour
-and its own characters (`src/lib/beds.ts`). Two designs share the content: **Surface**, a printed
-survey map, and **Bedrock**, a thin section of rock under crossed polarisers.
+One idea runs through it: PyxForge's own source is the site. Things are nodes and links, they are drawn
+with characters, and they have weight. What does not follow from that is not here.
 
 | Part | Where | Notes |
 |---|---|---|
-| Fracture | `src/fx/fracture.ts` | One Voronoi mosaic with rough edges. The 3D columns, the cracks and the shards all come from it. No DOM, unit-tested |
-| Breaking the page | `src/fx/shatter/` | `snapshot.ts` draws the visible page into a canvas through an SVG `foreignObject` with styles, fonts and images inlined as `data:`; `shards.ts` is a small WebGL2 renderer; `cracks.ts` draws the damage before the break. Falls back to a crossfade |
-| Character canvases | `src/fx/ascii.ts`, `fields.ts` | Canvases marked `data-ascii`. Six rows in rotation are renewed per picture, so phones keep up |
-| 3D block | `src/fx/scene/` | The only user of three.js, in its own chunk. A picture of it (`src/assets/stills`) stands in until it runs, and stays where it cannot |
-| Hover, focus, press | `src/fx/grain.ts` | Elements marked `data-grain`; the label sits in `data-label` above the canvas |
-| Docs | `src/content/docs/*.md`, `src/lib/docs.ts` | Markdown rendered at build time; `{{version}}`, `{{file}}` and `{{size}}` come from the release data |
-| Identity | `src/assets/identity/` | Provisional website assets, not PyxForge's official logo |
+| Character renderer | `src/gl/` | `atlas.ts` draws both faces into a texture array; `cells.ts` turns pictures and large type into characters. Plain WebGL2, no library |
+| The graph | `src/graph/` | `build.ts` packs about 140,000 characters into 12 bytes each, holding each one as source text and as machine code; `scene.ts` draws and moves the camera; `sim.ts` is the weight; `view.ts` ties it to the page. Far packages draw a random part of their characters, enlarged; slow computers get fewer pixels, then fewer characters |
+| Loose panels | `src/physics/` | `bodies.ts` is a solver for boxes (contacts, friction, stacking, sleep) without DOM; `loose.ts` takes a `[data-panel]` off the page by its title bar, keeps its place, and folds what is left lying |
+| Two designs | `src/styles/tokens.css`, `src/graph/looks.ts` | Source and Binary. Their faces, PF Source and PF Binary, have the same widths, so changing between them moves nothing |
+| The glass | `src/theme/` | `fracture.ts` is one Voronoi mosaic, so a crack runs exactly where a shard will part. `snapshot.ts` draws the page into a canvas through an SVG `foreignObject` with styles, fonts and images inlined; `shards.ts` lets it fall and turns it into characters |
+| Working panels | `src/panels/` | One machine (`machine.ts`, on the tiny emulator `emu86.ts`) that every panel shows. The terminal answers with `src/data/cli.json` |
+| Controls | `src/ui/surface.ts`, `src/styles/controls.css` | The CSS is complete by itself. A canvas is laid into a control while something happens to it; characters never pass under a label |
+| Search | `src/pages/search.json.ts`, `src/ui/palette.ts` | One JSON file made at build time |
+| Documentation | `src/content/docs`, `src/lib/docs.ts`, `src/lib/blocks.ts` | Markdown with `{{...}}` for generated lists, recorded output, pictures and diagrams. Asking for something that does not exist fails the build |
 
-Two things to know when changing styles: selectors use `html`, not `:root`, because inside the
-snapshot `:root` is the SVG; and shorthands with `var()` must not be combined with a longhand of the
-same family in one rule, because Chrome then drops the shorthand from `cssText`, which the snapshot
-reads.
+Three things to know when changing styles. Selectors use `html`, not `:root`, because inside the picture
+of the page `:root` is the SVG. Sticky elements carry `data-sticky`, so that the picture can freeze them.
+And a shorthand with `var()` must not share a rule with a longhand of the same family, because Chrome
+then drops it from `cssText`, which the picture is made from.
 
-If the pictures in `src/assets/stills` need renewing, call `capture('surface')` and
-`capture('bedrock')` on the `[data-block]` canvas; both return a PNG as a `data:` address.
+Reduced motion is a version of its own: the camera cuts, panels are simply down or home, the glass cracks
+without flight, and nothing moves by itself.
+
+### Generated data
+
+| File | Made by | From |
+|---|---|---|
+| `graph.json`, `sheets.json` | `scripts/graph.mjs` | `go list`, the files themselves, and the machine code in a program built from them |
+| `reference.json` | `scripts/reference.mjs` | A small Go program laid over a checkout with `-overlay`, so it can read PyxForge's internal packages |
+| `cli.json` | `scripts/capture.mjs` | The released program, run on Windows |
+| `releases.json` | `scripts/snapshot.mjs` | GitHub Releases |
+
+The first three name the commit they were made from, and a test keeps them together. CI makes the graph
+and the reference again from that release and fails when they differ.
 
 ## Channels
 

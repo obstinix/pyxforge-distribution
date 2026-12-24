@@ -40,7 +40,7 @@ go build -o pyxforge.exe ./cmd/pyxforge
 Check out its tag first, for example the one this documentation is for:
 
 ```sh
-git checkout v{{version}}
+git checkout v{{documented}}
 ```
 
 `pyxforge version` then shows the commit it was built from.

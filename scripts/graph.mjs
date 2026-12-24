@@ -4,6 +4,7 @@
 // made from it.
 //
 //   node scripts/graph.mjs <checkout of obstinix/PyxForge> [program built from it, with symbols]
+//   node scripts/graph.mjs <checkout> --check    writes nothing, and fails when graph.json is not up to date
 //
 // Writes src/data/graph.json (names, links, sizes) and src/data/sheets.json (the passages and bytes).
 import { execFileSync } from 'node:child_process';
@@ -14,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 import { layout, radius } from './graph/layout.mjs';
 
 const root = resolve(process.argv[2] ?? '');
-const exe = process.argv[3];
+const check = process.argv[3] === '--check';
+const exe = check ? undefined : process.argv[3];
 const here = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' }).trim();
 const commit = git('rev-parse', 'HEAD');
@@ -160,6 +162,13 @@ const out = {
   nodes,
   links,
 };
+if (check) {
+  // Places are left out: they are drawing, and the last digit may differ between machines.
+  const facts = (g) => JSON.stringify({ ...g, nodes: g.nodes.map(({ at, r, ...n }) => n) });
+  if (facts(JSON.parse(readFileSync(join(here, 'src/data/graph.json'), 'utf8'))) !== facts(out)) throw new Error('src/data/graph.json is not what the source says: run this script without --check');
+  console.log(`graph: up to date with ${tag ?? commit}`);
+  process.exit(0);
+}
 writeFileSync(join(here, 'src/data/graph.json'), JSON.stringify(out) + '\n');
 writeFileSync(join(here, 'src/data/sheets.json'), JSON.stringify({ commit, sheets }) + '\n');
 const kb = (f) => (statSync(join(here, f)).size / 1024).toFixed(0);
