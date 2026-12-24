@@ -657,6 +657,8 @@ export class Scene {
       if (this.few && !this.path?.has(o.i)) continue;
       if (this.sim.gravity && lines < 30 && o.n.r < 8) continue;
       if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
+      // The panel beside an opened package has its name.
+      if (o.i === this.chosen) continue;
       const must = o.i === focus || front || big;
       // A package that another one hides has no name either.
       if (!must && order.some((q) => q.s.z < o.s.z && q.i !== o.i && meet([o.s.x - 2, o.s.y - 2, o.s.x + 2, o.s.y + 2], rooms.get(q.i)!))) continue;
@@ -674,7 +676,7 @@ export class Scene {
         }
         return big || front || !order.some((q) => q.i !== o.i && meet(box, rooms.get(q.i)!));
       };
-      const top = free(boxAt(above)) ? above : !big && !front && free(boxAt(under)) ? under : o.i === focus ? Math.min(above, (o.s.y - size - 6) / o.s.px) : null;
+      const top = free(boxAt(above)) ? above : !big && !front && free(boxAt(under)) ? under : o.i === focus ? above : null;
       if (top === null) continue;
       this.nameAt[o.i] = top;
       taken.push(boxAt(top));
