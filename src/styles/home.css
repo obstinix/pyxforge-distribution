@@ -37,21 +37,19 @@
 .get-win p:first-of-type { margin-top: 1.5rem; }
 .get-win .text-btn { display: block; margin-top: 1rem; }
 
-/* What it is built with: two marks, far apart, and one sentence that goes from one to the other. */
-.built { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem clamp(3rem, 10vw, 11rem); align-items: end; }
+/* What it is built with: two marks, far apart, each with its sentence. The second one stands a row lower, on the
+   other side: the Go logo may not stand close to another one. */
+.built { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(5rem, 9vw, 9rem) clamp(3rem, 10vw, 11rem); }
+.built > :last-child { grid-area: 2 / 2; }
 .built p { margin-top: 2rem; font: 600 clamp(1.75rem, 1.2rem + 1.5vw, 2.75rem)/1.02 var(--display); letter-spacing: -0.01em; max-width: 11em; text-wrap: balance; }
 .made { display: flex; align-items: center; width: fit-content; max-width: 100%; height: 19rem; }
-/* The blue is that of the published file. */
-.made svg { width: 29rem; max-width: 100%; overflow: visible; fill: #00acd7; }
+/* The file of the Go logo has a wide empty margin. It stays, but takes no room, so that the logo begins where the
+   text does. */
+.made-go { --go: min(29rem, 100%); width: var(--go); }
+.made-go img { flex: none; width: 121.2%; max-width: none; margin: 0 -9.76% 0 -11.43%; pointer-events: none; }
 .fyne { position: relative; display: block; width: 21rem; aspect-ratio: 1; margin: 0 -1.5rem; }
 .fyne i { position: absolute; inset: 0; background: var(--fyne) center / 100% 100%; }
-.is-waiting :is(svg, .fyne) { visibility: hidden; }
-/* Go: the three lines shoot in and past their place; the letters come after them and take the lead. */
-.is-moving .go-line { animation: streak 1.05s cubic-bezier(0.2, 0.75, 0.2, 1) calc(var(--i) * 0.055s) backwards; }
-.is-moving .go-letter { animation: catch-up 0.95s cubic-bezier(0.22, 0.8, 0.25, 1) calc(0.2s + (1 - var(--i)) * 0.045s) backwards; }
-.made path { transform-box: fill-box; transform-origin: 0 100%; }
-@keyframes streak { 0% { transform: translateX(-30rem) scaleX(4); opacity: 0; } 12% { opacity: 1; } 46% { transform: translateX(7.5rem) scaleX(1.7); } 100% { transform: none; } }
-@keyframes catch-up { 0% { transform: translateX(-32rem) skewX(-24deg); opacity: 0; } 15% { opacity: 1; } 52% { transform: translateX(1.4rem) skewX(-11deg); } 76% { transform: translateX(-0.35rem) skewX(3deg); } 100% { transform: none; } }
+.is-waiting .fyne { visibility: hidden; }
 /* Fyne: its thirty-six parts fly in on three rings that turn against each other. */
 .is-moving .fyne i { --way: calc((var(--r) - 1) * (var(--r) - 1) * 2 - 1); animation: gather 1s cubic-bezier(0.2, 0.85, 0.25, 1) calc(var(--r) * 0.11s + var(--k) * 0.018s) backwards; }
 @keyframes gather { 0% { transform: rotate(calc(var(--way) * 200deg)) scale(1.8); opacity: 0; } 25% { opacity: 1; } 78% { transform: rotate(calc(var(--way) * -5deg)) scale(0.985); } 100% { transform: none; } }
@@ -61,8 +59,10 @@
   .get-win { grid-column: 1 / -1; }
 }
 @media (max-width: 799px) {
-  .built { grid-template-columns: minmax(0, 1fr); }
+  .built { grid-template-columns: minmax(0, 1fr); gap: 8rem; }
+  .built > :last-child { grid-area: auto; }
   .made { height: auto; }
+  .made-go { height: 13rem; }
   .fyne { width: min(15rem, 78vw); }
 }
 @media (max-width: 799px) {

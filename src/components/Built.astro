@@ -1,22 +1,18 @@
 ---
-// What PyxForge is made with, and the marks of both as they were published (src/assets/marks). They put themselves
-// together when they come into view, and again when somebody points at them: src/ui/marks.ts. Without scripts, and
-// where motion is reduced, they simply stand there.
+// What PyxForge is made with, and the marks of both as they were published (src/assets/marks). Go's rules do not
+// allow its logo to be changed or to stand close to another one: the page shows the file itself, still, and Fyne's
+// logo stands a row below it on the other side. That one puts itself together when it comes into view, and again
+// when somebody points at it: src/ui/marks.ts. Without scripts, and where motion is reduced, it simply stands there.
 import { getImage } from 'astro:assets';
 import fyne from '../assets/marks/fyne.png';
 import cuts from '../assets/marks/fyne-parts.json';
-import go from '../assets/marks/go.svg?raw';
-// The three lines, the G and the O, in the order of the file.
-const paths = [...go.matchAll(/<path[^>]* d="([^"]+)"/g)].map((m) => m[1]);
-if (paths.length !== 5) throw new Error('the Go logo has five shapes');
+import go from '../assets/marks/go.svg';
 const picture = await getImage({ src: fyne, format: 'webp', quality: 'max' });
 const outline = (p: number[][]) => `polygon(${p.map(([x, y]) => `${x / 10}% ${y / 10}%`).join(',')})`;
 ---
 <section class="built" aria-label="What PyxForge is built with">
   <div class="falls">
-    <a class="made made-go" data-made href="https://go.dev" aria-label="Go, the programming language">
-      <svg viewBox="24 76 210 80" aria-hidden="true">{paths.map((d, i) => <path class={i < 3 ? 'go-line' : 'go-letter'} style={`--i:${i % 3}`} d={d} />)}</svg>
-    </a>
+    <a class="made made-go" href="https://go.dev"><img src={go.src} width={go.width} height={go.height} alt="Go, the programming language" /></a>
     <p>One native program, written in Go.</p>
   </div>
   <div class="falls">
