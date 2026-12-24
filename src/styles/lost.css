@@ -19,4 +19,4 @@
 .fault h2 { font: inherit; letter-spacing: 0; word-spacing: 0; }
 .fault:last-child { grid-column: 1 / -1; }
 @media (max-width: 899px) { .lost, .faults { grid-template-columns: minmax(0, 1fr); } .lost nav { order: 3; } }
-@media (max-width: 480px) { .trap { padding-inline: 1rem; } .trap div { grid-template-columns: 4.6rem minmax(0, 1fr); } .fault pre { padding-inline: 1rem; } }
+@media (max-width: 480px) { .trap { padding-inline: 1rem; } .trap div:first-child { grid-template-columns: minmax(0, 1fr); } .trap div:not(:first-child) { grid-template-columns: 4.6rem minmax(0, 1fr); } .fault pre { padding-inline: 1rem; } }

@@ -674,7 +674,7 @@ export class Scene {
         }
         return big || front || !order.some((q) => q.i !== o.i && meet(box, rooms.get(q.i)!));
       };
-      const top = free(boxAt(above)) ? above : !big && !front && free(boxAt(under)) ? under : o.i === focus ? above : null;
+      const top = free(boxAt(above)) ? above : !big && !front && free(boxAt(under)) ? under : o.i === focus ? Math.min(above, (o.s.y - size - 6) / o.s.px) : null;
       if (top === null) continue;
       this.nameAt[o.i] = top;
       taken.push(boxAt(top));
