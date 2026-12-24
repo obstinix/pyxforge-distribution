@@ -1,16 +1,16 @@
-// What the command palette searches, made at build time from the same data as the pages.
+// What the search looks through, made at build time from the same data as the pages.
 import graph from '../data/graph.json';
 import reference from '../data/reference.json';
 import { docs } from '../lib/docs';
 import { esc } from '../lib/highlight';
 import { slug } from '../lib/markdown';
-import { REPO_URL } from '../lib/site';
 import { to } from '../lib/url';
 
 export const GET = () => {
   const out: { k: string; t: string; u: string; w?: string; x?: string }[] = [
     { k: 'Page', t: 'Download', u: to('/download'), w: 'Windows installer, SHA-256, SmartScreen, requirements, Linux' },
     { k: 'Page', t: 'Documentation', u: to('/docs'), w: 'Guides, reference and help' },
+    { k: 'Page', t: 'Tour', u: to('/tour'), w: 'Edit, build, boot and debug, with pictures of the app' },
     { k: 'Page', t: 'Explore the source', u: to('/explore'), w: 'The graph of every package' },
     { k: 'Page', t: 'Releases', u: to('/releases'), w: 'What changed, changelog, fixed, known limits' },
     { k: 'Page', t: 'Home', u: to('/'), w: 'What PyxForge is' },

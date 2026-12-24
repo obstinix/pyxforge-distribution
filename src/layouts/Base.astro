@@ -2,13 +2,11 @@
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/controls.css';
-import '../styles/panels.css';
 import source from '../assets/fonts/pf-source.woff2?url';
 import read from '../assets/fonts/atkinson-next.woff2?url';
 import social from '../assets/identity/social.png';
 import Bar from '../components/Bar.astro';
 import Foot from '../components/Foot.astro';
-import Status from '../components/Status.astro';
 import { to } from '../lib/url';
 interface Props { title: string; description: string; noindex?: boolean; foot?: boolean }
 const { title, description, noindex, foot = true } = Astro.props;
@@ -40,20 +38,13 @@ const image = Astro.site ? new URL(social.src, Astro.site).href : social.src;
     <link rel="apple-touch-icon" href={to('/apple-touch-icon.png')} />
     <link rel="preload" href={source} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={read} as="font" type="font/woff2" crossorigin />
-    <script is:inline>
-      (function (d) {
-        d.classList.add('js');
-        try { if (localStorage.getItem('pyxforge-site-theme') === 'binary') { d.dataset.theme = 'binary'; document.querySelector('meta[name="theme-color"]').content = '#07090c'; } } catch (e) {}
-      })(document.documentElement);
-    </script>
+    <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <Bar />
     <main id="main" tabindex="-1"><slot /></main>
     {foot && <Foot />}
-    <Status />
-    <button type="button" class="btn btn-main home-chip" data-send-home hidden><span data-label>Send panels home</span></button>
     <p class="sr" data-say role="status"></p>
     <script>
       import '../ui/site';

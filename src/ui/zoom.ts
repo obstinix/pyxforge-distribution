@@ -1,8 +1,7 @@
 // A screenshot at its full size, in a dialog that can be scrolled around in.
-import { $$ } from './env';
 
 export function zoom(from: HTMLElement): void {
-  const img = $$<HTMLImageElement>('img', from).find((i) => i.offsetParent)!;
+  const img = from.querySelector('img')!;
   const d = document.createElement('dialog');
   d.className = 'zoom pane';
   d.setAttribute('aria-label', img.alt);

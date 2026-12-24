@@ -1,22 +1,12 @@
 ---
-// The title bar of the site: tabs, the command field, and the download, on every page.
+// The top of every page: the logo and the ways to the other parts of the site.
 import { to } from '../lib/url';
 import Logo from './Logo.astro';
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const here = (href: string) => (href === '/docs' ? path.endsWith('/docs') || path.includes('/docs/') : path.endsWith(href));
-const tabs = [['/explore', 'Explore'], ['/docs', 'Docs'], ['/releases', 'Releases']] as const;
+const ways = [['/tour', 'Tour'], ['/explore', 'Explore'], ['/docs', 'Docs'], ['/releases', 'Releases'], ['/download', 'Download']] as const;
 ---
-<header class="bar" data-sticky>
+<header class="bar">
   <a class="brand" href={to('/')} aria-label="PyxForge, home"><Logo /></a>
-  <nav class="tabs" aria-label="Main">
-    {tabs.map(([href, label]) => <a class="tab" href={to(href)} aria-current={here(href) ? 'page' : undefined}><span>{label}</span></a>)}
-  </nav>
-  <button type="button" class="find" data-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.6" /><path d="m10.5 10.5 3.6 3.6" /></svg>
-    <span>Search docs, commands, packages</span><kbd class="keys-only" aria-hidden="true">Ctrl K</kbd>
-  </button>
-  <div class="bar-end">
-    <a class="btn btn-main btn-small" href={to('/download')} aria-current={here('/download') ? 'page' : undefined}><span>Download</span></a>
-    <button type="button" class:list={['btn btn-bare btn-small menu-btn', (here('/releases') || here('/download')) && 'is-here']} data-palette="menu" aria-haspopup="dialog"><span>Menu</span></button>
-  </div>
+  <nav class="ways-bar" aria-label="Main">{ways.map(([href, label]) => <a href={to(href)} aria-current={here(href) ? 'page' : undefined}>{label}</a>)}</nav>
 </header>

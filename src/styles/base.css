@@ -8,22 +8,17 @@ body {
   font: 400 1.0625rem/1.6 var(--read);
   overflow-x: clip;
 }
-html[data-theme='binary'] body { background: repeating-linear-gradient(90deg, rgb(120 150 190 / 0.045) 0 1px, transparent 1px 8rem) var(--ground); }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre, blockquote { margin: 0; }
 h1, h2, h3, h4 { font-family: var(--mono); color: var(--strong); font-weight: var(--display-weight); line-height: 1.12; text-wrap: balance; }
 h1, h2, .display { letter-spacing: var(--display-track); word-spacing: -0.17em; }
 .is-page h1 { font-size: var(--title); line-height: 1.04; }
-html[data-theme='binary'] h2 { font-weight: var(--head-weight); letter-spacing: -0.045em; }
 h1 { font-size: clamp(2.1rem, 1.2rem + 3.2vw, 4.25rem); line-height: 1.02; }
 h2 { font-size: clamp(1.6rem, 1.15rem + 1.7vw, 2.75rem); line-height: 1.08; }
 h3 { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
-html[data-theme='binary'] h2[data-at]::before { cursor: pointer; content: 'offset ' attr(data-at) ', ' attr(data-size) ' bytes'; display: block; margin-bottom: 0.45rem; font: 500 0.8125rem/1 var(--mono); letter-spacing: 0; word-spacing: 0; color: var(--dim); contain: inline-size; }
-html[data-theme='binary'] h2[data-at]:hover::before { color: var(--accent); }
 p { text-wrap: pretty; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--strong); text-decoration: underline; text-decoration-color: var(--edge); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 a:hover { text-decoration-color: var(--accent); }
-html[data-theme='binary'] :is(.prose, .foot, .plain) a:hover { background: var(--strong); color: var(--ground); text-decoration: none; }
 strong { color: var(--strong); font-weight: 600; }
 button, input, select { font: inherit; color: inherit; }
 code, kbd, pre, samp { font-family: var(--mono); font-variant-ligatures: none; }
@@ -49,83 +44,21 @@ html:not(.js) .js-only { display: none; }
 .ways span { color: var(--dim); font-size: 0.9375rem; }
 .num { font-variant-numeric: tabular-nums; }
 kbd { display: inline-block; padding: 0.05em 0.42em; font-size: 0.8em; line-height: 1.5; white-space: nowrap; color: var(--strong); background: var(--raised); border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 4px; }
-html[data-theme='binary'] kbd { border-bottom-width: 1px; border-radius: 0; background: none; }
 .group { --c: var(--g-core); }
 [data-group='edit'] { --c: var(--g-edit); } [data-group='build'] { --c: var(--g-build); } [data-group='boot'] { --c: var(--g-boot); } [data-group='debug'] { --c: var(--g-debug); }
 [data-group='git'] { --c: var(--g-git); } [data-group='window'] { --c: var(--g-window); } [data-group='core'] { --c: var(--g-core); } [data-group='tools'] { --c: var(--g-tools); }
 
-/* The bar: the site's title bar, tabs and command field. */
-.bar { position: sticky; top: 0; z-index: 40; height: var(--bar-h); display: flex; align-items: stretch; gap: 0.25rem; padding-inline: var(--side); font-family: var(--mono); font-size: 0.875rem; background: color-mix(in srgb, var(--ground) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-html[data-theme='binary'] .bar { background: var(--deep); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.bar > * { align-self: center; }
+/* The top of every page. */
+.bar { position: sticky; top: 0; z-index: 40; height: var(--bar-h); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline: var(--side); font: 500 0.875rem/1 var(--mono); background: var(--ground); border-bottom: 1px solid var(--line); }
+.ways-bar { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+.ways-bar a { padding: 0.8rem 0.7rem; color: var(--dim); text-decoration: none; }
+.ways-bar a:hover, .ways-bar a[aria-current] { color: var(--strong); }
+.ways-bar a[aria-current] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.5em; }
 .brand { flex: none; display: flex; align-items: center; gap: 0.3rem; padding: 0.7rem 0.9rem 0.7rem 0; }
 .logo-p { fill: #f3ecdf; } .logo-f { fill: #ec5f74; } .logo-top { fill: #7a2734; }
-html[data-theme='binary'] .logo-p { fill: #eef2f8; } html[data-theme='binary'] .logo-f { fill: #ffb224; } html[data-theme='binary'] .logo-top { fill: #7a4f08; }
-/* Where the tabs leave no room for the name, the block stands alone, on whole pixels too. */
-@media (max-width: 419px), (min-width: 560px) and (max-width: 659px) { .logo-word { display: none; } .logo-mark { width: 32px; height: 32px; } }
-/* The command field begins where the right column of the pages does. */
-@media (min-width: 1100px) { .find { position: absolute; left: calc(100% - var(--side) - var(--right)); width: calc(var(--right) - 7.5rem); max-width: none; align-self: center; top: calc((var(--bar-h) - 2.125rem) / 2); } }
-.tabs { align-self: stretch; display: flex; }
-.tab { position: relative; display: flex; align-items: center; padding-inline: 0.95rem; color: var(--dim); text-decoration: none; border-inline-end: 1px solid transparent; }
-.tab::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: transparent; }
-.tab:hover { color: var(--strong); }
-.tab:active { background: var(--raised); }
-.tab[aria-current] { color: var(--strong); background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 9%, transparent)); }
-.tab[aria-current]::after { background: var(--accent); }
-html[data-theme='binary'] .tab { border-inline-end-color: var(--line); }
-html[data-theme='binary'] .tab:first-child { border-inline-start: 1px solid var(--line); }
-html[data-theme='binary'] .tab[aria-current] { background: var(--ground); }
-html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
-.find { flex: 1 1 14rem; max-width: 27rem; margin-inline: auto 0;  min-width: 0; height: 2.125rem; display: flex; align-items: center; gap: 0.6rem; padding: 0 0.4rem 0 0.75rem; text-align: start; color: var(--dim); background: var(--pane-solid); border: 1px solid var(--line); border-radius: var(--r-s); cursor: pointer; }
-.find span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.find:hover { border-color: var(--edge); color: var(--text); }
-.find:active { background: var(--raised); }
-.bar-end { display: flex; align-items: center; gap: 0.5rem; margin-inline-start: 0.5rem; }
-@media (min-width: 1100px) { .bar-end { margin-inline-start: auto; } }
-.bar .menu-btn { display: none; }
+@media (max-width: 659px) { .logo-word { display: none; } .logo-mark { width: 32px; height: 32px; } }
 
-/* The status bar. */
-.status { position: sticky; bottom: 0; z-index: 38; height: var(--status-h); display: flex; align-items: center; gap: 1.25rem; padding-inline: var(--side); font: 450 0.75rem/1 var(--mono); color: var(--dim); background: var(--deep); border-top: 1px solid var(--line); white-space: nowrap; }
-.status a { color: inherit; text-decoration: none; }
-.status a:hover { color: var(--strong); text-decoration: underline; }
-.status .push { margin-inline-start: auto; }
-.status-btn { height: 100%; padding: 0 0.6rem; border: 0; background: none; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
-.status-btn:hover { background: var(--raised); color: var(--strong); }
-.status-btn:active { background: var(--accent); color: var(--on-accent); }
-.is-strike { color: var(--text); }
-.status [data-bytes] > span { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
-.status [data-bytes]:hover > span { text-decoration-color: var(--accent); }
-.status > :last-child { margin-inline-end: -0.6rem; }
-@media (max-width: 1279px) { .status-facts { display: none; } }
-@media (max-width: 1099px) { .status .behind { display: none; } }
-/* The graph's own link picks it all up; panels nobody can see are not spoken of. */
-.is-away.is-down .is-home { display: none; }
-.status:has(> .is-home:not([hidden])) .behind { display: none; }
-.status-btn:focus-visible { outline-offset: -2px; }
-.pips { display: inline-flex; gap: 2px; }
-.is-hit .status .behind { display: none; }
-.blows:not(:empty)::before { content: ': '; }
-/* As wide as its longest text, so that the switch beside it never moves. */
-@media (min-width: 1100px) { .is-strike { min-width: 19.5rem; justify-content: flex-end; } }
-.pips i { width: 5px; height: 9px; background: var(--edge); }
-.pips i.on { background: var(--accent); }
-
-/* A string of imports across the page: what the graph's links are made of. */
-.str { overflow: hidden; font: 450 0.8125rem/1 var(--mono); color: var(--faint); border-block: 1px solid var(--line); padding-block: 0.55rem; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.str p { display: flex; gap: 2.2rem; width: max-content; white-space: nowrap; translate: calc(var(--pull, 0) * -1px) 0; }
-.str span { color: color-mix(in srgb, var(--c) 82%, var(--ground)); }
-
-/* Two words, one of them lit. */
-.view-as { display: inline-flex; align-items: center; gap: 0.6rem; height: 100%; }
-.design { display: inline-flex; height: 100%; }
-.design button { height: 100%; padding: 0 0.55rem; font: 500 0.75rem/1 var(--mono); color: var(--dim); background: none; border: 0; cursor: pointer; }
-.design button:hover { color: var(--strong); background: var(--raised); }
-.design button:active { background: var(--accent); color: var(--on-accent); }
-.design button[aria-pressed='true'] { color: var(--strong); box-shadow: inset 0 -2px var(--accent); }
-.design button:focus-visible { outline-offset: -3px; }
-
-.foot { margin-top: clamp(3.5rem, 7vw, 6rem); padding-block: 0 3rem; font: 450 0.8125rem/1.7 var(--mono); color: var(--dim); background: var(--deep); }
-.foot .str { border-top: 1px solid var(--line); margin-bottom: 2.5rem; }
+.foot { margin-top: clamp(3.5rem, 7vw, 6rem); padding-block: 2.5rem 3rem; font: 450 0.8125rem/1.7 var(--mono); color: var(--dim); background: var(--deep); }
 .foot .wrap { display: grid; grid-template-columns: minmax(16rem, 1.6fr) repeat(3, minmax(9rem, 1fr)); gap: 2rem 3rem; }
 .foot h2 { font: 600 0.8125rem/1.7 var(--mono); letter-spacing: 0; color: var(--strong); }
 .foot ul { list-style: none; padding: 0; }
@@ -133,60 +66,17 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 .foot a:hover { color: var(--strong); text-decoration-color: var(--accent); }
 .foot li a { display: inline-block; padding-block: 0.1rem; }
 
-@media (max-width: 1159px) {
-  .find { flex: 0 0 auto; width: 2.75rem; margin-inline: auto 0; justify-content: center; padding: 0; }
-  .find span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .find kbd { display: none; }
-}
 @media (max-width: 959px) {
-  /* Small screens keep of the status bar what can be done with it. */
-  .status { height: calc(var(--status-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); font-size: 0.8125rem; justify-content: space-between; }
-  .status > :not(.view-as, .is-strike) { display: none !important; }
-  .status .behind { display: none; }
-  .status.is-out { transform: translateY(100%); }
-  .status .design button { padding: 0 0.7rem; font-size: 0.8125rem; }
-  html:not(.js) .status { display: none; }
-
-  .bar { gap: 0.4rem; }
-  .bar .tab { padding-inline: 0.7rem; }
-
-  .bar .menu-btn { display: inline-flex; }
-  .find { height: 2.75rem; border: 0; background: none; color: var(--strong); }
   .foot .wrap { grid-template-columns: 1fr 1fr; }
   .foot .wrap > :first-child { grid-column: 1 / -1; }
 }
-@media (hover: none) and (pointer: coarse) { .keys-only { display: none !important; } }
-@media (max-width: 700px) { .bar .bar-end .btn { min-height: 2.5rem; } }
-@media (max-width: 559px) {
-  .bar .bar-end .btn-main { display: none; }
-  /* Two tabs fit. The third page is in the menu, which says so when it is open. */
-  .bar .tab:last-child { display: none; }
-  .menu-btn.is-here > span { color: var(--accent-lit); text-decoration: underline; text-underline-offset: 0.3em; }
-}
-@media (max-width: 479px) {
-  .status { font-size: 0.75rem; gap: 0.4rem; }
-  .status .view-as { gap: 0.2rem; }
-  .status .design button { padding: 0 0.45rem; font-size: 0.75rem; }
-  .status > .is-strike { padding-inline: 0.7rem; margin-inline-end: -0.7rem; }
-  .status .pips { display: none; }
-  html:not([data-hits='0']) .status .pips { display: inline-flex; }
-  .bar .tab { padding-inline: 0.55rem; }
-}
-/* The narrowest phones, and a page enlarged four times. */
-@media (max-width: 359px) { .bar .tabs { display: none; } .status .view-as { font-size: 0; } }
-@media (max-width: 479px) { .bar-end { gap: 0; margin-inline-start: 0; } .bar .menu-btn { padding-inline: 0.45rem; margin-inline-end: -0.45rem; } .acts > .btn { flex: 1 1 100%; }
-  /* Two that do not lead to the download share a row. */
-  .acts:not(:has(> .btn-main)) > .btn { flex-basis: auto; } }
-@media (prefers-reduced-motion: no-preference) {
-  .status { transition: transform 0.2s; }
-  .tab, .find, .status-btn { transition: color 0.12s, background-color 0.12s, border-color 0.12s; }
-}
+@media (max-width: 479px) { .acts > .btn { flex: 1 1 100%; } }
 @media (forced-colors: active) {
-  .btn, .pane, .tab { border: 1px solid; }
+  .btn, .pane { border: 1px solid; }
   html .brand .logo-p, html .brand .logo-f { fill: CanvasText; }
   html .brand .logo-mark path { stroke: Canvas; stroke-width: 0.6; }
   html .brand .logo-top { fill: none; stroke: none; }
 }
 @media print {
-  .bar, .status, .foot, .world .stage { display: none; }
+  .bar, .foot { display: none; }
 }

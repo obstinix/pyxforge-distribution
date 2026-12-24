@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Download from '../components/Download.astro';
+import Shot from '../components/Shot.astro';
+import cli from '../data/cli.json';
+import { to } from '../lib/url';
+import '../styles/tour.css';
+
+const session = [cli.runs.build, cli.runs.run];
+const parts = [
+  { id: 'edit', title: 'Edit', text: 'Assembly, C, Rust, Go and pyxforge.toml, side by side. clangd, asm-lsp, rust-analyzer and gopls complete, rename and find definitions. A click beside an instruction sets a breakpoint, a click on an error goes to its line, and every file keeps its encoding and line endings.', shot: 'tour-edit', alt: 'The editor with pyxforge.toml and boot.asm side by side, and the outline of boot.asm', links: [['Editor', '/docs/editor'], ['Language servers', '/docs/language-servers']] },
+  { id: 'build', title: 'Build', text: 'Build steps live in one pyxforge.toml. Errors from GCC, Clang, NASM, MSVC, Cargo and SARIF land in Problems and are marked in the editor. A single file in C, C++, Go, Rust, Python and more runs without any project.', shot: 'tour-problems', alt: 'A C file with two errors, listed in the Problems panel and underlined in the editor', links: [['Building', '/docs/building'], ['pyxforge.toml', '/docs/pyxforge-toml']] },
+  { id: 'boot', title: 'Boot', text: 'Run starts QEMU with the image you just built. The guest’s serial port is a terminal session you can type into, QEMU’s monitor is one line away, and a machine’s state can be saved and restored.', shot: 'tour-boot', alt: 'The boot sector running in QEMU: its serial output reads PyxForge boot sector OK', links: [['Virtual machine', '/docs/virtual-machine'], ['Terminal', '/docs/terminal']] },
+  { id: 'debug', title: 'Debug', text: 'GDB drives both sides: a C, C++ or Rust program on your computer, or the guest inside QEMU, 16-bit real mode included. Registers with decoded flags, memory, disassembly, the call stack and a map of the boot sector.', shot: 'panel-debug', alt: 'A boot sector paused at line 19 in the debugger, with the registers ax, si and ip marked as changed', links: [['Debugging in QEMU', '/docs/debugging-qemu'], ['Debugging programs', '/docs/debugging-programs']] },
+] as const;
+---
+<Base title="A tour of PyxForge" description="Edit, build, boot and debug in PyxForge, from a 512-byte boot sector to a 64-bit kernel, and the way from the download to your first booted sector.">
+  <div class="tour wrap is-page">
+    <header>
+      <h1>A tour of PyxForge</h1>
+      <p class="lede">The editor, the terminal, QEMU and GDB in one window, around one small project file. These are its four parts, a kernel in it, and the way from the download to your first booted sector.</p>
+    </header>
+
+    {parts.map((p) => (
+      <section class="part" id={p.id}>
+        <div class="part-text">
+          <h2>{p.title}</h2>
+          <p>{p.text}</p>
+          <p class="part-links">{p.links.map(([label, href]) => <a href={to(href)}>{label}</a>)}</p>
+        </div>
+        <Shot name={p.shot} narrow={p.shot.replace(/^\w+-/, 'narrow-')} alt={p.alt} sizes="(max-width: 959px) 94vw, 56vw" />
+      </section>
+    ))}
+
+    <section class="kernel" id="kernel">
+      <header>
+        <h2>A 64-bit kernel, stopped in its page allocator</h2>
+        <p class="lede">It is C and assembly. NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB stopped it at <button type="button" class="points" data-m="line">line 23 of kmain.c</button>. The <button type="button" class="points" data-m="stack">call stack</button> goes back to <button type="button" class="points" data-m="long">the jump into long mode</button>.</p>
+      </header>
+      <div class="proof"><Shot name="kernel" mid="mid-kernel" narrow="narrow-kernel" alt="PyxForge debugging a 64-bit kernel in QEMU, stopped in page_alloc at kmain.c line 23: disassembly on the left, the C source in the middle, 64-bit registers and the call stack page_alloc, kmain, long_mode on the right, and the kernel’s serial output below" sizes="(max-width: 1700px) 94vw, 100rem" /><i class="ring" aria-hidden="true"></i></div>
+      <div class="also">
+        <p>The app draws your project as a graph, too: what includes, imports and calls what, for any folder. <a href={to('/docs/project-graph')}>The project graph</a></p>
+        <p>Notes in Markdown live beside the code and link to its lines and symbols. <a href={to('/docs/notes')}>Notes</a></p>
+        <p>Inspect ELF files, symbols and raw images without running them. <a href={to('/docs/binary-inspection')}>Looking inside binaries</a></p>
+      </div>
+    </section>
+
+    <section class="start" id="start">
+      <h2>From download to a booted sector</h2>
+      <ol>
+        <li>
+          <h3>Install it</h3>
+          <p>The installer needs no administrator rights and brings Git along. It is not code-signed yet, so Windows will ask once: <a href={to('/download#smartscreen')}>what to expect</a>.</p>
+        </li>
+        <li>
+          <h3>Let the wizard find your tools</h3>
+          <p>On its first start PyxForge looks for a compiler, NASM, QEMU and GDB, and offers to install what is missing. Every download is pinned to a version and checked against its publisher’s SHA-256.</p>
+        </li>
+        <li>
+          <h3>New Project, Boot sector</h3>
+          <p><kbd>Ctrl+Shift+B</kbd> builds it, <kbd>Ctrl+Shift+R</kbd> boots it, <kbd>Ctrl+Shift+D</kbd> stops at its first instruction. The <a href={to('/docs/tutorial')}>tutorial</a> goes through all of it.</p>
+        </li>
+      </ol>
+      <div class="session" role="group" aria-label="The same project from a terminal">
+        <h3>The same from a terminal</h3>
+        <pre tabindex="0">{session.map((r) => <Fragment><span class="t-in">{`> ${r.command}\n`}</span><span>{`${r.out.trim()}\n\n`}</span></Fragment>)}</pre>
+        <p class="meta">Recorded from pyxforge {cli.version}</p>
+      </div>
+      <div class="acts"><Download /></div>
+    </section>
+  </div>
+</Base>

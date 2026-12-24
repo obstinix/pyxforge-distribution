@@ -5,6 +5,6 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "astro.config.mjs", "tests/commands.test.ts", "tests/docs.test.ts", "tests/fracture.test.ts", "tests/bodies.test.ts", "tests/emu86.test.ts", "tests/sector.test.ts"],
+  "include": ["src", "astro.config.mjs", "tests/commands.test.ts", "tests/docs.test.ts", "tests/bodies.test.ts", "tests/emu86.test.ts"],
   "exclude": ["dist", "node_modules", "src/worker"]
 }

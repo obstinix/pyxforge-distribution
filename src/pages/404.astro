@@ -7,33 +7,33 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
 <Base title="Page not found" description="This address leads nowhere on the PyxForge site." noindex>
   <div class="lost wrap is-page">
     <section>
-      <h1 data-chars-type>No page is mapped at this address</h1>
+      <h1>No page is mapped at this address</h1>
       <p class="lede">The link may be old, or mistyped. Here is what was asked for, and what comes closest to it.</p>
-      <div class="acts"><button type="button" class="btn btn-do js-only" data-palette><span>Search the site</span></button><a class="btn" href={to('/')}><span>Go home</span></a></div>
+      <div class="acts"><a class="btn" href={to('/')}><span>Go home</span></a></div>
     </section>
     <nav aria-label="Pages">
       <h2 data-near-title>Where to go</h2>
       <ul class="ways" data-near>{ways.map(([href, name, about]) => <li><a href={to(href)}>{name}</a><span>{about}</span></li>)}</ul>
     </nav>
     <div class="faults">
-      <section class="pane fault" data-panel="fault report" aria-label="What happened">
-        <div class="pane-bar"><h2 class="pane-name">Page fault</h2><span class="note">vector 14</span><span class="push"><button type="button" data-fold aria-expanded="true">Fold</button><button type="button" data-home>Home</button><button type="button" data-loose aria-label="Pull off the fault report">Pull off</button></span></div>
+      <section class="pane fault" aria-label="What happened">
+        <div class="pane-bar"><h2 class="pane-name">Page fault</h2><span class="note">vector 14</span></div>
         <dl class="trap">
           <div><dt>address</dt><dd data-path>unknown</dd></div>
           <div><dt>error</dt><dd>0004 <span>a read, from user mode, of a page that is not present</span></dd></div>
           <div><dt>status</dt><dd>404 <span>the same thing, in HTTP</span></dd></div>
         </dl>
       </section>
-      <section class="pane fault" data-panel="address" aria-label="The address you asked for, in bytes">
-        <div class="pane-bar"><h2 class="pane-name">Address</h2><span class="note" data-size></span><span class="push"><button type="button" data-fold aria-expanded="true">Fold</button><button type="button" data-home>Home</button><button type="button" data-loose aria-label="Pull off the address">Pull off</button></span></div>
+      <section class="pane fault" aria-label="The address you asked for, in bytes">
+        <div class="pane-bar"><h2 class="pane-name">Address</h2><span class="note" data-size></span></div>
         <pre data-dump tabindex="0" aria-label="The address in bytes">000  2f                       /</pre>
       </section>
     </div>
   </div>
 </Base>
 <script>
-  import { score } from '../ui/palette';
   import { $ } from '../ui/env';
+  import { entries, score } from '../ui/search';
   const path = decodeURIComponent(location.pathname).slice(0, 160);
   const bytes = new TextEncoder().encode(path);
   const rows: string[] = [];
@@ -46,10 +46,8 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
   $('[data-size]')!.textContent = `${bytes.length} bytes`;
   $('[data-dump]')!.textContent = rows.join('\n');
   const words = path.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && w !== 'docs' && w !== 'html');
-  const base = document.querySelector('.brand')!.getAttribute('href')!.replace(/\/$/, '');
   if (words.length)
-    void fetch(`${base}/search.json`).then(async (r) => {
-      const all = (await r.json()) as { k: string; t: string; u: string; w?: string }[];
+    void entries().then((all) => {
       // Any word may match, and so may its first letters: this is a guess at a mistyped address.
       const near = all
         .filter((e) => e.k === 'Page' || (e.k === 'Doc' && !e.w?.startsWith('In ')))

@@ -33,15 +33,11 @@ const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.we
 async function shot(arg: string): Promise<string> {
   const [name, alt, caption] = arg.split('|').map((s) => s.trim());
   if (!alt) throw new Error(`docs: the picture ${name} needs a description`);
-  const imgs = await Promise.all(
-    ['source', 'binary'].map(async (t) => {
-      const src = shots[`../assets/shots/${name}-${t}.webp`]?.default;
-      if (!src) throw new Error(`docs: no picture ${name}-${t}`);
-      const i = await getImage({ src, widths: [640, 960, 1440, src.width], quality: 82 });
-      return { ratio: src.width / src.height, html: `<img class="in-${t}" src="${i.src}" srcset="${i.srcSet.attribute}" sizes="(max-width: 800px) 94vw, 46rem" width="${src.width}" height="${src.height}" alt="${esc(alt)}" loading="lazy" decoding="async">` };
-    }),
-  );
-  return `<figure class="shot"><button type="button" class="pic" style="--ratio:${imgs[0].ratio}" data-chars-pic data-zoom aria-label="Enlarge: ${esc(alt)}">${imgs.map((i) => i.html).join('')}</button>${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
+  const src = shots[`../assets/shots/${name}.webp`]?.default;
+  if (!src) throw new Error(`docs: no picture ${name}`);
+  const i = await getImage({ src, widths: [640, 960, 1440, src.width], quality: 82 });
+  const img = `<img src="${i.src}" srcset="${i.srcSet.attribute}" sizes="(max-width: 800px) 94vw, 46rem" width="${src.width}" height="${src.height}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+  return `<figure class="shot"><button type="button" class="pic" style="--ratio:${src.width / src.height}" data-zoom aria-label="Enlarge: ${esc(alt)}">${img}</button>${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
 }
 
 async function load(slug: string, section: string): Promise<Doc> {

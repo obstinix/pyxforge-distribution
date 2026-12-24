@@ -1,30 +1,28 @@
 ---
-// A picture of the app, once for each design of the site: only the one being shown is loaded. With
-// `narrow`, and `mid`, small screens get pictures of their own, closer to what it is about.
+// A picture of the app. With `narrow`, and `mid`, small screens get pictures of their own, closer to what it
+// is about.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 interface Props { name: string; narrow?: string; mid?: string; alt: string; caption?: string; sizes?: string }
 const { name, narrow, mid, alt, caption, sizes = '(max-width: 800px) 94vw, 48rem' } = Astro.props;
 const all = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.webp', { eager: true });
-const make = async (n: string, t: string) => {
-  const src = all[`../assets/shots/${n}-${t}.webp`]?.default;
-  if (!src) throw new Error(`no picture ${n}-${t}`);
+const make = async (n: string) => {
+  const src = all[`../assets/shots/${n}.webp`]?.default;
+  if (!src) throw new Error(`no picture ${n}`);
   const made = await getImage({ src, widths: [640, 960, 1440, src.width].filter((w, i, l) => w <= src.width && l.indexOf(w) === i), quality: 84 });
-  return { t, ratio: src.width / src.height, width: src.width, height: src.height, src: made.src, set: made.srcSet.attribute };
+  return { ratio: src.width / src.height, width: src.width, height: src.height, src: made.src, set: made.srcSet.attribute };
 };
-const wide = await Promise.all(['source', 'binary'].map((t) => make(name, t)));
-const small = narrow ? await Promise.all(['source', 'binary'].map((t) => make(narrow, t))) : null;
-const middle = mid ? await Promise.all(['source', 'binary'].map((t) => make(mid, t))) : null;
+const wide = await make(name);
+const small = narrow ? await make(narrow) : null;
+const middle = mid ? await make(mid) : null;
 ---
 <figure class="shot">
-  <button type="button" class="pic" style={`--ratio:${wide[0].ratio};--mid:${(middle ?? wide)[0].ratio};--narrow:${(small ?? wide)[0].ratio}`} data-chars-pic data-zoom aria-label={`Enlarge: ${alt}`}>
-    {wide.map((p, i) => (
-      <picture class={`in-${p.t}`}>
-        {small && <source media="(max-width: 599px)" srcset={small[i].set} sizes="92vw" width={small[i].width} height={small[i].height} />}
-        {middle && <source media="(max-width: 959px)" srcset={middle[i].set} sizes="94vw" width={middle[i].width} height={middle[i].height} />}
-        <img src={p.src} srcset={p.set} sizes={sizes} width={p.width} height={p.height} alt={alt} loading="lazy" decoding="async" />
-      </picture>
-    ))}
+  <button type="button" class="pic" style={`--ratio:${wide.ratio};--mid:${(middle ?? wide).ratio};--narrow:${(small ?? wide).ratio}`} data-zoom aria-label={`Enlarge: ${alt}`}>
+    <picture>
+      {small && <source media="(max-width: 599px)" srcset={small.set} sizes="92vw" width={small.width} height={small.height} />}
+      {middle && <source media="(max-width: 959px)" srcset={middle.set} sizes="94vw" width={middle.width} height={middle.height} />}
+      <img src={wide.src} srcset={wide.set} sizes={sizes} width={wide.width} height={wide.height} alt={alt} loading="lazy" decoding="async" />
+    </picture>
   </button>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>

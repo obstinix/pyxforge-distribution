@@ -1,29 +1,5 @@
-// Copy buttons. The label shuffles into what happened, and back.
-import { $$, calm, say } from './env';
-
-const POOL = '0123456789abcdef<>/{}[]=+*';
-
-/** Changes a label through other characters, each settling at its own moment. */
-export function shuffle(el: HTMLElement, to: string, ms = 260): Promise<void> {
-  if (calm()) {
-    el.textContent = to;
-    return Promise.resolve();
-  }
-  return new Promise((done) => {
-    const from = el.textContent ?? '';
-    const n = Math.max(from.length, to.length);
-    const begun = performance.now();
-    const at = Array.from({ length: n }, (_, i) => (i / n) * 0.55 + Math.random() * 0.45);
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - begun) / ms);
-      el.textContent = at.map((a, i) => (t >= a ? (to[i] ?? '') : t >= a - 0.4 ? POOL[Math.floor(Math.random() * POOL.length)] : (from[i] ?? ''))).join('');
-      if (t < 1) return void requestAnimationFrame(tick);
-      el.textContent = to;
-      done();
-    };
-    requestAnimationFrame(tick);
-  });
-}
+// Copy buttons. The label says what happened, and goes back.
+import { $$, say } from './env';
 
 async function write(text: string): Promise<void> {
   if (navigator.clipboard) return navigator.clipboard.writeText(text);
@@ -51,15 +27,15 @@ export function mountCopy(): void {
       await write(text.replace(/\n$/, ''));
       b.dataset.state = 'done';
       say('Copied.');
-      await shuffle(label, 'Copied');
+      label.textContent = 'Copied';
     } catch {
       b.dataset.state = 'failed';
       say('The browser did not allow copying. Select the text and press Ctrl+C.');
-      await shuffle(label, 'Press Ctrl+C');
+      label.textContent = 'Press Ctrl+C';
     }
-    setTimeout(async () => {
+    setTimeout(() => {
       delete b.dataset.state;
-      await shuffle(label, was);
+      label.textContent = was;
       b.style.minWidth = '';
     }, 1600);
   });

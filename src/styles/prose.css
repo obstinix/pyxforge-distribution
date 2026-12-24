@@ -12,7 +12,6 @@
 .prose li::marker { color: var(--faint); font-family: var(--mono); font-size: 0.875em; }
 .prose li > :is(ul, ol) { margin-top: 0.35rem; }
 .prose :not(pre) > code { padding: 0.08em 0.34em; background: var(--raised); border-radius: 4px; color: var(--strong); overflow-wrap: break-word; }
-html[data-theme='binary'] .prose :not(pre) > code { border-radius: 0; }
 .prose blockquote { padding: 0.8rem 1.1rem; border: 1px solid var(--line); border-inline-start: 2px solid var(--accent); background: var(--pane-solid); }
 .prose blockquote p + p { margin-top: 0.5rem; }
 .prose .table { overflow-x: auto; scrollbar-width: thin; border: 1px solid var(--line); border-radius: var(--r-s); }

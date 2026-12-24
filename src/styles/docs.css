@@ -1,6 +1,6 @@
 /* The documentation: the list of pages, the page, and what is on it. */
 .docs { display: grid; grid-template-columns: 16.5rem minmax(0, 47rem) 15rem; justify-content: space-between; gap: 0 clamp(1.5rem, 3vw, 3.5rem); padding-inline: var(--side); }
-.docs-nav, .on-page { position: sticky; top: var(--bar-h); align-self: start; height: calc(100svh - var(--bar-h) - var(--status-h)); overflow: hidden auto; padding-block: 1.75rem 2.5rem; scrollbar-width: thin; font: 400 0.9688rem/1.35 var(--read); }
+.docs-nav, .on-page { position: sticky; top: var(--bar-h); align-self: start; height: calc(100svh - var(--bar-h)); overflow: hidden auto; padding-block: 1.75rem 2.5rem; scrollbar-width: thin; font: 400 0.9688rem/1.35 var(--read); }
 .docs-nav { padding-inline: 0 0.9rem; border-inline-end: 1px solid var(--line); }
 .docs-nav summary { display: none; }
 .docs-nav h2, .on-page h2 { font: 600 0.8125rem/1.5 var(--mono); letter-spacing: 0; color: var(--strong); }

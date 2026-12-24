@@ -5,7 +5,7 @@ import { installer, named, RELEASES_URL, size } from '../lib/site';
 interface Props { meta?: boolean }
 const { meta = true } = Astro.props;
 ---
-<a class="btn btn-main btn-get" href={installer?.url ?? RELEASES_URL} data-sha={installer?.sha256 ?? undefined}>
+<a class="btn btn-main btn-get" href={installer?.url ?? RELEASES_URL}>
   <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M13 3v14m0 0 6-6m-6 6-6-6M4 22.5h18" /></svg>
   <span><span class="get-name">Download for Windows</span>{meta && installer && <span class="get-meta">{named}, {size}</span>}</span>
 </a>

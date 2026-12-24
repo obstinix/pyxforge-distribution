@@ -23,11 +23,10 @@ export interface GraphData {
   /** From package, to package, in how many files. */
   links: [number, number, number][];
 }
-/** One file's passage, the class of each character, and the start of its machine code. */
+/** One file's passage, and the class of each character. */
 export interface Sheet {
   t: string;
   c: string;
-  b: string;
 }
 export interface SheetData {
   commit: string;

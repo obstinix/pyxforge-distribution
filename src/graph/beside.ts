@@ -1,7 +1,7 @@
 // The graph beside a text: on the documentation pages, on their overview and on the releases page. It
 // looks at the packages the text is about, and moves on when the text does. Only on wide screens, and
 // only once the page has nothing else to do; until then, and without WebGL, there is the flat map.
-import { $$ } from '../ui/env';
+import { $$, base } from '../ui/env';
 
 // Not on small screens: there the flat map says the same for nothing.
 const host = innerWidth < 960 ? undefined : $$('[data-beside]').find((h) => h.offsetParent);
@@ -11,7 +11,6 @@ async function start(host: HTMLElement): Promise<void> {
   const ids = (paths: string) => new Set(paths.split(' ').filter(Boolean).map((p) => graph.nodes.findIndex((n) => n.path === p)).filter((i) => i >= 0));
   let about = ids(host.dataset.beside!);
   const small = host.clientWidth < 420;
-  const base = document.querySelector<HTMLAnchorElement>('.brand')!.getAttribute('href')!.replace(/\/$/, '');
   const view = await View.mount(host, {
     // From the side that fills the frame best.
     pose: (scene) => {
@@ -23,7 +22,7 @@ async function start(host: HTMLElement): Promise<void> {
       return { ...best, far: best.far * (tall ? 1.22 : 1.06) };
     },
     room: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
-    onPick: (i) => (location.href = `${base}/explore#${graph.nodes[i].path}`),
+    onPick: (i) => (location.href = `${base()}/explore#${graph.nodes[i].path}`),
   });
   if (!view) return;
   const { scene } = view;

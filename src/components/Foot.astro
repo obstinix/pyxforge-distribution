@@ -2,15 +2,13 @@
 import graph from '../data/graph.json';
 import { ISSUES_URL, LICENSE_URL, PRIVACY_URL, REPO_URL } from '../lib/site';
 import { to } from '../lib/url';
-import Str from './Str.astro';
 const cols = [
-  ['PyxForge', [['Download', to('/download')], ['Releases', to('/releases')], ['Explore the source', to('/explore')], ['Source on GitHub', REPO_URL]]],
+  ['PyxForge', [['Download', to('/download')], ['Releases', to('/releases')], ['Tour', to('/tour')], ['Explore the source', to('/explore')], ['Source on GitHub', REPO_URL]]],
   ['Documentation', [['Install', to('/docs/installation')], ['Tutorial', to('/docs/tutorial')], ['Command line', to('/docs/cli')], ['Troubleshooting', to('/docs/troubleshooting')]]],
   ['Project', [['Report a problem', ISSUES_URL], ['Privacy', PRIVACY_URL], ['Licence', LICENSE_URL], ['Security', to('/docs/security')]]],
 ] as const;
 ---
 <footer class="foot">
-  <Str from="internal/ui/shell" />
   <div class="wrap">
     <div>
       <p>PyxForge is free software under the Apache License 2.0, made by <a href="https://github.com/obstinix">obstinix</a> and <a href="https://github.com/t7-rehan">t7-rehan</a>.</p>

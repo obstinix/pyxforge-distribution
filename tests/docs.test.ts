@@ -28,7 +28,7 @@ describe('documentation', () => {
   });
 
   it('links only to pages and headings that exist', () => {
-    const others = new Set(['', 'download', 'releases', 'docs', 'explore']);
+    const others = new Set(['', 'tour', 'download', 'releases', 'docs', 'explore']);
     for (const [page, body] of text)
       for (const [, href] of body.matchAll(/\]\((\/[^)]*|#[^)]*)\)/g)) {
         const [path, hash] = href.split('#');
@@ -41,8 +41,8 @@ describe('documentation', () => {
       }
   });
 
-  it('shows only pictures that exist, in both designs', () => {
-    for (const [page, body] of text) for (const [, name] of body.matchAll(/\{\{shot:\s*([\w-]+)/g)) for (const t of ['source', 'binary']) expect(existsSync(new URL(`../src/assets/shots/${name}-${t}.webp`, import.meta.url)), `${page}: ${name}-${t}`).toBe(true);
+  it('shows only pictures that exist', () => {
+    for (const [page, body] of text) for (const [, name] of body.matchAll(/\{\{shot:\s*([\w-]+)/g)) expect(existsSync(new URL(`../src/assets/shots/${name}.webp`, import.meta.url)), `${page}: ${name}`).toBe(true);
   });
 
   it('writes no release data into a page by hand', () => {

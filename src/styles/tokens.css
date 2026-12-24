@@ -1,9 +1,7 @@
-/* The two designs. Source is smoked glass over warm black, set in PF Source. Binary is etched black
-   plate, set in PF Binary. Both faces have the same widths, so changing between them moves nothing.
-   A colour stands for a part of the work (edit, build, boot, debug …) or for the one action a page
-   is about; everything else is a shade of the ground. The graph's copy is src/graph/looks.ts. */
+/* Smoked glass over warm black, set in PF Source. A colour stands for a part of the work (edit, build,
+   boot, debug …) or for the one action a page is about; everything else is a shade of the ground. The
+   graph's copy is src/graph/looks.ts. */
 @font-face { font-family: 'PF Source'; src: url('../assets/fonts/pf-source.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
-@font-face { font-family: 'PF Binary'; src: url('../assets/fonts/pf-binary.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
 @font-face { font-family: 'Atkinson Next'; src: url('../assets/fonts/atkinson-next.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 
 html {
@@ -39,7 +37,6 @@ html {
   --blur: blur(18px) saturate(1.25);
   --pane-shadow: 0 1px 0 rgb(255 240 220 / 0.07) inset, 0 24px 60px -24px rgb(0 0 0 / 0.75);
   --bar-h: 3.25rem;
-  --status-h: 1.875rem;
   --pad: clamp(1rem, 3.4vw, 3.5rem);
   --wide: 100rem;
   /* The pages beside the home page: where they begin, the size of their title, and their two columns. */
@@ -51,38 +48,4 @@ html {
   --right: calc((min(100vw, 100%) - 2 * var(--side) - var(--split-gap)) * 0.5122);
   /* Where everything starts and ends: the page's margin, or more when the window is wider than the page. */
   --side: max(var(--pad), calc((100% - var(--wide)) / 2));
-}
-html[data-theme='binary'] {
-  --ground: #07090c;
-  --deep: #040507;
-  --pane: #0c1015;
-  --pane-solid: #0c1015;
-  --raised: #151b22;
-  --line: #26303b;
-  --edge: #43525f;
-  --text: #cfd8e4;
-  --dim: #aab6c5;
-  --faint: #8c9aab;
-  --strong: #f4f8ff;
-  --accent: #ffb224;
-  --accent-lit: #ffd078;
-  --on-accent: #160d00;
-  --ok: #7cc7a0;
-  --warn: #ffb224;
-  --bad: #ff8a5c;
-  --g-edit: #cfd8e6; --g-build: #ffb224; --g-boot: #58b7e8; --g-debug: #ff7a45;
-  --g-git: #9d9bf0; --g-window: #9dbdec; --g-core: #a7afbb; --g-tools: #8592a1;
-  /* Pure Black. */
-  --s-com: #a3a3a3; --s-key: #ffffff; --s-str: #9ed8a4; --s-num: #f5c08a; --s-con: #f2b866; --s-att: #d0c4ff;
-  --mono: 'PF Binary', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  --display-weight: 400;
-  --head-weight: 560;
-  --display-track: -0.06em;
-  --r: 0px;
-  --r-s: 0px;
-  --blur: none;
-  --pane-shadow: 0 0 0 1px var(--ground), 0 0 0 2px var(--line);
-}
-@media (max-width: 959px) {
-  html { --status-h: 2.75rem; }
 }

@@ -1,5 +1,5 @@
 // Explore: the graph at its full size, with search and filters over the same list of packages.
-import { $, $$, calm } from '../ui/env';
+import { $, $$, calm, say } from '../ui/env';
 import type { Pose, Scene } from './scene';
 
 const host = $('[data-graph-explore]')!;
@@ -114,8 +114,7 @@ async function start(): Promise<void> {
   const rem = (n: number) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
   const first: Pose = { at: [2, 0, 4], yaw: 0.3, pitch: 0.12, far: 150 };
   view = await View.mount(host, {
-    // On a tall screen it is seen from where it is narrowest, and from higher up.
-    // Seen from where it fills the room best: all around for a wide window, from higher up on a tall one.
+      // Seen from where it fills the room best: all around for a wide window, from higher up on a tall one.
     pose: (scene) => {
       if (!scene) return first;
       const [room, pitch, yaws] = wide() ? [{ left: 30, right: 30, top: 34, bottom: 52 }, 0.2, [0, 0.3, 0.6, 1.5, 2, 2.5, 2.9, 3.2, 3.5, 4.2, 4.8, 5.4]] as const : [{ left: 10, right: 10, top: 34, bottom: 14 }, 0.42, [0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 3.6, 4, 4.5, 5]] as const;
@@ -123,7 +122,7 @@ async function start(): Promise<void> {
       const shown = new Set(scene.graph.nodes.flatMap((n, i) => (TOUR.includes(n.path) ? [i] : [])));
       return yaws.map((yaw) => scene.poseAll(yaw, pitch, room)).map((p) => [p, p.far + scene.hidden(p, shown) * 12] as const).reduce((a, b) => (b[1] < a[1] ? b : a))[0];
     },
-    held: (scene) => (name(scene), null),
+    onDraw: name,
     panel: $<HTMLElement>('[data-package]', host) ?? undefined,
     room: () => (wide() ? { left: 16, right: rem(25.5), top: 40, bottom: 60 } : { left: 8, right: 8, top: 56, bottom: host.querySelector('.stage')!.clientHeight * 0.74 }),
     onChoose: (i) => {
@@ -159,7 +158,14 @@ async function start(): Promise<void> {
     li.addEventListener('pointerenter', () => ((v.scene.hover = i), v.wake()));
     li.addEventListener('pointerleave', () => ((v.scene.hover = -1), v.wake()));
   }
-  document.addEventListener('gravity', (e) => v.drop((e as CustomEvent<boolean>).detail));
+  const fall = $('[data-gravity]', host)!;
+  fall.addEventListener('click', () => {
+    const on = fall.getAttribute('aria-pressed') !== 'true';
+    fall.setAttribute('aria-pressed', String(on));
+    fall.querySelector('[data-label]')!.textContent = on ? 'Turn gravity off' : 'Turn gravity on';
+    v.drop(on);
+    say(on ? 'Gravity is on.' : 'Gravity is off, and everything is back in its place.');
+  });
   narrow();
   // Until somebody takes it in hand the graph explains itself: one package after the other, lit with
   // what it uses, and named below.

@@ -24,8 +24,7 @@ After a PyxForge release, make them again on Windows, with Go, a C compiler, NAS
 
 ```sh
 git clone --branch v<version> https://github.com/obstinix/PyxForge.git ../app
-(cd ../app && go build -o ../pyxforge.exe ./cmd/pyxforge)          # with symbols, for the machine code
-node scripts/graph.mjs ../app ../pyxforge.exe
+node scripts/graph.mjs ../app
 node scripts/reference.mjs ../app
 node scripts/capture.mjs <app folder> <work folder> <tools folder>  # the released program's own output
 node scripts/pictures.mjs ../PyxForge ../pictures                   # the pictures of the app
@@ -34,13 +33,11 @@ node scripts/pictures.mjs ../PyxForge ../pictures                   # the pictur
 The head of each script says what it needs. A new package has to be given a part of the work in
 `scripts/graph.mjs`, and a new key of `pyxforge.toml` a description in `src/lib/config-keys.ts`; both stop
 with a message until that is done. The pictures in `src/assets/shots` come from PyxForge's own
-`tools/snapshot`, once in Smoked Kraft with the crimson accent and once in Pure Black with amber; their
-scenes are in `scripts/pictures`. When the window of the first screen changes, measure its terminal again
-for `PICTURES` in `src/graph/home.ts`.
+`tools/snapshot`, in Smoked Kraft with the crimson accent; their scenes are in `scripts/pictures`.
 
 The pictures in `src/assets/still` stand in where the graph cannot be drawn. To make one, open the page in
 a window as large as the picture, let the graph arrive, and run
-`graph.scene.screen = null; graph.scene.draw(); graph.canvas.toDataURL()` in the console.
+`graph.scene.draw(); graph.canvas.toDataURL()` in the console.
 
 ## Tests
 
@@ -50,9 +47,8 @@ a window as large as the picture, let the graph arrive, and run
 |---|---|
 | `releases.test.ts`, `worker.test.ts` | Versions, channels, validation and updates against real releases and their `SHA256SUMS`; every API route, its limits and its fallbacks |
 | `docs.test.ts` | Links, pictures, and that pages, lists and settings match the generated data |
-| `bodies.test.ts` | Panels fall, stack, stay in the window and come to rest |
-| `fracture.test.ts` | The pieces cover the page, and every crack is connected to the blow |
-| `emu86.test.ts`, `sector.test.ts` | The boot sector's bytes against NASM's listing, what they do, and what a sector somebody typed over does |
+| `bodies.test.ts` | Boxes fall, stack, stay in the room and come to rest |
+| `emu86.test.ts` | The boot sector's bytes against NASM's listing, what they do, and what a sector somebody typed over does |
 | `commands.test.ts` | Windows paths in commands that can be copied |
 
 ## Testing the install scripts

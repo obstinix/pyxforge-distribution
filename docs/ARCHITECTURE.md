@@ -38,37 +38,24 @@ through `to()` in `src/lib/url.ts`, so a sub-path needs only `base` in `astro.co
 
 ## The website
 
-One idea runs through it: PyxForge's own source is the site. Things are nodes and links, they are drawn
-with characters, and they have weight. What does not follow from that is not here.
-
 | Part | Where | Notes |
 |---|---|---|
-| Character renderer | `src/gl/` | `atlas.ts` draws both faces into a texture array; `cells.ts` turns pictures and large type into characters. Plain WebGL2, no library |
-| The graph | `src/graph/` | On the home page three packages are held out to the front, and the app's own window hangs before them: its terminal prints what the visitor boots. `explore.ts` names the eight parts while the whole is seen, and lights one package after the other until somebody takes over. `beside.ts` puts a small one on documentation pages and beside the release notes, looking at the packages a text is about; on small screens a flat map stands there. `build.ts` packs about 140,000 characters into 12 bytes each, holding each one as source text and as machine code; `scene.ts` draws and moves the camera; `sim.ts` is the weight; `view.ts` ties it to the page. Far packages draw a random part of their characters, enlarged; slow computers get fewer pixels, then fewer characters |
-| Loose panels | `src/physics/` | `bodies.ts` is a solver for boxes (contacts, friction, stacking, sleep) without DOM; `loose.ts` takes a `[data-panel]` off the page by its title bar, keeps its place, and folds what is left lying. Away from the place they came from, folded panels are out of sight and the status bar still sends them home |
-| Two designs | `src/styles/tokens.css`, `src/graph/looks.ts` | Source and Binary. Their faces, PF Source and PF Binary, have the same widths, so changing between them moves nothing |
-| The logo | `src/components/Logo.astro`, `public/favicon.*`, `src/assets/identity/` | One block that is a P from the left and an F from the right. The bar has the drawing for small sizes, in the colours of each design; where the tabs leave no room for the name, the block stands alone |
-| The glass | `src/theme/` | `fracture.ts` is one mosaic of rays and rings around the first blow, so a crack runs exactly where a shard will part. `snapshot.ts` draws the page into a canvas through an SVG `foreignObject` with styles, fonts and images inlined; `shards.ts` lets it fall and turns it into characters |
-| Working panels | `src/panels/` | One machine (`machine.ts`, on the tiny emulator `emu86.ts`) that every panel shows. A visitor can type over the bytes of the boot sector: the disassembly, the registers and the screen follow, and without `55 AA` at the end it does not boot. The terminal answers with `src/data/cli.json`. `follow.ts` shows the same sector beside the tutorial, as it is at the step being read |
-| The page as a file | `src/ui/bytes.ts`, `scripts/postbuild.mjs` | The build writes each heading's address in the finished file into it. Binary shows it, and it leads to those bytes |
-| Controls | `src/ui/surface.ts`, `src/styles/controls.css` | CSS. The script only says where the pointer came in, and shows how the SHA-256 of the file begins and ends on the download |
-| The PC's screen | `src/panels/vga.ts`, `src/panels/vgafont.ts` | 80 columns, or 40 in a small window, in the font of the video BIOS that QEMU ships, after the lines its BIOS prints |
-| Search | `src/pages/search.json.ts`, `src/ui/palette.ts` | One JSON file made at build time |
+| Characters | `src/gl/` | `atlas.ts` draws PF Source into a texture; `gl.ts` is the little WebGL2 and matrix code the site needs. No library |
+| The graph | `src/graph/` | PyxForge's own source. `explore.ts` names the eight parts while the whole is seen, and lights one package after the other until somebody takes over. `beside.ts` puts a small one on documentation pages and beside the release notes, looking at the packages a text is about; on small screens a flat map stands there. `build.ts` packs about 140,000 characters into 8 bytes each; `scene.ts` draws and moves the camera; `sim.ts` is the weight; `view.ts` ties it to the page. Far packages draw a random part of their characters, enlarged; slow computers get fewer pixels, then fewer characters |
+| Boxes that fall | `src/physics/bodies.ts` | A solver for boxes in the plane (contacts, friction, stacking, sleep) without DOM. No page uses it at the moment |
+| The logo | `src/components/Logo.astro`, `public/favicon.*`, `src/assets/identity/` | One block that is a P from the left and an F from the right. The bar has the drawing for small sizes |
+| The boot sector's machine | `src/panels/` | `emu86.ts` is a tiny emulator, `machine.ts` one machine that several views can show, `vga.ts` and `vgafont.ts` the PC's screen in the font of the video BIOS that QEMU ships. `follow.ts` shows the tutorial's sector beside it, as it is at the step being read |
+| Controls | `src/styles/controls.css` | CSS |
+| Search | `src/pages/search.json.ts`, `src/ui/search.ts` | One JSON file made at build time, and how well an entry answers. The 404 page uses it to find what comes closest |
 | Documentation | `src/content/docs`, `src/lib/docs.ts`, `src/lib/blocks.ts` | Markdown with `{{...}}` for generated lists, recorded output, pictures and diagrams. Asking for something that does not exist fails the build |
 
-Three things to know when changing styles. Selectors use `html`, not `:root`, because inside the picture
-of the page `:root` is the SVG. Sticky elements carry `data-sticky`, so that the picture can freeze them.
-And a shorthand with `var()` must not share a rule with a longhand of the same family, because Chrome
-then drops it from `cssText`, which the picture is made from.
-
-Reduced motion is a version of its own: the camera cuts, panels are simply down or home, the glass cracks
-without flight, and nothing moves by itself.
+Reduced motion is a version of its own: the camera cuts, and nothing moves by itself.
 
 ### Generated data
 
 | File | Made by | From |
 |---|---|---|
-| `graph.json`, `sheets.json` | `scripts/graph.mjs` | `go list`, the files themselves, and the machine code in a program built from them |
+| `graph.json`, `sheets.json` | `scripts/graph.mjs` | The packages and files of a checkout |
 | `reference.json` | `scripts/reference.mjs` | A small Go program laid over a checkout with `-overlay`, so it can read PyxForge's internal packages |
 | `cli.json` | `scripts/capture.mjs` | The released program, run on Windows |
 | `releases.json` | `scripts/snapshot.mjs` | GitHub Releases |

@@ -45,7 +45,7 @@ const contents = top.length > 1 ? (top.length < 12 ? doc.headings.filter((h) => 
       </nav>
       <p class="meta wrong">Something wrong or missing here? <a href={`${REPO_URL}/issues/new/choose`}>Say so</a>.</p>
     </article>
-    <aside class="on-page" data-sticky>
+    <aside class="on-page">
       {doc.slug === 'tutorial' && <Follow />}
       {contents.length > 2 && (
         <nav aria-label="On this page" data-spy>

@@ -1,22 +1,19 @@
 // Reads PyxForge's source at a commit and writes the graph the site draws: every package, its files,
 // what it imports, how large it is and what its own documentation says it does. Nothing is made up:
-// the text on each sheet is a passage of that file, and the bytes are the machine code the compiler
-// made from it.
+// the text on each sheet is a passage of that file.
 //
-//   node scripts/graph.mjs <checkout of obstinix/PyxForge> [program built from it, with symbols]
+//   node scripts/graph.mjs <checkout of obstinix/PyxForge>
 //   node scripts/graph.mjs <checkout> --check    writes nothing, and fails when graph.json is not up to date
 //
-// Writes src/data/graph.json (names, links, sizes) and src/data/sheets.json (the passages and bytes).
+// Writes src/data/graph.json (names, links, sizes) and src/data/sheets.json (the passages).
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout, radius } from './graph/layout.mjs';
 
 const root = resolve(process.argv[2] ?? '');
 const check = process.argv[3] === '--check';
-const exe = check ? undefined : process.argv[3];
 const here = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' }).trim();
 const commit = git('rev-parse', 'HEAD');
@@ -124,17 +121,10 @@ const classes = (line) => {
   return c.join('');
 };
 
-let bytes = {};
-if (exe) {
-  const tmp = mkdtempSync(join(tmpdir(), 'pyx-graph-'));
-  const overlay = join(tmp, 'overlay.json');
-  writeFileSync(overlay, JSON.stringify({ Replace: { [join(root, 'tools/sitebytes/main.go')]: join(here, 'scripts/graph/bytes.go.txt') } }));
-  bytes = JSON.parse(execFileSync('go', ['run', '-overlay', overlay, './tools/sitebytes', resolve(exe)], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }));
-}
 const sheets = list.map((p) =>
   p.files.map((f) => {
     const text = passage(f.src);
-    return { t: text.join('\n'), c: text.map(classes).join('\n'), b: Buffer.from(bytes[posix.join(p.path, f.name)] ?? '', 'hex').toString('base64') };
+    return { t: text.join('\n'), c: text.map(classes).join('\n') };
   }),
 );
 
@@ -172,4 +162,4 @@ if (check) {
 writeFileSync(join(here, 'src/data/graph.json'), JSON.stringify(out) + '\n');
 writeFileSync(join(here, 'src/data/sheets.json'), JSON.stringify({ commit, sheets }) + '\n');
 const kb = (f) => (statSync(join(here, f)).size / 1024).toFixed(0);
-console.log(`${tag ?? 'no tag'} ${commit.slice(0, 12)}: ${nodes.length} packages, ${links.length} imports, ${files} files, ${out.totals.lines} lines; graph.json ${kb('src/data/graph.json')} KB, sheets.json ${kb('src/data/sheets.json')} KB; bytes for ${Object.keys(bytes).length} files`);
+console.log(`${tag ?? 'no tag'} ${commit.slice(0, 12)}: ${nodes.length} packages, ${links.length} imports, ${files} files, ${out.totals.lines} lines; graph.json ${kb('src/data/graph.json')} KB, sheets.json ${kb('src/data/sheets.json')} KB`);

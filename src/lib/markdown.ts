@@ -22,22 +22,9 @@ export function tableHtml(name: string, head: string[], rows: string[][]): strin
 }
 
 /** One code block with its copy button (the button is shown only when scripts run). */
-/** Gives every line its place in the block, in bytes, for the Binary design. */
-function numbered(code: string, html: string): string {
-  const [plain, marked] = [code.split('\n'), html.split('\n')];
-  // A comment over several lines is one piece of markup: then the lines stay as they are.
-  if (plain.length < 2 || marked.some((l) => (l.match(/<span/g)?.length ?? 0) !== (l.match(/<\/span/g)?.length ?? 0))) return html;
-  let at = 0;
-  return marked.map((l, i) => {
-    const line = `<span class="ln" data-off="${at.toString(16).padStart(4, '0')}">${l}</span>`;
-    at += Buffer.byteLength(plain[i]) + 1;
-    return line;
-  }).join('\n');
-}
-
 export function codeBlock(code: string, lang: string, label = 'Copy'): string {
   const name = { sh: 'Shell', powershell: 'PowerShell', toml: 'pyxforge.toml', text: 'Text', nasm: 'Assembly', c: 'C', json: 'JSON', output: 'Output' }[lang] ?? lang;
-  return `<div class="code"><div class="code-bar"><span>${esc(name)}</span><button type="button" class="btn copy" data-copy hidden><span data-label>${esc(label)}</span></button></div><pre tabindex="0"><code>${numbered(code, highlight(code, lang))}</code></pre></div>`;
+  return `<div class="code"><div class="code-bar"><span>${esc(name)}</span><button type="button" class="btn copy" data-copy hidden><span data-label>${esc(label)}</span></button></div><pre tabindex="0"><code>${highlight(code, lang)}</code></pre></div>`;
 }
 
 /** Markdown to HTML. blocks are finished pieces of HTML, put in for lines that read @@0@@, @@1@@ … */

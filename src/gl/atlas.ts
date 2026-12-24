@@ -1,9 +1,9 @@
-// The site's characters as a texture with two layers: one in the face of each theme. A character is
-// a number from 0: printable ASCII first, then a few marks.
+// The site's characters as a texture, drawn from its own code face. A character is a number from 0:
+// printable ASCII first, then a few marks.
 export const COLS = 16;
 export const ROWS = 7;
 const MARKS = '─│·●■▸×┼░▒▓█';
-/** The width of a character cell as a share of its height, in both faces. */
+/** The width of a character cell as a share of its height. */
 const ASPECT = 0.465;
 
 export const glyph = (ch: string): number => {
@@ -13,14 +13,14 @@ export const glyph = (ch: string): number => {
   return m < 0 ? 0 : 95 + m;
 };
 
-const FACES = ['PF Source', 'PF Binary'] as const;
+const FACE = 'PF Source';
 
 export async function atlas(gl: WebGL2RenderingContext, weight = 500): Promise<WebGLTexture> {
   // Big enough for a name at 60 px on a sharp screen; mipmaps do the rest.
   const h = Math.min(144, Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE) / ROWS));
   const w = Math.round(h * 0.625);
   const px = h * 0.75;
-  await Promise.all(FACES.map((f) => document.fonts.load(`${weight} ${px}px "${f}"`)));
+  await document.fonts.load(`${weight} ${px}px "${FACE}"`);
   const c = document.createElement('canvas');
   c.width = w * COLS;
   c.height = h * ROWS;
@@ -28,27 +28,25 @@ export async function atlas(gl: WebGL2RenderingContext, weight = 500): Promise<W
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   const t = gl.createTexture()!;
-  gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#fff';
+  g.font = `${weight} ${px}px "${FACE}", monospace`;
+  for (let i = 0; i < COLS * ROWS; i++) {
+    const ch = i < 95 ? String.fromCharCode(32 + i) : (MARKS[i - 95] ?? '');
+    g.fillText(ch, ((i % COLS) + 0.5) * w, (Math.floor(i / COLS) + 0.74) * h);
+  }
   const levels = 6; // beyond that, neighbours would bleed into each other
-  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.R8, c.width, c.height, 2);
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texStorage2D(gl.TEXTURE_2D, levels, gl.R8, c.width, c.height);
+  // White on black: the red channel is how much of a pixel is covered.
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  FACES.forEach((face, layer) => {
-    g.fillStyle = '#000';
-    g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#fff';
-    g.font = `${weight} ${px}px "${face}", monospace`;
-    for (let i = 0; i < COLS * ROWS; i++) {
-      const ch = i < 95 ? String.fromCharCode(32 + i) : (MARKS[i - 95] ?? '');
-      g.fillText(ch, ((i % COLS) + 0.5) * w, (Math.floor(i / COLS) + 0.74) * h);
-    }
-    // White on black: the red channel is how much of a pixel is covered.
-    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, c.width, c.height, 1, gl.RED, gl.UNSIGNED_BYTE, c);
-  });
-  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
-  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RED, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-  if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   return t;
 }
 

@@ -1,37 +1,24 @@
-// Connects the graph to the page: pointer, touch and keyboard, the panel about a package, scrolling
-// through the parts of the work, the theme, and rest when nobody is looking.
+// Connects the graph to the page: pointer, touch and keyboard, the panel about a package, and rest when
+// nobody is looking.
 import graphJson from '../data/graph.json';
 import sheetsUrl from '../data/sheets.json?url';
-import { clamp, lerp, type Vec3 } from '../gl/gl';
-import { calm, say, theme, type Theme } from '../ui/env';
-import { LOOKS } from './looks';
-import { Scene, type Held, type Pose, type Room } from './scene';
-import { GROUP_NAMES, type GraphData, type Group, type SheetData } from './types';
+import { clamp, type Vec3 } from '../gl/gl';
+import { calm, say } from '../ui/env';
+import { LOOK } from './looks';
+import { Scene, type Pose, type Room } from './scene';
+import { GROUP_NAMES, type GraphData, type SheetData } from './types';
 
 export const graph = graphJson as unknown as GraphData;
 const sourceOf = (path: string) => `${graph.repo}/tree/${graph.tag ?? graph.commit}/${path}`;
 
-export interface Stop {
-  /** The element whose middle, at the middle of the screen, means the camera is here. */
-  el: HTMLElement;
-  pose: (scene: Scene) => Pose;
-  group: Group | null;
-}
 export interface Options {
   pose: (scene?: Scene) => Pose;
-  stops?: Stop[];
   /** Where to put the package's panel. Without one, `onPick` is told which package was clicked. */
   panel?: HTMLElement;
   onPick?: (node: number) => void;
   onChoose?: (node: number) => void;
-  /** Called with the part of the work the page has come to. */
-  onStop?: (group: Group | null) => void;
-  /** What the page holds in front of the graph at the moment: the app's window, and some packages. */
-  held?: (scene: Scene) => Held | null;
-  /** Something solid between two parts of the page: while it fills the screen nothing is drawn. */
-  cover?: HTMLElement;
-  /** Called when the window is clicked. */
-  onScreen?: () => void;
+  /** Called before every picture, for what the page lays over it. */
+  onDraw?: (scene: Scene) => void;
   /** What the panel and the controls cover while a package is open. */
   room: () => Room;
 }
@@ -43,7 +30,6 @@ export class View {
   readonly scene: Scene;
   readonly canvas: HTMLCanvasElement;
   private visible = false;
-  private covered = false;
   private frame = 0;
   private last = 0;
   private slow = 0;
@@ -56,7 +42,7 @@ export class View {
     const canvas = host.querySelector('canvas')!;
     try {
       const sheets = (await (await fetch(sheetsUrl)).json()) as SheetData;
-      const scene = await Scene.make(canvas, graph, sheets, LOOKS, options.pose(), !!options.held);
+      const scene = await Scene.make(canvas, graph, sheets, LOOK, options.pose());
       return new View(host, scene, options);
     } catch (e) {
       console.info('graph: still picture instead,', (e as Error).message);
@@ -67,13 +53,11 @@ export class View {
   private constructor(readonly host: HTMLElement, scene: Scene, readonly o: Options) {
     this.scene = scene;
     this.canvas = scene.canvas;
-    scene.mix = scene.mixGoal = theme() === 'binary' ? 1 : 0;
     if (calm()) {
       scene.arrive = 1;
       scene.compile = 0;
       scene.still = true;
     }
-    if (o.held) scene.held = () => o.held!(scene);
     host.classList.add('is-live');
     new ResizeObserver(() => this.resize()).observe(this.canvas);
     this.resize();
@@ -82,10 +66,8 @@ export class View {
       this.wake();
     }).observe(this.canvas);
     document.addEventListener('visibilitychange', () => this.wake());
-    document.addEventListener('themechange', (e) => this.turnTo((e as CustomEvent<Theme>).detail));
     this.pointer();
     this.keys();
-    if (o.stops?.length) addEventListener('scroll', () => this.travel(), { passive: true });
     this.travel(true);
     host.querySelectorAll<HTMLButtonElement>('[data-graph-do]').forEach((b) => b.addEventListener('click', () => this.act(b.dataset.graphDo!)));
     // On a phone the controls wait behind one button.
@@ -94,7 +76,6 @@ export class View {
       const on = tools.classList.toggle('is-open');
       (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(on));
     });
-    (this.canvas as HTMLCanvasElement & { capture?: (t: Theme) => string }).capture = (t) => this.capture(t);
   }
 
   // ---- drawing --------------------------------------------------------------------------
@@ -111,7 +92,7 @@ export class View {
 
   wake(): void {
     this.dirty = Math.max(this.dirty, 2);
-    if (!this.frame && this.visible && !this.covered && !document.hidden) {
+    if (!this.frame && this.visible && !document.hidden) {
       this.last = performance.now();
       this.frame = requestAnimationFrame(this.tick);
     }
@@ -119,23 +100,27 @@ export class View {
 
   private tick = (now: number): void => {
     this.frame = 0;
-    if (!this.visible || this.covered || document.hidden) return;
+    if (!this.visible || document.hidden) return;
     const ms = now - this.last;
     this.last = now;
     this.govern(ms);
     if (calm()) {
       // Reduced motion: every change is a cut, and nothing moves by itself.
       this.scene.jump();
-      this.scene.mix = this.scene.mixGoal;
       for (let i = 0; i < (this.scene.sim.moving ? 12 : 1); i++) this.scene.update(0.05);
-      this.scene.draw();
+      this.paint();
       if (this.scene.sim.moving || --this.dirty > 0 || this.scene.fading) this.frame = requestAnimationFrame(this.tick);
       return;
     }
     this.scene.update(Math.min(0.05, ms / 1000));
-    this.scene.draw();
+    this.paint();
     this.frame = requestAnimationFrame(this.tick);
   };
+
+  private paint(): void {
+    this.o.onDraw?.(this.scene);
+    this.scene.draw();
+  }
 
   /** Draws less when pictures come too slowly: first fewer pixels, then fewer characters. */
   private govern(ms: number): void {
@@ -151,69 +136,16 @@ export class View {
     this.resize();
   }
 
-  private turnTo(t: Theme): void {
-    this.scene.mixGoal = t === 'binary' ? 1 : 0;
-    this.wake();
-  }
-
-  /** The picture as it is now, in either design: for the glass that breaks over the page. */
-  capture(t: Theme): string {
-    const s = this.scene;
-    const was = s.mix;
-    s.mix = t === 'binary' ? 1 : 0;
-    s.draw();
-    const url = this.canvas.toDataURL('image/webp', 0.9);
-    s.mix = was;
-    s.draw();
-    return url;
-  }
-
   // ---- where the camera is --------------------------------------------------------------
 
   private base: Pose | null = null;
-  /** Follows the page: between two parts of the text the camera is between their two places. */
+  /** Goes to where the page wants the camera to be. */
   travel(jump = false): void {
-    const c = this.o.cover?.getBoundingClientRect();
-    this.covered = !!c && c.top <= this.canvas.getBoundingClientRect().top && c.bottom >= innerHeight;
-    const stops = this.o.stops;
-    const home = this.o.pose(this.scene);
-    let pose = home;
-    let group: Group | null = null;
-    if (stops?.length) {
-      const mid = innerHeight / 2;
-      const at = stops.map((s) => {
-        const r = s.el.getBoundingClientRect();
-        return r.top + r.height / 2 - mid;
-      });
-      let i = at.findIndex((y) => y > 0);
-      if (i < 0) i = stops.length;
-      const a = i > 0 ? stops[i - 1] : null;
-      const b = stops[Math.min(i, stops.length - 1)];
-      if (!a) pose = stops[0].pose(this.scene);
-      else if (i >= stops.length) pose = a.pose(this.scene);
-      else {
-        const t = clamp(-at[i - 1] / (at[i] - at[i - 1]), 0, 1);
-        const e = t * t * (3 - 2 * t);
-        const [p, q] = [a.pose(this.scene), b.pose(this.scene)];
-        const [ps, qs] = [p.shift ?? [0, 0], q.shift ?? [0, 0]];
-        // Between two places the camera draws back a little, to show how they are joined.
-        pose = { at: [0, 1, 2].map((k) => lerp(p.at[k], q.at[k], e)) as Vec3, yaw: lerp(p.yaw, q.yaw, e), pitch: lerp(p.pitch, q.pitch, e), far: lerp(p.far, q.far, e) + Math.sin(e * Math.PI) * 22, shift: [lerp(ps[0], qs[0], e), lerp(ps[1], qs[1], e)] };
-      }
-      const near = stops[at.reduce((best, y, k) => (Math.abs(y) < Math.abs(at[best]) ? k : best), 0)];
-      group = near.group;
-      this.o.onStop?.(group);
-    }
-    if (this.scene.chosen >= 0) {
-      // Reading on closes the package.
-      const moved = this.openedAt !== null && Math.abs(scrollY - this.openedAt) > 90;
-      if (!moved) return;
-      this.choose(-1, false);
-    }
-    this.scene.lit = this.scene.sim.gravity ? null : group;
+    const pose = this.o.pose(this.scene);
     this.base = pose;
     this.hush();
     // What has fallen is looked at where it lies.
-    this.scene.go(this.scene.sim.gravity ? { ...pose, ...FALLEN, shift: [Math.min(0, (pose.shift?.[0] ?? 0) * 1.12), 0] } : pose, 4.5);
+    this.scene.go(this.scene.sim.gravity ? { ...pose, ...FALLEN, shift: [0, 0] } : pose, 4.5);
     if (jump) this.scene.jump();
     this.wake();
   }
@@ -227,13 +159,7 @@ export class View {
       .map((r) => [r.left - c.left - 8, r.top - c.top - 8, r.right - c.left + 8, r.bottom - c.top + 8]);
   }
 
-  /** Somebody has taken the graph in hand: its controls are of use now. */
-  private moved(): void {
-    this.host.classList.add('is-moved');
-  }
-
   home(): void {
-    this.host.classList.remove('is-moved');
     this.choose(-1, false);
     if (this.base) this.scene.go(this.base, 3);
     this.wake();
@@ -241,7 +167,6 @@ export class View {
 
   // ---- a package ------------------------------------------------------------------------
 
-  private openedAt: number | null = null;
   private opener: HTMLElement | null = null;
 
   choose(i: number, fly = true): void {
@@ -256,15 +181,12 @@ export class View {
     const { panel } = this.o as { panel: HTMLElement };
     if (i < 0) {
       panel.hidden = true;
-      this.openedAt = null;
       if (panel.contains(document.activeElement)) (this.opener?.isConnected ? this.opener : this.canvas).focus({ preventScroll: true });
       if (fly && this.base) s.go(this.base, 3);
     } else {
       if (was < 0) this.opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : this.canvas;
       this.fill(i);
       panel.hidden = false;
-      this.openedAt = scrollY;
-      s.release();
       if (fly) s.go(s.poseFor(i, this.o.room()), 3.2);
       const n = graph.nodes[i];
       say(`${n.path}. ${n.about} ${s.neighbours(i).size - 1} connections.`);
@@ -377,7 +299,7 @@ export class View {
         return;
       }
       travelled = 0;
-      node = s.onScreen(p.x, p.y) ? -1 : s.pick(p.x, p.y, e.pointerType === 'touch' ? 10 : 0);
+      node = s.pick(p.x, p.y, e.pointerType === 'touch' ? 10 : 0);
       if (node >= 0 && e.pointerType !== 'touch') {
         s.sim.held = node;
         const at = s.sim.pos[node];
@@ -391,12 +313,10 @@ export class View {
       const was = this.pointers.get(e.pointerId);
       if (!was) {
         if (e.pointerType === 'touch') return;
-        const screen = s.onScreen(p.x, p.y);
-        const over = screen ? -1 : s.pick(p.x, p.y);
-        if (over !== s.hover || screen !== s.screenLit) {
+        const over = s.pick(p.x, p.y);
+        if (over !== s.hover) {
           s.hover = over;
-          s.screenLit = screen;
-          c.style.cursor = over >= 0 || screen ? 'pointer' : 'grab';
+          c.style.cursor = over >= 0 ? 'pointer' : 'grab';
           this.wake();
         }
         return;
@@ -420,7 +340,6 @@ export class View {
       } else {
         if (e.shiftKey || e.buttons === 4) s.pan(dx, dy);
         else s.turn(dx, e.pointerType === 'touch' ? dy * 0.4 : dy);
-        if (travelled > 12) this.moved();
       }
       this.wake();
     });
@@ -430,9 +349,7 @@ export class View {
       pinch = 0;
       c.style.cursor = 'grab';
       if (e.type === 'pointerup' && travelled < 7 && !this.pointers.size) {
-        const p = at(e);
-        if (node < 0 && s.onScreen(p.x, p.y)) this.o.onScreen?.();
-        else this.choose(node >= 0 ? node : -1);
+        this.choose(node >= 0 ? node : -1);
       }
       this.wake();
     };
@@ -452,7 +369,6 @@ export class View {
         if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         s.zoom(Math.exp(clamp(e.deltaY, -60, 60) * 0.0062));
-        this.moved();
         this.wake();
       },
       { passive: false },

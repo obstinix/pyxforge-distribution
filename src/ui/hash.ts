@@ -5,11 +5,7 @@ const box = $('[data-hash]');
 if (box) {
   const want = box.dataset.sha!;
   const digits = $$('[data-digit]', box);
-  const bits = $$('[data-nibble]', box);
-  const put = (i: number, c: string) => {
-    digits[i].textContent = c;
-    if (bits[i]) bits[i].textContent = parseInt(c, 16).toString(2).padStart(4, '0');
-  };
+  const put = (i: number, c: string) => (digits[i].textContent = c);
   const verdict = $('[data-verdict]', box)!;
   const drop = $('[data-drop]', box)!;
   let turn = 0;

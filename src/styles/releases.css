@@ -2,7 +2,7 @@
 .rel { display: grid; grid-template-columns: var(--split); gap: 3rem var(--split-gap); padding-top: var(--top); }
 .left > header { margin-bottom: 1.75rem; }
 /* The graph keeps beside the changes, and looks at the packages of the part being read. */
-.reading { position: sticky; top: calc(var(--bar-h) + 1.5rem); height: min(30rem, 100svh - var(--bar-h) - var(--status-h) - 3rem); }
+.reading { position: sticky; top: calc(var(--bar-h) + 1.5rem); height: min(30rem, 100svh - var(--bar-h) - 3rem); }
 .diff { align-self: start; }
 .diff section.is-read { box-shadow: inset 2px 0 var(--accent); }
 .diff section.is-read h2 { color: var(--accent-lit); }
@@ -34,7 +34,6 @@
 .diff section[data-sign='~'] { --s: var(--warn); }
 .diff section[data-sign='!'] { --s: var(--bad); }
 .diff h2 { font-size: 1.125rem; letter-spacing: -0.02em; font-weight: 600; }
-html[data-theme='binary'] .diff h2[data-at]::before { font-size: 0.75rem; margin-bottom: 0.3rem; contain: none; position: absolute; translate: 0 -1.1rem; white-space: nowrap; }
 .diff section > ul { list-style: none; padding: 0; margin-top: 0.6rem; }
 .diff section > ul > li { position: relative; padding: 0.3rem 0 0.3rem 1.7rem; }
 .diff section > ul > li::before { position: absolute; left: 0.15rem; font: 700 1rem/1.6 var(--mono); color: var(--s); content: '+'; }

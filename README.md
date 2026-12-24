@@ -10,12 +10,10 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
 
 ## What is here
 
-- **The site** (Astro, static): home, Explore, download, releases, the documentation and a 404 page. All
-  text and the download work without JavaScript and without WebGL.
+- **The site** (Astro, static): home, a tour, Explore, download, releases, the documentation and a 404
+  page. All text and the download work without JavaScript and without WebGL.
 - **The graph**: PyxForge's own source, drawn in characters in 3D. Every sheet is a file, every string
   between two packages is an import, and the text on them is real.
-- **Two designs**, Source and Binary. Strike the page four times and it breaks into the other one; there
-  is a plain switch as well.
 - **The documentation**: guides by hand, reference lists generated from PyxForge's source, and output
   recorded from the released program.
 - **The release data** (`src/data/releases.json`): PyxForge's published releases, validated.
@@ -43,14 +41,13 @@ three commands that make them again.
 
 ```text
 src/
-  pages/, layouts/, components/   the site; components/panels are the working panels
+  pages/, layouts/, components/   the site
   content/docs/                   the documentation, one Markdown file per topic
   graph/                          the 3D graph: data to characters, camera, weight, page
-  gl/                             the character renderer it is drawn with
-  physics/                        loose panels: bodies, collisions, dragging
-  theme/                          the glass: cracks, shards, the picture of the page
-  panels/                         the boot sector's emulator and the panels that show it
-  ui/                             controls, command palette, copying, page change
+  gl/                             the characters it is drawn with, and the WebGL2 code under it
+  physics/                        a solver for boxes that fall, stack and rest
+  panels/                         the boot sector's emulator, and the machine beside the tutorial
+  ui/                             search, copying, enlarging pictures
   lib/                            releases, links, Markdown, what documentation pages can ask for
   data/                           generated: releases, graph, reference, recorded output
   worker/                         the Cloudflare Worker: static files and /api/v1
@@ -66,7 +63,7 @@ docs/                             architecture, development, security
   quotes.
 - No page carries a version, date, size, hash or file address of its own: they come from the data.
 - What exists as a list in PyxForge's code is generated, never typed.
-- Simulated things say so: the panels on the home page are a demonstration.
+- Simulated things say so.
 
 More in [Architecture](docs/ARCHITECTURE.md), [Development](docs/DEVELOPMENT.md) and
 [Security](docs/SECURITY.md).

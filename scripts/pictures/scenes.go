@@ -13,7 +13,7 @@ import (
 	"github.com/obstinix/PyxForge/internal/ui/theme"
 )
 
-// The website's pictures of the app, in the two designs of the website. scripts/pictures.mjs lays this
+// The website's pictures of the app. scripts/pictures.mjs lays this
 // over PyxForge's tools/snapshot: it is not part of the app.
 func siteScenes() []scenario {
 	const boot, hello, repo = `W:\boot-sector`, `W:\hello`, `P:\PyxForge`
@@ -170,32 +170,6 @@ func siteScenes() []scenario {
 			s.ClearNotes()
 			settle(s, 3)
 		}},
-		// What floats in the graph on the first screen: the editor, and a machine that has just printed.
-		sc{"hero", boot, func(s *shell.Shell) {
-			asm(s)
-			settle(s, 5)
-			s.GoTo(filepath.Join(boot, "boot.asm"), 24)
-			settle(s, 5)
-			run(s, "run.run")
-			settle(s, 160)
-			s.ShowSerial()
-			settle(s, 20)
-			s.ClearNotes()
-			settle(s, 3)
-		}},
-		sc{"pocket", boot, func(s *shell.Shell) {
-			s.Widths(0, 0, 226)
-			asm(s)
-			settle(s, 5)
-			s.GoTo(filepath.Join(boot, "boot.asm"), 24)
-			settle(s, 5)
-			run(s, "run.run")
-			settle(s, 160)
-			s.ShowSerial()
-			settle(s, 20)
-			s.ClearNotes()
-			settle(s, 3)
-		}},
 		// A small 64-bit kernel (scripts/pictures/kernel64), stopped in its page allocator.
 		sc{"kernel", `W:\kernel64`, func(s *shell.Shell) {
 			f := `W:\kernel64\kmain.c`
@@ -338,7 +312,6 @@ func siteScenes() []scenario {
 		sel  theme.Selection
 	}{
 		{"source", theme.Selection{PaletteID: "smoked-kraft", AccentID: "crimson"}},
-		{"binary", theme.Selection{PaletteID: "pure-black", AccentID: "amber"}},
 	} {
 		for _, c := range list {
 			name := "site-" + c.name + "-" + l.name
@@ -352,12 +325,6 @@ func siteScenes() []scenario {
 			}
 			if strings.HasPrefix(c.name, "narrow-") {
 				size = fyne.NewSize(800, 760)
-			}
-			if c.name == "hero" {
-				size = fyne.NewSize(840, 440)
-			}
-			if c.name == "pocket" {
-				size = fyne.NewSize(560, 420)
 			}
 			if c.name == "kernel" {
 				size = fyne.NewSize(1560, 980)

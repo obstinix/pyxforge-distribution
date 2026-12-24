@@ -12,12 +12,10 @@
 .hash.is-over { border-color: var(--accent); }
 .hash-in { padding: 1.4rem 1.5rem 1.5rem; }
 .digits { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0.5rem 0; font: 500 clamp(0.9375rem, 1.25vw, 1.3125rem)/1.42 var(--mono); color: var(--strong); }
-.byte { display: grid; }
-.byte .two { letter-spacing: 0.02em; }
+.byte { letter-spacing: 0.02em; }
 .digits .same { color: var(--ok); }
 .digits .other { color: var(--ground); background: var(--bad); }
 [data-result='busy'] .digits { color: var(--faint); }
-.bits { display: grid; font: 500 clamp(0.5625rem, 0.7vw, 0.6875rem)/1.25 var(--mono); letter-spacing: -0.02em; color: var(--g-boot); }
 .hash .acts { margin-top: 1rem; }
 .drop { margin-top: 1.3rem; padding: 1rem 1.1rem 1.1rem; border: 1px dashed var(--edge); border-radius: var(--r-s); }
 .is-over .drop { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
@@ -37,7 +35,6 @@
 .word { white-space: nowrap; }
 .ask { margin-top: 1.6rem; padding: 1.1rem 1.2rem 1.15rem; border: 1px solid var(--line); border-inline-start: 2px solid var(--warn); border-radius: var(--r-s); }
 .ask h2 { font-size: 1.0625rem; letter-spacing: -0.02em; font-weight: 600; }
-.ask h2::before { display: none !important; }
 .ask p { margin-top: 0.6rem; }
 .ask p + p { margin-top: 0.6rem; color: var(--dim); }
 /* Drawn, not copied: where the two clicks are. */
@@ -51,7 +48,6 @@
 .smart .is-no { color: var(--text); border-color: transparent; background: rgb(255 255 255 / 0.1); }
 .needs { margin-top: 2.25rem; }
 .needs h2 { font-size: 1.0625rem; letter-spacing: -0.02em; font-weight: 600; }
-.needs h2::before { display: none !important; }
 .needs ul { margin-top: 0.5rem; padding-inline-start: 1.2rem; }
 .needs li + li { margin-top: 0.25rem; }
 .needs li::marker { color: var(--faint); }
@@ -60,7 +56,6 @@
 @media (max-width: 899px) {
   .get { grid-template-columns: minmax(0, 1fr); }
   .digits { font-size: clamp(0.9375rem, 2.2vw, 1.3125rem); }
-  .bits { font-size: clamp(0.5rem, 1.3vw, 0.75rem); }
 }
-@media (max-width: 560px) { .digits { grid-template-columns: repeat(8, minmax(0, 1fr)); font-size: 1.0625rem; } .bits { font-size: 0.75rem; } }
+@media (max-width: 560px) { .digits { grid-template-columns: repeat(8, minmax(0, 1fr)); font-size: 1.0625rem; } }
 @media (max-width: 420px) { .hash-in { padding-inline: 1rem; } .facts div { grid-template-columns: 7rem 1fr; } }

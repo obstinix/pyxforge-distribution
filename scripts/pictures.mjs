@@ -32,11 +32,10 @@ const PARTS = {
   'card-debug': { 'panel-debug': [118, 225, 1034, 716] },
   'narrow-debug': { 'narrow-debug': [104, 774, 880, 658] },
   wizard: { wizard: [472, 200, 1616, 1200] },
-  pocket: { 'narrow-hero': [108, 226, 910, 476] },
   kernel: { kernel: null, 'mid-kernel': [788, 73, 2312, 1822], 'narrow-kernel': [2322, 168, 776, 1196] },
   stopped: { stopped: null },
 };
-const SCENES = ['edit', 'build', 'disasm', 'hex', 'program', 'terminal', 'palette', 'settings-machine', 'settings-appearance', 'settings-hotkeys', 'wizard', 'toolchains', 'graph', 'notes', 'git', 'hero', ...Object.keys(PARTS)];
+const SCENES = ['edit', 'build', 'disasm', 'hex', 'program', 'terminal', 'palette', 'settings-machine', 'settings-appearance', 'settings-hotkeys', 'wizard', 'toolchains', 'graph', 'notes', 'git', ...Object.keys(PARTS)];
 const wanted = only.length ? only : [...new Set(SCENES)];
 
 for (const [to, from] of [['boot-sector', join(app, 'examples', 'boot-sector')], ['hello', join(here, 'pictures', 'hello')], ['kernel', join(here, 'pictures', 'kernel')], ['kernel64', join(here, 'pictures', 'kernel64')]])
@@ -65,10 +64,9 @@ try {
   spawnSync('subst', ['P:', '/D']);
 }
 for (const scene of wanted)
-  for (const design of ['source', 'binary'])
-    for (const [name, part] of Object.entries(PARTS[scene] ?? { [scene]: null })) {
-      let picture = sharp(join(work, 'out', `site-${scene}-${design}.png`));
-      if (part) picture = picture.extract({ left: part[0], top: part[1], width: part[2], height: part[3] });
-      await picture.webp({ quality: 88 }).toFile(join(here, '..', 'src', 'assets', 'shots', `${name}-${design}.webp`));
-      console.log(`${name}-${design}.webp`);
-    }
+  for (const [name, part] of Object.entries(PARTS[scene] ?? { [scene]: null })) {
+    let picture = sharp(join(work, 'out', `site-${scene}-source.png`));
+    if (part) picture = picture.extract({ left: part[0], top: part[1], width: part[2], height: part[3] });
+    await picture.webp({ quality: 88 }).toFile(join(here, '..', 'src', 'assets', 'shots', `${name}.webp`));
+    console.log(`${name}.webp`);
+  }
