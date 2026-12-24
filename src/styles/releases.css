@@ -26,7 +26,7 @@
 .stat span { color: var(--text); }
 .stat b { font-weight: 700; color: var(--ok); }
 .stat i { font-style: normal; }
-@media (max-width: 599px) { .stat i { display: none; } .stat { white-space: pre-wrap; } }
+@media (max-width: 599px) { .stat i { display: none; } .stat { padding-inline: 0.6rem; white-space: pre-wrap; font-size: 0.8125rem; } }
 .stat [data-sign='~'] b { color: var(--warn); }
 .stat [data-sign='!'] b { color: var(--bad); }
 .diff section { padding: 1.25rem 1.5rem 1.3rem; border-bottom: 1px solid var(--line); --s: var(--ok); }

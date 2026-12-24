@@ -271,6 +271,7 @@ export class View {
       this.fill(i);
       panel.hidden = false;
       this.openedAt = scrollY;
+      s.release();
       if (fly) s.go(s.poseFor(i, this.o.room()), 3.2);
       const n = graph.nodes[i];
       say(`${n.path}. ${n.about} ${s.neighbours(i).size - 1} connections.`);

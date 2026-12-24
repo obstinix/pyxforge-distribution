@@ -477,8 +477,14 @@ export class Scene {
     return { at, unit: (depth / this.focal) * this.ratio };
   }
 
+  /** Lets the packages in front go back to their places. */
+  release(): void {
+    for (const i of this.front) this.sim.home[i] = [...this.graph.nodes[i].at];
+    this.front.clear();
+  }
+
   private hold(): void {
-    if (this.chosen >= 0) return;
+    if (this.chosen >= 0) return this.release();
     const now = this.sim.gravity ? null : (this.held?.() ?? null);
     if (this.screen && now?.window) {
       const { at, unit } = this.place(now.window, this.now.far * 0.5);
@@ -642,6 +648,12 @@ export class Scene {
         const [hw, hh] = [SHEET_W * 0.72 * c.px, SHEET_H * 0.8 * c.px];
         if (box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh) continue;
       }
+      // Nor on a package that is held out to the front.
+      if (!this.front.has(o.i) && [...this.front].some((i) => {
+        const c = this.project(this.sim.pos[i]);
+        const [hw, hh] = [SHEET_W * 0.6 * c.px, SHEET_H * 0.75 * c.px];
+        return box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh;
+      })) continue;
       // Nor of a package that is hidden by another, or by the window.
       if (this.screen && this.shown > 0.3) {
         const c = this.project(this.placed().at);
