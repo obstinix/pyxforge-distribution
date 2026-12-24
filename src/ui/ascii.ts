@@ -260,7 +260,8 @@ export class Ascii {
       for (const t of this.trail) t.stays = false;
       this.wake();
     });
-    addEventListener('pointerdown', (e) => this.press(e.clientX, e.clientY, e.pointerType === 'touch'), { passive: true });
+    // Who works in a window of the desk does not press on the picture.
+    addEventListener('pointerdown', (e) => (e.target as Element).closest?.('.win') || this.press(e.clientX, e.clientY, e.pointerType === 'touch'), { passive: true });
   }
 
   // ---- what happens to it -------------------------------------------------------------------------

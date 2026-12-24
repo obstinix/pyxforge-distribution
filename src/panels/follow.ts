@@ -1,8 +1,8 @@
 // The tutorial's own boot sector beside the text: each step of the tutorial shows it as it is then.
 import { $, $$ } from '../ui/env';
 import { BOOT_BIN } from './bootbin';
-import { decode, listing, makeMemory, ORG, reset, run, step, type Cpu } from './emu86';
-import { BIOS, vga } from './vga';
+import { BIOS, decode, listing, makeMemory, ORG, reset, run, step, type Cpu } from './emu86';
+import { vga } from './vga';
 
 const root = $('[data-follow]');
 if (root) {

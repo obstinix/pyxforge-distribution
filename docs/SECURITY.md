@@ -26,6 +26,9 @@ and, for releases with an SBOM, `gh attestation verify` are what vouch for them.
   Permissions-Policy, COOP and HSTS (`_headers`).
 - Release notes are rendered at build time with raw HTML escaped, images dropped, and only
   `http(s)`, `mailto`, `#` and `/` links kept.
+- What a visitor writes on the desk of the home page never becomes part of the page or of its code: it is
+  assembled to bytes, and an emulator that knows only its own megabyte runs them. Its files are in memory and
+  gone with the page. Nothing is sent anywhere.
 - The API is read-only (`GET`, `HEAD`, `OPTIONS`); every parameter is validated against an allow-list
   or a pattern; errors never echo internals.
 - Download links in data are kept only when they point at PyxForge's own release files.

@@ -7,7 +7,7 @@ const run = (w: World, s: number) => {
   for (let t = 0; t < s; t += 1 / 60) step(w, 1 / 60);
 };
 
-describe('panels as bodies', () => {
+describe('windows as bodies', () => {
   it('falls, lands on the floor and sleeps', () => {
     const b = box({ x: 500, y: 100, a: 0.4 });
     const w = room(b);
@@ -61,6 +61,39 @@ describe('panels as bodies', () => {
       step(w, i % 7 ? 1 / 60 : 0);
     }
     for (const b of boxes) expect([b.x, b.y, b.a, b.vx, b.vy, b.va].every(Number.isFinite)).toBe(true);
+  });
+
+  it('lets boxes past each other when they are said to, and only then', () => {
+    const [low, high] = [box({ x: 500, y: 580 }), box({ x: 500, y: 300 })];
+    const w = room(low, high);
+    w.past = () => true;
+    run(w, 3);
+    expect(Math.abs(high.y - 580)).toBeLessThan(2);
+    high.y = 300;
+    w.past = () => false;
+    wake(w);
+    run(w, 3);
+    expect(Math.abs(high.y - 540)).toBeLessThan(3);
+  });
+
+  it('knows what touches something, and does not turn what is stiff', () => {
+    const b = box({ x: 500, y: 300 });
+    const w = room(b);
+    step(w, 1 / 60);
+    expect(b.touches).toBe(false);
+    const hits: number[][] = [];
+    w.hit = (_, speed, x, y) => hits.push([speed, x, y]);
+    for (let i = 0; i < 90 && !b.touches; i++) step(w, 1 / 60);
+    expect(b.touches).toBe(true);
+    expect(hits[0][0]).toBeGreaterThan(900);
+    expect(hits[0][2]).toBeCloseTo(600, -1);
+    // Two boxes on its left end alone: another one would tip.
+    const top = box({ x: 420, y: 520, w: 60, stiff: true });
+    Object.assign(b, { stiff: true, asleep: false, a: 0, va: 0 });
+    w.boxes.push(top);
+    run(w, 3);
+    expect([b.a, top.a]).toEqual([0, 0]);
+    expect(b.asleep && top.asleep).toBe(true);
   });
 
   it('finds a contact between overlapping boxes, pointing from the first to the second', () => {

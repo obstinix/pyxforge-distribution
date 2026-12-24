@@ -1,0 +1,71 @@
+---
+// The desk under the first screen: a terminal, a machine and an editor on one boot sector. All of it is here
+// before any script: the terminal has run the project once, the machine shows its screen. src/desk/desk.ts
+// makes it live when somebody comes near.
+import { FIRST, HELLO, said, screens, SOURCES } from '../lib/desk';
+import { highlight } from '../lib/highlight';
+import '../styles/desk.css';
+const PROMPT = 'boot-sector> ';
+const lines = SOURCES['boot.asm'].split('\n');
+---
+<section class="desk" data-desk id="desk" aria-labelledby="desk-title">
+  <header class="desk-head falls">
+    <h2 id="desk-title">Change this boot sector.</h2>
+    <p class="lede"><span class="js-only">Write your own message in <code>boot.asm</code>, type <code>pyxforge run</code> in the terminal, and the machine boots it.</span><noscript>With JavaScript you can change its message and boot it here. This is how it runs unchanged.</noscript></p>
+  </header>
+  <div class="desk-top">
+    <div class="place place-terminal">
+      <article class="win is-front" data-win="terminal" aria-label="Terminal">
+        <button type="button" class="win-tab" data-tab aria-describedby="desk-how">Terminal</button>
+        <div class="win-body term" data-term tabindex="-1">
+          <div class="term-out" data-out role="log" aria-label="Output of the terminal"><div class="t-note">{HELLO}</div><div class="t-in"><span class="prompt">{PROMPT}</span>{FIRST}</div>{said.map((s) => s.text.split('\n').map((l) => <div class={`t-${s.kind}`}>{l}</div>))}</div>
+          <div class="term-line js-only" data-line><span class="prompt" data-prompt>{PROMPT}</span><span data-before></span><span class="term-cursor" data-cursor>{' '}</span><span data-after></span></div>
+          <textarea class="term-keys js-only" rows="1" aria-label="Terminal. Type a command and press Enter; Tab completes, Escape leaves." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" wrap="off"></textarea>
+          <p class="term-copied" data-copied hidden>Copied</p>
+        </div>
+      </article>
+    </div>
+    <div class="place place-machine">
+      <article class="win" data-win="machine" aria-label="Machine">
+        <button type="button" class="win-tab" data-tab aria-describedby="desk-how">Machine</button>
+        <div class="win-body">
+          <div class="screen">
+            <picture><source media="(max-width: 599px)" srcset={screens.narrow} width="320" height="400" /><img src={screens.wide} width="640" height="400" alt="The text screen of the small machine: it boots from its disk and prints PyxForge boot sector OK." /></picture>
+            <canvas hidden aria-hidden="true"></canvas>
+            <pre class="sr" data-text></pre>
+            <textarea class="screen-keys js-only" rows="1" aria-label="Keyboard of the machine. What is typed here goes to the program that runs; Escape leaves." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+          </div>
+          <p class="win-foot" data-state role="status">Halted at 7c2e</p>
+        </div>
+      </article>
+    </div>
+    <div class="place place-editor">
+      <article class="win" data-win="editor" aria-label="Editor">
+        <button type="button" class="win-tab" data-tab aria-describedby="desk-how">Editor</button>
+        <div class="win-body">
+          <div class="sheet-tabs" data-files role="tablist" aria-label="Files">
+            <button type="button" role="tab" aria-selected="true" data-file="boot.asm">boot.asm</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-file="pyxforge.toml" class="js-only">pyxforge.toml</button>
+          </div>
+          <div class="sheets" data-views>
+            <div class="sheet" tabindex="0" role="region" aria-label="boot.asm"><div class="sheet-lines" aria-hidden="true">{lines.map((_, i) => <span>{i + 1}</span>)}</div><div class="sheet-body"><pre class="sheet-shown" set:html={`${highlight(SOURCES['boot.asm'], 'nasm')}\n`} /></div></div>
+          </div>
+          <p class="win-foot is-wrong" data-wrong role="status" hidden></p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <p class="desk-note falls"><span class="js-only" id="desk-how" data-touch="Hold a window by its tab and let go, and it falls. A double tap on the tab brings it back. ">Take a window by its tab and let go, and it falls. A double click on the tab brings it back; so does Escape. </span>This is a demonstration, with a small 16-bit machine that runs in this page. PyxForge itself uses QEMU, GDB and your own compilers.</p>
+</section>
+<script>
+  // It is loaded when somebody comes near it, so that the first screen has the line for itself.
+  const near = new IntersectionObserver(
+    (all) => {
+      if (!all.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      void import('../desk/desk').then((m) => m.mountDesk());
+    },
+    { rootMargin: '200px 0px' },
+  );
+  near.observe(document.querySelector('.desk-top')!);
+</script>

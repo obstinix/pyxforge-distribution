@@ -1,0 +1,422 @@
+mov al, 5
+mov ah, 0x0e
+mov bl, 255
+mov cl, 'A'
+mov dh, -1
+mov ax, 5
+mov cx, 0x1234
+mov bx, 'AB'
+mov sp, 0x7c00
+mov ax, bx
+mov al, bl
+mov dh, cl
+mov si, sp
+mov ds, ax
+mov es, bx
+mov ss, dx
+mov ax, ds
+mov bx, es
+mov [si], ds
+mov es, [bx]
+mov al, [0x1234]
+mov ax, [0x1234]
+mov [0x1234], al
+mov [0x1234], ax
+mov bl, [0x1234]
+mov cx, [0x1234]
+mov [0x1234], dx
+mov al, [si]
+mov al, [bx]
+mov al, [di]
+mov al, [bp]
+mov al, [bx+si]
+mov al, [bx+di]
+mov al, [bp+si]
+mov al, [bp+di]
+mov al, [bp+4]
+mov al, [bx-2]
+mov ax, [si+0x200]
+mov ax, [bx+si+5]
+mov ax, [bp+di-300]
+mov [di], al
+mov [es:di], ax
+mov al, [es:0x46c]
+mov ax, [cs:bx]
+mov [ss:bp], cx
+mov [ds:bp+2], cx
+mov byte [si], 5
+mov word [si], 5
+mov byte [0x500], 'x'
+mov word [bx+di+7], 0xabcd
+mov word [es:di], 0x0741
+add al, 5
+add bl, 5
+add ax, 5
+add ax, 0x1234
+add ax, 127
+add ax, 128
+add ax, -1
+add bx, 5
+add bx, 128
+add cx, 0x1234
+add si, -3
+add ax, bx
+add al, cl
+add [bx], al
+add [bx], ax
+add al, [bx]
+add dx, [bx+2]
+add byte [bx], 1
+add word [bx], 1
+add word [bx], 1000
+or al, 0x20
+or ax, 0x0f00
+or bx, bx
+adc ax, 0
+adc bx, dx
+sbb al, 1
+and al, 0x0f
+and ax, 0xff
+and bx, 0xfff0
+sub al, 7
+sub cx, 1
+sub di, 160
+sub ax, ax
+xor ax, ax
+xor bx, bx
+xor al, al
+xor dl, 0x80
+xor byte [si], 0xff
+cmp al, 0
+cmp al, 'q'
+cmp ah, 0x1c
+cmp ax, 5
+cmp ax, 0x3000
+cmp bx, 10
+cmp cx, dx
+cmp si, 0x7e00
+cmp byte [si], 0
+cmp word [bx], 0xaa55
+cmp [bx], cl
+cmp cl, [bx]
+test al, al
+test al, 0x20
+test ax, 0x8000
+test bl, 1
+test bx, bx
+test cx, 0x100
+test byte [si], 1
+test [si], al
+test al, [si]
+inc ax
+inc di
+inc bl
+inc byte [si]
+inc word [si]
+dec cx
+dec dh
+dec word [0x500]
+neg ax
+neg bl
+not dx
+not byte [bx]
+mul bl
+mul cx
+mul byte [si]
+imul bx
+div bl
+div word [bx]
+idiv cl
+cbw
+cwd
+shl ax, 1
+shl al, 1
+shl bx, 4
+shl dx, cl
+shr al, 4
+shr ax, 1
+shr byte [si], 1
+sar ax, 1
+sar bl, 3
+sal ax, 2
+rol al, 4
+rol bx, 1
+ror dx, cl
+push ax
+push bx
+push si
+push es
+push cs
+push ss
+push ds
+push 5
+push 0x1234
+push word 5
+push word [bx]
+push -1
+pop ax
+pop di
+pop es
+pop ss
+pop ds
+pop word [bx]
+pusha
+popa
+pushf
+popf
+xchg ax, bx
+xchg bx, ax
+xchg bx, cx
+xchg al, ah
+xchg [si], al
+xchg al, [si]
+xchg dx, [bx]
+lea si, [bx+4]
+lea ax, [0x1234]
+lea di, [bp+si-1]
+lodsb
+lodsw
+stosb
+stosw
+movsb
+movsw
+cmpsb
+cmpsw
+scasb
+scasw
+rep movsb
+rep stosw
+repe cmpsb
+repne scasb
+repz cmpsw
+repnz scasw
+cli
+sti
+cld
+std
+clc
+stc
+cmc
+hlt
+nop
+ret
+retn
+ret 4
+int 0x10
+int 0x16
+int 3
+int3
+in al, dx
+in ax, dx
+in al, 0x60
+out dx, al
+out dx, ax
+out 0x20, al
+jmp $
+jmp $+2
+jmp short $
+jmp near $
+jmp $+200
+jmp $-200
+jmp bx
+jmp [bx]
+jmp word [bx+2]
+jmp 0x7c00
+jmp 0x0000:0x7c00
+jmp word 0:0x7c10
+call $
+call 0x7c10
+call bx
+call [si]
+jo $
+jno $
+jb $
+jc $
+jnae $
+jae $
+jnb $
+jnc $
+je $
+jz $
+jne $
+jnz $
+jbe $
+jna $
+ja $
+jnbe $
+js $
+jns $
+jp $
+jpe $
+jnp $
+jpo $
+jl $
+jnge $
+jge $
+jnl $
+jle $
+jng $
+jg $
+jnle $
+jz $+200
+jnz $-200
+jc $+129
+jc $+130
+jc $-126
+jc $-127
+loop $
+loop $-10
+loope $
+loopne $
+loopz $
+loopnz $
+jcxz $
+db 5
+db 1, 2, 3
+db "abc", 0
+db 'a"b', 13, 10
+db "it's"
+db `a\n\t\0b`
+db -1
+db 0xff
+db "ab" , 'cd'
+dw 5
+dw 0xaa55, 1
+dw "ab"
+dw "abc"
+dw 'a'
+dd 1
+dd 0x12345678
+dd "abcd"
+times 3 db 7
+times 4 nop
+times 2 dw 0x1234
+times 3 db "ab", 0
+db 10h, 0ah, 1010b, 17o, 0b11, 0o17, 10d, 0d10, 0x1_0
+db 2+3*4, 20-5-5, !0, !5
+dw $, $$, $-$$
+dw 1000*60 & 0xffff
+nop
+add ax, 0xffff
+add bx, 0xfff0
+add bx, 0xff80
+add bx, 0xff7f
+push 0xffff
+push 0xff80
+push 127
+push 128
+sub sp, 2
+cmp bx, 0xffff
+cmp al, -1
+and al, 0xf0
+and bl, 0xf0
+test ah, ah
+test bx, ax
+test ax, bx
+test [bx], bx
+test bx, [bx]
+xchg ax, ax
+xchg cx, dx
+xchg bl, cl
+xchg cx, [bx]
+xchg [bx], cx
+mov [bx], es
+mov cx, ds
+mov word [0x500], ax
+mov byte [0x500], al
+mov byte [bp], 1
+mov [bp+si], ax
+mov [bp+si+1], ax
+mov [bx+0x7f], al
+mov [bx+0x80], al
+mov [bx-0x80], al
+mov [bx-0x81], al
+mov ax, [bx+0xffff]
+mov ax, [bx+0xff80]
+mov ax, [bp+0]
+mov ax, [bx+0]
+mov ax, [si-1]
+mov ax, [si+bx]
+mov ax, [di+bp+2]
+mov ax, [5+bx+3]
+mov ax, [bx+si-1+1]
+mov [es:bx+si+2], cl
+mov al, [cs:0x100]
+mov ax, [ss:0x100]
+mov ax, [ds:bx]
+mov ax, [ss:bp]
+times 3 dw $
+times 3 dw $-$$
+times 3 jmp $
+db $-$$
+db "a"+1
+db 'a', "b"
+db -128
+dw -1
+dw -32768
+dw 'a','b'
+dw "abcde"
+db 0x41, 0x42 , 0x43
+db ' '
+db '"'
+db "'"
+db `\x41\101\\\'\"\e`
+db 1,2,
+lea ax, [bx+si]
+lea bx, [bp]
+call 0x0000:0x7c10
+retf
+iret
+sahf
+lahf
+aam
+aad
+xlatb
+lds si, [bx]
+les di, [bx]
+rcl al, 1
+rcr bx, 1
+rcl ax, cl
+imul ax, bx, 5
+imul ax, 5
+align 4
+align 16
+xor ax, 5
+or bx, 0x8000
+sub ax, bx
+sub bx, [si]
+sub [si], bx
+sbb ax, ax
+shl al, 4
+shr bx, cl
+shl word [bx], 1
+shl byte [bx], 3
+shl byte [bx], cl
+sal al, 1
+ror al, 1
+not al
+neg word [bx]
+mul word [si+2]
+idiv bx
+int 0x13
+int 0x15
+int 0x1a
+mov ax, 1 + 2 * 3 - 4 / 2
+mov ax, (1 + 2) * 3
+mov ax, 7 % 4
+mov ax, 1 << 8 | 2
+mov ax, 0xff ^ 0x0f
+mov ax, ~5
+mov ax, -5 & 0xff
+mov ax, 'a' << 8
+mov bx, 0b1111_0000
+mov bx, 0FFh
+mov bx, 0ffh
+mov bx, 777o
+mov bx, 777q
+mov bx, 1100y
+mov bx, 0y11
+mov bx, 0q17
+mov bx, 0h1f
+mov bx, 9_999
+db (2+3)*4, 10/3, 10 % 3, 1<<4, 255>>1, 6&3, 6|1, 6^3, ~0&255, -(-3)

@@ -87,3 +87,5 @@ html:not(.js) .drawer-menu { padding: 0; }
 html:not(.js) .drawer-menu ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 html:not(.js) .drawer-menu strong { font: 700 1.0625rem/1.4 var(--read); letter-spacing: 0; text-decoration: underline; }
 html:not(.js) .drawer-menu :is(span, strong::after), html:not(.js) .bar-get { display: none; }
+/* On a phone they are three lines, which have to fit into the bar. */
+@media (max-width: 799px) { html:not(.js) .drawer-menu ul { row-gap: 0; } html:not(.js) .drawer-menu strong { font-size: 1rem; line-height: 1.5rem; } }

@@ -61,8 +61,9 @@ export class View {
     host.classList.add('is-live');
     new ResizeObserver(() => this.resize()).observe(this.canvas);
     this.resize();
-    new IntersectionObserver(([e]) => {
-      this.visible = e.isIntersecting;
+    // Several changes may come at once: the last one is how it is now.
+    new IntersectionObserver((all) => {
+      this.visible = all.at(-1)!.isIntersecting;
       this.wake();
     }).observe(this.canvas);
     document.addEventListener('visibilitychange', () => this.wake());

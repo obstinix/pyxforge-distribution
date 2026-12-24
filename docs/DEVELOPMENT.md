@@ -56,6 +56,21 @@ address that the console gives.
 | `src/assets/still/block.webp` | `/` at 1440 × 900 with two pixels to one, cut to the block's square and 5 % around it | `block.still()` |
 | `src/assets/still/explore*.webp` | `/explore` in a window as large as the picture | `graph.scene.draw(); graph.canvas.toDataURL()` |
 
+## The small machine
+
+The assembler and the processor of the desk are compared with the real ones. A script asks NASM how it writes
+each line of `scripts/machine/instructions.txt` and what it says to the mistakes in `mistakes.txt`, and boots
+an i386 in QEMU that tries instructions on random registers and calls its BIOS. The answers are kept in
+`tests/fixtures/machine`, so the tests need neither:
+
+```sh
+node scripts/machine.mjs nasm qemu-system-i386
+```
+
+Somebody who gives the machine a new instruction adds it to the table in `src/panels/i8086.ts` and to
+`instructions.txt`, and runs this again. On purpose it differs from NASM 3.01 in two things: it asks for the
+size of an operand where NASM takes a byte, and it leaves out what NASM adds when a first mistake moves labels.
+
 ## Tests
 
 `npm test` runs all of these:
@@ -68,8 +83,11 @@ address that the console gives.
 | `drawer.test.ts` | The drawer's outline is one closed line that grows without a jump; its spring can be caught half way |
 | `search.test.ts` | The first answer to common questions is the right page, and everything the search control types by itself has an answer |
 | `writing.test.ts` | The huge letters stay in their room, say what was typed, and stay where they are while somebody types on or erases |
-| `bodies.test.ts` | Flat boxes fall, stack, stay in the room and come to rest |
-| `emu86.test.ts` | The boot sector's bytes against NASM's listing, what they do, and what a sector somebody typed over does |
+| `bodies.test.ts` | Flat boxes fall, stack, stay in the room, go past each other when they may, and come to rest |
+| `asm86.test.ts` | The assembler writes the bytes, the listing and the messages that NASM writes, for the project's boot sector, for every instruction it knows and for a hundred mistakes |
+| `emu86.test.ts` | The processor and the BIOS do what an i386 in QEMU did; the boot sector does what it should, and one that somebody typed over does no harm |
+| `shell.test.ts` | Building, booting, breakpoints, files and completion in the terminal; `pyxforge` says what the released program said |
+| `highlight.test.ts` | The colours of code leave the text as it is, whatever somebody types into the editor |
 | `commands.test.ts` | Windows paths in commands that can be copied |
 
 ## Testing the install scripts

@@ -11,9 +11,13 @@ export interface Box {
   h: number;
   /** Held or fixed bodies are moved by others' hands: they push but are not pushed. */
   held?: boolean;
+  /** It can be pushed, but not turned. */
+  stiff?: boolean;
   asleep?: boolean;
   /** Seconds it has been nearly still. */
   calm?: number;
+  /** It touched something when the world last moved. */
+  touches?: boolean;
 }
 export interface World {
   boxes: Box[];
@@ -22,8 +26,10 @@ export interface World {
   left: number;
   right: number;
   floor: number;
-  /** Called with the speed of a hit worth noticing. */
-  hit?: (b: Box, speed: number) => void;
+  /** Two boxes that move past each other, one in front of the other. */
+  past?: (a: Box, b: Box) => boolean;
+  /** Called with the speed of a hit worth noticing, and where it was. */
+  hit?: (b: Box, speed: number, x: number, y: number) => void;
 }
 
 const FRICTION = 0.55;
@@ -36,7 +42,7 @@ const corners = (b: Box): V[] => {
   return ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as V[]).map(([i, j]) => [b.x + (c * i * b.w - s * j * b.h) / 2, b.y + (s * i * b.w + c * j * b.h) / 2]);
 };
 const invMass = (b: Box) => (b.held ? 0 : 1 / (b.w * b.h));
-const invTurn = (b: Box) => (b.held ? 0 : 12 / (b.w * b.h * (b.w * b.w + b.h * b.h)));
+const invTurn = (b: Box) => (b.held || b.stiff ? 0 : 12 / (b.w * b.h * (b.w * b.w + b.h * b.h)));
 
 interface Contact {
   a: Box | null; // null is the room itself
@@ -113,11 +119,13 @@ export function touch(a: Box, b: Box): { n: V; points: { p: V; depth: number }[]
 function contacts(w: World): Contact[] {
   const out: Contact[] = [];
   const add = (a: Box | null, b: Box, n: V, points: { p: V; depth: number }[]) => {
+    b.touches = true;
+    if (a) a.touches = true;
     for (const { p, depth } of points) {
       const v = rel(a, b, p);
       const into = -(v[0] * n[0] + v[1] * n[1]);
       out.push({ a, b, p, n, depth, jn: 0, jt: 0, bounce: into > 140 ? into * BOUNCE : 0 });
-      if (into > 260) w.hit?.(b, into);
+      if (into > 260) w.hit?.(b, into, p[0], p[1]);
     }
   };
   w.boxes.forEach((b, i) => {
@@ -135,7 +143,7 @@ function contacts(w: World): Contact[] {
       const o = w.boxes[j];
       const hand = (h: Box, s: Box) => h.held && !s.held && Math.hypot(h.vx, h.vy) > 30;
       if ((b.asleep || b.held) && (o.asleep || o.held) && !hand(b, o) && !hand(o, b)) continue;
-      if (Math.hypot(b.x - o.x, b.y - o.y) > (Math.hypot(b.w, b.h) + Math.hypot(o.w, o.h)) / 2) continue;
+      if (Math.hypot(b.x - o.x, b.y - o.y) > (Math.hypot(b.w, b.h) + Math.hypot(o.w, o.h)) / 2 || w.past?.(b, o)) continue;
       const m = touch(b, o);
       if (!m) continue;
       for (const [s, t] of [[b, o], [o, b]]) if (s.asleep && (t.held || Math.hypot(t.vx, t.vy) > 30)) (s.asleep = false), (s.calm = 0);
@@ -182,6 +190,7 @@ export function step(w: World, dt: number): boolean {
   if (dt <= 0) return true;
   const n = Math.max(1, Math.ceil(dt / 0.006));
   const h = dt / n;
+  for (const b of w.boxes) b.touches = false;
   for (let s = 0; s < n; s++) {
     for (const b of w.boxes) {
       if (b.held || b.asleep) continue;

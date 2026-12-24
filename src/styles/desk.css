@@ -1,0 +1,110 @@
+/* The desk: three windows on the picture, one over the other. */
+/* Its room above is enough: a link to it needs no more. */
+.desk { padding-top: clamp(5rem, 3rem + 6vw, 9rem); scroll-margin-top: calc(-1rem - var(--bar-h)); }
+.desk-head, .desk-top, .desk-note { width: calc(100% - 2 * var(--side)); margin-inline: auto; }
+.desk-head .lede { margin-top: 1rem; max-width: 34em; }
+.desk-head code { font-size: 0.92em; }
+/* All of it is seen at once, also on a low screen. */
+.desk-top { --most: 47.5rem; --tall: clamp(35rem, 100svh - var(--bar-h) - 1.5rem, var(--most)); position: relative; height: var(--tall); margin-top: 2.5rem; }
+.desk-note { margin-top: 2.25rem; font-size: 1rem; line-height: 1.6; color: var(--ash); }
+.desk-note > * { color: var(--bone); }
+.place { position: absolute; }
+.place-editor { left: 0; top: 2.5rem; width: 54.6%; height: calc(0.92 * var(--tall) - 5.7rem); z-index: 1; }
+/* The other windows may lie on its edge, but not on its letters. */
+.place-machine { right: 0; top: 0; width: 46%; z-index: 2; }
+.place-terminal { left: 40%; bottom: 0; width: 56%; height: calc(0.44 * var(--tall)); z-index: 3; }
+
+/* A window: a black sheet, and its title on a tab that stands on the sheet's upper edge, as the drawer's tab
+   hangs from the edge of the screen. The window is taken by it. */
+.win { --edge: color-mix(in srgb, var(--ash) 55%, var(--black)); --tab: 2.5rem; display: flex; flex-direction: column; width: 100%; height: 100%; pointer-events: none; }
+.win.is-front, .win:focus-within { --edge: var(--ash); }
+.win.is-held { --edge: var(--bone); }
+.win > * { pointer-events: auto; }
+.win-tab { position: relative; z-index: 1; align-self: flex-start; height: var(--tab); margin: 0 0 -1.5px 2.25rem; padding: 0 1.5rem 0.1rem; font: 700 1rem/1 var(--read); color: var(--bone); background: var(--black); border: 1.5px solid var(--edge); border-bottom: 0; border-radius: 13px 13px 0 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.is-held .win-tab { cursor: grabbing; }
+.win-tab:focus-visible { outline-offset: -7px; }
+/* The hollow corners where the tab meets the sheet. */
+.win-tab::before, .win-tab::after { content: ''; position: absolute; bottom: 0; width: 13px; height: 13px; }
+.win-tab::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 11.1px, var(--edge) 11.7px 12.7px, var(--black) 13.2px); }
+.win-tab::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 11.1px, var(--edge) 11.7px 12.7px, var(--black) 13.2px); }
+.win-body { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--black); border: 1.5px solid var(--edge); border-radius: 14px; outline: none; }
+.win-foot { flex: none; min-height: 2.5rem; padding: 0.55rem 1.25rem; font: 400 0.9375rem/1.45 var(--read); color: var(--ash); border-top: 1px solid var(--line); }
+.win-foot.is-wrong { font: 450 0.8125rem/1.6 var(--mono); color: var(--bone); overflow-wrap: anywhere; }
+/* Taken off the desk. It lies over everything but the bar, and its place stays. */
+.win.is-loose { position: fixed; left: 0; top: 0; will-change: transform; }
+.win.is-still { will-change: auto; }
+.place:has(.is-loose)::before { content: ''; position: absolute; inset: 2.5rem 0 0; border: 1.5px dashed var(--line); border-radius: 14px; }
+/* A window that lies on the screen would move with the page when the drawer opens. So the page does not step
+   back then: each part of it only darkens. */
+.has-loose.is-pulled main { transform: none; filter: none; }
+.has-loose.is-pulled:not(.is-seeking) :is(.hero, .desk-head, .desk-note, .win > *) { filter: brightness(calc(1 - 0.7 * var(--pulled, 0))); }
+
+/* The terminal. */
+.term { position: relative; display: block; padding: 0.9rem 1.25rem 1rem; overflow: hidden auto; font: 450 0.875rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; cursor: text; }
+/* Lines that have moved up fade out at the edge, or they would be cut through. */
+.term::before { content: ''; position: sticky; top: -0.9rem; z-index: 1; display: block; height: 0.9rem; margin: -0.9rem -1.25rem 0; background: linear-gradient(var(--black) 35%, transparent); pointer-events: none; }
+.t-in { font-weight: 650; }
+.t-note { color: var(--ash); }
+.prompt { color: var(--ash); font-weight: 450; }
+.term-line { font-weight: 650; }
+.term-line mark { color: var(--black); background: var(--bone); }
+.term-cursor { display: inline-block; min-width: 1ch; box-shadow: inset 0 0 0 1.5px var(--crimson); }
+.term:focus-within .term-cursor { color: var(--black); background: var(--crimson); }
+.term a { color: inherit; }
+/* The box that takes the keys. It is where the cursor is, and cannot be seen. */
+.term-keys, .screen-keys { position: absolute; left: 0; top: 0; width: 1.25rem; height: 1.5rem; padding: 0; font-size: 1rem; line-height: 1.4; color: transparent; background: none; border: 0; outline: 0; opacity: 0; resize: none; overflow: hidden; caret-color: transparent; pointer-events: none; }
+.term-copied { position: sticky; bottom: 0; float: right; padding: 0.1rem 0.6rem; font: 700 0.875rem/1.6 var(--read); color: var(--black); background: var(--bone); pointer-events: none; }
+
+/* The machine: 80 columns, or 40 on a phone. */
+.screen { position: relative; padding: 0.75rem; background: #000; cursor: text; }
+.screen :is(img, canvas) { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+.screen.is-live picture { display: none; }
+.screen:focus-within { box-shadow: inset 0 0 0 2px var(--bone); border-radius: 12px 12px 0 0; }
+
+/* The editor: each file is a text box with its coloured text under it. */
+.sheet-tabs { flex: none; display: flex; gap: 1.5rem; padding: 0.6rem 1.25rem 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.sheet-tabs button { padding: 0.25rem 0 0.55rem; font: 450 0.875rem/1.4 var(--mono); color: var(--ash); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.sheet-tabs button:hover { color: var(--bone); }
+.sheet-tabs button[aria-selected='true'] { color: var(--bone); border-color: var(--bone); }
+.sheet-tabs button:focus-visible { outline-offset: -2px; }
+.sheets { flex: 1; min-height: 0; }
+.sheet:focus-visible { outline-offset: -3px; }
+.sheet { --high: 1.4rem; scroll-padding-left: 4.5rem; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; overflow: auto; padding-block: 0.75rem; font: 450 0.875rem/var(--high) var(--mono); tab-size: 4; scrollbar-width: thin; }
+.sheet-lines { position: sticky; left: 0; z-index: 1; padding-inline: 0.5rem 0.9rem; text-align: right; color: var(--ash); background: var(--black); user-select: none; -webkit-user-select: none; }
+.sheet-lines span { position: relative; display: block; min-width: 3.4ch; padding-left: 1.4ch; cursor: pointer; }
+.sheet-lines span:hover { color: var(--bone); }
+/* Where the machine is to stop: a point. What is wrong: the number is turned inside out. */
+.sheet-lines .is-stop::before { content: ''; position: absolute; left: 0; top: calc(var(--high) / 2 - 4px); width: 8px; height: 8px; background: var(--bone); border-radius: 50%; }
+.sheet-lines .is-wrong { color: var(--black); background: var(--bone); font-weight: 700; }
+.sheet-lines .is-at { color: var(--bone); font-weight: 700; }
+.sheet-body { position: relative; min-width: max-content; min-height: 100%; padding-right: 2rem; }
+.has-at .sheet-body::before { content: ''; position: absolute; left: -0.4rem; right: 0; top: calc(var(--at) * var(--high)); height: var(--high); background: color-mix(in srgb, var(--bone) 17%, transparent); }
+.sheet-shown { position: relative; font: inherit; tab-size: inherit; }
+.sheet-text { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; font: inherit; font-variant-ligatures: none; letter-spacing: inherit; tab-size: inherit; white-space: pre; color: transparent; background: none; border: 0; outline: 0; resize: none; overflow: hidden; caret-color: var(--crimson); }
+.sheet-text::selection { color: transparent; background: color-mix(in srgb, var(--bone) 34%, transparent); }
+
+/* Like the cards of an index: two windows of one height at one edge of the screen still show both tabs. */
+@media (min-width: 800px) { .place-machine .win-tab { margin-left: 9.5rem; } }
+@media (min-width: 800px) and (max-width: 1099px) {
+  .desk-top { --most: 44rem; }
+  .place-editor { width: 55%; }
+  .place-machine { width: 46%; }
+  .place-terminal { left: 26%; width: 72%; }
+  .term, .sheet { font-size: 0.8125rem; }
+}
+@media (max-width: 799px) {
+  /* One under the other: terminal, machine, editor. */
+  .desk-top { height: auto; display: grid; gap: 1.5rem; }
+  .place { position: relative; inset: auto; width: auto; }
+  .place-terminal { height: 21rem; }
+  .place-editor { height: 29rem; }
+  .win-tab { margin-left: 1.5rem; }
+  .term { padding-inline: 1rem; font-size: 0.8125rem; }
+}
+@media (max-width: 599px) {
+  .screen :is(img, canvas) { aspect-ratio: 4 / 5; }
+  /* A phone would enlarge the page for smaller letters in a text box. */
+  .sheet { --high: 1.5rem; font-size: 1rem; }
+  .sheet-lines { padding-inline: 0 0.6rem; font-size: 0.8125rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .term:focus-within .term-cursor { animation: blink 1.1s steps(1) infinite; } .win-tab, .win-body { transition: border-color 0.15s; } }

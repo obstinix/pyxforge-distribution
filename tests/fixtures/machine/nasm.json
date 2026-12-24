@@ -1,0 +1,2225 @@
+{
+ "version": "NASM version 3.01 compiled on Aug  7 2026",
+ "instructions": [
+  [
+   "mov al, 5",
+   "b005"
+  ],
+  [
+   "mov ah, 0x0e",
+   "b40e"
+  ],
+  [
+   "mov bl, 255",
+   "b3ff"
+  ],
+  [
+   "mov cl, 'A'",
+   "b141"
+  ],
+  [
+   "mov dh, -1",
+   "b6ff"
+  ],
+  [
+   "mov ax, 5",
+   "b80500"
+  ],
+  [
+   "mov cx, 0x1234",
+   "b93412"
+  ],
+  [
+   "mov bx, 'AB'",
+   "bb4142"
+  ],
+  [
+   "mov sp, 0x7c00",
+   "bc007c"
+  ],
+  [
+   "mov ax, bx",
+   "89d8"
+  ],
+  [
+   "mov al, bl",
+   "88d8"
+  ],
+  [
+   "mov dh, cl",
+   "88ce"
+  ],
+  [
+   "mov si, sp",
+   "89e6"
+  ],
+  [
+   "mov ds, ax",
+   "8ed8"
+  ],
+  [
+   "mov es, bx",
+   "8ec3"
+  ],
+  [
+   "mov ss, dx",
+   "8ed2"
+  ],
+  [
+   "mov ax, ds",
+   "8cd8"
+  ],
+  [
+   "mov bx, es",
+   "8cc3"
+  ],
+  [
+   "mov [si], ds",
+   "8c1c"
+  ],
+  [
+   "mov es, [bx]",
+   "8e07"
+  ],
+  [
+   "mov al, [0x1234]",
+   "a03412"
+  ],
+  [
+   "mov ax, [0x1234]",
+   "a13412"
+  ],
+  [
+   "mov [0x1234], al",
+   "a23412"
+  ],
+  [
+   "mov [0x1234], ax",
+   "a33412"
+  ],
+  [
+   "mov bl, [0x1234]",
+   "8a1e3412"
+  ],
+  [
+   "mov cx, [0x1234]",
+   "8b0e3412"
+  ],
+  [
+   "mov [0x1234], dx",
+   "89163412"
+  ],
+  [
+   "mov al, [si]",
+   "8a04"
+  ],
+  [
+   "mov al, [bx]",
+   "8a07"
+  ],
+  [
+   "mov al, [di]",
+   "8a05"
+  ],
+  [
+   "mov al, [bp]",
+   "8a4600"
+  ],
+  [
+   "mov al, [bx+si]",
+   "8a00"
+  ],
+  [
+   "mov al, [bx+di]",
+   "8a01"
+  ],
+  [
+   "mov al, [bp+si]",
+   "8a02"
+  ],
+  [
+   "mov al, [bp+di]",
+   "8a03"
+  ],
+  [
+   "mov al, [bp+4]",
+   "8a4604"
+  ],
+  [
+   "mov al, [bx-2]",
+   "8a47fe"
+  ],
+  [
+   "mov ax, [si+0x200]",
+   "8b840002"
+  ],
+  [
+   "mov ax, [bx+si+5]",
+   "8b4005"
+  ],
+  [
+   "mov ax, [bp+di-300]",
+   "8b83d4fe"
+  ],
+  [
+   "mov [di], al",
+   "8805"
+  ],
+  [
+   "mov [es:di], ax",
+   "268905"
+  ],
+  [
+   "mov al, [es:0x46c]",
+   "26a06c04"
+  ],
+  [
+   "mov ax, [cs:bx]",
+   "2e8b07"
+  ],
+  [
+   "mov [ss:bp], cx",
+   "36894e00"
+  ],
+  [
+   "mov [ds:bp+2], cx",
+   "3e894e02"
+  ],
+  [
+   "mov byte [si], 5",
+   "c60405"
+  ],
+  [
+   "mov word [si], 5",
+   "c7040500"
+  ],
+  [
+   "mov byte [0x500], 'x'",
+   "c606000578"
+  ],
+  [
+   "mov word [bx+di+7], 0xabcd",
+   "c74107cdab"
+  ],
+  [
+   "mov word [es:di], 0x0741",
+   "26c7054107"
+  ],
+  [
+   "add al, 5",
+   "0405"
+  ],
+  [
+   "add bl, 5",
+   "80c305"
+  ],
+  [
+   "add ax, 5",
+   "83c005"
+  ],
+  [
+   "add ax, 0x1234",
+   "053412"
+  ],
+  [
+   "add ax, 127",
+   "83c07f"
+  ],
+  [
+   "add ax, 128",
+   "058000"
+  ],
+  [
+   "add ax, -1",
+   "83c0ff"
+  ],
+  [
+   "add bx, 5",
+   "83c305"
+  ],
+  [
+   "add bx, 128",
+   "81c38000"
+  ],
+  [
+   "add cx, 0x1234",
+   "81c13412"
+  ],
+  [
+   "add si, -3",
+   "83c6fd"
+  ],
+  [
+   "add ax, bx",
+   "01d8"
+  ],
+  [
+   "add al, cl",
+   "00c8"
+  ],
+  [
+   "add [bx], al",
+   "0007"
+  ],
+  [
+   "add [bx], ax",
+   "0107"
+  ],
+  [
+   "add al, [bx]",
+   "0207"
+  ],
+  [
+   "add dx, [bx+2]",
+   "035702"
+  ],
+  [
+   "add byte [bx], 1",
+   "800701"
+  ],
+  [
+   "add word [bx], 1",
+   "830701"
+  ],
+  [
+   "add word [bx], 1000",
+   "8107e803"
+  ],
+  [
+   "or al, 0x20",
+   "0c20"
+  ],
+  [
+   "or ax, 0x0f00",
+   "0d000f"
+  ],
+  [
+   "or bx, bx",
+   "09db"
+  ],
+  [
+   "adc ax, 0",
+   "83d000"
+  ],
+  [
+   "adc bx, dx",
+   "11d3"
+  ],
+  [
+   "sbb al, 1",
+   "1c01"
+  ],
+  [
+   "and al, 0x0f",
+   "240f"
+  ],
+  [
+   "and ax, 0xff",
+   "25ff00"
+  ],
+  [
+   "and bx, 0xfff0",
+   "83e3f0"
+  ],
+  [
+   "sub al, 7",
+   "2c07"
+  ],
+  [
+   "sub cx, 1",
+   "83e901"
+  ],
+  [
+   "sub di, 160",
+   "81efa000"
+  ],
+  [
+   "sub ax, ax",
+   "29c0"
+  ],
+  [
+   "xor ax, ax",
+   "31c0"
+  ],
+  [
+   "xor bx, bx",
+   "31db"
+  ],
+  [
+   "xor al, al",
+   "30c0"
+  ],
+  [
+   "xor dl, 0x80",
+   "80f280"
+  ],
+  [
+   "xor byte [si], 0xff",
+   "8034ff"
+  ],
+  [
+   "cmp al, 0",
+   "3c00"
+  ],
+  [
+   "cmp al, 'q'",
+   "3c71"
+  ],
+  [
+   "cmp ah, 0x1c",
+   "80fc1c"
+  ],
+  [
+   "cmp ax, 5",
+   "83f805"
+  ],
+  [
+   "cmp ax, 0x3000",
+   "3d0030"
+  ],
+  [
+   "cmp bx, 10",
+   "83fb0a"
+  ],
+  [
+   "cmp cx, dx",
+   "39d1"
+  ],
+  [
+   "cmp si, 0x7e00",
+   "81fe007e"
+  ],
+  [
+   "cmp byte [si], 0",
+   "803c00"
+  ],
+  [
+   "cmp word [bx], 0xaa55",
+   "813f55aa"
+  ],
+  [
+   "cmp [bx], cl",
+   "380f"
+  ],
+  [
+   "cmp cl, [bx]",
+   "3a0f"
+  ],
+  [
+   "test al, al",
+   "84c0"
+  ],
+  [
+   "test al, 0x20",
+   "a820"
+  ],
+  [
+   "test ax, 0x8000",
+   "a90080"
+  ],
+  [
+   "test bl, 1",
+   "f6c301"
+  ],
+  [
+   "test bx, bx",
+   "85db"
+  ],
+  [
+   "test cx, 0x100",
+   "f7c10001"
+  ],
+  [
+   "test byte [si], 1",
+   "f60401"
+  ],
+  [
+   "test [si], al",
+   "8404"
+  ],
+  [
+   "test al, [si]",
+   "8404"
+  ],
+  [
+   "inc ax",
+   "40"
+  ],
+  [
+   "inc di",
+   "47"
+  ],
+  [
+   "inc bl",
+   "fec3"
+  ],
+  [
+   "inc byte [si]",
+   "fe04"
+  ],
+  [
+   "inc word [si]",
+   "ff04"
+  ],
+  [
+   "dec cx",
+   "49"
+  ],
+  [
+   "dec dh",
+   "fece"
+  ],
+  [
+   "dec word [0x500]",
+   "ff0e0005"
+  ],
+  [
+   "neg ax",
+   "f7d8"
+  ],
+  [
+   "neg bl",
+   "f6db"
+  ],
+  [
+   "not dx",
+   "f7d2"
+  ],
+  [
+   "not byte [bx]",
+   "f617"
+  ],
+  [
+   "mul bl",
+   "f6e3"
+  ],
+  [
+   "mul cx",
+   "f7e1"
+  ],
+  [
+   "mul byte [si]",
+   "f624"
+  ],
+  [
+   "imul bx",
+   "f7eb"
+  ],
+  [
+   "div bl",
+   "f6f3"
+  ],
+  [
+   "div word [bx]",
+   "f737"
+  ],
+  [
+   "idiv cl",
+   "f6f9"
+  ],
+  [
+   "cbw",
+   "98"
+  ],
+  [
+   "cwd",
+   "99"
+  ],
+  [
+   "shl ax, 1",
+   "d1e0"
+  ],
+  [
+   "shl al, 1",
+   "d0e0"
+  ],
+  [
+   "shl bx, 4",
+   "c1e304"
+  ],
+  [
+   "shl dx, cl",
+   "d3e2"
+  ],
+  [
+   "shr al, 4",
+   "c0e804"
+  ],
+  [
+   "shr ax, 1",
+   "d1e8"
+  ],
+  [
+   "shr byte [si], 1",
+   "d02c"
+  ],
+  [
+   "sar ax, 1",
+   "d1f8"
+  ],
+  [
+   "sar bl, 3",
+   "c0fb03"
+  ],
+  [
+   "sal ax, 2",
+   "c1e002"
+  ],
+  [
+   "rol al, 4",
+   "c0c004"
+  ],
+  [
+   "rol bx, 1",
+   "d1c3"
+  ],
+  [
+   "ror dx, cl",
+   "d3ca"
+  ],
+  [
+   "push ax",
+   "50"
+  ],
+  [
+   "push bx",
+   "53"
+  ],
+  [
+   "push si",
+   "56"
+  ],
+  [
+   "push es",
+   "06"
+  ],
+  [
+   "push cs",
+   "0e"
+  ],
+  [
+   "push ss",
+   "16"
+  ],
+  [
+   "push ds",
+   "1e"
+  ],
+  [
+   "push 5",
+   "6a05"
+  ],
+  [
+   "push 0x1234",
+   "683412"
+  ],
+  [
+   "push word 5",
+   "6a05"
+  ],
+  [
+   "push word [bx]",
+   "ff37"
+  ],
+  [
+   "push -1",
+   "6aff"
+  ],
+  [
+   "pop ax",
+   "58"
+  ],
+  [
+   "pop di",
+   "5f"
+  ],
+  [
+   "pop es",
+   "07"
+  ],
+  [
+   "pop ss",
+   "17"
+  ],
+  [
+   "pop ds",
+   "1f"
+  ],
+  [
+   "pop word [bx]",
+   "8f07"
+  ],
+  [
+   "pusha",
+   "60"
+  ],
+  [
+   "popa",
+   "61"
+  ],
+  [
+   "pushf",
+   "9c"
+  ],
+  [
+   "popf",
+   "9d"
+  ],
+  [
+   "xchg ax, bx",
+   "93"
+  ],
+  [
+   "xchg bx, ax",
+   "93"
+  ],
+  [
+   "xchg bx, cx",
+   "87d9"
+  ],
+  [
+   "xchg al, ah",
+   "86c4"
+  ],
+  [
+   "xchg [si], al",
+   "8604"
+  ],
+  [
+   "xchg al, [si]",
+   "8604"
+  ],
+  [
+   "xchg dx, [bx]",
+   "8717"
+  ],
+  [
+   "lea si, [bx+4]",
+   "8d7704"
+  ],
+  [
+   "lea ax, [0x1234]",
+   "8d063412"
+  ],
+  [
+   "lea di, [bp+si-1]",
+   "8d7aff"
+  ],
+  [
+   "lodsb",
+   "ac"
+  ],
+  [
+   "lodsw",
+   "ad"
+  ],
+  [
+   "stosb",
+   "aa"
+  ],
+  [
+   "stosw",
+   "ab"
+  ],
+  [
+   "movsb",
+   "a4"
+  ],
+  [
+   "movsw",
+   "a5"
+  ],
+  [
+   "cmpsb",
+   "a6"
+  ],
+  [
+   "cmpsw",
+   "a7"
+  ],
+  [
+   "scasb",
+   "ae"
+  ],
+  [
+   "scasw",
+   "af"
+  ],
+  [
+   "rep movsb",
+   "f3a4"
+  ],
+  [
+   "rep stosw",
+   "f3ab"
+  ],
+  [
+   "repe cmpsb",
+   "f3a6"
+  ],
+  [
+   "repne scasb",
+   "f2ae"
+  ],
+  [
+   "repz cmpsw",
+   "f3a7"
+  ],
+  [
+   "repnz scasw",
+   "f2af"
+  ],
+  [
+   "cli",
+   "fa"
+  ],
+  [
+   "sti",
+   "fb"
+  ],
+  [
+   "cld",
+   "fc"
+  ],
+  [
+   "std",
+   "fd"
+  ],
+  [
+   "clc",
+   "f8"
+  ],
+  [
+   "stc",
+   "f9"
+  ],
+  [
+   "cmc",
+   "f5"
+  ],
+  [
+   "hlt",
+   "f4"
+  ],
+  [
+   "nop",
+   "90"
+  ],
+  [
+   "ret",
+   "c3"
+  ],
+  [
+   "retn",
+   "c3"
+  ],
+  [
+   "ret 4",
+   "c20400"
+  ],
+  [
+   "int 0x10",
+   "cd10"
+  ],
+  [
+   "int 0x16",
+   "cd16"
+  ],
+  [
+   "int 3",
+   "cd03"
+  ],
+  [
+   "int3",
+   "cc"
+  ],
+  [
+   "in al, dx",
+   "ec"
+  ],
+  [
+   "in ax, dx",
+   "ed"
+  ],
+  [
+   "in al, 0x60",
+   "e460"
+  ],
+  [
+   "out dx, al",
+   "ee"
+  ],
+  [
+   "out dx, ax",
+   "ef"
+  ],
+  [
+   "out 0x20, al",
+   "e620"
+  ],
+  [
+   "jmp $",
+   "ebfe"
+  ],
+  [
+   "jmp $+2",
+   "eb00"
+  ],
+  [
+   "jmp short $",
+   "ebfe"
+  ],
+  [
+   "jmp near $",
+   "ebfe"
+  ],
+  [
+   "jmp $+200",
+   "e9c500"
+  ],
+  [
+   "jmp $-200",
+   "e935ff"
+  ],
+  [
+   "jmp bx",
+   "ffe3"
+  ],
+  [
+   "jmp [bx]",
+   "ff27"
+  ],
+  [
+   "jmp word [bx+2]",
+   "ff6702"
+  ],
+  [
+   "jmp 0x7c00",
+   "e9fdff"
+  ],
+  [
+   "jmp 0x0000:0x7c00",
+   "ea007c0000"
+  ],
+  [
+   "jmp word 0:0x7c10",
+   "ea107c0000"
+  ],
+  [
+   "call $",
+   "e8fdff"
+  ],
+  [
+   "call 0x7c10",
+   "e80d00"
+  ],
+  [
+   "call bx",
+   "ffd3"
+  ],
+  [
+   "call [si]",
+   "ff14"
+  ],
+  [
+   "jo $",
+   "70fe"
+  ],
+  [
+   "jno $",
+   "71fe"
+  ],
+  [
+   "jb $",
+   "72fe"
+  ],
+  [
+   "jc $",
+   "72fe"
+  ],
+  [
+   "jnae $",
+   "72fe"
+  ],
+  [
+   "jae $",
+   "73fe"
+  ],
+  [
+   "jnb $",
+   "73fe"
+  ],
+  [
+   "jnc $",
+   "73fe"
+  ],
+  [
+   "je $",
+   "74fe"
+  ],
+  [
+   "jz $",
+   "74fe"
+  ],
+  [
+   "jne $",
+   "75fe"
+  ],
+  [
+   "jnz $",
+   "75fe"
+  ],
+  [
+   "jbe $",
+   "76fe"
+  ],
+  [
+   "jna $",
+   "76fe"
+  ],
+  [
+   "ja $",
+   "77fe"
+  ],
+  [
+   "jnbe $",
+   "77fe"
+  ],
+  [
+   "js $",
+   "78fe"
+  ],
+  [
+   "jns $",
+   "79fe"
+  ],
+  [
+   "jp $",
+   "7afe"
+  ],
+  [
+   "jpe $",
+   "7afe"
+  ],
+  [
+   "jnp $",
+   "7bfe"
+  ],
+  [
+   "jpo $",
+   "7bfe"
+  ],
+  [
+   "jl $",
+   "7cfe"
+  ],
+  [
+   "jnge $",
+   "7cfe"
+  ],
+  [
+   "jge $",
+   "7dfe"
+  ],
+  [
+   "jnl $",
+   "7dfe"
+  ],
+  [
+   "jle $",
+   "7efe"
+  ],
+  [
+   "jng $",
+   "7efe"
+  ],
+  [
+   "jg $",
+   "7ffe"
+  ],
+  [
+   "jnle $",
+   "7ffe"
+  ],
+  [
+   "jz $+200",
+   "0f84c400"
+  ],
+  [
+   "jnz $-200",
+   "0f8534ff"
+  ],
+  [
+   "jc $+129",
+   "727f"
+  ],
+  [
+   "jc $+130",
+   "0f827e00"
+  ],
+  [
+   "jc $-126",
+   "7280"
+  ],
+  [
+   "jc $-127",
+   "0f827dff"
+  ],
+  [
+   "loop $",
+   "e2fe"
+  ],
+  [
+   "loop $-10",
+   "e2f4"
+  ],
+  [
+   "loope $",
+   "e1fe"
+  ],
+  [
+   "loopne $",
+   "e0fe"
+  ],
+  [
+   "loopz $",
+   "e1fe"
+  ],
+  [
+   "loopnz $",
+   "e0fe"
+  ],
+  [
+   "jcxz $",
+   "e3fe"
+  ],
+  [
+   "db 5",
+   "05"
+  ],
+  [
+   "db 1, 2, 3",
+   "010203"
+  ],
+  [
+   "db \"abc\", 0",
+   "61626300"
+  ],
+  [
+   "db 'a\"b', 13, 10",
+   "6122620d0a"
+  ],
+  [
+   "db \"it's\"",
+   "69742773"
+  ],
+  [
+   "db `a\\n\\t\\0b`",
+   "610a090062"
+  ],
+  [
+   "db -1",
+   "ff"
+  ],
+  [
+   "db 0xff",
+   "ff"
+  ],
+  [
+   "db \"ab\" , 'cd'",
+   "61626364"
+  ],
+  [
+   "dw 5",
+   "0500"
+  ],
+  [
+   "dw 0xaa55, 1",
+   "55aa0100"
+  ],
+  [
+   "dw \"ab\"",
+   "6162"
+  ],
+  [
+   "dw \"abc\"",
+   "61626300"
+  ],
+  [
+   "dw 'a'",
+   "6100"
+  ],
+  [
+   "dd 1",
+   "01000000"
+  ],
+  [
+   "dd 0x12345678",
+   "78563412"
+  ],
+  [
+   "dd \"abcd\"",
+   "61626364"
+  ],
+  [
+   "times 3 db 7",
+   "070707"
+  ],
+  [
+   "times 4 nop",
+   "90909090"
+  ],
+  [
+   "times 2 dw 0x1234",
+   "34123412"
+  ],
+  [
+   "times 3 db \"ab\", 0",
+   "616200616200616200"
+  ],
+  [
+   "db 10h, 0ah, 1010b, 17o, 0b11, 0o17, 10d, 0d10, 0x1_0",
+   "100a0a0f030f0a0a10"
+  ],
+  [
+   "db 2+3*4, 20-5-5, !0, !5",
+   "0e0a0100"
+  ],
+  [
+   "dw $, $$, $-$$",
+   "007c007c0000"
+  ],
+  [
+   "dw 1000*60 & 0xffff",
+   "60ea"
+  ],
+  [
+   "nop",
+   "90"
+  ],
+  [
+   "add ax, 0xffff",
+   "83c0ff"
+  ],
+  [
+   "add bx, 0xfff0",
+   "83c3f0"
+  ],
+  [
+   "add bx, 0xff80",
+   "83c380"
+  ],
+  [
+   "add bx, 0xff7f",
+   "81c37fff"
+  ],
+  [
+   "push 0xffff",
+   "6aff"
+  ],
+  [
+   "push 0xff80",
+   "6a80"
+  ],
+  [
+   "push 127",
+   "6a7f"
+  ],
+  [
+   "push 128",
+   "688000"
+  ],
+  [
+   "sub sp, 2",
+   "83ec02"
+  ],
+  [
+   "cmp bx, 0xffff",
+   "83fbff"
+  ],
+  [
+   "cmp al, -1",
+   "3cff"
+  ],
+  [
+   "and al, 0xf0",
+   "24f0"
+  ],
+  [
+   "and bl, 0xf0",
+   "80e3f0"
+  ],
+  [
+   "test ah, ah",
+   "84e4"
+  ],
+  [
+   "test bx, ax",
+   "85c3"
+  ],
+  [
+   "test ax, bx",
+   "85d8"
+  ],
+  [
+   "test [bx], bx",
+   "851f"
+  ],
+  [
+   "test bx, [bx]",
+   "851f"
+  ],
+  [
+   "xchg ax, ax",
+   "90"
+  ],
+  [
+   "xchg cx, dx",
+   "87ca"
+  ],
+  [
+   "xchg bl, cl",
+   "86d9"
+  ],
+  [
+   "xchg cx, [bx]",
+   "870f"
+  ],
+  [
+   "xchg [bx], cx",
+   "870f"
+  ],
+  [
+   "mov [bx], es",
+   "8c07"
+  ],
+  [
+   "mov cx, ds",
+   "8cd9"
+  ],
+  [
+   "mov word [0x500], ax",
+   "a30005"
+  ],
+  [
+   "mov byte [0x500], al",
+   "a20005"
+  ],
+  [
+   "mov byte [bp], 1",
+   "c6460001"
+  ],
+  [
+   "mov [bp+si], ax",
+   "8902"
+  ],
+  [
+   "mov [bp+si+1], ax",
+   "894201"
+  ],
+  [
+   "mov [bx+0x7f], al",
+   "88477f"
+  ],
+  [
+   "mov [bx+0x80], al",
+   "88878000"
+  ],
+  [
+   "mov [bx-0x80], al",
+   "884780"
+  ],
+  [
+   "mov [bx-0x81], al",
+   "88877fff"
+  ],
+  [
+   "mov ax, [bx+0xffff]",
+   "8b47ff"
+  ],
+  [
+   "mov ax, [bx+0xff80]",
+   "8b4780"
+  ],
+  [
+   "mov ax, [bp+0]",
+   "8b4600"
+  ],
+  [
+   "mov ax, [bx+0]",
+   "8b07"
+  ],
+  [
+   "mov ax, [si-1]",
+   "8b44ff"
+  ],
+  [
+   "mov ax, [si+bx]",
+   "8b00"
+  ],
+  [
+   "mov ax, [di+bp+2]",
+   "8b4302"
+  ],
+  [
+   "mov ax, [5+bx+3]",
+   "8b4708"
+  ],
+  [
+   "mov ax, [bx+si-1+1]",
+   "8b00"
+  ],
+  [
+   "mov [es:bx+si+2], cl",
+   "26884802"
+  ],
+  [
+   "mov al, [cs:0x100]",
+   "2ea00001"
+  ],
+  [
+   "mov ax, [ss:0x100]",
+   "36a10001"
+  ],
+  [
+   "mov ax, [ds:bx]",
+   "3e8b07"
+  ],
+  [
+   "mov ax, [ss:bp]",
+   "368b4600"
+  ],
+  [
+   "times 3 dw $",
+   "007c007c007c"
+  ],
+  [
+   "times 3 dw $-$$",
+   "000000000000"
+  ],
+  [
+   "times 3 jmp $",
+   "ebfeebfcebfa"
+  ],
+  [
+   "db $-$$",
+   "00"
+  ],
+  [
+   "db \"a\"+1",
+   "62"
+  ],
+  [
+   "db 'a', \"b\"",
+   "6162"
+  ],
+  [
+   "db -128",
+   "80"
+  ],
+  [
+   "dw -1",
+   "ffff"
+  ],
+  [
+   "dw -32768",
+   "0080"
+  ],
+  [
+   "dw 'a','b'",
+   "61006200"
+  ],
+  [
+   "dw \"abcde\"",
+   "616263646500"
+  ],
+  [
+   "db 0x41, 0x42 , 0x43",
+   "414243"
+  ],
+  [
+   "db ' '",
+   "20"
+  ],
+  [
+   "db '\"'",
+   "22"
+  ],
+  [
+   "db \"'\"",
+   "27"
+  ],
+  [
+   "db `\\x41\\101\\\\\\'\\\"\\e`",
+   "41415c27221b"
+  ],
+  [
+   "db 1,2,",
+   "0102"
+  ],
+  [
+   "lea ax, [bx+si]",
+   "8d00"
+  ],
+  [
+   "lea bx, [bp]",
+   "8d5e00"
+  ],
+  [
+   "call 0x0000:0x7c10",
+   "9a107c0000"
+  ],
+  [
+   "retf",
+   "cb"
+  ],
+  [
+   "iret",
+   "cf"
+  ],
+  [
+   "sahf",
+   "9e"
+  ],
+  [
+   "lahf",
+   "9f"
+  ],
+  [
+   "aam",
+   "d40a"
+  ],
+  [
+   "aad",
+   "d50a"
+  ],
+  [
+   "xlatb",
+   "d7"
+  ],
+  [
+   "lds si, [bx]",
+   "c537"
+  ],
+  [
+   "les di, [bx]",
+   "c43f"
+  ],
+  [
+   "rcl al, 1",
+   "d0d0"
+  ],
+  [
+   "rcr bx, 1",
+   "d1db"
+  ],
+  [
+   "rcl ax, cl",
+   "d3d0"
+  ],
+  [
+   "imul ax, bx, 5",
+   "6bc305"
+  ],
+  [
+   "imul ax, 5",
+   "6bc005"
+  ],
+  [
+   "align 4",
+   ""
+  ],
+  [
+   "align 16",
+   ""
+  ],
+  [
+   "xor ax, 5",
+   "83f005"
+  ],
+  [
+   "or bx, 0x8000",
+   "81cb0080"
+  ],
+  [
+   "sub ax, bx",
+   "29d8"
+  ],
+  [
+   "sub bx, [si]",
+   "2b1c"
+  ],
+  [
+   "sub [si], bx",
+   "291c"
+  ],
+  [
+   "sbb ax, ax",
+   "19c0"
+  ],
+  [
+   "shl al, 4",
+   "c0e004"
+  ],
+  [
+   "shr bx, cl",
+   "d3eb"
+  ],
+  [
+   "shl word [bx], 1",
+   "d127"
+  ],
+  [
+   "shl byte [bx], 3",
+   "c02703"
+  ],
+  [
+   "shl byte [bx], cl",
+   "d227"
+  ],
+  [
+   "sal al, 1",
+   "d0e0"
+  ],
+  [
+   "ror al, 1",
+   "d0c8"
+  ],
+  [
+   "not al",
+   "f6d0"
+  ],
+  [
+   "neg word [bx]",
+   "f71f"
+  ],
+  [
+   "mul word [si+2]",
+   "f76402"
+  ],
+  [
+   "idiv bx",
+   "f7fb"
+  ],
+  [
+   "int 0x13",
+   "cd13"
+  ],
+  [
+   "int 0x15",
+   "cd15"
+  ],
+  [
+   "int 0x1a",
+   "cd1a"
+  ],
+  [
+   "mov ax, 1 + 2 * 3 - 4 / 2",
+   "b80500"
+  ],
+  [
+   "mov ax, (1 + 2) * 3",
+   "b80900"
+  ],
+  [
+   "mov ax, 7 % 4",
+   "b80300"
+  ],
+  [
+   "mov ax, 1 << 8 | 2",
+   "b80201"
+  ],
+  [
+   "mov ax, 0xff ^ 0x0f",
+   "b8f000"
+  ],
+  [
+   "mov ax, ~5",
+   "b8faff"
+  ],
+  [
+   "mov ax, -5 & 0xff",
+   "b8fb00"
+  ],
+  [
+   "mov ax, 'a' << 8",
+   "b80061"
+  ],
+  [
+   "mov bx, 0b1111_0000",
+   "bbf000"
+  ],
+  [
+   "mov bx, 0FFh",
+   "bbff00"
+  ],
+  [
+   "mov bx, 0ffh",
+   "bbff00"
+  ],
+  [
+   "mov bx, 777o",
+   "bbff01"
+  ],
+  [
+   "mov bx, 777q",
+   "bbff01"
+  ],
+  [
+   "mov bx, 1100y",
+   "bb0c00"
+  ],
+  [
+   "mov bx, 0y11",
+   "bb0300"
+  ],
+  [
+   "mov bx, 0q17",
+   "bb0f00"
+  ],
+  [
+   "mov bx, 0h1f",
+   "bb1f00"
+  ],
+  [
+   "mov bx, 9_999",
+   "bb0f27"
+  ],
+  [
+   "db (2+3)*4, 10/3, 10 % 3, 1<<4, 255>>1, 6&3, 6|1, 6^3, ~0&255, -(-3)",
+   "140301107f020705ff03"
+  ]
+ ],
+ "mistakes": [
+  [
+   "bits 16\norg 0x7c00\n    jmp haltt\n",
+   "boot.asm:3: error: symbol `haltt' not defined",
+   null
+  ],
+  [
+   "bits 16\n    mvo ax, 1\n",
+   "boot.asm:2: error: instruction expected, found `mvo ax'",
+   null
+  ],
+  [
+   "bits 16\n    mov ax,\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov ax bx\n",
+   "boot.asm:2: error: comma, colon, decorator or end of line expected after operand",
+   null
+  ],
+  [
+   "bits 16\n    mov al, bx\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, bl\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov 5, ax\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov al, 300\n",
+   "boot.asm:2: warning: byte exceeds bounds [-w+number-overflow]",
+   "b02c"
+  ],
+  [
+   "bits 16\n    mov ax, 70000\n",
+   "boot.asm:2: warning: word exceeds bounds [-w+number-overflow]",
+   "b87011"
+  ],
+  [
+   "bits 16\n    db 300\n",
+   "boot.asm:2: warning: byte exceeds bounds [-w+number-overflow]",
+   "2c"
+  ],
+  [
+   "bits 16\n    dw 70000\n",
+   "boot.asm:2: warning: word exceeds bounds [-w+number-overflow]",
+   "7011"
+  ],
+  [
+   "bits 16\nx: nop\nx: nop\n",
+   "boot.asm:3: error: label `x' inconsistently redefined\nboot.asm:2: info: label `x' originally defined here",
+   null
+  ],
+  [
+   "bits 16\na:\n.l: nop\n.l: nop\n",
+   "boot.asm:4: error: label `a.l' inconsistently redefined\nboot.asm:3: info: label `a.l' originally defined here",
+   null
+  ],
+  [
+   "bits 16\n    db \"abc\n",
+   "boot.asm:2: warning: unterminated string (missing `\"') [-w+pp-open-string]\nboot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    db 'abc\n    nop\n",
+   "boot.asm:2: warning: unterminated string (missing `'') [-w+pp-open-string]\nboot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    times 510 - ($ - $$) db 0\n    times 510 - ($ - $$) db 0\n    times 5 - ($ - $$) db 0\n",
+   "boot.asm:4: error: TIMES value -505 is negative",
+   null
+  ],
+  [
+   "bits 16\n    times 600 db 0\n    times 510 - ($ - $$) db 0\n    dw 0xaa55\n",
+   "boot.asm:3: error: TIMES value -90 is negative",
+   null
+  ],
+  [
+   "bits 16\ns: times 200 nop\n    jmp short s\n",
+   "boot.asm:3: error: short jump is out of range\nboot.asm:3: warning: signed byte exceeds bounds [-w+number-overflow]",
+   null
+  ],
+  [
+   "bits 16\ns: times 200 nop\n    loop s\n",
+   "boot.asm:3: error: short jump is out of range\nboot.asm:3: warning: signed byte exceeds bounds [-w+number-overflow]",
+   null
+  ],
+  [
+   "bits 16\ns: times 200 nop\n    jcxz s\n",
+   "boot.asm:3: error: short jump is out of range\nboot.asm:3: warning: signed byte exceeds bounds [-w+number-overflow]",
+   null
+  ],
+  [
+   "bits 16\nstart\n    nop\n",
+   "boot.asm:2: warning: label `start' alone on a line without a colon might be in error [-w+label-orphan]",
+   "90"
+  ],
+  [
+   "bits 16\nhalt\nhltt\n",
+   "boot.asm:2: warning: label `halt' alone on a line without a colon might be in error [-w+label-orphan]\nboot.asm:3: warning: label `hltt' alone on a line without a colon might be in error [-w+label-orphan]",
+   ""
+  ],
+  [
+   "bits 16\n    mov ax, [ax]\n",
+   "boot.asm:2: error: invalid 16-bit effective address",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, [bx+bx]\n",
+   "boot.asm:2: error: invalid 16-bit effective address",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, [si+di]\n",
+   "boot.asm:2: error: invalid 16-bit effective address",
+   null
+  ],
+  [
+   "bits 16\n    push al\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov ds, 5\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    int 300\n",
+   "boot.asm:2: warning: unsigned byte exceeds bounds [-w+number-overflow]",
+   "cd2c"
+  ],
+  [
+   "bits 16\n    add ax, [bx\n",
+   "boot.asm:2: error: expecting ] at end of memory operand",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, 5 5\n",
+   "boot.asm:2: error: comma, colon, decorator or end of line expected after operand",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, 12z\n",
+   "boot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, (5+3\n",
+   "boot.asm:2: error: expecting `)'",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, 5+\n",
+   "boot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    db\n",
+   "boot.asm:2: warning: no operand for data declaration [-w+db-empty]",
+   ""
+  ],
+  [
+   "bits 16\n    times nop\n",
+   "boot.asm:2: error: non-constant argument supplied to TIMES",
+   null
+  ],
+  [
+   "bits 16\n    times -1 nop\n",
+   "boot.asm:2: error: TIMES value -1 is negative",
+   null
+  ],
+  [
+   "bits 17\n    nop\n",
+   "boot.asm:1: error: `17' is not a valid segment size; must be 16, 32 or 64",
+   null
+  ],
+  [
+   "bits 16\n    %include \"foo.inc\"\n",
+   "boot.asm:2: error: unable to open include file `foo.inc': No such file or directory",
+   null
+  ],
+  [
+   "bits 16\n    resb 4\n    nop\n",
+   "boot.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]",
+   "0000000090"
+  ],
+  [
+   "bits 16\n    jmp foo+\n",
+   "boot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, foo\n    mov bx, bar\n    jmp baz\n    mvo ax, 1\n",
+   "boot.asm:5: error: instruction expected, found `mvo ax'",
+   null
+  ],
+  [
+   "bits 16\n    lodsb al\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    xor ax\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    hlt ax\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    in al, bx\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    out 0x3f8, al\n",
+   "boot.asm:2: warning: unsigned byte exceeds bounds [-w+number-overflow]",
+   "e6f8"
+  ],
+  [
+   "bits 16\n    shl ax, bl\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov al, 'ab'\n",
+   "boot.asm:2: warning: byte exceeds bounds [-w+number-overflow]",
+   "b061"
+  ],
+  [
+   "bits 16\n    mov ax, \"abc\"\n",
+   "boot.asm:2: warning: word exceeds bounds [-w+number-overflow]",
+   "b86162"
+  ],
+  [
+   "bits 16\n    db ,5\n",
+   "boot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    mov ax,, 5\n",
+   "boot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n : nop\n",
+   "boot.asm:2: error: label, instruction or prefix expected at start of line, found `:'",
+   null
+  ],
+  [
+   "bits 16\n5: nop\n",
+   "boot.asm:2: error: label, instruction or prefix expected at start of line, found `5'",
+   null
+  ],
+  [
+   "bits 16\nax: nop\n",
+   "boot.asm:2: error: label, instruction or prefix expected at start of line, found `ax'",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, .next\n",
+   "boot.asm:2: error: symbol `.next' not defined",
+   null
+  ],
+  [
+   "bits 16\n    add bx, 70000\n",
+   "boot.asm:2: warning: word exceeds bounds [-w+number-overflow]",
+   "81c37011"
+  ],
+  [
+   "bits 16\n    inc 5\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    xchg ax, 5\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    lea ax, bx\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    div 5\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    cmp 5, ax\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    test al, bx\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    jmp\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    jz ax\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    int\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, 5 # no\n",
+   "boot.asm:2: error: comma, colon, decorator or end of line expected after operand",
+   null
+  ],
+  [
+   "bits 16\n    db 0xzz\n",
+   "boot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    db 10/0\n",
+   "boot.asm:2: error: division by zero",
+   null
+  ],
+  [
+   "bits 16\n    mov dl, [0x12345]\n",
+   "boot.asm:2: warning: word displacement exceeds bounds [-w+number-overflow]",
+   "8a164523"
+  ],
+  [
+   "bits 16\nfoo equ bar\n    nop\n",
+   "boot.asm:2: error: symbol `bar' not defined",
+   null
+  ],
+  [
+   "bits 16\nx equ 1\nx equ 2\n",
+   "boot.asm:3: error: label `x' inconsistently redefined\nboot.asm:2: info: label `x' originally defined here",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, message\n    mov al, message\n    mov ax, message*2\nmessage: db 1\n",
+   "boot.asm:4: error: invalid operand type",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, bx - message\nmessage: db 1\n",
+   "boot.asm:2: error: invalid operand type",
+   null
+  ],
+  [
+   "bits 16\nprint: macro\n    nop\n",
+   "boot.asm:2: error: instruction expected, found `macro'",
+   null
+  ],
+  [
+   "bits 16\n    print:\n    mov al, \"\n",
+   "boot.asm:3: warning: unterminated string (missing `\"') [-w+pp-open-string]\nboot.asm:3: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    DB \"Upper\", 0\n    MOV AX, 5\nLabel: JMP label\n",
+   "boot.asm:4: error: symbol `label' not defined",
+   null
+  ],
+  [
+   "bits 16\n    mov ax,0b12\n",
+   "boot.asm:2: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    dw 0xaa55 dw\n",
+   "boot.asm:2: error: comma expected after operand, got `dw'",
+   null
+  ],
+  [
+   "bits 16\nlabel1: label2: nop\n",
+   "boot.asm:2: error: instruction expected, found `label2'",
+   null
+  ],
+  [
+   "bits 16\ncpu 186\n    mov eax, 5\n",
+   "boot.asm:3: error: no instruction for this cpu level",
+   null
+  ],
+  [
+   "bits 16\ncpu 186\n    movzx ax, bl\n",
+   "boot.asm:3: error: no instruction for this cpu level",
+   null
+  ],
+  [
+   "bits 16\ncpu 186\n    mov cr0, eax\n",
+   "boot.asm:3: error: no instruction for this cpu level",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, foo\n    mov bx, bar\n    jmp baz\n",
+   "boot.asm:2: error: symbol `foo' not defined\nboot.asm:3: error: symbol `bar' not defined\nboot.asm:4: error: symbol `baz' not defined",
+   null
+  ],
+  [
+   "bits 16\n    foo \"x\"\n",
+   "boot.asm:2: error: instruction expected, found `foo x'",
+   null
+  ],
+  [
+   "bits 16\n    foo [bx]\n",
+   "boot.asm:2: error: instruction expected, found `foo ['",
+   null
+  ],
+  [
+   "bits 16\n    mvo 5\n",
+   "boot.asm:2: error: instruction expected, found `mvo 5'",
+   null
+  ],
+  [
+   "bits 16\n    jmpp there\nthere:\n",
+   "boot.asm:2: error: instruction expected, found `jmpp there'",
+   null
+  ],
+  [
+   "bits 16\n    mov ah 0x0e\n",
+   "boot.asm:2: error: comma, colon, decorator or end of line expected after operand",
+   null
+  ],
+  [
+   "bits 16\n    mov ah; 0x0e\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    int10h\n",
+   "boot.asm:2: warning: label `int10h' alone on a line without a colon might be in error [-w+label-orphan]",
+   ""
+  ],
+  [
+   "bits 16\n    db \"a\" \"b\"\n",
+   "boot.asm:2: error: comma expected after operand, got `b'",
+   null
+  ],
+  [
+   "bits 16\n    db 'it''s'\n",
+   "boot.asm:2: error: comma expected after operand, got `s'",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, [bx+si+di]\n",
+   "boot.asm:2: error: invalid effective address: too many registers",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, [2*bx]\n",
+   "boot.asm:2: error: invalid 16-bit effective address",
+   null
+  ],
+  [
+   "bits 16\n    mov [message], byte 5\n    mov ax, word [message]\n    mov al, byte [message]\n    mov al, word [message]\nmessage: db 1\n",
+   "boot.asm:5: error: mismatch in operand sizes",
+   null
+  ],
+  [
+   "bits 16\nlabel equ\n",
+   "boot.asm:2: error: bad syntax for EQU",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, $$\n    mov ax, 0ffh\n    mov ax, ffh\n",
+   "boot.asm:4: error: symbol `ffh' not defined",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, 10b\n    mov ax, 0xg\n",
+   "boot.asm:3: error: expression syntax error",
+   null
+  ],
+  [
+   "bits 16\n    push 200\n    push 70000\n",
+   "boot.asm:3: warning: word exceeds bounds [-w+number-overflow]",
+   "68c800687011"
+  ],
+  [
+   "bits 16\n    ret ax\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    pop 5\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov ax, bx, cx\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    int 0x10 0x16\n",
+   "boot.asm:2: error: comma, colon, decorator or end of line expected after operand",
+   null
+  ],
+  [
+   "bits 16\n    in al, 0x3f8\n",
+   "boot.asm:2: warning: unsigned byte exceeds bounds [-w+number-overflow]",
+   "e4f8"
+  ],
+  [
+   "bits 16\n    out dx, bl\n",
+   "boot.asm:2: error: invalid combination of opcode and operands",
+   null
+  ],
+  [
+   "bits 16\n    mov dx, 0x3f8\n    out al, dx\n",
+   "boot.asm:3: error: invalid combination of opcode and operands",
+   null
+  ]
+ ]
+}

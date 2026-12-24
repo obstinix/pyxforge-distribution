@@ -14,6 +14,9 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
   page. All text and the download work without JavaScript and without WebGL.
 - **The block** on the home page: the logo as a solid of thirty bricks, printed with lines of PyxForge's
   own source. It can be turned, dropped, thrown and rebuilt, and each brick leads to its package.
+- **The desk** on the home page: an editor, a terminal and a small 16-bit machine that belong together. A boot
+  sector can be changed, assembled and booted in the page, which says that this is a demonstration. Its windows
+  have weight: let go, they fall to the foot of the screen and go on working there.
 - **The background** of every page: a ship's compass in a heavy sea, drawn in characters that answer the
   pointer. Pyxis is the mariner's compass.
 - **The search** in the drawer (`Ctrl K` or `/`): what is typed is written across the background in huge
@@ -50,17 +53,19 @@ src/
   pages/, layouts/, components/   the site
   content/docs/                   the documentation, one Markdown file per topic
   block/                          the block on the home page: its shape, its print, its weight
+  desk/                           the windows on the home page: editor, terminal, machine
   graph/                          the 3D graph: data to characters, camera, weight, page
   gl/                             the characters the graph and the background are drawn with
-  physics/                        a solver for boxes that fall, stack and rest
-  panels/                         the boot sector's emulator, and the machine beside the tutorial
+  physics/                        a solver for boxes that fall, stack and rest, and the windows that do
+  panels/                         the small machine: assembler, processor, files, shell; the one beside the tutorial
   ui/                             the background, the drawer and its search, copying, enlarging pictures
   lib/                            releases, links, Markdown, what documentation pages can ask for
   data/                           generated: releases, graph, block, reference, recorded output
   assets/                         fonts, marks, the background's pictures, pictures of the app
   worker/                         the Cloudflare Worker: static files and /api/v1
 public/                           install scripts
-scripts/                          what makes src/data and the background, the security policy, a check of dist/
+scripts/                          what makes src/data, the background and the answers of NASM and QEMU that the
+                                  tests compare with; the security policy, a check of dist/
 tests/                            vitest suites; install/ tests the install scripts
 docs/                             architecture, development, security
 ```

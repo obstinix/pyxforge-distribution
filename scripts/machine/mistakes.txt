@@ -1,0 +1,360 @@
+bits 16
+org 0x7c00
+    jmp haltt
+----
+bits 16
+    mvo ax, 1
+----
+bits 16
+    mov ax,
+----
+bits 16
+    mov ax bx
+----
+bits 16
+    mov al, bx
+----
+bits 16
+    mov ax, bl
+----
+bits 16
+    mov 5, ax
+----
+bits 16
+    mov al, 300
+----
+bits 16
+    mov ax, 70000
+----
+bits 16
+    db 300
+----
+bits 16
+    dw 70000
+----
+bits 16
+x: nop
+x: nop
+----
+bits 16
+a:
+.l: nop
+.l: nop
+----
+bits 16
+    db "abc
+----
+bits 16
+    db 'abc
+    nop
+----
+bits 16
+    times 510 - ($ - $$) db 0
+    times 510 - ($ - $$) db 0
+    times 5 - ($ - $$) db 0
+----
+bits 16
+    times 600 db 0
+    times 510 - ($ - $$) db 0
+    dw 0xaa55
+----
+bits 16
+s: times 200 nop
+    jmp short s
+----
+bits 16
+s: times 200 nop
+    loop s
+----
+bits 16
+s: times 200 nop
+    jcxz s
+----
+bits 16
+start
+    nop
+----
+bits 16
+halt
+hltt
+----
+bits 16
+    mov ax, [ax]
+----
+bits 16
+    mov ax, [bx+bx]
+----
+bits 16
+    mov ax, [si+di]
+----
+bits 16
+    push al
+----
+bits 16
+    mov ds, 5
+----
+bits 16
+    int 300
+----
+bits 16
+    add ax, [bx
+----
+bits 16
+    mov ax, 5 5
+----
+bits 16
+    mov ax, 12z
+----
+bits 16
+    mov ax, (5+3
+----
+bits 16
+    mov ax, 5+
+----
+bits 16
+    db
+----
+bits 16
+    times nop
+----
+bits 16
+    times -1 nop
+----
+bits 17
+    nop
+----
+bits 16
+    %include "foo.inc"
+----
+bits 16
+    resb 4
+    nop
+----
+bits 16
+    jmp foo+
+----
+bits 16
+    mov ax, foo
+    mov bx, bar
+    jmp baz
+    mvo ax, 1
+----
+bits 16
+    lodsb al
+----
+bits 16
+    xor ax
+----
+bits 16
+    hlt ax
+----
+bits 16
+    in al, bx
+----
+bits 16
+    out 0x3f8, al
+----
+bits 16
+    shl ax, bl
+----
+bits 16
+    mov al, 'ab'
+----
+bits 16
+    mov ax, "abc"
+----
+bits 16
+    db ,5
+----
+bits 16
+    mov ax,, 5
+----
+bits 16
+ : nop
+----
+bits 16
+5: nop
+----
+bits 16
+ax: nop
+----
+bits 16
+    mov ax, .next
+----
+bits 16
+    add bx, 70000
+----
+bits 16
+    inc 5
+----
+bits 16
+    xchg ax, 5
+----
+bits 16
+    lea ax, bx
+----
+bits 16
+    div 5
+----
+bits 16
+    cmp 5, ax
+----
+bits 16
+    test al, bx
+----
+bits 16
+    jmp
+----
+bits 16
+    jz ax
+----
+bits 16
+    int
+----
+bits 16
+    mov ax, 5 # no
+----
+bits 16
+    db 0xzz
+----
+bits 16
+    db 10/0
+----
+bits 16
+    mov dl, [0x12345]
+----
+bits 16
+foo equ bar
+    nop
+----
+bits 16
+x equ 1
+x equ 2
+----
+bits 16
+    mov ax, message
+    mov al, message
+    mov ax, message*2
+message: db 1
+----
+bits 16
+    mov ax, bx - message
+message: db 1
+----
+bits 16
+print: macro
+    nop
+----
+bits 16
+    print:
+    mov al, "
+----
+bits 16
+    DB "Upper", 0
+    MOV AX, 5
+Label: JMP label
+----
+bits 16
+    mov ax,0b12
+----
+bits 16
+    dw 0xaa55 dw
+----
+bits 16
+label1: label2: nop
+----
+bits 16
+cpu 186
+    mov eax, 5
+----
+bits 16
+cpu 186
+    movzx ax, bl
+----
+bits 16
+cpu 186
+    mov cr0, eax
+----
+bits 16
+    mov ax, foo
+    mov bx, bar
+    jmp baz
+----
+bits 16
+    foo "x"
+----
+bits 16
+    foo [bx]
+----
+bits 16
+    mvo 5
+----
+bits 16
+    jmpp there
+there:
+----
+bits 16
+    mov ah 0x0e
+----
+bits 16
+    mov ah; 0x0e
+----
+bits 16
+    int10h
+----
+bits 16
+    db "a" "b"
+----
+bits 16
+    db 'it''s'
+----
+bits 16
+    mov ax, [bx+si+di]
+----
+bits 16
+    mov ax, [2*bx]
+----
+bits 16
+    mov [message], byte 5
+    mov ax, word [message]
+    mov al, byte [message]
+    mov al, word [message]
+message: db 1
+----
+bits 16
+label equ
+----
+bits 16
+    mov ax, $$
+    mov ax, 0ffh
+    mov ax, ffh
+----
+bits 16
+    mov ax, 10b
+    mov ax, 0xg
+----
+bits 16
+    push 200
+    push 70000
+----
+bits 16
+    ret ax
+----
+bits 16
+    pop 5
+----
+bits 16
+    mov ax, bx, cx
+----
+bits 16
+    int 0x10 0x16
+----
+bits 16
+    in al, 0x3f8
+----
+bits 16
+    out dx, bl
+----
+bits 16
+    mov dx, 0x3f8
+    out al, dx

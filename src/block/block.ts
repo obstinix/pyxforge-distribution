@@ -132,8 +132,9 @@ export class Block {
     await this.renderer.compileAsync(this.scene, this.camera);
     await breath();
     new ResizeObserver(() => this.measure()).observe(this.hero);
-    new IntersectionObserver(([e]) => {
-      this.seen = e.isIntersecting;
+    // Several changes may come at once: the last one is how it is now.
+    new IntersectionObserver((all) => {
+      this.seen = all.at(-1)!.isIntersecting;
       this.wake();
     }).observe(this.hero);
     document.addEventListener('visibilitychange', () => this.wake());

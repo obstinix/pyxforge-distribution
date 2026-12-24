@@ -4,9 +4,6 @@
 import { VGA_FONT } from './vgafont';
 
 const ROWS = 25;
-/** What is on the screen when the BIOS hands over, read from QEMU's memory at 0xB8000. */
-export const BIOS = 'SeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)\n\n\niPXE (http://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+06FD2080+06F32080 CA00\n\n\n\nBooting from Hard Disk...\n';
-
 /** Lays text out as teletype output: returns, line feeds, wrapping at the edge, and scrolling. */
 export function layout(text: string, cols = 80): { rows: string[]; x: number } {
   const rows: string[] = [''];

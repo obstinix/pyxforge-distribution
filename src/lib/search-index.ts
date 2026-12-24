@@ -25,6 +25,7 @@ export function index(docs: Pick<Doc, 'title' | 'summary' | 'path' | 'headings' 
     { k: 'Page', t: 'Explore the source', u: to('/explore'), w: 'The graph of every package' },
     { k: 'Page', t: 'Releases', u: to('/releases'), w: 'What changed, changelog, fixed, known limits' },
     { k: 'Page', t: 'PyxForge, the home page', u: to('/'), w: 'What it is' },
+    { k: 'Page', t: 'Try it here', u: to('/#desk'), w: 'Change a boot sector, build it, and boot it in a small machine in the page' },
   ];
   for (const d of docs) {
     out.push({ k: 'Doc', t: d.title, u: to(d.path), w: d.summary, b: words(d.text, `${d.title} ${d.summary}`) });
