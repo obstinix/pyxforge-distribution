@@ -293,6 +293,26 @@ export class Scene {
     return { at, yaw, pitch, far, shift };
   }
 
+  /** How much stands in the way when some packages are looked at from a pose: 0 is a clear view. */
+  hidden(pose: Pose, some: Set<number>): number {
+    const eye: Vec3 = [pose.at[0] + Math.sin(pose.yaw) * Math.cos(pose.pitch) * pose.far, pose.at[1] + Math.sin(pose.pitch) * pose.far, pose.at[2] + Math.cos(pose.yaw) * Math.cos(pose.pitch) * pose.far];
+    let sum = 0;
+    this.graph.nodes.forEach((n, j) => {
+      if (some.has(j)) return;
+      const from = sub(n.at, eye);
+      if (length(from) < n.r + 26) sum += 3;
+      for (const i of some) {
+        const way = sub(this.graph.nodes[i].at, eye);
+        const long = length(way);
+        const along = dot(from, way) / long;
+        if (along <= 0 || along >= long - 2) continue;
+        const off = length(sub(from, way.map((v) => (v / long) * along) as Vec3));
+        if (off < n.r * 0.85 + 2) sum++;
+      }
+    });
+    return sum;
+  }
+
   /** The pose that shows one package so that its text can be read: its front sheet, whole, in what is free. */
   poseFor(i: number, room: Room): Pose {
     // Where it is going to be: it may still be on its way back from a pull.
@@ -393,8 +413,8 @@ export class Scene {
     this.sim.step(dt, (i) => this.facing(i));
 
     // What is lit: the package under the pointer or the chosen one, and what it is linked to.
-    const focus = this.hover >= 0 ? this.hover : this.chosen;
-    const near = focus >= 0 ? this.neighbours(focus) : null;
+    const focus = this.hover >= 0 ? this.hover : this.chosen >= 0 ? this.chosen : this.found || this.sim.gravity || !this.lead ? -1 : this.lead.node;
+    const near = focus < 0 ? null : focus === this.lead?.node && this.hover < 0 && this.chosen < 0 ? this.lead.uses : this.neighbours(focus);
     const path = focus < 0 && !this.lit && !this.found && !this.sim.gravity ? this.path : null;
     const quick = ease(dt, 9);
     const shell = this.graph.nodes.findIndex((n) => n.path === 'internal/ui/shell');
@@ -402,7 +422,7 @@ export class Scene {
     const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
     this.graph.nodes.forEach((n, i) => {
       const off = (this.only && !this.only.has(n.group)) || (this.found && !this.found.has(i));
-      let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? (this.front.size ? 0.7 : 0.45) : 0;
+      let dim = off ? 0.92 : this.aside && this.front.has(i) ? 0.62 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? (length(sub(this.sim.pos[i], this.eye)) < this.now.far * 0.62 ? 1.15 : 0.34) : path && !path.has(i) ? (this.front.size ? 0.7 : 0.45) : 0;
       // What stands behind the page's words is only a shadow there.
       const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
       if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
@@ -412,7 +432,8 @@ export class Scene {
       this.light[i] += (this.lightGoal[i] - this.light[i]) * quick;
       // On arrival the graph is assembled from the window outwards.
       const wait = i === shell ? 0 : 0.12 + 0.6 * clamp(length(sub(n.at, this.graph.nodes[shell].at)) / 90, 0, 1);
-      this.fade[i] = clamp((this.arrive - wait) / 0.22, 0, 1);
+      this.since[i] = (this.since[i] ?? 9) + dt;
+      this.fade[i] = clamp((this.arrive - wait) / 0.22, 0, 1) * (this.still ? 1 : clamp(this.since[i] / 0.4, 0, 1));
       this.open[i] += (Number(i === this.chosen) - this.open[i]) * ease(dt, 5);
       const grow = 1 - (1 - this.fade[i]) ** 3;
       const p = this.sim.pos[i];
@@ -438,7 +459,7 @@ export class Scene {
       this.sheets.set(i, 1, s.yaw, s.node, out, longOf(s.long));
     });
     this.graph.links.forEach(([a, b, files], i) => {
-      const on = focus >= 0 ? (a === focus || b === focus ? 1 : 0) : path?.has(a) && path.has(b) ? 1 : 0;
+      const on = focus >= 0 ? ((a === focus || b === focus) && near!.has(a) && near!.has(b) ? 1 : 0) : path?.has(a) && path.has(b) ? 1 : 0;
       const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : this.chosen >= 0 && !on ? 1 : focus >= 0 && !on ? 0.72 : 0;
       this.linkLight[i] += (on - this.linkLight[i]) * quick;
       this.linkDim[i] += (off - this.linkDim[i]) * quick;
@@ -471,6 +492,12 @@ export class Scene {
 
   /** Asked before every picture: what the page holds in front of the graph now. */
   held: (() => Held | null) | null = null;
+  /** The window has the word: what is in front of the graph steps back. */
+  aside = false;
+  /** While nobody has the graph in hand, one package is shown with what it uses. */
+  lead: { node: number; uses: Set<number> } | null = null;
+  /** Seconds since a package was put somewhere else: it comes up there. */
+  private since: number[] = [];
   /** Packages that are held out to the front. */
   readonly front = new Set<number>();
 
@@ -488,8 +515,16 @@ export class Scene {
   }
 
   release(): void {
-    for (const i of this.front) this.sim.home[i] = [...this.graph.nodes[i].at];
+    for (const i of this.front) this.back(i);
     this.front.clear();
+  }
+
+  /** To its own place: the chosen one flies there with the eye, the others are simply there again. */
+  private back(i: number): void {
+    this.sim.home[i] = [...this.graph.nodes[i].at];
+    if (i === this.chosen || this.sim.gravity) return;
+    this.sim.pos[i] = [...this.graph.nodes[i].at];
+    this.since[i] = 0;
   }
 
   private hold(): void {
@@ -502,14 +537,17 @@ export class Scene {
     const first = !this.front.size && this.arrive < 0.3;
     for (const i of [...this.front]) {
       if (now?.front.some((f) => f.node === i)) continue;
-      this.sim.home[i] = [...this.graph.nodes[i].at];
+      this.back(i);
       this.front.delete(i);
     }
     for (const { node, box } of now?.front ?? []) {
       // As near as makes a sheet of it as wide as the box.
       const { at } = this.place(box, (SHEET_W * this.focal) / this.ratio / box.w);
       this.sim.home[node] = at;
-      if (first) this.sim.pos[node] = [...at];
+      if (first || (!this.front.has(node) && this.sim.held !== node)) {
+        this.sim.pos[node] = [...at];
+        if (!first) this.since[node] = 0;
+      }
       this.front.add(node);
     }
   }
@@ -647,7 +685,7 @@ export class Scene {
       const big = o.n.files.length > 8;
       const lines = Math.sqrt(o.n.lines);
       const size = clamp((big ? 2.8 : 2.1) * o.s.px, o.i === focus ? 18 : 13, o.i === focus ? 34 : front ? 22 : 28) + (lines > 60 ? 4 : 0);
-      const above = big ? o.n.r * 0.82 : front ? 3.45 + o.n.files.length * 0.2 : 3.9 + o.n.files.length * 0.3;
+      const above = big ? o.n.r * 0.82 : front ? 3.45 + o.n.files.length * 0.2 : 3.45 + (o.n.files.length - 1) * 0.31;
       const w = o.n.name.length * size * 0.465;
       // Over its package, or under it: the first place where it covers nothing else.
       const under = -above - (size * 1.15) / o.s.px;
@@ -657,6 +695,7 @@ export class Scene {
       if (this.few && !this.path?.has(o.i)) continue;
       if (this.sim.gravity && lines < 30 && o.n.r < 8) continue;
       if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
+      if (near && !near.has(o.i)) continue;
       // The panel beside an opened package has its name.
       if (o.i === this.chosen) continue;
       const must = o.i === focus || front || big;
@@ -680,7 +719,7 @@ export class Scene {
       if (top === null) continue;
       this.nameAt[o.i] = top;
       taken.push(boxAt(top));
-      goal[o.i] = o.i === focus ? 1 : near ? (near.has(o.i) ? 0.95 : 0.12) : clamp(1.25 - o.s.z / 300, 0.82, 1);
+      goal[o.i] = o.i === focus ? 1 : near ? (near.has(o.i) ? 1 : 0) : clamp(1.25 - o.s.z / 300, 0.82, 1);
     }
     const e = ease(dt, 8);
     this.nameAlpha = this.nameAlpha.map((a, i) => a + (goal[i] - a) * e);

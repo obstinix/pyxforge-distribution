@@ -3,6 +3,7 @@
 import { $, $$, calm, say } from '../ui/env';
 import { machine } from './machine';
 import { AT, message } from './message';
+import { BIOS, vga } from './vga';
 
 const form = $<HTMLFormElement>('[data-try]');
 if (form) {
@@ -25,14 +26,25 @@ if (form) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     mine = true;
+    qemu.hidden = false;
+    print ??= vga($<HTMLCanvasElement>('canvas', qemu)!, () => {}, 40);
     machine.write(message(input.value));
     document.dispatchEvent(new CustomEvent('try:boot'));
     machine.go(calm());
   });
   // Where the graph does not draw the window, the message is written into its picture.
   const screen = $('[data-said]')!;
+  // QEMU's own window comes up over the editor, in the text mode with the large letters.
+  const qemu = $('[data-qemu]')!;
+  let print: ((text: string) => void) | null = null;
+  $('[data-qemu-close]')!.addEventListener('click', () => {
+    qemu.hidden = true;
+    document.dispatchEvent(new CustomEvent('try:close'));
+    input.focus({ preventScroll: true });
+  });
   machine.listen(({ cpu, running }) => {
     if (mine) {
+      print?.(BIOS + cpu.screen);
       screen.hidden = false;
       screen.textContent = cpu.serial.trim() + (running ? '▌' : '');
     }

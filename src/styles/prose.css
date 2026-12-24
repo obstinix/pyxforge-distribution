@@ -1,5 +1,6 @@
 /* Running text: the documentation, the release notes, and the longer parts of other pages. */
-.prose { min-width: 0; max-width: 46rem; }
+.prose { min-width: 0; max-width: 47rem; }
+.prose .code { font-size: 0.8125rem; }
 .prose > * + * { margin-top: 1rem; }
 .prose > h2 { margin-top: 3rem; padding-top: 0; font-size: 1.625rem; letter-spacing: -0.04em; }
 .prose > h3 { margin-top: 2.1rem; font-size: 1.1875rem; }

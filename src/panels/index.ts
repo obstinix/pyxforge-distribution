@@ -35,7 +35,11 @@ function editor(root: HTMLElement): void {
     all = $$('[data-at]', root);
   };
   const follow = (m: Moment) => {
-    if (m.version !== version) (version = m.version), relist();
+    if (m.version !== version) {
+      version = m.version;
+      relist();
+      $('[data-stale]', root)!.hidden = !machine.typed.size;
+    }
     const at = m.cpu.halted ? m.cpu.ip : m.next.at;
     for (const l of all) {
       const on = Number(l.dataset.at) === at;

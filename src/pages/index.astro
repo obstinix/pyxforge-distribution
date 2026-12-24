@@ -24,6 +24,8 @@ import Still from '../components/Still.astro';
 const t = data.totals;
 const [sourceWide, binaryWide, sourceNarrow, binaryNarrow] = await Promise.all([heroSource, heroBinary, pocketSource, pocketBinary].map(async (src) => (await getImage({ src, width: Math.min(1440, src.width), quality: 82 })).src));
 const session = [cli.runs.build, { ...cli.runs.run, out: cli.runs.run.out }];
+// Four lines, so that in Binary each can stand under its bytes.
+const headline = ['A native editor', 'that builds,', 'boots and debugs', 'operating systems.'];
 const n = (x: number) => x.toLocaleString('en');
 const parts = [
   { id: 'edit', title: 'Edit', text: 'Tabs in up to three groups, folding, find and replace, and highlighting for the usual languages. Language servers add completion, hover, definitions, references, rename and formatting. Files keep their encoding and every line its own ending.', shot: 'tour-edit', alt: 'The editor with pyxforge.toml and boot.asm side by side, and the outline of boot.asm', links: [['Editor', '/docs/editor'], ['Language servers', '/docs/language-servers']] },
@@ -50,11 +52,15 @@ const parts = [
     <section class="hero" data-stop="hero">
       <div class="hero-shade" data-quiet aria-hidden="true"></div>
       <div class="show">
-        <div class="hang" data-source-wide={sourceWide} data-binary-wide={binaryWide} data-source-narrow={sourceNarrow} data-binary-narrow={binaryNarrow} aria-hidden="true">
+        <div class="hang" data-source-wide={sourceWide} data-binary-wide={binaryWide} data-source-narrow={sourceNarrow} data-binary-narrow={binaryNarrow}>
           {([['source', sourceWide, sourceNarrow], ['binary', binaryWide, binaryNarrow]] as const).map(([t, big, small]) => (
             <picture class={`in-${t}`}><source media="(max-width: 599px)" srcset={small} /><img src={big} width="1680" height="1060" alt="" loading="lazy" decoding="async" /></picture>
           ))}
-          <samp data-said hidden></samp>
+          <samp data-said aria-hidden="true" hidden></samp>
+          <div class="qemu" data-qemu role="group" aria-label="QEMU’s window" hidden>
+            <div class="qemu-bar"><span>QEMU</span><button type="button" data-qemu-close>Close</button></div>
+            <div class="qemu-screen"><canvas aria-hidden="true"></canvas></div>
+          </div>
         </div>
         <form class="try pane js-only" data-try aria-label="Boot your own message">
           <div class="pane-bar"><span class="pane-name">boot.bin</span><span class="note" data-try-note>Type over what it prints</span></div>
@@ -67,14 +73,14 @@ const parts = [
         </form>
       </div>
       <div class="hero-text">
-        <h1 data-chars-type>A native editor that builds, boots and debugs operating systems.</h1>
-        <p class="lede">PyxForge puts the editor, the terminal, QEMU and GDB in one window, around one small project file. It is a single program written in Go, with no browser engine inside, no account and no telemetry.</p>
+        <h1 data-chars-type>{headline.map((l) => <Fragment><span class="line" data-hex={[...l].map((c) => c.charCodeAt(0).toString(16)).join(' ')}>{l}</span>{' '}</Fragment>)}</h1>
+        <p class="lede">PyxForge puts the editor, the terminal, QEMU and GDB in one window<span class="more">, around one small project file</span>. It is a single program written in Go<span class="more">, with no browser engine inside, no account and no telemetry</span>.</p>
         <div class="acts">
           <Download />
           <a class="btn no-touch" href={to('/docs/tutorial')}><span>Read the tutorial</span></a>
         </div>
         <p class="meta">Windows 10 (1809) or later, 64-bit. <a href={to('/download')}>Checksum, SmartScreen and Linux</a></p>
-        <p class="hero-note" data-quiet>Around it is PyxForge’s own source, {n(t.lines)} lines of Go. <span class="when-live">Pull a package, click one to read it, or <button type="button" class="as-link" data-gravity-link>let it all fall</button>.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</span></p>
+        <p class="hero-note" data-quiet>The stacks are PyxForge’s own source, {n(t.lines)} lines of Go. <span class="when-live">Pull one, click it to read it, or <button type="button" class="as-link" data-gravity-link>let it all fall</button>.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>hit it four times</button>.</span></p>
       </div>
     </section>
 

@@ -25,8 +25,8 @@ export function layout(text: string, cols = 80): { rows: string[]; x: number } {
   return { rows: rows.slice(-ROWS), x };
 }
 
-/** Returns what puts a text on the screen. `mode` is told how many columns there are. */
-export function vga(canvas: HTMLCanvasElement, mode: (cols: number) => void): (text: string) => void {
+/** Returns what puts a text on the screen. `mode` is told how many columns there are; `only` fixes them. */
+export function vga(canvas: HTMLCanvasElement, mode: (cols: number) => void, only?: 40 | 80): (text: string) => void {
   const g = canvas.getContext('2d')!;
   const font = Uint8Array.from(atob(VGA_FONT), (c) => c.charCodeAt(0));
   let text = '';
@@ -36,7 +36,7 @@ export function vga(canvas: HTMLCanvasElement, mode: (cols: number) => void): (t
   const draw = () => {
     const { clientWidth: wide, clientHeight: tall } = canvas.parentElement!;
     if (!wide || !tall) return;
-    const now = wide < 460 ? 40 : 80;
+    const now = only ?? (wide < 460 ? 40 : 80);
     if (now !== cols) mode((cols = now));
     canvas.width = cols * 8 * BY;
     const high = Math.min(ROWS, Math.max(3, Math.floor(tall / ((wide / cols) * 2))));

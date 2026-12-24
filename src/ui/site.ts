@@ -75,6 +75,21 @@ addEventListener('keydown', (e) => {
 $('[data-palette]')?.addEventListener('pointerenter', () => void import('./palette').then((m) => m.warm()), { once: true });
 document.addEventListener('site:gravity', () => gravity());
 
+// ---- small screens: the strip at the foot leaves while somebody reads on, and comes back on the way up
+{
+  const strip = $('.status')!;
+  let from = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      if (Math.abs(scrollY - from) < 12) return;
+      strip.classList.toggle('is-out', scrollY > from && scrollY > 120 && innerWidth < 960);
+      from = scrollY;
+    },
+    { passive: true },
+  );
+}
+
 // ---- strings: pulled along as the page is read ---------------------------------------------------
 const strings = $$('[data-string]');
 if (strings.length && !calm()) {
@@ -99,7 +114,6 @@ heads.forEach((h, i) => {
   h.dataset.size = Math.max(0, end - address(h)).toLocaleString('en');
   h.addEventListener('click', (e) => theme() === 'binary' && e.offsetY < 20 && bytes(address(h)));
 });
-if (heads.length > 1 && !$('.docs-nav')) void import('./rail').then((m) => m.mountRail(heads));
 document.addEventListener('site:bytes', () => bytes());
 
 // ---- once the page has settled ------------------------------------------------------------------

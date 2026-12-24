@@ -21,23 +21,18 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
           <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a></p>
           <div class="ask" id="smartscreen">
             <h2>Windows will ask once</h2>
-            <p>The installer is not code-signed yet, so SmartScreen may show a blue window that says <em>Windows protected your PC</em>. Check the SHA-256; if it matches, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
-            <p>The window is about the missing signature. It does not mean that something was found in the file. If the SHA-256 does not match, delete the file.</p>
+            <p>The installer is not code-signed yet, so SmartScreen stops it with a window like this. It is about the missing signature. It does not mean that something was found in the file.</p>
+            <div class="smart" role="img" aria-label="A drawing of the window: it says Windows protected your PC. First choose More info, then Run anyway.">
+              <strong>Windows protected your PC</strong>
+              <span>… an unrecognized app from starting. <u>More info</u><b>1</b></span>
+              <span class="smart-end"><i>Run anyway<b>2</b></i><i class="is-no">Don’t run</i></span>
+            </div>
+            <p>Check the SHA-256 first. If it matches, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If it does not, delete the file.</p>
           </div>
           <dl class="facts">
             <div><dt>Published</dt><dd><time datetime={release.publishedAt}>{released}</time></dd></div>
             <div><dt>Exact size</dt><dd>{installer.size.toLocaleString('en')} bytes</dd></div>
           </dl>
-          <div class="needs" id="requirements">
-            <h2>What it needs</h2>
-            <ul>
-              <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
-              <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
-              <li>No administrator rights: it installs for your account only</li>
-            </ul>
-            <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
-            {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
-          </div>
         </Fragment>
       ) : (
         <Fragment>
@@ -48,6 +43,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
     </section>
 
     {installer && (
+      <div>
       <section class="hash pane" data-hash data-sha={installer.sha256} aria-labelledby="hash-title">
         <div class="pane-bar"><h2 id="hash-title" class="pane-name">SHA-256</h2><span class="note">{installer.name}</span></div>
         <div class="hash-in">
@@ -64,15 +60,26 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
             <input id="pick" type="file" accept=".exe" class="sr" />
             <p class="verdict meta" data-verdict role="status"></p>
           </div>
-          <div class="by-hand">
-            <h3>Or by hand</h3>
+          <details class="by-hand">
+            <summary>Or by hand, in PowerShell</summary>
             <p>In the folder you downloaded to. Compare the result with the digits above.</p>
             <Fragment set:html={whole(codeBlock(hashCommand!, 'powershell'))} />
             <p>Every file also carries signed build provenance. With the <a href="https://cli.github.com/">GitHub CLI</a> this checks that the project’s own release workflow built it:</p>
             <Fragment set:html={whole(codeBlock(`gh attestation verify .\\${installer.name} --repo obstinix/PyxForge`, 'powershell'))} />
-          </div>
+          </details>
         </div>
       </section>
+          <div class="needs" id="requirements">
+            <h2>What it needs</h2>
+            <ul>
+              <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
+              <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
+              <li>No administrator rights: it installs for your account only</li>
+            </ul>
+            <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
+            {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
+          </div>
+      </div>
     )}
   </div>
 

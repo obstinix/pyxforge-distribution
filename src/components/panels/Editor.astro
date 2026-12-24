@@ -13,6 +13,7 @@ const lines = code(asm, 'nasm');
 const can = (n: number) => at.has(n) && at.get(n)! < ORG + 0x31;
 ---
 <Pane kind="editor" name="editor" title="Editor">
+  <span slot="bar" class="stale" data-stale hidden>boot.bin was changed by hand</span>
   <div class="tablist" role="tablist" aria-label="Open files">
     <button type="button" role="tab" id="tab-asm" aria-selected="true" aria-controls="file-asm"><span>boot.asm</span></button>
     <button type="button" role="tab" id="tab-toml" aria-selected="false" aria-controls="file-toml" tabindex="-1"><span>pyxforge.toml</span></button>
@@ -56,6 +57,7 @@ const can = (n: number) => at.has(n) && at.get(n)! < ORG + 0x31;
   button.gutter[aria-pressed='true']::before { background: var(--g-debug); }
   button.gutter:focus-visible { outline-offset: -2px; }
   .dis .gutter { width: 4.2rem; }
+  .stale { color: var(--warn); font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .is-now { background: color-mix(in srgb, var(--accent) 17%, transparent); box-shadow: inset 2px 0 var(--accent); }
   .is-now .gutter, .is-now :global(.t-com) { color: var(--strong); }
 </style>

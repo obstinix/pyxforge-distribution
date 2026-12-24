@@ -42,8 +42,8 @@
 @media (hover: none) and (pointer: coarse) {
   /* Its place is kept from the start, so that nothing moves when the script is there. */
   html.js .acts > .touch-only[hidden] { display: inline-flex !important; }
-  html.js .acts:has(> .touch-only) > .touch-only { order: -1; min-height: 4rem; padding-inline: 1.4rem; font-size: 1.0625rem; font-weight: 700; color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
-  html.js .acts:has(> .touch-only) > .btn-get { min-height: 4rem; padding-block: 0.4rem; color: var(--strong); background: var(--pane-solid); border-color: var(--edge); }
+  html.js .acts:has(> .touch-only) > .touch-only { order: -1; min-height: 3.6rem; padding-inline: 1.4rem; font-size: 1.0625rem; font-weight: 700; color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  html.js .acts:has(> .touch-only) > .btn-get { min-height: 3.6rem; padding-block: 0.3rem; color: var(--strong); background: var(--pane-solid); border-color: var(--edge); }
 }
 @media (max-width: 420px) { .btn-get { gap: 0.8rem; padding-inline: 1.1rem !important; } .btn-get .get-name { font-size: 1.0625rem; } }
 html[data-theme='binary'] .btn:not([disabled]) { --d: transparent calc(50% - 0.8px), var(--edge) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px); background-image: linear-gradient(to top right, var(--d)), linear-gradient(to top right, var(--d)); background-size: 10px 10px; background-position: 100% 0, 0 100%; background-origin: border-box; background-repeat: no-repeat; }
@@ -109,7 +109,7 @@ html:not([data-theme='binary']) .in-binary, html[data-theme='binary'] .in-source
 .code pre { padding: 0.95rem 1.1rem; overflow-x: auto; tab-size: 4; scrollbar-width: thin; }
 .code code { font-size: 1em; }
 /* Binary: every line at its address in the block. */
-html[data-theme='binary'] .code .ln::before { content: attr(data-off); margin-inline-end: 1.4rem; color: var(--faint); user-select: none; }
+html[data-theme='binary'] .code .ln::before { content: attr(data-off); margin-inline-end: 0.9rem; color: var(--faint); user-select: none; }
 /* A line longer than its block fades where it goes on. */
 .code pre, .session pre { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 1.4rem), transparent); mask: linear-gradient(90deg, #000 calc(100% - 1.4rem), transparent); }
 .bytes-box pre div { max-width: 100%; }

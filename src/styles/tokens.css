@@ -16,8 +16,8 @@ html {
   --line: #3a332c;
   --edge: #5a5148;
   --text: #e4dccf;
-  --dim: #b0a698;
-  --faint: #8f8578;
+  --dim: #bcb2a4;
+  --faint: #9c9184;
   --strong: #fff6e8;
   --accent: #ec5f74;
   --accent-lit: #ff8795;
@@ -59,8 +59,8 @@ html[data-theme='binary'] {
   --line: #26303b;
   --edge: #43525f;
   --text: #cfd8e4;
-  --dim: #9eabba;
-  --faint: #7f8e9f;
+  --dim: #aab6c5;
+  --faint: #8c9aab;
   --strong: #f4f8ff;
   --accent: #ffb224;
   --accent-lit: #ffd078;

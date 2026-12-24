@@ -28,7 +28,7 @@ const PARTS = {
   'narrow-edit': { 'narrow-edit': [104, 72, 980, 588] },
   'tour-problems': { 'tour-problems': [104, 392, 1132, 708], 'narrow-problems': [104, 460, 896, 660] },
   'tour-boot': { 'tour-boot': [104, 352, 1440, 898], 'narrow-boot': [104, 784, 920, 460] },
-  'tour-debug': { 'tour-debug': null, 'panel-debug': [105, 226, 1765, 509] },
+  'tour-debug': { 'tour-debug': null, 'panel-debug': [105, 82, 1895, 1098] },
   'narrow-debug': { 'narrow-debug': [104, 774, 880, 658] },
   wizard: { wizard: [472, 200, 1616, 1200] },
   pocket: { 'narrow-hero': [108, 226, 910, 476] },

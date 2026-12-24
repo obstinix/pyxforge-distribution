@@ -37,11 +37,10 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
   const path = decodeURIComponent(location.pathname).slice(0, 160);
   const bytes = new TextEncoder().encode(path);
   const rows: string[] = [];
-  // Eight to a row on a phone, so that the letters are beside their bytes there too.
-  const wide = innerWidth < 1100 ? 8 : 16;
-  for (let i = 0; i < bytes.length; i += wide) {
-    const row = [...bytes.slice(i, i + wide)];
-    rows.push(`${i.toString(16).padStart(3, '0')}  ${row.map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(wide * 3)} ${row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}`);
+  // Eight to a row, so that the letters are beside their bytes on a phone too.
+  for (let i = 0; i < bytes.length; i += 8) {
+    const row = [...bytes.slice(i, i + 8)];
+    rows.push(`${i.toString(16).padStart(3, '0')}  ${row.map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(24)} ${row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}`);
   }
   $('[data-path]')!.textContent = path;
   $('[data-size]')!.textContent = `${bytes.length} bytes`;

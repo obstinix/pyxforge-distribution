@@ -36,19 +36,12 @@ export interface Options {
   room: () => Room;
 }
 
-const centre = (g: Group): Vec3 => {
-  const n = graph.nodes.filter((x) => x.group === g);
-  const w = n.reduce((s, x) => s + x.r, 0);
-  return [0, 1, 2].map((k) => n.reduce((s, x) => s + x.at[k] * x.r, 0) / w) as Vec3;
-};
-export const poseOf = (g: Group, yaw: number, pitch: number, far: number, shift: [number, number]): Pose => ({ at: centre(g), yaw, pitch, far, shift });
-
 /** Where the camera stands when everything lies on the floor. */
 const FALLEN: Pick<Pose, 'at' | 'far' | 'pitch'> = { at: [2, -47, 4], far: 78, pitch: 0.34 };
 
 export class View {
   readonly scene: Scene;
-  private canvas: HTMLCanvasElement;
+  readonly canvas: HTMLCanvasElement;
   private visible = false;
   private covered = false;
   private frame = 0;

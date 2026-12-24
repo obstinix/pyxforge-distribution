@@ -1,5 +1,5 @@
 // Explore: the graph at its full size, with search and filters over the same list of packages.
-import { $, $$ } from '../ui/env';
+import { $, $$, calm } from '../ui/env';
 import type { Pose } from './scene';
 
 const host = $('[data-graph-explore]')!;
@@ -85,6 +85,42 @@ async function start(): Promise<void> {
   }
   document.addEventListener('gravity', (e) => v.drop((e as CustomEvent<boolean>).detail));
   narrow();
+  // Until somebody takes it in hand the graph explains itself: one package after the other, lit with
+  // what it uses, and named below.
+  const { graph } = await import('./view');
+  const tour = ['internal/qemu', 'internal/gdb', 'internal/build', 'internal/lsp', 'internal/git', 'internal/term'].map((p) => graph.nodes.findIndex((n) => n.path === p)).filter((i) => i >= 0);
+  const words = $('[data-tour]', host)!;
+  let k = 0;
+  const next = () => {
+    const i = tour[k++ % tour.length];
+    const to = graph.links.filter((l) => l[0] === i).map((l) => l[1]);
+    const names = to.map((j) => graph.nodes[j].name);
+    const uses = new Set([i, ...to]);
+    v.scene.lead = { node: i, uses };
+    // The camera goes to where all of them can be seen.
+    const room = wide() ? { left: 70, right: 70, top: 70, bottom: 120 } : { left: 24, right: 24, top: 60, bottom: 40 };
+    const from = Array.from({ length: 16 }, (_, n) => (n / 16) * Math.PI * 2).flatMap((yaw) => [0.12, 0.5].map((pitch) => {
+      const q = v.scene.poseAll(yaw, pitch, room, uses);
+      return { ...q, far: Math.max(q.far * 1.08, 58) };
+    }));
+    const p = from.map((q) => [q, v.scene.hidden(q, uses) * 60 + q.far] as const).reduce((a, b) => (b[1] < a[1] ? b : a))[0];
+    const near = (yaw: number) => yaw + Math.round((v.scene.pose.yaw - yaw) / (2 * Math.PI)) * 2 * Math.PI;
+    v.scene.go({ ...p, yaw: near(p.yaw), far: p.far }, 1.6);
+    words.replaceChildren(Object.assign(document.createElement('strong'), { textContent: graph.nodes[i].path }), names.length ? ` uses ${names.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : ' stands alone');
+    v.wake();
+  };
+  next();
+  const timer = calm() ? 0 : window.setInterval(() => !document.hidden && v.scene.lead && next(), 6000);
+  const stop = () => {
+    clearInterval(timer);
+    if (!v.scene.lead) return;
+    v.scene.lead = null;
+    words.textContent = '';
+    if (v.scene.chosen < 0) v.home();
+    v.wake();
+  };
+  for (const e of ['pointerdown', 'keydown', 'wheel']) host.addEventListener(e, stop, { once: true, passive: true });
+  v.canvas.addEventListener('pointermove', stop, { once: true });
   const open = () => {
     const want = decodeURIComponent(location.hash.slice(1));
     const li = want && items.find((x) => x.querySelector('a')!.textContent === want);

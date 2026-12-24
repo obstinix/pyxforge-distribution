@@ -8,6 +8,8 @@ const host = $('[data-graph-home]')!;
 const hang = $('.hang', host)!;
 // The terminal in the two pictures of the window, measured in their pixels: see DEVELOPMENT.md.
 const picture = (w: number, h: number, x: number, y: number, rows: number, right: number, blank: number): WindowPicture => ({ term: [x / w, y / h, 16.8 / w, 41.6 / h], rows: [rows, right / w, blank / h] });
+/** What each part of the work is mainly done by. */
+const MAIN = { edit: 'internal/textbuf', build: 'internal/build', boot: 'internal/qemu', debug: 'internal/gdb' };
 const PICTURES = { wide: picture(1680, 880, 134, 565, 4, 1290, 790), narrow: picture(910, 476, 26, 422, 1, 900, 466) };
 
 /** The place of the window on the canvas: now, or as it is at the top of the page. */
@@ -17,7 +19,7 @@ function hangBox(top = false): Box | null {
 }
 
 async function start(): Promise<void> {
-  const { graph, View, poseOf } = await import('./view');
+  const { graph, View } = await import('./view');
   const wide = () => innerWidth >= 960;
   const rem = (n: number) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
   // The first screen is about one way through: from the settings to a build, a machine and a debugger.
@@ -36,8 +38,14 @@ async function start(): Promise<void> {
     return best(scene, path, room, wide() ? 0.1 : 0.2, wide() ? [0.2, -0.1, 0.5] : [0.25, 0.7]);
   };
   // On a small screen the part's own packages stand above its words.
-  const part = (g: Group, yaw: number, pitch: number, far: number, side: number) => (scene: Scene) =>
-    wide() ? poseOf(g, yaw, pitch, far, [side, 0]) : best(scene, of(g), { left: 18, right: 18, top: 40, bottom: stage().clientHeight * 0.52 }, 0.16, [yaw, yaw + 0.6, yaw - 0.6, yaw + 1.2]);
+  const part = (g: Group, yaw: number, pitch: number, far: number, side: number) => (scene: Scene) => {
+    if (!wide()) return best(scene, of(g), { left: 18, right: 18, top: 40, bottom: stage().clientHeight * 0.52 }, 0.16, [yaw, yaw + 0.6, yaw - 0.6, yaw + 1.2]);
+    // Beside the words of the part, all of its packages, whole.
+    const taken = $('.part-text', host)!.offsetWidth + (stage().clientWidth - $('.part-text', host)!.parentElement!.clientWidth) / 2 + rem(4.5);
+    const room = { left: side < 0 ? taken : 30, right: side < 0 ? 30 : taken, top: 56, bottom: 34 };
+    const p = best(scene, of(g), room, pitch, [yaw, yaw + 0.5, yaw - 0.5]);
+    return { ...p, far: Math.max(p.far * 1.06, far * 0.8) };
+  };
   const poses: Record<string, (scene: Scene) => Pose> = {
     hero,
     edit: part('edit', -0.55, 0.14, 58, -0.42),
@@ -55,7 +63,16 @@ async function start(): Promise<void> {
       const window = wide() && (host.dataset.at ?? 'hero') === 'hero' ? hangBox() : null;
       // The page shows its own picture of the window until the graph's is there, in the same place.
       host.classList.toggle('has-window', wide() && scene.windowThere);
-      if ((host.dataset.at ?? 'hero') !== 'hero' || innerWidth < 600) return null;
+      const at = host.dataset.at ?? 'hero';
+      if (at !== 'hero' && innerWidth < 600) {
+        // On a phone the part's main package rides on the card with its words.
+        const card = $(`#${at} .part-text`, host)!.getBoundingClientRect();
+        const w = Math.min(230, innerWidth * 0.6);
+        const node = graph.nodes.findIndex((n) => n.path === MAIN[at as keyof typeof MAIN]);
+        const lean = ((graph.nodes[node].files.length - 1) / 2) * 0.087 * 0.62;
+        return { window: null, front: [{ node, box: { x: (innerWidth - w) / 2, y: card.top - c.top - 26 - w * (0.4525 + lean) - w / 2, w, h: w } }] };
+      }
+      if (at !== 'hero' || innerWidth < 600) return null;
       if (window && window.y + window.h < 0) return null;
       // The three the headline names, side by side over the window, or over the headline on a tablet: as
       // large as there is room for. In a stack each sheet is a little lower and more to the left.
@@ -103,7 +120,9 @@ async function start(): Promise<void> {
   // Once somebody boots their own message the window prints it: what the machine of this page puts on
   // its serial port, as it does.
   let mine = false;
+  document.addEventListener('try:close', () => ((view.scene.aside = false), view.wake()));
   document.addEventListener('try:boot', () => {
+    view.scene.aside = true;
     if (mine) return;
     mine = true;
     machine.listen(({ cpu, running }) => {
