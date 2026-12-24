@@ -103,18 +103,18 @@ The site is at https://pyxforge.obstinix.workers.dev. One Worker, `pyxforge`, se
 (`wrangler.jsonc`). The Worker's name is the first part of the address: with another name a deploy goes
 somewhere else, and the live site stays as it was.
 
-The address itself is in no page and no code. It has to be given to every build that goes online, or the
-sitemap is empty, pages have no canonical link, and the picture for shared links is not found:
+Cloudflare is connected to this repository: it builds every push to `main` and puts it online (the check
+"Workers Builds: pyxforge" on the commit). So a push to `main` is a deploy. By hand it is:
 
 ```sh
-PUBLIC_SITE_URL=https://pyxforge.obstinix.workers.dev npm run deploy    # needs `npx wrangler login` once
+npm run deploy    # needs `npx wrangler login` once
 ```
 
-In PowerShell, set it first: `$env:PUBLIC_SITE_URL = 'https://pyxforge.obstinix.workers.dev'`.
+The address stands in `astro.config.mjs`. The sitemap, the canonical links and the picture for shared links need
+it. For another address, set `PUBLIC_SITE_URL` when building; without its own value the one in the file is used.
 
-CI deploys from `main` once the repository has the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets;
-until then it skips the step. It takes the address from the repository variable `PUBLIC_SITE_URL` (Settings,
-Secrets and variables, Actions, Variables), which needs the same value.
+The workflow's own deploy step runs only when the repository has the `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` secrets, and is skipped otherwise.
 
 To serve the site under a sub-path, set `base` in `astro.config.mjs`.
 

@@ -1,10 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// What is to go online is built with PUBLIC_SITE_URL, the site's public address (README.md, Deployment):
-// it gives canonical links, the sitemap and absolute Open Graph URLs. Without it every link stays
-// relative and the site works on any host.
-const site = process.env.PUBLIC_SITE_URL || undefined;
+// The site's public address. Canonical links, the sitemap and the picture for shared links need it; every
+// other address is relative, so the site works on any host. PUBLIC_SITE_URL replaces it (README.md, Deployment).
+const site = process.env.PUBLIC_SITE_URL || 'https://pyxforge.obstinix.workers.dev';
 
 export default defineConfig({
   site,

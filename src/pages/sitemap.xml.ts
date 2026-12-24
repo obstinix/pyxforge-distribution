@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { docs } from '../lib/docs';
 import { to } from '../lib/url';
-// Absolute addresses need PUBLIC_SITE_URL; without it the sitemap is empty on purpose.
+// A sitemap needs whole addresses; the site's own is in astro.config.mjs.
 export const GET: APIRoute = ({ site }) => {
   const paths = ['/', '/tour', '/explore', '/download', '/releases', '/credits', '/docs', ...docs.map((d) => d.path)];
   const urls = site ? paths.map((p) => `  <url><loc>${new URL(to(p), site).href}</loc></url>`).join('\n') : '';
