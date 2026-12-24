@@ -4,7 +4,7 @@ summary: What PyxForge does not do, or does not do yet.
 ---
 ## Platforms
 
-- macOS is not supported.
+- macOS: not yet. Coming soon.
 - On Linux there is no package yet; you [build it from source](/docs/building-from-source).
 - Windows on ARM has no build of its own.
 

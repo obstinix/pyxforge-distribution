@@ -26,6 +26,7 @@
 .text-btn:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 .text-btn:active { color: var(--ash); }
 @media (hover: hover), (pointer: fine) { .touch-only { display: none !important; } }
+@media (hover: none) and (not (pointer: fine)) { .mouse-only { display: none !important; } }
 
 /* The marks of the systems it runs on. */
 .mark { display: inline-block; flex: none; width: 1.375rem; height: 1.375rem; fill: currentColor; vertical-align: -0.3rem; }

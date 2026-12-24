@@ -18,7 +18,8 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
   sector can be changed, assembled and booted in the page, which says that this is a demonstration. Its windows
   have weight: let go, they fall to the foot of the screen and go on working there.
 - **The background** of every page: a ship's compass in a heavy sea, drawn in characters that answer the
-  pointer. Pyxis is the mariner's compass.
+  pointer. Pyxis is the mariner's compass. The same compass closes every page as an engraving, whose light the
+  pointer moves.
 - **The search** in the drawer (`Ctrl K` or `/`): what is typed is written across the background in huge
   letters, and every result sends a ripple through them.
 - **The graph** in Explore: PyxForge's own source in 3D. Every sheet is a file, every string between two
@@ -55,6 +56,7 @@ src/
   block/                          the block on the home page: its shape, its print, its weight
   desk/                           the windows on the home page: editor, terminal, machine
   graph/                          the 3D graph: data to characters, camera, weight, page
+  engraving/                      the picture in the footer: a solid, and the lines that are laid on it
   gl/                             the characters the graph and the background are drawn with
   physics/                        a solver for boxes that fall, stack and rest, and the windows that do
   panels/                         the small machine: assembler, processor, files, shell; the one beside the tutorial

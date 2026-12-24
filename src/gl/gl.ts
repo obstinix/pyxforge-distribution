@@ -10,11 +10,12 @@ export interface Program {
 
 /**
  * Compiles programs side by side. Asking how a program is doing waits for it, so where the browser can
- * say without waiting, the page goes on meanwhile.
+ * say without waiting, the page goes on meanwhile. What a vertex shader works out can be kept in a buffer
+ * instead of being drawn: `keep` names it.
  */
-export async function programs(gl: WebGL2RenderingContext, sources: [vertex: string, fragment: string][]): Promise<Program[]> {
+export async function programs(gl: WebGL2RenderingContext, sources: [vertex: string, fragment: string, keep?: string[]][]): Promise<Program[]> {
   const started: { p: WebGLProgram; shaders: WebGLShader[] }[] = [];
-  for (const [vertex, fragment] of sources) {
+  for (const [vertex, fragment, keep] of sources) {
     const p = gl.createProgram()!;
     const shaders = ([[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const).map(([type, src]) => {
       const s = gl.createShader(type)!;
@@ -23,6 +24,7 @@ export async function programs(gl: WebGL2RenderingContext, sources: [vertex: str
       gl.attachShader(p, s);
       return s;
     });
+    if (keep) gl.transformFeedbackVaryings(p, keep, gl.INTERLEAVED_ATTRIBS);
     gl.linkProgram(p);
     started.push({ p, shaders });
     await new Promise((r) => setTimeout(r));

@@ -1,0 +1,31 @@
+---
+// The download on the home page, after the desk: one file to have, one way to build it, one that is to come.
+import { installer } from '../lib/site';
+import { to } from '../lib/url';
+import Download from './Download.astro';
+import Mark from './Mark.astro';
+---
+<section class="get-it" id="get" aria-labelledby="get-title">
+  <div class="falls">
+    <h2 id="get-title">Now boot your own.</h2>
+    <p class="lede">PyxForge does this on your computer, with QEMU, GDB and your own compilers. It is free, works offline and has no telemetry.</p>
+  </div>
+  <div class="gets falls">
+    <div class="get-win">
+      <Download copy />
+      <p>For 64-bit Windows 10 from version 1809, and Windows 11. It installs for your account, without administrator rights, and brings Git with it. NASM, QEMU, GDB and compilers can be installed from inside PyxForge.</p>
+      {installer && <p><a href={to('/download')}>The checksum, and what Windows will ask</a></p>}
+    </div>
+    <div>
+      <Mark of="linux" />
+      <h3>Linux</h3>
+      <p><a href={to('/docs/building-from-source')}>Build from source</a></p>
+      <p class="dim">There is no package yet. It takes Go and a C compiler.</p>
+    </div>
+    <div class="dim">
+      <Mark of="apple" />
+      <h3>macOS</h3>
+      <p>Coming soon</p>
+    </div>
+  </div>
+</section>

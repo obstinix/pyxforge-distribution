@@ -47,7 +47,7 @@ python scripts/art/finish.py wide ../wide.png src/assets/art        # needs nump
 ```
 
 Everything that is drawn live has a still picture for browsers that cannot draw it. After a change to the
-background, the block or the graph, make them again: open the page, let everything arrive, and take the
+background, the block, the graph or the engraving, make them again: open the page, let everything arrive, and take the
 address that the console gives.
 
 | Picture | Page and window | In the console |
@@ -55,6 +55,16 @@ address that the console gives.
 | `src/assets/art/still-wide.webp`, `still-tall.webp` | `/` at 1440 × 900; at 390 × 844 with two pixels to one | `ascii.still()` |
 | `src/assets/still/block.webp` | `/` at 1440 × 900 with two pixels to one, cut to the block's square and 5 % around it | `block.still()` |
 | `src/assets/still/explore*.webp` | `/explore` in a window as large as the picture | `graph.scene.draw(); graph.canvas.toDataURL()` |
+| `src/assets/still/engraving.webp` | The end of any page, 1790 pixels wide | `engraving.still()` |
+
+The engraving is made from the numbers of `scripts/art/compass.py`, not from its picture. When those change, change
+`src/engraving/scene.ts` too; the script prints the waves that belong there.
+
+When the logo of Fyne changes, put the new picture into `src/assets/marks` and find its parts again:
+
+```sh
+python scripts/marks.py src/assets/marks/fyne.png src/assets/marks/fyne-parts.json   # needs numpy and Pillow
+```
 
 ## The small machine
 
@@ -87,6 +97,8 @@ size of an operand where NASM takes a byte, and it leaves out what NASM adds whe
 | `asm86.test.ts` | The assembler writes the bytes, the listing and the messages that NASM writes, for the project's boot sector, for every instruction it knows and for a hundred mistakes |
 | `emu86.test.ts` | The processor and the BIOS do what an i386 in QEMU did; the boot sector does what it should, and one that somebody typed over does no harm |
 | `shell.test.ts` | Building, booting, breakpoints, files and completion in the terminal; `pyxforge` says what the released program said |
+| `engraving.test.ts` | The solid of the engraving is whole, faces outwards, and is as large as the compass it copies |
+| `marks.test.ts` | Every logo names its source and licence; those of Go and Fyne are whole and in their own colours |
 | `highlight.test.ts` | The colours of code leave the text as it is, whatever somebody types into the editor |
 | `commands.test.ts` | Windows paths in commands that can be copied |
 

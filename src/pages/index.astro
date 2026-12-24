@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import Built from '../components/Built.astro';
 import Desk from '../components/Desk.astro';
 import Download from '../components/Download.astro';
+import Get from '../components/Get.astro';
 import Mark from '../components/Mark.astro';
 import block from '../assets/still/block.webp';
 import { to } from '../lib/url';
@@ -24,6 +26,8 @@ import '../styles/home.css';
     <p class="block-hint js-only" data-on-art data-block-hint data-whole="Double-click to drop it" data-fallen="Double-click to rebuild it">Double-click to drop it</p>
   </section>
   <Desk />
+  <Get />
+  <Built />
 </Base>
 <script>
   // After the words and the download are there and the page has settled.

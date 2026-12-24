@@ -1,18 +1,32 @@
 ---
-import graph from '../data/graph.json';
+// The end of every page: thanks, one sentence, the ways on, and a picture that closes it.
+import block from '../data/block.json';
+import still from '../assets/still/engraving.webp';
 import { ISSUES_URL, LICENSE_URL, PRIVACY_URL, REPO_URL } from '../lib/site';
 import { to } from '../lib/url';
+import '../styles/foot.css';
+const thanks = [
+  ['Go', 'https://go.dev', 'the language it is written in'],
+  ['Fyne', 'https://fyne.io', 'the toolkit that draws its window'],
+  ['QEMU', 'https://www.qemu.org', 'the machine it boots'],
+  ['GDB', 'https://www.sourceware.org/gdb/', 'the debugger it steps with'],
+  ['NASM', 'https://www.nasm.us', 'the assembler of its boot sectors'],
+] as const;
 const cols = [
-  ['PyxForge', [['Download', to('/download')], ['Releases', to('/releases')], ['Tour', to('/tour')], ['Explore the source', to('/explore')], ['Source on GitHub', REPO_URL]]],
-  ['Documentation', [['Install', to('/docs/installation')], ['Tutorial', to('/docs/tutorial')], ['Command line', to('/docs/cli')], ['Troubleshooting', to('/docs/troubleshooting')]]],
-  ['Project', [['Report a problem', ISSUES_URL], ['Privacy', PRIVACY_URL], ['Licence', LICENSE_URL], ['Security', to('/docs/security')]]],
+  ['PyxForge', [['Tour', to('/tour')], ['Explore the source', to('/explore')], ['Releases', to('/releases')], ['Download', to('/download')]]],
+  ['Docs', [['Install', to('/docs/installation')], ['Tutorial', to('/docs/tutorial')], ['Command line', to('/docs/cli')], ['Troubleshooting', to('/docs/troubleshooting')]]],
+  ['Project', [['Source', REPO_URL], ['Report a problem', ISSUES_URL], ['Security', to('/docs/security')], ['Privacy', PRIVACY_URL]]],
 ] as const;
 ---
 <footer class="foot">
-  <div class="wrap">
+  <section class="wrap thanks" aria-labelledby="thanks">
+    <h2 id="thanks">Thanks to</h2>
+    <ul>{thanks.map(([name, href, what]) => <li><a href={href}>{name}</a> <span>{what}</span></li>)}</ul>
+  </section>
+  <div class="wrap foot-ways">
     <div>
-      <p>PyxForge is free software under the Apache License 2.0, made by <a href="https://github.com/obstinix">obstinix</a> and <a href="https://github.com/t7-rehan">t7-rehan</a>.</p>
-      <p>The graph on this site is drawn from its source at <a href={`${REPO_URL}/tree/${graph.commit}`}>{graph.commit.slice(0, 12)}</a>.</p>
+      <p class="closing">For everyone who wants to know <br />what happens after power on.</p>
+      <p class="credit">Made by <a href="https://github.com/obstinix">obstinix</a> and <a href="https://github.com/t7-rehan">t7-rehan</a><br /><a href={LICENSE_URL}>Apache License 2.0</a></p>
     </div>
     {cols.map(([title, links]) => (
       <nav aria-label={title}>
@@ -21,7 +35,23 @@ const cols = [
       </nav>
     ))}
   </div>
+  <div class="print" role="img" aria-label="An engraving: a ship’s compass in its rings, half sunk in a heavy sea, under the moon and the stars.">
+    <canvas data-engraving aria-hidden="true"></canvas>
+    <template data-engraving-still><img src={still.src} width={still.width} height={still.height} alt="" loading="lazy" /></template>
+    <noscript><img src={still.src} width={still.width} height={still.height} alt="" loading="lazy" /></noscript>
+  </div>
+  <p class="wrap colophon">The compass and the sea are a model made by a script, <span class="when-live">cut into lines by your browser as you look<span class="when-moving">; <span class="mouse-only">the pointer</span><span class="touch-only">a touch</span> moves the moon</span>.</span><span class="when-still">cut into lines.</span> The block on the home page is printed with PyxForge’s own source, at commit <a href={`${REPO_URL}/tree/${block.commit}`}>{block.commit.slice(0, 12)}</a>.</p>
 </footer>
-<style>
-  .foot p + p { margin-top: 0.6rem; }
-</style>
+<script>
+  // The picture is made when somebody comes near the end of the page.
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-engraving]');
+  const near = new IntersectionObserver(
+    (all) => {
+      if (!all.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      void import('../engraving/engraving').then((m) => m.mountEngraving(canvas!));
+    },
+    { rootMargin: '700px 0px' },
+  );
+  if (canvas) near.observe(canvas);
+</script>

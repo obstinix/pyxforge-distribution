@@ -9,7 +9,7 @@ packages: toolchain, managed
 |---|---|
 | Windows | 10 version 1809 or later, or 11, 64-bit |
 | Linux | x86-64, tested on Ubuntu 24.04, [built from source](/docs/building-from-source) |
-| macOS | Not supported |
+| macOS | Not yet. Coming soon. |
 | Graphics | A driver with OpenGL 2.1, which any from the last decade has |
 
 Some virtual machines and remote desktops offer only Windows' basic display driver, which stops at OpenGL 1.1. Install the graphics vendor's driver there, or put Mesa's `opengl32.dll` beside `PyxForge.exe`. The command line works without any of this.

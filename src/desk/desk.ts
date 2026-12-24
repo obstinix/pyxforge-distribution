@@ -86,7 +86,5 @@ export async function mountDesk(): Promise<void> {
       e.stopPropagation();
       tab.focus({ preventScroll: true });
     });
-  const how = $('#desk-how', desk)!;
-  if (matchMedia('(pointer: coarse)').matches) how.textContent = how.dataset.touch!;
   desk.classList.add('is-ready');
 }

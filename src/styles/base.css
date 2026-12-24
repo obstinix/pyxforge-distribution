@@ -12,7 +12,7 @@ html { background: var(--black); -webkit-text-size-adjust: 100%; scroll-padding-
 @media (prefers-reduced-motion: no-preference) { .art { transition: opacity 0.7s; } }
 body { margin: 0; min-height: 100svh; color: var(--bone); font: 400 1.0625rem/1.6 var(--read); }
 /* What fades out beyond the edge of the screen must not make the page wider. */
-main, .foot { overflow-x: clip; }
+main { overflow-x: clip; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre, blockquote { margin: 0; }
 h1, h2 { font: 600 var(--title)/0.92 var(--display); letter-spacing: -0.012em; text-wrap: balance; }
 h2 { font-size: clamp(2.125rem, 1.4rem + 2.2vw, 3.5rem); line-height: 0.96; }
@@ -46,28 +46,18 @@ html:not(.js) .js-only { display: none; }
 .ways a { font-weight: 700; font-size: 1.125rem; }
 .ways span { color: var(--ash); }
 .num { font-variant-numeric: tabular-nums; }
-/* Texts lie on a soft dark, and the picture goes on around them. */
+/* Texts lie on a soft dark, and the picture goes on around them. It is as dark as grey text needs when the light
+   of the pointer is right under it. */
 .falls { position: relative; isolation: isolate; }
-.falls::before { content: ''; position: absolute; z-index: -1; inset: -2.5rem -4rem; background: rgb(0 0 0 / 0.78); -webkit-mask: linear-gradient(90deg, transparent, #000 4rem calc(100% - 4rem), transparent), linear-gradient(transparent, #000 2.5rem calc(100% - 2.5rem), transparent); mask: linear-gradient(90deg, transparent, #000 4rem calc(100% - 4rem), transparent), linear-gradient(transparent, #000 2.5rem calc(100% - 2.5rem), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none; }
+.falls::before { content: ''; position: absolute; z-index: -1; inset: -2.5rem -4rem; background: rgb(0 0 0 / 0.88); -webkit-mask: linear-gradient(90deg, transparent, #000 4rem calc(100% - 4rem), transparent), linear-gradient(transparent, #000 2.5rem calc(100% - 2.5rem), transparent); mask: linear-gradient(90deg, transparent, #000 4rem calc(100% - 4rem), transparent), linear-gradient(transparent, #000 2.5rem calc(100% - 2.5rem), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none; }
 .group { --c: var(--g-core); }
 [data-group='edit'] { --c: var(--g-edit); } [data-group='build'] { --c: var(--g-build); } [data-group='boot'] { --c: var(--g-boot); } [data-group='debug'] { --c: var(--g-debug); }
 [data-group='git'] { --c: var(--g-git); } [data-group='window'] { --c: var(--g-window); } [data-group='core'] { --c: var(--g-core); } [data-group='tools'] { --c: var(--g-tools); }
 
-.foot { margin-top: clamp(6rem, 12vw, 11rem); padding-block: 3rem 3.5rem; background: var(--black); color: var(--ash); }
-.foot .wrap { display: grid; grid-template-columns: minmax(16rem, 1.6fr) repeat(3, minmax(9rem, 1fr)); gap: 2.5rem 3rem; }
-.foot h2 { font: 700 1rem/1.7 var(--read); letter-spacing: 0; color: var(--bone); }
-.foot ul { list-style: none; padding: 0; }
-.foot a { text-decoration-color: transparent; }
-.foot a:hover { color: var(--bone); text-decoration-color: currentColor; }
-.foot li a { display: inline-block; padding-block: 0.15rem; }
-@media (max-width: 959px) {
-  .foot .wrap { grid-template-columns: 1fr 1fr; }
-  .foot .wrap > :first-child { grid-column: 1 / -1; }
-}
 @media (forced-colors: active) {
   .pane { border: 1px solid; }
   html .brand .logo-p, html .brand .logo-f { fill: CanvasText; }
   html .brand .logo-mark path { stroke: Canvas; stroke-width: 0.6; }
   html .brand .logo-top { fill: none; stroke: none; }
 }
-@media print { .bar, .foot, .art, .art-top { display: none; } }
+@media print { .bar, .art, .art-top { display: none; } }

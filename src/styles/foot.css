@@ -1,0 +1,53 @@
+/* The end of every page: black, quiet, and closed by a picture. */
+.foot { position: relative; margin-top: clamp(8rem, 13vw, 13rem); background: var(--black); overflow-x: clip; }
+/* The picture behind the page goes out before it. */
+.foot::before { content: ''; position: absolute; inset: auto 0 calc(100% - 1px); height: clamp(5rem, 9vw, 9rem); background: linear-gradient(transparent, var(--black)); pointer-events: none; }
+.foot h2 { font: 700 1rem/1.7 var(--read); letter-spacing: 0; }
+.foot ul { list-style: none; padding: 0; }
+.foot a { text-decoration-color: transparent; }
+.foot a:hover { text-decoration-color: currentColor; }
+
+.thanks { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem clamp(2rem, 4vw, 4.5rem); padding-top: 1.5rem; color: var(--ash); }
+.thanks h2 { color: var(--ash); font-weight: 400; }
+.thanks ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem clamp(1rem, 2vw, 2.25rem); }
+.thanks a { display: block; width: fit-content; font-weight: 700; line-height: 1.7; color: var(--bone); }
+.thanks span { display: block; font-size: 0.9375rem; line-height: 1.4; max-width: 14em; }
+
+.foot-ways { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); gap: 3rem clamp(2.25rem, 4.6vw, 5rem); margin-top: clamp(4.5rem, 8vw, 7.5rem); }
+/* Two lines, beside the three columns. */
+.closing { font: 600 clamp(2.25rem, 6.5vw - 2.2rem, 4.25rem)/0.98 var(--display); letter-spacing: -0.012em; text-wrap: balance; }
+.credit { margin-top: 1.75rem; color: var(--ash); }
+.credit a { color: var(--bone); }
+.credit a:last-child { color: inherit; }
+.foot-ways li a { display: inline-block; padding-block: 0.2rem; color: var(--ash); }
+.foot-ways li a:hover { color: var(--bone); }
+
+.print { position: relative; height: 26.25rem; margin-top: 1rem; }
+.print :is(canvas, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The still picture is as wide as the widest screen: a narrower one shows the part round the compass. */
+.print img { max-width: none; object-fit: cover; object-position: 64% 50%; }
+.print canvas { opacity: 0; }
+.print canvas.is-drawn { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .print canvas { transition: opacity 0.6s; } }
+.colophon { padding-block: 0.5rem 2.75rem; font-size: 0.9375rem; line-height: 1.55; color: var(--ash); }
+.colophon a { color: inherit; text-decoration-color: currentColor; }
+/* It says what is true here: not every browser draws the picture itself, and not everywhere the light moves. */
+.when-still, html:not(.js) .when-live, .is-still .when-live { display: none; }
+html:not(.js) .when-still, .is-still .when-still { display: inline; }
+@media (prefers-reduced-motion: reduce) { .when-moving { display: none; } }
+
+@media (max-width: 1099px) {
+  .foot-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .foot-ways > :first-child { grid-column: 1 / -1; }
+  .closing { font-size: clamp(2.25rem, 6vw, 4rem); }
+}
+@media (max-width: 799px) {
+  .thanks { grid-template-columns: minmax(0, 1fr); }
+  .thanks ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .closing br { display: none; }
+  .print img { object-position: 50% 50%; }
+}
+@media (max-width: 519px) {
+  .foot-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem; }
+}
+@media print { .foot { display: none; } }

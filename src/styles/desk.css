@@ -37,7 +37,7 @@
 /* A window that lies on the screen would move with the page when the drawer opens. So the page does not step
    back then: each part of it only darkens. */
 .has-loose.is-pulled main { transform: none; filter: none; }
-.has-loose.is-pulled:not(.is-seeking) :is(.hero, .desk-head, .desk-note, .win > *) { filter: brightness(calc(1 - 0.7 * var(--pulled, 0))); }
+.has-loose.is-pulled:not(.is-seeking) :is(.hero, .desk-head, .desk-note, .get-it, .built, .win > *) { filter: brightness(calc(1 - 0.7 * var(--pulled, 0))); }
 
 /* The terminal. */
 .term { position: relative; display: block; padding: 0.9rem 1.25rem 1rem; overflow: hidden auto; font: 450 0.875rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; cursor: text; }

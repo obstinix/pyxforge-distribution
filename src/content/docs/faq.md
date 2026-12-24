@@ -36,7 +36,7 @@ Any text can be edited, and any tool can be a build step. Completion needs one o
 
 ## Does it run on a Mac?
 
-No.
+Not yet. Coming soon.
 
 ## Are there plugins?
 

@@ -211,6 +211,8 @@ for long, high, many in ((3.4, 0.125, 2), (2.0, 0.090, 3), (1.15, 0.090, 4), (0.
     for _ in range(many):
         spread = 0.28 + 0.5 * min(1, 0.6 / long)
         trains.append((long * waves.uniform(0.82, 1.2) * size, high * waves.uniform(0.7, 1.15) / many ** 0.5 * 1.6 * size, wind + waves.gauss(0, spread), waves.uniform(0, 6.283)))
+# The picture that closes the pages is cut from the same sea: src/engraving/scene.ts has these numbers.
+print('waves', [[round(x, 4) for x in t] for t in trains])
 steep = 0.6
 # Quieter right before the eye, or it would look into a wall of water.
 calm = 1.0 if TALL else 0.30 + 0.70 * np.clip((dist[:, None] - 1.2) / 2.2, 0, 1)
