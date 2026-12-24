@@ -101,7 +101,8 @@ published or changed since the last run is listed but never recommended, offered
 website's download buttons, or offered as an update until validation runs again.
 
 The script also stores the version's section of the application's `CHANGELOG.md`, which the releases
-page shows.
+page shows. It takes the file from `main`, so that a line put right after the release is right on the site
+too, and from the tag when `main` has no such section.
 
 Since 3.1.0-beta.3 the Windows files have fixed names: `PyxForge-Beta-Windows-x64.exe`, and
 `PyxForge-Windows-x64.exe` for a version without a pre-release suffix. Older names follow PyxForge's own packaging (`tools/winpkg`, `tools/linuxpkg`, `tools/msixpkg`);

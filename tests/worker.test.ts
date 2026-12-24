@@ -87,6 +87,9 @@ describe('release endpoints', () => {
     const linux = (await get('/api/v1/downloads?os=linux&channel=beta')).body;
     expect(linux.recommended).toBeNull();
     expect(linux.notice).toContain('no linux');
+    const mac = (await get('/api/v1/downloads?os=macos')).body;
+    expect(mac.recommended).toBeNull();
+    expect(mac.notice).toBe('PyxForge for macOS is coming soon');
     expect(linux.files.every((f: { os: string }) => f.os === 'any')).toBe(true);
     const dev = (await get('/api/v1/downloads?channel=dev&os=windows')).body;
     expect(dev.release.tag).toBe('v3.0.0-dev.9237c75');
@@ -106,7 +109,7 @@ describe('release endpoints', () => {
     const { body } = await get('/api/v1/platforms');
     expect(body.channels.stable).toBeNull();
     expect(body.channels.beta.platforms).toEqual([{ os: 'windows', arch: 'x64', formats: ['zip', 'exe'] }]);
-    expect(body.support.macos.status).toBe('not-supported');
+    expect(body.support.macos).toEqual({ status: 'coming-soon', note: 'Coming soon.' });
   });
   it('checks for updates', async () => {
     const none = (await get('/api/v1/update?current=3.0.0-rc.2')).body;

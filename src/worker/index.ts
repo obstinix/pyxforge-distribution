@@ -263,7 +263,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext): 
         ...meta(data),
         release: summary(r),
         recommended: primary,
-        ...(os && !primary ? { notice: `${r.tag} has no ${os}${arch ? ` ${arch}` : ''} download` } : {}),
+        ...(os && !primary ? { notice: os === 'macos' ? 'PyxForge for macOS is coming soon' : `${r.tag} has no ${os}${arch ? ` ${arch}` : ''} download` } : {}),
         files,
       },
       200,
@@ -286,7 +286,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext): 
         support: {
           windows: { status: 'supported', minimum: 'Windows 10 version 1809, x64', note: 'Programs are not code-signed yet; SmartScreen warns on first run.' },
           linux: { status: 'supported-from-source', minimum: 'x64 with X11 or Wayland, OpenGL 2.1', note: 'Packages (.deb, AppImage, archive) are built in CI but not yet attached to a release.' },
-          macos: { status: 'not-supported', note: 'Compiled in CI, never run.' },
+          macos: { status: 'coming-soon', note: 'Coming soon.' },
         },
       },
       200,

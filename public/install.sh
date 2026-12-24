@@ -107,7 +107,7 @@ printf '\n  %sPyxForge installer%s\n' "$B" "$N"
 # ---- platform ----------------------------------------------------------------------------------
 case "$(uname -s)" in
   Linux) ;;
-  Darwin) die "macOS is not supported." ;;
+  Darwin) die "macOS is coming soon." ;;
   *) die "this script is for Linux. On Windows use install.ps1." ;;
 esac
 case "$(uname -m)" in

@@ -44,15 +44,20 @@ async function commitOf(tag) {
   }
 }
 
-// What changed, from the application's own changelog at that tag. Best effort as well: without it
-// the site shows the release notes.
+// What changed, from the application's own changelog: as it reads on main, where a line may have been put
+// right since the release, or else as it was at the tag. Best effort as well: without it the site shows
+// the release notes.
 async function changelogOf(r) {
-  try {
-    const res = await fetch(`https://raw.githubusercontent.com/${SOURCE_REPO}/${encodeURIComponent(r.tag)}/CHANGELOG.md`, { headers: { 'User-Agent': headers['User-Agent'] } });
-    return res.ok ? (changelogSection(await res.text(), r.version) ?? undefined) : undefined;
-  } catch {
-    return undefined;
+  for (const ref of ['main', r.tag]) {
+    try {
+      const res = await fetch(`https://raw.githubusercontent.com/${SOURCE_REPO}/${encodeURIComponent(ref)}/CHANGELOG.md`, { headers: { 'User-Agent': headers['User-Agent'] } });
+      const section = res.ok && changelogSection(await res.text(), r.version);
+      if (section) return section;
+    } catch {
+      // Then the next one.
+    }
   }
+  return undefined;
 }
 
 async function fetchAll() {
