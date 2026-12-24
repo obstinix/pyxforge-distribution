@@ -17,14 +17,18 @@ export const slug = (s: string) => plain(s).toLowerCase().replace(/[^\w\s-]/g, '
 export function tableHtml(name: string, head: string[], rows: string[][]): string {
   const headed = head.some(Boolean);
   const top = headed ? `<thead role="rowgroup"><tr role="row">${head.map((h) => `<th role="columnheader">${esc(h)}</th>`).join('')}</tr></thead>` : '';
-  const body = rows.map((r) => `<tr role="row">${r.map((c, i) => `<td role="cell"${i > 1 && head[i] ? ` data-label="${esc(head[i])}"` : ''}>${c}</td>`).join('')}</tr>`).join('');
+  const body = rows.map((r) => `<tr role="row">${r.map((c, i) => `<td role="cell"${i > 1 && head[i] ? ` data-label="${esc(head[i])}"` : ''}${c === '–' ? ' class="none"' : ''}>${c}</td>`).join('')}</tr>`).join('');
   return `<div class="table" data-cols="${head.length}" tabindex="0" role="region" aria-label="${esc(name)}"><table role="table">${top}<tbody role="rowgroup">${body}</tbody></table></div>`;
 }
 
+/** A window with text in it. `beside` is finished HTML that stands beside its tab. */
+export const textWindow = (name: string, beside: string, code: string): string =>
+  `<div class="win code"><div class="win-top"><div class="win-tab"><span>${esc(name)}</span></div>${beside}</div><pre class="win-body" tabindex="0"><code>${code}</code></pre></div>`;
+
 /** One code block with its copy button (the button is shown only when scripts run). */
-export function codeBlock(code: string, lang: string, label = 'Copy'): string {
-  const name = { sh: 'Shell', powershell: 'PowerShell', toml: 'pyxforge.toml', text: 'Text', nasm: 'Assembly', c: 'C', json: 'JSON', output: 'Output' }[lang] ?? lang;
-  return `<div class="code"><div class="code-bar"><span>${esc(name)}</span><button type="button" class="text-btn copy" data-copy hidden><span data-label>${esc(label)}</span></button></div><pre tabindex="0"><code>${highlight(code, lang)}</code></pre></div>`;
+export function codeBlock(code: string, lang: string, name = { sh: 'Shell', powershell: 'PowerShell', toml: 'pyxforge.toml', nasm: 'Assembly', c: 'C', json: 'JSON' }[lang]): string {
+  if (!name) throw new Error(`docs: what is a block of ${lang} called?`);
+  return textWindow(name, '<button type="button" class="text-btn copy" data-copy hidden><span data-label>Copy</span></button>', highlight(code, lang));
 }
 
 /** Markdown to HTML. blocks are finished pieces of HTML, put in for lines that read @@0@@, @@1@@ … */
@@ -49,7 +53,11 @@ export function render(markdown: string, shift = 0, blocks: string[] = []): { ht
         if (href.startsWith('#')) return `<a href="${esc(href)}">${label}</a>`;
         return href.startsWith('/') ? `<a href="${esc(to(href))}">${label}</a>` : label;
       },
-      code: ({ text, lang }: Tokens.Code) => codeBlock(text, lang ?? 'text'),
+      // ```sh, or ```text Folders where the language does not say what it is.
+      code({ text, lang }: Tokens.Code) {
+        const [language, ...name] = (lang ?? '').split(' ');
+        return codeBlock(text, language, ...(name.length ? [name.join(' ')] : []));
+      },
       table(t) {
         const section = headings.at(-1)?.text;
         const name = `${section ? `${section}: ` : ''}${t.header.map((h) => plain(h.text)).filter(Boolean).join(', ') || 'details'}`;

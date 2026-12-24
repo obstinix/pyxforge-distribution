@@ -1,6 +1,6 @@
 ---
-// The graph in small and flat: every package at its place, joined by its imports, with the packages a
-// page is about lit and named. Real positions from the same data, drawn when the site is built.
+// The graph in small and flat: every package at its place, with the packages a page is about lit, named and
+// joined by their imports. Real positions from the same data, drawn when the site is built.
 import data from '../data/graph.json';
 import type { GraphData } from '../graph/types';
 import { to } from '../lib/url';
@@ -8,7 +8,7 @@ interface Props { lit?: string[] }
 const { lit = [] } = Astro.props;
 const graph = data as unknown as GraphData;
 const [yaw, pitch] = [0.3, 0.16];
-const [W, H] = [250, 190];
+const [W, H] = [250, 136];
 const flat = graph.nodes.map((n) => {
   const [x, y, z] = n.at;
   const d = x * Math.sin(yaw) + z * Math.cos(yaw);
@@ -17,6 +17,7 @@ const flat = graph.nodes.map((n) => {
 });
 const [x0, x1] = [Math.min(...flat.map((p) => p.x)), Math.max(...flat.map((p) => p.x))];
 const [y0, y1] = [Math.min(...flat.map((p) => p.y)), Math.max(...flat.map((p) => p.y))];
+/** The frame fades out at its edges: nothing that is to be read stands there. */
 const pad = 20;
 const k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
 const at = flat.map((p) => ({ x: W / 2 + (p.x - (x0 + x1) / 2) * k, y: H / 2 + (p.y - (y0 + y1) / 2) * k, d: p.d, s: p.s }));
@@ -24,33 +25,41 @@ const on = new Set(lit.map((l) => graph.nodes.findIndex((n) => n.path === l)));
 const f = (v: number) => v.toFixed(1);
 // A package is drawn as what it is: some sheets behind each other, more for more files.
 const sheets = (i: number) => Math.min(3, Math.max(1, Math.round(Math.sqrt(graph.nodes[i].files.length))));
-const size = (i: number) => (graph.nodes[i].files.length > 60 ? 3 : graph.nodes[i].files.length > 8 ? 1.7 : 1) * 5.4 * at[i].s;
+const size = (i: number) => (graph.nodes[i].files.length > 60 ? 3 : graph.nodes[i].files.length > 8 ? 1.7 : 1) * 8 * at[i].s;
 const order = at.map((_, i) => i).sort((a, b) => Number(on.has(a)) - Number(on.has(b)) || at[a].d - at[b].d);
+// Each name stands over its package, or under or beside it where another name is in the way, or not at all.
+type Box = [x0: number, y0: number, x1: number, y1: number];
+const meet = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const blocks = [...on].filter((i) => i >= 0).map((i) => ({ i, box: [at[i].x - size(i) / 2, at[i].y - size(i) * 0.42 - 2, at[i].x + size(i) / 2 + 2, at[i].y + size(i) * 0.42] as Box }));
+const names: { text: string; x: number; y: number; box: Box }[] = [];
+for (const { i, box } of blocks) {
+  const text = graph.nodes[i].name;
+  const w = text.length * 6.1;
+  const places = [[at[i].x - w / 2, box[1] - 4], [at[i].x - w / 2, box[3] + 10], [box[2] + 4, at[i].y + 3], [box[0] - w - 4, at[i].y + 3]].map(([x, y]) => ({ text, x, y, box: [x - 2, y - 8.5, x + w + 2, y + 2.5] as Box }));
+  const free = places.find((p) => p.box[0] >= 18 && p.box[1] >= 8 && p.box[2] <= W - 18 && p.box[3] <= H - 8 && ![...names, ...blocks].some((o) => meet(o.box, p.box)));
+  if (free) names.push(free);
+}
 ---
 <a class="map" href={`${to('/explore')}${lit[0] ? `#${lit[0]}` : ''}`}>
   <span class="sr">Open the graph of PyxForge’s packages{lit.length ? ', here with' : ''}</span>
   <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
-    {graph.links.map(([a, b]) => <path data-group={graph.nodes[b].group} class:list={[on.has(a) && on.has(b) ? 'is-on' : (on.has(a) || on.has(b)) && 'is-near']} d={`M${f(at[a].x)} ${f(at[a].y)}L${f(at[b].x)} ${f(at[b].y)}`} />)}
+    {graph.links.filter(([a, b]) => on.has(a) && on.has(b)).map(([a, b]) => <path d={`M${f(at[a].x)} ${f(at[a].y)}L${f(at[b].x)} ${f(at[b].y)}`} />)}
     {order.map((i) => {
       const s = size(i);
       return (
-        <g data-group={graph.nodes[i].group} class:list={[on.has(i) && 'is-on']}>
+        <g class:list={[on.has(i) && 'is-on']}>
           {Array.from({ length: sheets(i) }, (_, n) => sheets(i) - 1 - n).map((n) => <rect x={f(at[i].x - s / 2 + n)} y={f(at[i].y - s * 0.42 - n)} width={f(s)} height={f(s * 0.84)} />)}
-          {on.has(i) && <text text-anchor={at[i].x > W - 34 ? 'end' : at[i].x < 34 ? 'start' : 'middle'} x={f(at[i].x + (at[i].x > W - 34 ? s / 2 : at[i].x < 34 ? -s / 2 : 0))} y={f(at[i].y - s * 0.42 - 6)}>{graph.nodes[i].name}</text>}
         </g>
       );
     })}
+    {names.map((n) => <text x={f(n.x)} y={f(n.y)}>{n.text}</text>)}
   </svg>
 </a>
 <style>
-  .map { display: block; color: inherit; text-decoration: none; border: 1px solid var(--line); background: var(--black); overflow: hidden; }
-  .map:hover { border-color: var(--ash); }
-  .map:active { border-color: var(--bone); }
-  svg { display: block; width: 100%; height: auto; }
-  path { stroke: color-mix(in srgb, var(--c) 22%, var(--line)); stroke-width: 0.8; fill: none; }
-  path.is-near { stroke: color-mix(in srgb, var(--c) 45%, var(--line)); }
-  path.is-on { stroke: var(--c); stroke-width: 1.4; stroke-dasharray: 3 2; opacity: 1; }
-  rect { fill: var(--black); stroke: color-mix(in srgb, var(--c) 55%, var(--line)); stroke-width: 0.8; }
-  .is-on rect { fill: color-mix(in srgb, var(--c) 42%, var(--black)); stroke: var(--c); }
+  .map { display: block; height: 100%; color: inherit; text-decoration: none; }
+  svg { display: block; width: 100%; height: 100%; }
+  path { stroke: var(--bone); stroke-width: 1; stroke-dasharray: 4 1.5; fill: none; }
+  rect { fill: var(--line); stroke: var(--black); stroke-width: 0.7; }
+  .is-on rect { fill: var(--bone); }
   text { font: 600 10.5px var(--mono); letter-spacing: -0.02em; fill: var(--bone); paint-order: stroke; stroke: var(--black); stroke-width: 3.5px; }
 </style>

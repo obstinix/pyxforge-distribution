@@ -33,16 +33,8 @@
 .get-it, .built { width: calc(100% - 2 * var(--side)); margin: clamp(8rem, 14vw, 13rem) auto 0; }
 .get-it .lede { margin-top: 1rem; max-width: 33em; }
 .gets { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: 3rem clamp(2.5rem, 6vw, 7rem); margin-top: 2.75rem; }
-.gets h3 { margin-top: 0.75rem; font: 600 2.25rem/1 var(--display); letter-spacing: -0.01em; }
 .gets p { margin-top: 0.75rem; max-width: 34em; }
-.gets div > .mark { width: 4.25rem; height: 4.25rem; margin-left: -0.3rem; }
 .get-win p:first-of-type { margin-top: 1.5rem; }
-.get-win .btn-main { --d: 13px; --m: 17px; }
-.get-win .btn-main:hover { --d: 17px; }
-.get-win .btn-main:active { --d: 0px; }
-.get-win .btn-main > span { gap: 1.75rem; min-height: 8.25rem; padding: 1.25rem 3.5rem 1.35rem 2.25rem; font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem); line-height: 1.1; }
-.get-win .btn-main svg { width: 4.25rem; height: 4.25rem; }
-.get-win .btn-main small { margin-top: 0.5rem; font-size: 1.125rem; }
 .get-win .text-btn { display: block; margin-top: 1rem; }
 
 /* What it is built with: two marks, far apart, and one sentence that goes from one to the other. */
@@ -72,11 +64,6 @@
   .built { grid-template-columns: minmax(0, 1fr); }
   .made { height: auto; }
   .fyne { width: min(15rem, 78vw); }
-  .get-win .btn-main { width: 100%; }
-  .get-win .btn-main > span { gap: 1.1rem; min-height: 6.5rem; padding: 1rem 1.25rem; font-size: 1.5rem; }
-  .get-win .btn-main svg { width: 3rem; height: 3rem; }
-  .get-win .btn-main small { font-size: 1rem; }
-  .gets h3 { font-size: 1.75rem; }
 }
 @media (max-width: 799px) {
   /* On a small screen the block stands above the headline. */

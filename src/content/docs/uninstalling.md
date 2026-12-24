@@ -14,7 +14,7 @@ Delete its folder.
 
 If you kept your settings, or used the portable version, these remain:
 
-```text
+```text Folders
 %APPDATA%\PyxForge
 %APPDATA%\fyne\io.github.obstinix.pyxforge
 %LOCALAPPDATA%\PyxForge

@@ -3,7 +3,7 @@
 import { installer } from '../lib/site';
 import { to } from '../lib/url';
 import Download from './Download.astro';
-import Mark from './Mark.astro';
+import Others from './Others.astro';
 ---
 <section class="get-it" id="get" aria-labelledby="get-title">
   <div class="falls">
@@ -12,20 +12,10 @@ import Mark from './Mark.astro';
   </div>
   <div class="gets falls">
     <div class="get-win">
-      <Download copy />
+      <Download copy large />
       <p>For 64-bit Windows 10 from version 1809, and Windows 11. It installs for your account, without administrator rights, and brings Git with it. NASM, QEMU, GDB and compilers can be installed from inside PyxForge.</p>
       {installer && <p><a href={to('/download')}>The checksum, and what Windows will ask</a></p>}
     </div>
-    <div>
-      <Mark of="linux" />
-      <h3>Linux</h3>
-      <p><a href={to('/docs/building-from-source')}>Build from source</a></p>
-      <p class="dim">There is no package yet. It takes Go and a C compiler.</p>
-    </div>
-    <div class="dim">
-      <Mark of="apple" />
-      <h3>macOS</h3>
-      <p>Coming soon</p>
-    </div>
+    <Others />
   </div>
 </section>

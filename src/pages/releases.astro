@@ -42,8 +42,7 @@ const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)
       <h1>{version ?? 'Releases'}</h1>
       {release ? <p class="lede">{status}, published on <time datetime={release.publishedAt}>{released}</time></p> : <p class="lede">There is no verified release to show right now.</p>}
       <div class="intro prose"><Fragment set:html={render(lead).html} /></div>
-      <div class="acts"><Download /></div>
-      {installer && <p class="meta"><a href={to('/download')}>Checksum and requirements</a></p>}
+      <div class="acts"><Download />{installer && <a href={to('/download')}>Checksum and requirements</a>}</div>
       {release && (
         <table class="assets">
           <caption>Files of this release</caption>
@@ -58,15 +57,15 @@ const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)
     </header>
     {all.length > 0 && <Beside about={all} class="reading" />}
     </div>
-    <div class="diff pane">
-      <div class="pane-bar"><span class="pane-name">What changed</span><span class="note">since the 3.0 previews</span></div>
-      <pre class="stat" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}</b>{'\n'}</span>)}{` ${total} changes in ${changed.length} parts${limits ? `, ${limits} known limits` : ''}`}</pre>
+    <div class="diff">
+      <div class="win code">
+      <div class="win-top"><div class="win-tab"><span>What changed</span><span class="note">since the 3.0 previews</span></div></div>
+      <pre class="stat win-body" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}</b>{'\n'}</span>)}{` ${total} changes in ${changed.length} parts${limits ? `, ${limits} known limits` : ''}`}</pre>
+      </div>
       {parts.map((p) => (
-        <section data-sign={p.sign} data-about={packages(p.name).map((n) => n.path).join(' ')} aria-labelledby={p.id}>
-          <header>
-            <h2 id={p.id}>{p.name}</h2>
-            {packages(p.name).length > 0 && <ul class="made-of" aria-label={`Packages behind ${p.name}`}>{packages(p.name).map((n) => <li data-group={n.group}><a href={`${to('/explore')}#${n.path}`}>{n.path.replace(/^internal\//, '')}</a></li>)}</ul>}
-          </header>
+        <section class="falls" data-sign={p.sign} data-about={packages(p.name).map((n) => n.path).join(' ')} aria-labelledby={p.id}>
+          <h2 id={p.id}>{p.name}</h2>
+          {packages(p.name).length > 0 && <ul class="made-of" aria-label={`Packages behind ${p.name}`}>{packages(p.name).map((n) => <li><a href={`${to('/explore')}#${n.path}`}>{n.path.replace(/^internal\//, '')}</a></li>)}</ul>}
           <Fragment set:html={p.html} />
         </section>
       ))}

@@ -12,6 +12,7 @@ async function start(host: HTMLElement): Promise<void> {
   let about = ids(host.dataset.beside!);
   const small = host.clientWidth < 420;
   const view = await View.mount(host, {
+    quiet: true,
     // From the side that fills the frame best.
     pose: (scene) => {
       if (!scene) return { at: [0, 0, 0], yaw: 0.3, pitch: 0.14, far: 150 };
@@ -26,9 +27,6 @@ async function start(host: HTMLElement): Promise<void> {
   });
   if (!view) return;
   const { scene } = view;
-  scene.arrive = 1;
-  scene.compile = 0;
-  scene.few = true;
   scene.path = about;
   const look = (paths: string) => {
     const next = ids(paths);

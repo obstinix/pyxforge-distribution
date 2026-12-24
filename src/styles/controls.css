@@ -20,6 +20,19 @@
 .btn-main:active { --d: 0px; }
 .btn-main svg { flex: none; width: 2.125rem; height: 2.125rem; }
 .btn-main small { display: block; margin-top: 0.15rem; font-size: 0.9375rem; font-weight: 400; }
+/* The same block where the download is what the place is about. */
+.btn-main.is-large { --d: 13px; --m: 17px; }
+.btn-main.is-large:hover { --d: 17px; }
+.btn-main.is-large:active { --d: 0px; }
+.is-large > span { gap: 1.25rem; min-height: 8.25rem; padding: 1.25rem 2rem 1.35rem; font-size: clamp(1.5rem, 1.1rem + 1.35vw, 2.375rem); line-height: 1.1; }
+.is-large svg { width: 4.25rem; height: 4.25rem; }
+.is-large small { margin-top: 0.5rem; font-size: 1.125rem; }
+@media (max-width: 799px) {
+  .is-large { width: 100%; }
+  .is-large > span { gap: 1.1rem; min-height: 6.5rem; padding: 1rem 1.25rem; font-size: 1.5rem; }
+  .is-large svg { width: 3rem; height: 3rem; }
+  .is-large small { font-size: 1rem; }
+}
 
 /* A button that is only words. */
 .text-btn { padding: 0.35rem 0; font: 400 1rem/1.4 var(--read); color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--ash); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
@@ -30,41 +43,62 @@
 
 /* The marks of the systems it runs on. */
 .mark { display: inline-block; flex: none; width: 1.375rem; height: 1.375rem; fill: currentColor; vertical-align: -0.3rem; }
+.other > .mark { width: 4.25rem; height: 4.25rem; margin-left: -0.3rem; }
+.other h3 { margin-top: 0.75rem; font: 600 2.25rem/1 var(--display); letter-spacing: -0.01em; }
+.other p { margin-top: 0.75rem; }
+@media (max-width: 799px) { .other h3 { font-size: 1.75rem; } }
 
-.field { height: 2.75rem; width: 100%; padding: 0 0.9rem; font: 450 1rem/1 var(--mono); color: var(--bone); background: var(--black); border: 1px solid var(--ash); caret-color: var(--crimson); }
+/* A line to write on. */
+.field { width: 100%; padding: 0.3rem 0 0.45rem; font: 500 1.125rem/1.4 var(--mono); color: var(--bone); background: none; border: 0; border-bottom: 1.5px solid var(--ash); border-radius: 0; outline: 0; caret-color: var(--crimson); appearance: none; }
 .field::placeholder { color: var(--ash); opacity: 1; }
-.field:hover { border-color: var(--bone); }
-.field:focus { outline: 2px solid var(--bone); outline-offset: 0; border-color: transparent; }
+.field:is(:hover, :focus) { border-color: var(--bone); }
+.field:focus-visible { box-shadow: 0 1.5px 0 var(--bone); }
 
-/* Windows: a black sheet, and its title on a tab that stands on the sheet's upper edge. */
-.pane { --tab: 2.5rem; position: relative; margin-top: var(--tab); background: var(--black); border: 1px solid var(--line); }
-.pane-bar { position: absolute; left: -1px; bottom: 100%; display: flex; align-items: center; gap: 0.75rem; height: var(--tab); max-width: calc(100% - 1rem); padding: 0 1.1rem; font: 400 0.9375rem/1 var(--read); background: var(--black); border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; }
-/* The corner where the tab meets the sheet is hollow, and the line under the tab is gone. */
-.pane-bar::after { content: ''; position: absolute; left: 100%; bottom: -1px; width: 11px; height: 11px; background: radial-gradient(circle at 100% 0, transparent 9.6px, var(--line) 10.1px 10.8px, var(--black) 11.3px); }
-.pane-bar::before { content: ''; position: absolute; left: 0; right: -10px; bottom: -1px; height: 1px; background: var(--black); }
-.pane-bar :is(h2, h3, .pane-name) { font: 700 0.9375rem/1 var(--read); letter-spacing: 0; color: var(--bone); white-space: nowrap; }
-.pane-bar .note { color: var(--ash); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pane-bar button { margin-left: auto; padding: 0.4rem 0; font: 400 0.9375rem/1 var(--read); color: var(--ash); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
-.pane-bar button:hover { color: var(--bone); }
+/* Windows: a black sheet, and its title on a tab that stands on the sheet's upper edge, as the drawer's tab
+   hangs from the edge of the screen. Files, what programs print, and tools are windows. Plain text is not. */
+.win { --edge: color-mix(in srgb, var(--ash) 55%, var(--black)); --tab: 2.5rem; display: flex; flex-direction: column; min-width: 0; }
+.win-tab { position: relative; z-index: 1; align-self: flex-start; display: flex; align-items: center; gap: 0.7rem; min-width: 0; height: var(--tab); margin: 0 1.25rem -1.5px 2.25rem; padding: 0 1.5rem 0.1rem; font: 700 1rem/1.3 var(--read); letter-spacing: 0; white-space: nowrap; color: var(--bone); background: var(--black); border: 1.5px solid var(--edge); border-bottom: 0; border-radius: 13px 13px 0 0; }
+/* The hollow corners where the tab meets the sheet. */
+.win-tab::before, .win-tab::after { content: ''; position: absolute; bottom: 0; width: 13px; height: 13px; }
+.win-tab::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 11.1px, var(--edge) 11.7px 12.7px, var(--black) 13.2px); }
+.win-tab::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 11.1px, var(--edge) 11.7px 12.7px, var(--black) 13.2px); }
+.win-tab > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: inherit; letter-spacing: 0; }
+.win-tab .note { font-weight: 400; color: var(--ash); }
+.win-body { flex: 1; min-height: 0; overflow: hidden; background: var(--black); border: 1.5px solid var(--edge); border-radius: 14px; }
+/* What belongs to a window but is not its title stands beside the tab. */
+.win-top { display: flex; align-items: flex-end; justify-content: space-between; min-width: 0; padding-right: 1.25rem; }
+.win-top > :not(.win-tab) { flex: none; padding: 0 0 0.45rem; font: 400 0.9375rem/1.4 var(--read); color: var(--ash); }
+.win-top > .text-btn:hover { color: var(--bone); }
 
-/* A picture of the app. */
+/* Code, and what programs print. */
+.code { --tab: 2.125rem; margin-block: 1.35rem; font: 450 0.875rem/1.65 var(--mono); }
+.code .win-tab { margin-left: 1.5rem; padding-inline: 1.15rem; font-size: 0.9375rem; }
+/* On a phone a long title takes a second line. */
+@media (max-width: 599px) {
+  .win-tab, .code .win-tab { flex-wrap: wrap; gap: 0 0.6rem; height: auto; min-height: var(--tab); margin-inline: 1rem 0.75rem; padding: 0.3rem 1rem 0.35rem; white-space: normal; }
+  .win-tab > * { overflow: visible; overflow-wrap: anywhere; }
+}
+.code pre { max-height: 34rem; padding: 1rem 1.35rem 1.1rem; overflow: auto; tab-size: 4; scrollbar-width: thin; }
+/* On a phone a command has the width for itself, and how it ended stands below what it printed. */
+@media (max-width: 599px) {
+  .win-top:has(> span) { display: contents; }
+  .win-top > span { order: 1; align-self: flex-end; padding: 0.5rem 0.25rem 0; }
+}
+.code code { font-size: 1em; }
+.t-com { color: var(--s-com); } .t-str { color: var(--s-str); } .t-key { color: var(--s-key); font-weight: 650; } .t-num { color: var(--s-num); } .t-con { color: var(--s-con); } .t-att { color: var(--s-att); }
+
+/* A picture of the app: a window as well. */
 .shot { margin: 0; }
-.shot .pic { display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--line); background: var(--black); aspect-ratio: var(--ratio, 1.6); cursor: zoom-in; }
-.shot .pic:hover { border-color: var(--ash); }
+.shot .pic { display: block; width: 100%; padding: 0; overflow: hidden; border: 1.5px solid color-mix(in srgb, var(--ash) 55%, var(--black)); border-radius: 14px; background: var(--black); aspect-ratio: var(--ratio, 1.6); cursor: zoom-in; }
+.shot .pic:hover { border-color: var(--bone); }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .shot picture { display: block; height: 100%; }
 @media (max-width: 959px) { .shot .pic { aspect-ratio: var(--mid, var(--ratio, 1.6)); } }
 @media (max-width: 599px) { .shot .pic { aspect-ratio: var(--narrow, var(--ratio, 1.6)); } }
 .shot figcaption { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--ash); }
 
-.code { position: relative; margin-block: 1.1rem; background: var(--black); border: 1px solid var(--line); font: 450 0.875rem/1.65 var(--mono); }
-.code pre { padding: 0.95rem 1.1rem; overflow-x: auto; tab-size: 4; scrollbar-width: thin; }
-.code code { font-size: 1em; }
-.code-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.5rem; padding: 0 1.1rem; border-bottom: 1px solid var(--line); font: 400 0.9375rem/1.3 var(--read); color: var(--ash); }
-.t-com { color: var(--s-com); } .t-str { color: var(--s-str); } .t-key { color: var(--s-key); font-weight: 650; } .t-num { color: var(--s-num); } .t-con { color: var(--s-con); } .t-att { color: var(--s-att); }
-
 /* The picture dialog. */
-dialog { color: var(--bone); padding: 0; background: var(--black); border: 1px solid var(--ash); }
+dialog { color: var(--bone); padding: 0; background: var(--black); border: 1.5px solid var(--ash); border-radius: 14px; }
 dialog::backdrop { background: rgb(0 0 0 / 0.8); }
 .zoom { width: min(100rem, 96vw); max-width: none; max-height: 94svh; margin: auto; overflow: hidden; }
 .zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 2.75rem; padding: 0 1rem; color: var(--ash); }

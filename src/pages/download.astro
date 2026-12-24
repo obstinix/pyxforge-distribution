@@ -1,10 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Download from '../components/Download.astro';
+import Others from '../components/Others.astro';
 import { codeBlock } from '../lib/markdown';
-import { hashCommand, installer, LINUX_URL, release, released, RELEASES_URL, status, version } from '../lib/site';
+import { hashCommand, installer, release, released, RELEASES_URL, status, version } from '../lib/site';
 import { to } from '../lib/url';
-import '../styles/prose.css';
 import '../styles/download.css';
 // These commands break between words only: a line that starts with half an option cannot be read.
 const whole = (html: string) => html.replace(/<code>([\s\S]*?)<\/code>/, (_, c: string) => `<code>${c.replace(/(<[^>]+>)|([^\s<]+)/g, (_m, tag, word) => tag ?? `<span class="word">${word}</span>`)}</code>`);
@@ -17,46 +17,30 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       {installer && release ? (
         <Fragment>
           <p class="lede">{status === 'Beta' ? 'Ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
-          <div class="acts"><Download copy /></div>
-          <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a></p>
-          <div class="needs" id="requirements">
-            <h2>What it needs</h2>
-            <ul>
-              <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
-              <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
-              <li>No administrator rights: it installs for your account only</li>
-            </ul>
-            <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
-            {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
-          </div>
-          <dl class="facts">
-            <div><dt>Published</dt><dd><time datetime={release.publishedAt}>{released}</time></dd></div>
-            <div><dt>Exact size</dt><dd>{installer.size.toLocaleString('en')} bytes</dd></div>
-          </dl>
+          <Download copy large />
+          <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a>, {installer.size.toLocaleString('en')} bytes, published on <time datetime={release.publishedAt}>{released}</time>. See <a href={to('/releases')}>what changed</a>, or get <a href={RELEASES_URL}>an earlier version</a>.</p>
         </Fragment>
       ) : (
         <Fragment>
           <p class="lede">There is no verified installer to offer right now. The files that exist are on GitHub.</p>
-          <Download />
+          <Download large />
         </Fragment>
       )}
     </section>
 
     {installer && (
-      <div>
-      <section class="hash pane" data-hash data-sha={installer.sha256} aria-labelledby="hash-title">
-        <div class="pane-bar"><h2 id="hash-title" class="pane-name">Check the file</h2><span class="note">{installer.name}</span></div>
-        <div class="hash-in">
+      <section class="win hash" data-hash data-sha={installer.sha256} aria-labelledby="hash-title">
+        <div class="win-top"><div class="win-tab"><h2 id="hash-title">Check the file</h2></div><button type="button" class="text-btn copy" data-copy={installer.sha256} hidden><span data-label>Copy SHA-256</span></button></div>
+        <div class="win-body">
           <p class="digits"><span class="sr">{installer.sha256}</span>{installer.sha256.match(/../g)!.map((two) => <span class="byte" aria-hidden="true">{[...two].map((c) => <span data-digit>{c}</span>)}</span>)}</p>
-          <div class="acts"><button type="button" class="text-btn copy" data-copy={installer.sha256} hidden><span data-label>Copy SHA-256</span></button></div>
           <div class="drop js-only" data-drop>
             <p><strong>Drop the file you downloaded here</strong> and this page works out its SHA-256 on your computer. Nothing is sent.</p>
             <label class="btn" for="pick"><span>Choose the file</span></label>
             <input id="pick" type="file" accept=".exe" class="sr" />
-            <p class="verdict meta" data-verdict role="status"></p>
+            <p class="verdict" data-verdict role="status"></p>
           </div>
           <details class="by-hand">
-            <summary>Or by hand, in PowerShell</summary>
+            <summary>By hand, in PowerShell</summary>
             <p>In the folder you downloaded to. Compare the result with the digits above.</p>
             <Fragment set:html={whole(codeBlock(hashCommand!, 'powershell'))} />
             <p>Every file also carries signed build provenance. With the <a href="https://cli.github.com/">GitHub CLI</a> this checks that the project’s own release workflow built it:</p>
@@ -64,20 +48,39 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
           </details>
         </div>
       </section>
-          <div class="ask falls" id="smartscreen">
-            <h2>Windows will ask once</h2>
-            <p>The installer is not code-signed yet, so SmartScreen stops it with a window much like this one. It is about the missing signature. It does not mean that something was found in the file.</p>
-            <div class="smarts" role="img" aria-label="Two drawings of the window. In the first, choose More info. In the second, choose Run anyway.">
-              <div class="smart"><strong>Windows protected your PC</strong><span>An unrecognized app was kept from starting. <u>More info</u><b>1</b></span><span class="smart-end"><i class="is-no">Don’t run</i></span></div>
-              <div class="smart"><strong>Windows protected your PC</strong><span>Publisher: Unknown publisher</span><span class="smart-end"><i>Run anyway<b>2</b></i><i class="is-no">Don’t run</i></span></div>
-            </div>
-            <p>If the SHA-256 above matched, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If it did not, delete the file.</p>
-          </div>
-      </div>
     )}
   </div>
 
-  <p class="others wrap falls"><span><strong>Linux</strong>: supported, and built from source for now, with <a href={LINUX_URL}>the commands in the README</a>.</span> <span><strong>macOS</strong>: not yet. Coming soon.</span> <span><strong>Earlier versions</strong>: every file is on <a href={RELEASES_URL}>GitHub Releases</a>.</span></p>
+  {installer && (
+    <section class="needs wrap falls" id="requirements">
+      <h2>What it needs</h2>
+      <ul>
+        <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
+        <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
+        <li>No administrator rights: it installs for your account only</li>
+      </ul>
+      <div>
+        <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
+        {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
+      </div>
+    </section>
+  )}
+  {installer && (
+    <section class="ask wrap falls" id="smartscreen">
+      <div>
+        <h2>Windows will ask once</h2>
+        <p>The installer is not code-signed yet, so SmartScreen stops it with a window much like this one. It is about the missing signature. It does not mean that something was found in the file.</p>
+        <p>If the SHA-256 above matched, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If it did not, delete the file.</p>
+      </div>
+      <div class="smarts" role="img" aria-label="Two drawings of the window. In the first, choose More info. In the second, choose Run anyway.">
+        <div class="smart"><strong>Windows protected your PC</strong><span>An unrecognized app was kept from starting. <u>More info</u><b>1</b></span><span class="smart-end"><i class="is-no">Don’t run</i></span></div>
+        <div class="smart"><strong>Windows protected your PC</strong><span>Publisher: Unknown publisher</span><span class="smart-end"><i>Run anyway<b>2</b></i><i class="is-no">Don’t run</i></span></div>
+      </div>
+    </section>
+  )}
+  <section class="others wrap falls" aria-label="Other systems">
+    <Others />
+  </section>
 </Base>
 <script>
   import '../ui/hash';

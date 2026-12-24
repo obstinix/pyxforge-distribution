@@ -1,13 +1,12 @@
 ---
 // The panel about one package of the graph. src/graph/view.ts fills it in.
 ---
-<aside class="package pane" data-package aria-label="Package" hidden>
-  <div class="pane-bar">
-    <span class="dot" aria-hidden="true"></span>
-    <span class="pane-name" data-p="group"></span>
-    <button type="button" data-graph-do="close">Close</button>
+<aside class="package win" data-package aria-label="Package" hidden>
+  <div class="win-top">
+    <div class="win-tab"><i class="dot" aria-hidden="true"></i><span data-p="group"></span></div>
+    <button type="button" class="text-btn" data-graph-do="close">Close</button>
   </div>
-  <div class="package-body" tabindex="0">
+  <div class="win-body package-body" tabindex="0">
     <h3 data-p="name"></h3>
     <p data-p="about"></p>
     <p class="meta" data-p="facts"></p>
@@ -21,19 +20,15 @@
   </div>
 </aside>
 <style>
-  .package { display: flex; flex-direction: column; font-size: 0.9375rem; }
-  .dot { width: 9px; height: 9px; background: var(--c); }
-  .package-body { overflow-y: auto; padding: 1.1rem 1.2rem 1.4rem; scrollbar-width: thin; overscroll-behavior: contain; }
-  h3 { font-size: 1.1875rem; color: var(--bone); overflow-wrap: anywhere; }
-  h4 { margin-top: 1.25rem; font: 600 0.8125rem/1.6 var(--mono); color: var(--ash); }
+  .package-body { overflow-y: auto; padding: 1.3rem 1.5rem 1.5rem; scrollbar-width: thin; overscroll-behavior: contain; }
+  h3 { overflow-wrap: anywhere; }
+  h4 { margin-top: 1.4rem; font-size: 1rem; }
   p { margin-top: 0.45rem; }
+  p a { display: inline-block; padding-block: 0.2rem; }
   ul { list-style: none; padding: 0; margin-top: 0.3rem; }
-  .links { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-  .links :global(button) { font: 500 0.8125rem/1.3 var(--mono); min-height: 1.75rem; color: var(--bone); background: var(--line); border: 1px solid var(--line); border-inline-start: 3px solid var(--c); padding: 0.2rem 0.55rem; cursor: pointer; }
-  .links :global(button:hover) { color: var(--bone); border-color: var(--c); }
-  .links :global(button:active) { background: var(--c); color: var(--black); }
-  .files :global(li) { display: flex; justify-content: space-between; gap: 1rem; font: 450 0.8125rem/1.3 var(--mono); border-bottom: 1px solid var(--line); }
-  .files :global(a) { flex: 1; padding-block: 0.36rem; text-decoration: none; color: var(--bone); overflow-wrap: anywhere; }
-  .files :global(a:hover) { color: var(--bone); text-decoration: underline; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; }
+  .files :global(li) { display: flex; justify-content: space-between; gap: 1rem; font: 450 0.875rem/1.3 var(--mono); border-bottom: 1px solid var(--line); }
+  .files :global(a) { flex: 1; padding-block: 0.36rem; text-decoration: none; overflow-wrap: anywhere; }
+  .files :global(a:hover) { text-decoration: underline; }
   .files :global(span) { padding-block: 0.36rem; color: var(--ash); }
 </style>

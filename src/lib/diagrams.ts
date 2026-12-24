@@ -1,5 +1,5 @@
-// The documentation's diagrams, drawn like the graph: sheets with a title bar, joined by strings that
-// run from what asks to what answers. Laid out by hand on a grid; the text is real text.
+// The documentation's diagrams: blocks, drawn as the buttons are, joined by strings that run from what asks to
+// what answers. Laid out by hand on a grid; the text is real text.
 import { esc } from './highlight';
 
 interface Sheet {
@@ -8,7 +8,6 @@ interface Sheet {
   y: number;
   title: string;
   lines?: string[];
-  group?: string;
   w?: number;
 }
 interface Diagram {
@@ -26,7 +25,7 @@ interface Diagram {
 
 const CW = 214;
 const RH = 128;
-const W = 164;
+const W = 158;
 const H = 78;
 
 export const DIAGRAMS: Record<string, Diagram> = {
@@ -36,12 +35,12 @@ export const DIAGRAMS: Record<string, Diagram> = {
     cols: 4,
     rows: 2,
     sheets: [
-      { id: 'edit', x: 0, y: 0, title: 'Editor', lines: ['boot.asm'], group: 'edit' },
-      { id: 'toml', x: 0, y: 1, title: 'pyxforge.toml', lines: ['[profiles.boot]', '[qemu]'], group: 'build' },
-      { id: 'build', x: 1, y: 0, title: 'NASM', lines: ['build/boot.bin', 'build/boot.lst'], group: 'build' },
-      { id: 'qemu', x: 2, y: 0, title: 'QEMU', lines: ['screen, serial port'], group: 'boot' },
-      { id: 'gdb', x: 2, y: 1, title: 'GDB', lines: ['127.0.0.1:1234'], group: 'debug' },
-      { id: 'view', x: 3, y: 1, title: 'Panels', lines: ['registers, memory', 'disassembly, map'], group: 'debug' },
+      { id: 'edit', x: 0, y: 0, title: 'Editor', lines: ['boot.asm'] },
+      { id: 'toml', x: 0, y: 1, title: 'pyxforge.toml', lines: ['[profiles.boot]', '[qemu]'] },
+      { id: 'build', x: 1, y: 0, title: 'NASM', lines: ['build/boot.bin', 'build/boot.lst'] },
+      { id: 'qemu', x: 2, y: 0, title: 'QEMU', lines: ['screen, serial port'] },
+      { id: 'gdb', x: 2, y: 1, title: 'GDB', lines: ['127.0.0.1:1234'] },
+      { id: 'view', x: 3, y: 1, title: 'Panels', lines: ['registers, memory', 'disassembly, map'] },
     ],
     links: [['edit', 'build', 'build'], ['toml', 'build'], ['build', 'qemu', 'run'], ['gdb', 'qemu', 'debug'], ['gdb', 'view']],
   },
@@ -52,13 +51,13 @@ export const DIAGRAMS: Record<string, Diagram> = {
     rows: 4,
     phone: { cmd: [0, 0], shell: [0, 1], cli: [1, 1], lsp: [0, 2], term: [0, 3], build: [1, 2], dbg: [1, 3] },
     sheets: [
-      { id: 'cmd', x: 0, y: 1, title: 'cmd/pyxforge', lines: ['one program'], group: 'core' },
-      { id: 'shell', x: 1, y: 0, title: 'ui/shell', lines: ['the window'], group: 'window' },
-      { id: 'cli', x: 1, y: 2, title: 'cli', lines: ['the command line'], group: 'core' },
-      { id: 'lsp', x: 2, y: 0, title: 'lsp', lines: ['language servers'], group: 'edit' },
-      { id: 'term', x: 2, y: 1, title: 'term, vt, pty', lines: ['shells'], group: 'boot' },
-      { id: 'build', x: 2, y: 2, title: 'build, config', lines: ['pyxforge.toml'], group: 'build' },
-      { id: 'dbg', x: 2, y: 3, title: 'gdb, qemu', lines: ['debugger, machine'], group: 'debug' },
+      { id: 'cmd', x: 0, y: 1, title: 'cmd/pyxforge', lines: ['one program'] },
+      { id: 'shell', x: 1, y: 0, title: 'ui/shell', lines: ['the window'] },
+      { id: 'cli', x: 1, y: 2, title: 'cli', lines: ['the command line'] },
+      { id: 'lsp', x: 2, y: 0, title: 'lsp', lines: ['language servers'] },
+      { id: 'term', x: 2, y: 1, title: 'term, vt, pty', lines: ['shells'] },
+      { id: 'build', x: 2, y: 2, title: 'build, config', lines: ['pyxforge.toml'] },
+      { id: 'dbg', x: 2, y: 3, title: 'gdb, qemu', lines: ['debugger, machine'] },
       { id: 'p1', x: 3, y: 0, title: 'clangd, gopls …' },
       { id: 'p2', x: 3, y: 1, title: 'PowerShell, bash …' },
       { id: 'p3', x: 3, y: 2, title: 'NASM, GCC, Cargo …' },
@@ -72,11 +71,11 @@ export const DIAGRAMS: Record<string, Diagram> = {
     cols: 4,
     rows: 2,
     sheets: [
-      { id: 'px', x: 0, y: 0, title: 'PyxForge', lines: ['panels, breakpoints'], group: 'window' },
-      { id: 'gdb', x: 1, y: 0, title: 'GDB', lines: ['machine interface'], group: 'debug' },
-      { id: 'prog', x: 2, y: 0, title: 'Your program', lines: ['C, C++, Rust'], group: 'edit' },
-      { id: 'qemu', x: 2, y: 1, title: 'QEMU', lines: ['GDB stub, QMP'], group: 'boot' },
-      { id: 'guest', x: 3, y: 1, title: 'The guest', lines: ['your boot sector', 'or kernel'], group: 'boot' },
+      { id: 'px', x: 0, y: 0, title: 'PyxForge', lines: ['panels, breakpoints'] },
+      { id: 'gdb', x: 1, y: 0, title: 'GDB', lines: ['machine interface'] },
+      { id: 'prog', x: 2, y: 0, title: 'Your program', lines: ['C, C++, Rust'] },
+      { id: 'qemu', x: 2, y: 1, title: 'QEMU', lines: ['GDB stub, QMP'] },
+      { id: 'guest', x: 3, y: 1, title: 'The guest', lines: ['your boot sector', 'or kernel'] },
     ],
     links: [['px', 'gdb', 'GDB/MI'], ['gdb', 'prog', 'starts'], ['gdb', 'qemu', 'port 1234'], ['px', 'qemu', 'QMP'], ['qemu', 'guest', 'runs']],
   },
@@ -86,11 +85,11 @@ export const DIAGRAMS: Record<string, Diagram> = {
     cols: 5,
     rows: 1,
     sheets: [
-      { id: 'a', x: 0, y: 0, title: 'Doctor', lines: ['a path you chose'], group: 'build' },
-      { id: 'b', x: 1, y: 0, title: 'Shipped', lines: ['Git, on Windows'], group: 'core' },
-      { id: 'c', x: 2, y: 0, title: 'Installed', lines: ['by PyxForge'], group: 'core' },
-      { id: 'd', x: 3, y: 0, title: 'PATH', lines: ['your own tools'], group: 'core' },
-      { id: 'e', x: 4, y: 0, title: 'Usual folders', lines: ['C:\\Program Files\\qemu'], group: 'core' },
+      { id: 'a', x: 0, y: 0, title: 'Doctor', lines: ['a path you chose'] },
+      { id: 'b', x: 1, y: 0, title: 'Shipped', lines: ['Git, on Windows'] },
+      { id: 'c', x: 2, y: 0, title: 'Installed', lines: ['by PyxForge'] },
+      { id: 'd', x: 3, y: 0, title: 'PATH', lines: ['your own tools'] },
+      { id: 'e', x: 4, y: 0, title: 'Usual folders', lines: ['C:\\Program Files\\qemu'] },
     ],
     links: [['a', 'b', 'else'], ['b', 'c', 'else'], ['c', 'd', 'else'], ['d', 'e', 'else']],
   },
@@ -100,10 +99,10 @@ export const DIAGRAMS: Record<string, Diagram> = {
     cols: 4,
     rows: 1,
     sheets: [
-      { id: 'a', x: 0, y: 0, title: 'Files', lines: ['up to 20,000'], group: 'edit' },
-      { id: 'b', x: 1, y: 0, title: 'Parsers', lines: ['includes, imports,', 'calls, note links'], group: 'build' },
-      { id: 'c', x: 2, y: 0, title: 'Resolve', lines: ['a name to a file'], group: 'core' },
-      { id: 'd', x: 3, y: 0, title: 'Layout', lines: ['forces, off the', 'drawing thread'], group: 'window' },
+      { id: 'a', x: 0, y: 0, title: 'Files', lines: ['up to 20,000'] },
+      { id: 'b', x: 1, y: 0, title: 'Parsers', lines: ['includes, imports,', 'calls, note links'] },
+      { id: 'c', x: 2, y: 0, title: 'Resolve', lines: ['a name to a file'] },
+      { id: 'd', x: 3, y: 0, title: 'Layout', lines: ['forces, off the', 'drawing thread'] },
     ],
     links: [['a', 'b'], ['b', 'c'], ['c', 'd']],
   },
@@ -134,20 +133,19 @@ function draw(d: Diagram, shape: string): string {
     const [p, q] = [box(at.get(a)!), box(at.get(b)!)];
     const same = p.x === q.x;
     const back = q.x < p.x;
-    // The sheet behind shows five pixels above and to the right.
+    // The side and the top of a block stand five pixels out.
     const [x1, y1] = same ? [p.x + W / 2, q.y > p.y ? p.y + H : p.y - 5] : [back ? p.x : p.x + W + 5, p.y + H / 2];
     const [x2, y2] = same ? [q.x + W / 2, q.y > p.y ? q.y - 5 : q.y + H] : [back ? q.x + W + 5 : q.x, q.y + H / 2];
     const bend = same ? `C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2}` : `C${x1 + (x2 - x1) / 2} ${y1} ${x1 + (x2 - x1) / 2} ${y2}`;
-    const g = at.get(b)!.group ?? 'core';
     const dy = Math.sign(y2 - y1) || 1;
     const tip = same ? `M${x2 - 4} ${y2 - 7 * dy}l4 ${7 * dy}l4 ${-7 * dy}` : `M${x2 - (back ? -7 : 7)} ${y2 - 4}l${back ? -7 : 7} 4l${back ? 7 : -7} 4`;
     const label = word ? `<text x="${(x1 + x2) / 2 + (same ? 9 : 0)}" y="${(y1 + y2) / 2 - (same ? -4 : 8)}" class="word${same ? ' is-beside' : ''}">${esc(word)}</text>` : '';
-    return `<g data-group="${g}"><path d="M${x1} ${y1}${bend} ${x2} ${y2}" class="string"/><path d="${tip}" class="tip"/>${label}</g>`;
+    return `<g><path d="M${x1} ${y1}${bend} ${x2} ${y2}" class="string"/><path d="${tip}" class="tip"/>${label}</g>`;
   });
   const sheets = d.sheets.map((s) => {
     const { x, y } = box(s);
-    const back = s.lines ? `<rect x="${x + 5}" y="${y - 5}" width="${W}" height="${H}" class="behind"/>` : '';
-    return `<g data-group="${s.group ?? 'tools'}"${s.lines ? '' : ' class="outside"'}>${back}<rect x="${x}" y="${y}" width="${W}" height="${H}" class="sheet"/>${s.lines ? `<rect x="${x}" y="${y}" width="${W}" height="25" class="band"/>` : ''}<text x="${x + 11}" y="${y + (s.lines ? 17 : H / 2 + 5)}" class="name">${esc(s.title)}</text>${(s.lines ?? []).map((l, i) => `<text x="${x + 11}" y="${y + 45 + i * 18}" class="line">${esc(l)}</text>`).join('')}</g>`;
+    const back = s.lines ? `<path d="M${x} ${y}l5 -5h${W}v${H}l-5 5zM${x + W} ${y}l5 -5" class="behind"/>` : '';
+    return `<g${s.lines ? '' : ' class="outside"'}>${back}<rect x="${x}" y="${y}" width="${W}" height="${H}" class="sheet"/><text x="${x + 11}" y="${y + (s.lines ? 23 : H / 2 + 5)}" class="name">${esc(s.title)}</text>${(s.lines ?? []).map((l, i) => `<text x="${x + 11}" y="${y + 45 + i * 18}" class="line">${esc(l)}</text>`).join('')}</g>`;
   });
   return `<svg class="${shape}" viewBox="0 0 ${w + 6} ${h}" width="${w + 6}" height="${h}" role="img" aria-label="${esc(d.title)}">${links.join('')}${sheets.join('')}</svg>`;
 }

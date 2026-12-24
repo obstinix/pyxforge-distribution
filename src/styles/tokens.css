@@ -1,6 +1,6 @@
 /* The palette is the logo's: bone, crimson and maroon on black, ash for what steps back, and one line
-   colour. Crimson is for the one main action of a page and for the text cursor. The colours of the eight
-   groups are for the graph alone, the syntax colours for code. The graph's copy is src/graph/looks.ts. */
+   colour. Crimson is for the one main action of a page and for the text cursor, the syntax colours for code. The
+   eight parts of the graph have colours of their own, on Explore alone: explore.css. */
 @font-face { font-family: 'PF Display'; src: url('../assets/fonts/pf-display.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'PF Source'; src: url('../assets/fonts/pf-source.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
 @font-face { font-family: 'Atkinson Next'; src: url('../assets/fonts/atkinson-next.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
@@ -13,8 +13,6 @@ html {
   --line: #2b2723;
   --crimson: #ec5f74;
   --maroon: #7a2734;
-  --g-edit: #e6d3b1; --g-build: #dfa254; --g-boot: #6fb8a8; --g-debug: #ec5f74;
-  --g-git: #a690d8; --g-window: #a4c4f4; --g-core: #cfc6b8; --g-tools: #a0978a;
   /* Code, in the colours of the app's own theme Smoked Kraft. */
   --s-com: #969088; --s-key: #ece8e0; --s-str: #9fb08e; --s-num: #f6bb84; --s-con: #ffdcbf; --s-att: #c0bbb3;
   --display: 'PF Display', 'Iowan Old Style', Georgia, serif;

@@ -1,78 +1,105 @@
 // The graph's shaders. Positions come from tables (textures) so that moving a package, its sheets,
 // its links and its name costs the processor one row of numbers.
 import { ATLAS_GLSL, glyph } from '../gl/atlas';
-import { CH, CW, SHEET_H, SHEET_W } from './build';
+import { CH, CW, SHEET_H, SHEET_ROWS, SHEET_W } from './build';
 
 const f = (n: number) => n.toFixed(5);
 
 const COMMON = /* glsl */ `
   uniform mat4 uCamera; uniform vec3 uEye; uniform float uFocal; uniform vec2 uView; uniform float uTime;
-  uniform sampler2D uNodes;   // row 0: position, scale  1: rotation  2: light, dim, chosen, fade
+  uniform sampler2D uNodes;   // row 0: position, scale  1: rotation  2: light
   uniform vec2 uFog;          // where it begins, how fast it grows
   vec3 turn(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
   float fog(vec3 p) { return 1. - exp(-max(0., distance(p, uEye) - uFog.x) * uFog.y); }`;
 
+// The light the block on the home page stands in: a lamp in front and above, a pale ceiling, and a long
+// lamp on each side. It stays with the eye, as it does there.
+const LIGHT = /* glsl */ `
+  uniform vec3 uSun; uniform vec3 uUp; uniform vec3 uRight;
+  float lit(vec3 n) { return .3 + .3 * max(0., dot(n, uUp)) + .72 * max(0., dot(n, uSun)) + .34 * abs(dot(n, uRight)); }`;
+
+// Print is lines of grey from afar and characters close by. How tall a character is, in pixels, says which.
+const NEAR = 'smoothstep(4.2, 6.6, px)';
+
 const SHEETS = /* glsl */ `
-  uniform sampler2D uSheets;  // row 0: place, scale  1: yaw, package, lift, length
-  vec3 onSheet(int sheet, vec2 at, float rise, out vec3 face, out vec4 state, out int node) {
+  uniform sampler2D uSheets;  // row 0: place, scale  1: yaw, package, spare, length  2: the one in front, neighbours, how thick
+  vec3 onSheet(int sheet, vec3 at, out mat3 way, out float light, out int node) {
     vec4 a = texelFetch(uSheets, ivec2(sheet, 0), 0), b = texelFetch(uSheets, ivec2(sheet, 1), 0);
     node = int(b.y + .5);
     vec4 n = texelFetch(uNodes, ivec2(node, 0), 0), q = texelFetch(uNodes, ivec2(node, 1), 0);
-    state = texelFetch(uNodes, ivec2(node, 2), 0);
+    light = texelFetch(uNodes, ivec2(node, 2), 0).x;
     float s = sin(b.x), c = cos(b.x);
-    vec3 p = vec3(at * a.w, rise * a.w + b.z);
-    p = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s) + a.xyz;
-    face = turn(q, vec3(s, 0., c));
-    return n.xyz + turn(q, p * n.w);
+    way = mat3(turn(q, vec3(c, 0., -s)), turn(q, vec3(0., 1., 0.)), turn(q, vec3(s, 0., c)));
+    return n.xyz + (way * (at * a.w) + turn(q, a.xyz)) * n.w;
   }`;
 
+// A file is a slab: its front is printed, its side has the colour of its part of the work, its top the dark
+// shade of that colour. The same three as on the block.
 export const PANE_VS = /* glsl */ `${COMMON}${SHEETS}
-  out vec2 vAt; flat out float vFoot; out float vLight; out float vFog; out vec4 vState; flat out int vNode; flat out float vLift; out float vEdge;
+  out vec3 vAt; out float vFog; flat out int vSide; flat out int vNode; flat out float vGlow; flat out float vFoot; flat out vec4 vNext; flat out mat3 vWay; flat out int vSheet;
   void main() {
-    vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+    vSheet = gl_InstanceID;
+    // Six sides of two triangles: right, left, top, bottom, front, back.
+    vSide = gl_VertexID / 6;
+    int c = gl_VertexID % 6;
+    vec2 k = vec2(c == 1 || c == 2 || c == 4 ? 1. : -1., c == 2 || c == 4 || c == 5 ? 1. : -1.);
+    float s = vSide % 2 == 0 ? 1. : -1.;
+    vec3 u = vSide < 2 ? vec3(s, k.y, k.x) : vSide < 4 ? vec3(k.x, s, k.y) : vec3(k, s);
+    vNext = texelFetch(uSheets, ivec2(gl_InstanceID, 2), 0);
     // As long as its text.
     vFoot = ${f(SHEET_H / 2)} - ${f(SHEET_H)} * texelFetch(uSheets, ivec2(gl_InstanceID, 1), 0).w;
-    vec2 at = vec2((k.x - .5) * ${f(SHEET_W)}, k.y > 0. ? ${f(SHEET_H / 2)} : vFoot);
-    vec3 face; vec4 state; int node;
-    vec3 p = onSheet(gl_InstanceID, at, 0., face, state, node);
-    vec3 toEye = normalize(uEye - p);
-    float side = dot(face, toEye);
-    vAt = at; vNode = node; vState = state; vFog = fog(p);
-    vLight = .5 + .5 * dot(face * sign(side), normalize(vec3(-.45, .75, .55)));
-    vEdge = 1. - abs(side);
-    vLift = texelFetch(uSheets, ivec2(gl_InstanceID, 1), 0).z;
+    vAt = vec3(u.x * ${f(SHEET_W / 2)}, mix(vFoot, ${f(SHEET_H / 2)}, u.y * .5 + .5), (u.z * .5 - .5) * vNext.w);
+    vec3 p = onSheet(gl_InstanceID, vAt, vWay, vGlow, vNode);
+    vFog = fog(p);
     gl_Position = uCamera * vec4(p, 1.);
-    if (state.w < .01) gl_Position = vec4(2.);
   }`;
 
-export const PANE_FS = /* glsl */ `
-  uniform vec3 uBack; uniform vec3 uPane; uniform vec3 uLine; uniform vec3 uAccent; uniform vec3 uGroups[8]; uniform int uGroupOf[80];
-  in vec2 vAt; flat in float vFoot; in float vLight; in float vFog; in vec4 vState; flat in int vNode; flat in float vLift; in float vEdge;
+export const PANE_FS = /* glsl */ `${LIGHT}
+  uniform vec3 uBack; uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uFaint; uniform vec3 uGroups[8]; uniform int uGroupOf[80];
+  uniform sampler2D uRows; // for each sheet, its lines: from, to, how full, how much is a comment
+  in vec3 vAt; in float vFog; flat in int vSide; flat in int vNode; flat in float vGlow; flat in float vFoot; flat in vec4 vNext; flat in mat3 vWay; flat in int vSheet;
   out vec4 color;
+  /** How much of a pixel lies within some distance of a middle line, when a pixel is this wide. */
+  float over(float far, float half_, float wide) { return clamp((half_ - far) / wide + .5, 0., 1.) * min(1., 2. * half_ / wide); }
+  vec3 print(vec3 paper) {
+    vec2 at = vec2(vAt.x + ${f(SHEET_W / 2 - 0.3)}, ${f(SHEET_H / 2)} - vAt.y);
+    bool title = at.y < .66;
+    float big = title ? 1.18 : 1.;
+    vec2 cell = vec2(at.x / ${f(CW)}, title ? (at.y - .13) / ${f(CH)} : (at.y - .8) / ${f(CH)}) / big, wide = fwidth(vec2(at.x / ${f(CW)}, at.y / ${f(CH)})) / big;
+    float px = 1. / wide.y;
+    int row = title ? 0 : int(floor(cell.y)) + 1;
+    if (row < 0 || row > ${SHEET_ROWS} || cell.y < 0. || (title && cell.y > 1.)) return paper;
+    vec4 line = texelFetch(uRows, ivec2(row, vSheet), 0) * vec4(255., 255., 1., 1.);
+    float ink = clamp((cell.x - line.x) / wide.x + .5, 0., 1.) * clamp((line.y - cell.x) / wide.x + .5, 0., 1.) * over(abs(fract(cell.y) - .5), .27, wide.y);
+    ink *= line.z * (title ? .95 : .72) * (1. - ${NEAR});
+    if (!title) ink *= 1. - .85 * smoothstep(44., 51.5, cell.x);
+    return mix(paper, mix(uInk, uFaint, line.w), ink);
+  }
   void main() {
-    vec2 half_ = vec2(${f(SHEET_W)}, ${f(SHEET_H)}) * .5;
-    vec2 px = fwidth(vAt);
-    vec2 d = vec2(half_.x - abs(vAt.x), min(half_.y - vAt.y, vAt.y - vFoot));
-    float line = 1. - smoothstep(.8, 1.6, min(d.x / px.x, d.y / px.y));
-    float bar = 1. - smoothstep(.6, 1.4, abs(vAt.y - half_.y + .62) / px.y);
-    vec3 g = uGroups[uGroupOf[vNode]];
-    // A sheet is smoked glass: darker than the space around it below, catching light at its top edge.
-    float sheen = pow(clamp(vAt.y / half_.y * .5 + .5, 0., 1.), 3.);
-    vec3 c = uPane * (.55 + .75 * vLight) + g * sheen * .035 + uLine * pow(vEdge, 3.) * .25;
-    c = mix(c, g, step(half_.y - .62, vAt.y) * (.24 + .1 * max(vState.x, vState.z)) * (.5 + .5 * vLight));
-    c += g * vState.x * .05;
-    vec3 edge = mix(uLine, g, .5 + .5 * max(vState.x, vState.z)) * (.8 + .5 * vState.x);
-    c = mix(c, edge, max(line, bar * .55) * (.5 + .5 * vLight));
-    c = mix(c, uAccent, line * min(1., vLift));
-    c = mix(c, uBack, max(vFog, vState.y * .86));
-    color = vec4(c, 1.);
+    vec3 half_ = vec3(${f(SHEET_W / 2)}, ${f(SHEET_H / 2)}, 0.), group = uGroups[uGroupOf[vNode]];
+    vec3 c = vSide > 3 ? uPaper : vSide < 2 ? group : group * .5;
+    if (vSide == 4) c = print(c);
+    // The corners are broken: a narrow slope that catches the light of the side it leads to.
+    vec3 low = vec3(-half_.x, vFoot, -vNext.w), away = min(vAt - low, half_ - vAt);
+    vec3 to = sign(vAt * 2. - low - half_) * (1. - smoothstep(vec3(0.), max(vec3(.09), fwidth(vAt) * 1.5), away));
+    vec3 out_ = vec3(vSide == 0 ? 1. : vSide == 1 ? -1. : 0., vSide == 2 ? 1. : vSide == 3 ? -1. : 0., vSide == 4 ? 1. : vSide == 5 ? -1. : 0.);
+    vec3 n = normalize(vWay * (out_ + to * (1. - abs(out_)) * .9));
+    float light = lit(n) * vGlow;
+    // Where slabs stand close together it is dark between them.
+    int beside = int(vNext.z);
+    if (vSide == 4 && (beside & 1) == 1) {
+      vec2 d = max(abs(vAt.xy - vNext.xy) - half_.xy, 0.);
+      light *= 1. - .6 * exp(-length(d) * 2.4);
+    }
+    if ((vSide == 0 || vSide == 2) && (beside & 2) == 2) light *= 1. - .45 * exp(-(vAt.z - low.z) * 2.6);
+    // The inside of a drum is hardly to be seen.
+    if (vSide == 5) light *= (beside & 4) == 4 ? .12 : .6;
+    color = vec4(mix(c * light, uBack, vFog), 1.);
   }`;
 
-export const CHAR_VS = /* glsl */ `${COMMON}${SHEETS}${ATLAS_GLSL}
+export const CHAR_VS = /* glsl */ `${COMMON}${SHEETS}${LIGHT}${ATLAS_GLSL}
   layout(location = 0) in uint aSheet; layout(location = 1) in uvec4 aMark; // column, row, character, kind
-  uniform float uTint;        // from afar a sheet reads as a colour, close by as text
-  uniform float uGrow;        // characters stand in for their neighbours when only some are drawn
-  uniform vec3 uBack; uniform vec3 uText; uniform vec3 uFaint; uniform vec3 uStrong; uniform vec3 uAccent; uniform vec3 uGroups[8]; uniform int uGroupOf[80];
+  uniform vec3 uBack; uniform vec3 uInk; uniform vec3 uFaint; uniform vec3 uRed;
   out vec2 vUv; out vec4 vColor;
   void main() {
     vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
@@ -80,20 +107,17 @@ export const CHAR_VS = /* glsl */ `${COMMON}${SHEETS}${ATLAS_GLSL}
     int g = int(aMark.z), kind = int(aMark.w);
     vec2 cell = title ? vec2(aMark.x, 0.) : vec2(aMark.xy);
     float big = title ? 1.18 : 1.;
-    vec2 at = vec2(-${f(SHEET_W / 2 - 0.3)}, ${f(SHEET_H / 2)}) + vec2((cell.x + .5 + (k.x - .5) * uGrow) * ${f(CW)} * big, title ? -.13 - k.y * ${f(CH)} * big : -.8 - (cell.y + .5 + (k.y - .5) * uGrow) * ${f(CH)});
-    vec3 face; vec4 state; int node;
-    vec3 p = onSheet(int(aSheet), at, .02, face, state, node);
-    gl_Position = g == 0 || state.w < .01 ? vec4(2.) : uCamera * vec4(p, 1.);
-    float side = dot(face, normalize(uEye - p));
-    vec3 group = uGroups[uGroupOf[node]];
-    vec3 col = kind == 1 ? uFaint : kind == 2 ? uStrong : kind == 3 ? group : kind == 4 ? mix(group, uStrong, .25) : kind == 5 ? mix(uText, group, .55) : uText;
-    float light = .8 + .3 * dot(face * sign(side), normalize(vec3(-.45, .75, .55)));
-    // Seen from behind, or edge on, text is only its shadow.
-    float a = side < 0. ? .16 : smoothstep(.02, .32, side);
-    if (kind == 1) a *= .72;
+    vec2 at = vec2(-${f(SHEET_W / 2 - 0.3)}, ${f(SHEET_H / 2)}) + vec2((cell.x + k.x) * ${f(CW)} * big, title ? -.13 - k.y * ${f(CH)} * big : -.8 - (cell.y + k.y) * ${f(CH)});
+    mat3 way; float glow; int node;
+    vec3 p = onSheet(int(aSheet), vec3(at, .015), way, glow, node);
+    float side = dot(way[2], normalize(uEye - p));
+    // Dark ink; comments are thinner, and what is quoted is in the maroon of the logo.
+    vec3 ink = kind == 1 ? uFaint : kind == 3 || kind == 4 ? uRed : uInk;
+    float px = ${f(CH)} * texelFetch(uSheets, ivec2(int(aSheet), 0), 0).w * uFocal / max(1., distance(p, uEye));
+    float a = smoothstep(.02, .3, side) * ${NEAR};
     if (!title) a *= 1. - .85 * smoothstep(44., 51.5, cell.x);
-    float f = fog(p);
-    vColor = vec4(mix(mix(col, group, uTint) * light * (1. + state.x * .25 + state.z * .2), uBack, f), a * state.w * (1. - state.y * .88));
+    vColor = vec4(mix(ink * lit(way[2]) * glow, uBack, fog(p)), a);
+    gl_Position = g == 0 || a < .02 ? vec4(2.) : uCamera * vec4(p, 1.);
     vUv = atlasUv(g, k);
   }`;
 
@@ -110,17 +134,16 @@ export const CHAR_FS = /* glsl */ `
 
 export const LINK_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
   layout(location = 0) in uvec4 aLink; // link, place in the string, character, length of the string
-  uniform sampler2D uLinks;   // row 0: from, to, reversed, weight  1: light, dim, bow, spare
-  uniform vec3 uBack; uniform vec3 uFaint; uniform vec3 uText; uniform vec3 uAccent; uniform vec3 uGroups[8]; uniform int uGroupOf[80]; uniform float uFlow;
+  uniform sampler2D uLinks;   // row 0: from, to, reversed, weight  1: light, how far it is drawn, bow, from its end
+  uniform vec3 uBack; uniform vec3 uPaper; uniform vec3 uGroups[8]; uniform int uGroupOf[80];
   out vec2 vUv; out vec4 vColor;
   vec3 along(vec3 a, vec3 b, vec3 c, float t) { return mix(mix(a, c, t), mix(c, b, t), t); }
   void main() {
     vec4 l = texelFetch(uLinks, ivec2(int(aLink.x), 0), 0), m = texelFetch(uLinks, ivec2(int(aLink.x), 1), 0);
     vec4 a = texelFetch(uNodes, ivec2(int(l.x), 0), 0), b = texelFetch(uNodes, ivec2(int(l.y), 0), 0);
-    float fade = min(texelFetch(uNodes, ivec2(int(l.x), 2), 0).w, texelFetch(uNodes, ivec2(int(l.y), 2), 0).w);
     float n = float(aLink.w);
     float s = l.z > .5 ? n - 1. - float(aLink.y) : float(aLink.y);
-    s = mod(s + uTime * uFlow * (.6 + m.x * 1.6), n);
+    s = mod(s + uTime * 4., n);
     float t = (s + .5) / n;
     vec3 mid = (a.xyz + b.xyz) * .5, d = b.xyz - a.xyz;
     vec3 bow = mid * .86 + normalize(cross(d, vec3(.13, 1., .21))) * length(d) * m.z + vec3(0., 1.5, 0.);
@@ -128,34 +151,31 @@ export const LINK_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     vec3 way = normalize(along(a.xyz, b.xyz, bow, t + .01) - p) * (l.z > .5 ? -1. : 1.);
     vec3 eye = normalize(uEye - p), up = normalize(cross(eye, way));
     vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-    float size = (.46 + .1 * l.w) * (1. + m.x * .2);
-    // A string of characters too small to see becomes a string of specks, never less than a pixel.
+    float size = .5 + .1 * l.w;
+    // Characters too small to be read join up to a line, a dash for each import, never thinner than this.
     float px = size * uFocal / max(1., distance(p, uEye));
-    size *= max(1., 2.6 / px);
-    p += way * (k.x - .5) * size * .5 + up * (.5 - k.y) * size;
+    bool line = px < 6.;
+    p += line ? way * (k.x - .5) * length(d) * 1.12 / n + up * (.5 - k.y) * size * 1.9 / px : way * (k.x - .5) * size * .5 + up * (.5 - k.y) * size;
     gl_Position = uCamera * vec4(p, 1.);
-    float f = fog(p), ends = smoothstep(.02, .16, t) * smoothstep(.98, .84, t);
-    vec3 col = mix(mix(mix(uFaint, uText, .3), uGroups[uGroupOf[int(l.y)]], .35), mix(uGroups[uGroupOf[int(l.y)]], uAccent, .35), m.x);
-    // When a package is done, light runs back along its links to the packages that waited for it.
-    float pulse = m.w > 0. && m.w < 1. ? pow(max(0., 1. - abs(t - (1. - m.w)) * 7.), 2.) : 0.;
+    float ends = smoothstep(.02, .16, t) * smoothstep(.98, .84, t);
+    // It is drawn from the package pointed at to the other one.
+    float drawn = 1. - smoothstep(m.y * 1.12 - .12, m.y * 1.12, m.w > .5 ? 1. - t : t);
     // It lets go before it would pass in front of the eye.
-    float alpha = (mix(.6, 1., m.x) * (1. - m.y * .93) + pulse * .9 * (1. - m.y)) * smoothstep(9., 20., distance(p, uEye));
-    vColor = vec4(mix(mix(col, uGroups[uGroupOf[int(l.y)]] * 1.25, pulse), uBack, f * .92), alpha * ends * fade);
+    float alpha = m.x * drawn * ends * smoothstep(12., 30., distance(p, uEye));
+    vColor = vec4(mix(mix(uPaper, uGroups[uGroupOf[int(l.y)]], .5), uBack, fog(p) * .5), alpha);
     int g = int(aLink.z);
-    if (px < 6. && g > 0) g = 14; // too small to be read: a full stop
-    vUv = atlasUv(g, k);
+    vUv = line && g > 0 ? atlasUv(int(FULLu), vec2(.5)) : atlasUv(g, k);
     if (g == 0 || vColor.a < .01) gl_Position = vec4(2.);
-  }`;
+  }`.replace('FULLu', `${glyph('█')}u`);
 
 export const NAME_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
   layout(location = 0) in uvec4 aName; // package, place in the word, character, length of the word
- 
-  uniform sampler2D uNames;   // lift above the centre, size in pixels, strength, chosen
-  uniform vec3 uBack; uniform vec3 uStrong; uniform vec3 uAccent; uniform vec3 uGroups[8]; uniform int uGroupOf[80];
+  uniform sampler2D uNames;   // lift above the centre, size in pixels, strength
+  uniform vec3 uBack; uniform vec3 uPaper;
   out vec2 vUv; out vec4 vColor;
   void main() {
     int node = int(aName.x);
-    vec4 n = texelFetch(uNodes, ivec2(node, 0), 0), st = texelFetch(uNodes, ivec2(node, 2), 0), l = texelFetch(uNames, ivec2(node, 0), 0);
+    vec4 n = texelFetch(uNodes, ivec2(node, 0), 0), l = texelFetch(uNames, ivec2(node, 0), 0);
     vec4 c = uCamera * vec4(n.xyz + vec3(0., l.x, 0.), 1.);
     vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
     bool plate = aName.z == PLATEu;
@@ -164,25 +184,21 @@ export const NAME_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     vec2 at = floor((c.xy / c.w * .5 + .5) * uView) + px;
     gl_Position = vec4((at / uView * 2. - 1.) * c.w, 0., c.w);
     if (c.w < 1. || l.z < .02) gl_Position = vec4(2.);
-    float f = fog(n.xyz) * .3;
-    vColor = vec4(mix(mix(uStrong, uGroups[uGroupOf[node]], .42 - .42 * l.w), uBack, f), l.z * st.w);
+    vColor = plate ? vec4(uBack, l.z * .8) : vec4(uPaper, l.z);
     vUv = atlasUv(int(aName.z), plate ? vec2(.5) : k);
-    if (plate) vColor = vec4(uBack, l.z * st.w * .8);
   }`.replace('PLATEu', `${glyph('█')}u`);
 
-export const DUST_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
-  uniform vec3 uFaint; uniform vec3 uBack; uniform float uFloor;
+// The floor, for what has fallen on it.
+export const FLOOR_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
+  uniform vec3 uGrey; uniform vec3 uBack; uniform float uFloor;
   out vec2 vUv; out vec4 vColor;
   void main() {
     int side = 72;
     vec2 g = vec2(gl_InstanceID % side, gl_InstanceID / side) - float(side) * .5;
     vec3 p = vec3(g.x * 5.2, uFloor, g.y * 5.2);
     vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-    bool cross_ = int(abs(g.x)) % 4 == 0 && int(abs(g.y)) % 4 == 0;
-    float size = cross_ ? 1.7 : 1.;
-    p += vec3((k.x - .5) * size * .6, 0., (k.y - .5) * size);
+    p += vec3((k.x - .5) * .6, 0., k.y - .5);
     gl_Position = uCamera * vec4(p, 1.);
-    float f = fog(p);
-    vColor = vec4(uFaint, (cross_ ? .85 : .5) * (1. - f) * smoothstep(185., 80., length(p.xz)));
-    vUv = atlasUv(cross_ ? 11 : 14, k);
+    vColor = vec4(uGrey, .6 * (1. - fog(p)) * smoothstep(185., 80., length(p.xz)));
+    vUv = atlasUv(14, k);
   }`;

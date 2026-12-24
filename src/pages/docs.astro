@@ -53,8 +53,8 @@ const ways = [
         <p class="meta" data-beside-note>Lit: the packages the tutorial is about. Point at a page to see its own.</p>
       </div>
     </header>
-    <nav class="want pane" aria-labelledby="want">
-      <div class="pane-bar"><h2 id="want" class="pane-name">I want to</h2></div>
+    <nav class="want falls" aria-labelledby="want">
+      <h2 id="want">I want to</h2>
       <ul>{ways.map(([what, slug, how]) => <li><a href={page(slug)}>{what}</a>{how.startsWith('pyx') ? <code>{how}</code> : /\+/.test(how) ? <kbd>{how}</kbd> : <span>{how}</span>}</li>)}</ul>
     </nav>
     <section class="first falls">

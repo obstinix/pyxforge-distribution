@@ -35,7 +35,7 @@ const parts = [
     <section class="kernel" id="kernel">
       <header class="falls">
         <h2>A 64-bit kernel, stopped in its page allocator</h2>
-        <p class="lede">It is C and assembly. NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB stopped it at <button type="button" class="points" data-m="line">line 23 of kmain.c</button>. The <button type="button" class="points" data-m="stack">call stack</button> goes back to <button type="button" class="points" data-m="long">the jump into long mode</button>.</p>
+        <p class="lede">It is C and assembly. NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB stopped it at <button type="button" class="text-btn points" data-m="line">line 23 of kmain.c</button>. The <button type="button" class="text-btn points" data-m="stack">call stack</button> goes back to <button type="button" class="text-btn points" data-m="long">the jump into long mode</button>.</p>
       </header>
       <div class="proof"><Shot name="kernel" mid="mid-kernel" narrow="narrow-kernel" alt="PyxForge debugging a 64-bit kernel in QEMU, stopped in page_alloc at kmain.c line 23: disassembly on the left, the C source in the middle, 64-bit registers and the call stack page_alloc, kmain, long_mode on the right, and the kernel’s serial output below" sizes="(max-width: 1700px) 94vw, 100rem" /><i class="ring" aria-hidden="true"></i></div>
       <div class="also falls">
@@ -61,12 +61,12 @@ const parts = [
           <p><kbd>Ctrl+Shift+B</kbd> builds it, <kbd>Ctrl+Shift+R</kbd> boots it, <kbd>Ctrl+Shift+D</kbd> stops at its first instruction. The <a href={to('/docs/tutorial')}>tutorial</a> goes through all of it.</p>
         </li>
       </ol>
-      <div class="session" role="group" aria-label="The same project from a terminal">
-        <h3>The same from a terminal</h3>
-        <pre tabindex="0">{session.map((r) => <Fragment><span class="t-in">{`> ${r.command}\n`}</span><span>{`${r.out.trim()}\n\n`}</span></Fragment>)}</pre>
+      <div class="win code" role="group" aria-label="The same project from a terminal">
+        <div class="win-top"><div class="win-tab"><span>The same from a terminal</span></div></div>
+        <pre class="win-body" tabindex="0">{session.map((r, i) => <Fragment><span class="t-in">{`${i ? '\n\n' : ''}> ${r.command}\n`}</span><span>{r.out.trim()}</span></Fragment>)}</pre>
         <p class="meta">Recorded from pyxforge {cli.version}</p>
       </div>
-      <div class="acts"><Download /></div>
+      <Download />
     </section>
   </div>
 </Base>

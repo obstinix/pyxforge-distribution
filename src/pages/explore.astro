@@ -18,7 +18,7 @@ const t = data.totals;
         <label class="sr" for="graph-find">Find a package</label>
         <input id="graph-find" class="field" type="search" placeholder="Find a package" autocomplete="off" spellcheck="false" />
         <div class="filters" role="group" aria-label="Show only">
-          {GROUPS.map((g) => <button type="button" data-group={g} data-filter={g} aria-pressed="false">{GROUP_NAMES[g]}</button>)}
+          {GROUPS.map((g) => <button type="button" class="text-btn" data-group={g} data-filter={g} aria-pressed="false">{GROUP_NAMES[g]}</button>)}
         </div>
         <p class="meta" data-count role="status">{t.packages} packages</p>
       </div>
@@ -29,8 +29,8 @@ const t = data.totals;
       <Still />
       <div class="lands when-live" aria-hidden="true">{GROUPS.map((g) => <span data-land={g} data-group={g}>{GROUP_NAMES[g]}</span>)}</div>
       <Package />
-      <p class="how meta when-live" data-quiet><span class="tour" data-tour></span>Drag to turn, <kbd>Shift</kbd> + drag to move, <kbd>Ctrl</kbd> + wheel to zoom. Pull a package to feel what hangs on it.</p>
-      <div class="graph-tools" role="group" aria-label="Graph" data-tools>
+      <p class="how meta when-live falls" data-quiet><span class="told" data-told><span class="mouse-only">Point at a package to see its imports, click it to read it</span><span class="touch-only">Tap a package to read it</span></span><span class="hands">Drag to turn, <kbd>Shift</kbd> + drag to move, <kbd>Ctrl</kbd> + wheel to zoom. Pull a package to feel what hangs on it.</span></p>
+      <div class="graph-tools falls" role="group" aria-label="Graph" data-tools>
         <button type="button" class="text-btn tools-open" data-tools-open aria-expanded="false">Graph controls</button>
         <button type="button" class="text-btn" data-graph-do="in">Closer</button>
         <button type="button" class="text-btn" data-graph-do="out">Further</button>

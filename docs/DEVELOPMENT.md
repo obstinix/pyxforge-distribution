@@ -47,14 +47,14 @@ python scripts/art/finish.py wide ../wide.png src/assets/art        # needs nump
 ```
 
 Everything that is drawn live has a still picture for browsers that cannot draw it. After a change to the
-background, the block, the graph or the engraving, make them again: open the page, let everything arrive, and take the
-address that the console gives.
+background, the block, the graph or the engraving, make them again: open the page, let everything arrive, and
+take the address that the console gives.
 
 | Picture | Page and window | In the console |
 |---|---|---|
 | `src/assets/art/still-wide.webp`, `still-tall.webp` | `/` at 1440 × 900; at 390 × 844 with two pixels to one | `ascii.still()` |
 | `src/assets/still/block.webp` | `/` at 1440 × 900 with two pixels to one, cut to the block's square and 5 % around it | `block.still()` |
-| `src/assets/still/explore*.webp` | `/explore` in a window as large as the picture | `graph.scene.draw(); graph.canvas.toDataURL()` |
+| `src/assets/still/explore.webp`, `explore-tall.webp` | `/explore` at 1500 × 920; at 390 × 844 with two pixels to one; both cut to what is on them, with nothing behind it | `graph.scene.draw(); graph.canvas.toDataURL()` |
 | `src/assets/still/engraving.webp` | The end of any page, 1790 pixels wide | `engraving.still()` |
 
 The engraving is made from the numbers of `scripts/art/compass.py`, not from its picture. When those change, change
@@ -90,6 +90,7 @@ size of an operand where NASM takes a byte, and it leaves out what NASM adds whe
 | `releases.test.ts`, `worker.test.ts` | Versions, channels, validation and updates against real releases and their `SHA256SUMS`; every API route, its limits and its fallbacks |
 | `docs.test.ts` | Links, pictures, and that pages, lists and settings match the generated data |
 | `block.test.ts` | The thirty bricks are a P and an F, and carry real lines of real files; they fall, stay in the room and come to rest |
+| `graph.test.ts` | Every file of the graph is a slab with its own lines; the packages fall on the floor, come to rest and go home again |
 | `drawer.test.ts` | The drawer's outline is one closed line that grows without a jump; its spring can be caught half way |
 | `search.test.ts` | The first answer to common questions is the right page, and everything the search control types by itself has an answer |
 | `writing.test.ts` | The huge letters stay in their room, say what was typed, and stay where they are while somebody types on or erases |

@@ -14,20 +14,15 @@
 .place-machine { right: 0; top: 0; width: 46%; z-index: 2; }
 .place-terminal { left: 40%; bottom: 0; width: 56%; height: calc(0.44 * var(--tall)); z-index: 3; }
 
-/* A window: a black sheet, and its title on a tab that stands on the sheet's upper edge, as the drawer's tab
-   hangs from the edge of the screen. The window is taken by it. */
-.win { --edge: color-mix(in srgb, var(--ash) 55%, var(--black)); --tab: 2.5rem; display: flex; flex-direction: column; width: 100%; height: 100%; pointer-events: none; }
-.win.is-front, .win:focus-within { --edge: var(--ash); }
-.win.is-held { --edge: var(--bone); }
+/* The windows of the desk are taken by their tabs. */
+.place .win { width: 100%; height: 100%; pointer-events: none; }
 .win > * { pointer-events: auto; }
-.win-tab { position: relative; z-index: 1; align-self: flex-start; height: var(--tab); margin: 0 0 -1.5px 2.25rem; padding: 0 1.5rem 0.1rem; font: 700 1rem/1 var(--read); color: var(--bone); background: var(--black); border: 1.5px solid var(--edge); border-bottom: 0; border-radius: 13px 13px 0 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.win.is-front, .place .win:focus-within { --edge: var(--ash); }
+.win.is-held { --edge: var(--bone); }
+.place .win-tab { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .is-held .win-tab { cursor: grabbing; }
-.win-tab:focus-visible { outline-offset: -7px; }
-/* The hollow corners where the tab meets the sheet. */
-.win-tab::before, .win-tab::after { content: ''; position: absolute; bottom: 0; width: 13px; height: 13px; }
-.win-tab::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 11.1px, var(--edge) 11.7px 12.7px, var(--black) 13.2px); }
-.win-tab::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 11.1px, var(--edge) 11.7px 12.7px, var(--black) 13.2px); }
-.win-body { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--black); border: 1.5px solid var(--edge); border-radius: 14px; outline: none; }
+.place .win-tab:focus-visible { outline-offset: -7px; }
+.place .win-body { display: flex; flex-direction: column; outline: none; }
 .win-foot { flex: none; min-height: 2.5rem; padding: 0.55rem 1.25rem; font: 400 0.9375rem/1.45 var(--read); color: var(--ash); border-top: 1px solid var(--line); }
 .win-foot.is-wrong { font: 450 0.8125rem/1.6 var(--mono); color: var(--bone); overflow-wrap: anywhere; }
 /* Taken off the desk. It lies over everything but the bar, and its place stays. */
@@ -40,7 +35,7 @@
 .has-loose.is-pulled:not(.is-seeking) :is(.hero, .desk-head, .desk-note, .get-it, .built, .win > *) { filter: brightness(calc(1 - 0.7 * var(--pulled, 0))); }
 
 /* The terminal. */
-.term { position: relative; display: block; padding: 0.9rem 1.25rem 1rem; overflow: hidden auto; font: 450 0.875rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; cursor: text; }
+.place .term { position: relative; display: block; padding: 0.9rem 1.25rem 1rem; overflow: hidden auto; font: 450 0.875rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; cursor: text; }
 /* Lines that have moved up fade out at the edge, or they would be cut through. */
 .term::before { content: ''; position: sticky; top: -0.9rem; z-index: 1; display: block; height: 0.9rem; margin: -0.9rem -1.25rem 0; background: linear-gradient(var(--black) 35%, transparent); pointer-events: none; }
 .t-in { font-weight: 650; }

@@ -1,6 +1,6 @@
-// The weight of the bricks: a small physics of equal boxes in space. Gravity, a floor and four walls,
-// collisions of corners, edges and faces, friction, and sleep. One brick is as heavy as the next. No DOM
-// and no drawing in here. Lengths are heights of a brick; y points up.
+// The weight of the bricks: a small physics of boxes in space. Gravity, a floor and four walls, collisions of
+// corners, edges and faces, friction, and sleep. The block on the home page is made of equal boxes, the graph's
+// packages are of all sizes. No DOM and no drawing in here. Lengths are heights of a brick; y points up.
 import { CELLS } from './shape';
 
 export type V3 = [number, number, number];
@@ -35,7 +35,7 @@ interface Contact {
   bounce: number;
 }
 
-const GRAVITY = 38;
+export const GRAVITY = 38;
 const FRICTION = 0.42;
 const BOUNCE = 0.16;
 const STEP = 1 / 240;
@@ -76,15 +76,22 @@ export class Fall {
   private ax: [V3, V3, V3][] = [];
   private contacts: Contact[] = [];
   private left = 0;
-  /** One over the inertia around each of a brick's own axes; its mass is one. */
-  private inv: V3;
-  private reach: number;
+  /** Of each box: half its size, one over its mass, one over its inertia around its own axes, and how far its
+      corners reach. */
+  private half: V3[];
+  private light: number[];
+  private inv: V3[];
+  private reach: number[];
 
-  /** @param half half the size of a brick */
-  constructor(readonly bodies: Body[], readonly room: Room, readonly half: V3) {
-    const [a, b, c] = half;
-    this.inv = [3 / (b * b + c * c), 3 / (a * a + c * c), 3 / (a * a + b * b)];
-    this.reach = long(half) * 2;
+  /** @param half half the size of a box: of all of them, or of each */
+  constructor(readonly bodies: Body[], readonly room: Room, half: V3 | V3[]) {
+    this.half = typeof half[0] === 'number' ? bodies.map(() => half as V3) : (half as V3[]);
+    const size = this.half.map(([a, b, c]) => a * b * c);
+    const least = Math.min(...size);
+    // Large boxes are heavier, but by less than they would be: what lies under them has to bear it.
+    this.light = size.map((s) => Math.cbrt(least / s));
+    this.inv = this.half.map(([a, b, c], i) => [3 / (b * b + c * c), 3 / (a * a + c * c), 3 / (a * a + b * b)].map((v) => v * this.light[i]) as V3);
+    this.reach = this.half.map(long);
   }
 
   /** True while anything is still on its way. */
@@ -145,7 +152,7 @@ export class Fall {
   private corners(i: number): V3[] {
     const [x, y, z] = this.ax[i];
     const { p } = this.bodies[i];
-    const [a, b, c] = this.half;
+    const [a, b, c] = this.half[i];
     const out: V3[] = [];
     for (const s of [-a, a]) for (const t of [-b, b]) for (const u of [-c, c]) out.push([p[0] + x[0] * s + y[0] * t + z[0] * u, p[1] + x[1] * s + y[1] * t + z[1] * u, p[2] + x[2] * s + y[2] * t + z[2] * u]);
     return out;
@@ -162,7 +169,7 @@ export class Fall {
     this.contacts = [];
     bodies.forEach((b, i) => {
       if (b.asleep) return;
-      const r = this.reach / 2;
+      const r = this.reach[i];
       if (b.p[1] - r > room.floor && b.p[0] - r > room.x[0] && b.p[0] + r < room.x[1] && b.p[2] - r > room.z[0] && b.p[2] + r < room.z[1]) return;
       for (const c of this.corners(i)) {
         if (c[1] < room.floor) this.add(-1, i, c, [0, 1, 0], room.floor - c[1]);
@@ -176,7 +183,7 @@ export class Fall {
       for (let j = i + 1; j < bodies.length; j++) {
         const [a, b] = [bodies[i], bodies[j]];
         if (a.asleep && b.asleep) continue;
-        if (long(less(a.p, b.p)) > this.reach) continue;
+        if (long(less(a.p, b.p)) > this.reach[i] + this.reach[j]) continue;
         const from = this.contacts.length;
         this.pair(i, j);
         if (this.contacts.length === from) continue;
@@ -187,7 +194,7 @@ export class Fall {
 
   /** Two boxes: the direction in which they overlap least, and the points where they do. */
   private pair(i: number, j: number): void {
-    const h = this.half;
+    const [g, h] = [this.half[i], this.half[j]];
     const [A, B] = [this.ax[i], this.ax[j]];
     const d = less(this.bodies[j].p, this.bodies[i].p);
     const R = A.map((a) => B.map((b) => dot(a, b)));
@@ -197,12 +204,12 @@ export class Fall {
     let n: V3 = [0, 1, 0];
     let kind = -1;
     for (let k = 0; k < 3; k++) {
-      const over = h[k] + h[0] * Math.abs(R[k][0]) + h[1] * Math.abs(R[k][1]) + h[2] * Math.abs(R[k][2]) - Math.abs(dA[k]);
+      const over = g[k] + h[0] * Math.abs(R[k][0]) + h[1] * Math.abs(R[k][1]) + h[2] * Math.abs(R[k][2]) - Math.abs(dA[k]);
       if (over <= 0) return;
       if (over < best) (best = over), (n = A[k].map((v) => v * Math.sign(dA[k] || 1)) as V3), (kind = k);
     }
     for (let k = 0; k < 3; k++) {
-      const over = h[k] + h[0] * Math.abs(R[0][k]) + h[1] * Math.abs(R[1][k]) + h[2] * Math.abs(R[2][k]) - Math.abs(dB[k]);
+      const over = h[k] + g[0] * Math.abs(R[0][k]) + g[1] * Math.abs(R[1][k]) + g[2] * Math.abs(R[2][k]) - Math.abs(dB[k]);
       if (over <= 0) return;
       // Faces of the first box are preferred a little, or the choice would flicker.
       if (over < best - 0.004) (best = over), (n = B[k].map((v) => v * Math.sign(dB[k] || 1)) as V3), (kind = 3 + k);
@@ -214,7 +221,7 @@ export class Fall {
         const m = long(c);
         if (m < 0.08) continue; // nearly parallel: a face says it better
         const u = c.map((v) => v / m) as V3;
-        const ra = h[0] * Math.abs(dot(u, A[0])) + h[1] * Math.abs(dot(u, A[1])) + h[2] * Math.abs(dot(u, A[2]));
+        const ra = g[0] * Math.abs(dot(u, A[0])) + g[1] * Math.abs(dot(u, A[1])) + g[2] * Math.abs(dot(u, A[2]));
         const rb = h[0] * Math.abs(dot(u, B[0])) + h[1] * Math.abs(dot(u, B[1])) + h[2] * Math.abs(dot(u, B[2]));
         const s = dot(u, d);
         const over = ra + rb - Math.abs(s);
@@ -227,6 +234,7 @@ export class Fall {
     const [r, o] = first ? [i, j] : [j, i];
     const out = (first ? n : n.map((v) => -v)) as V3; // out of the reference box
     const [X, Y] = [this.ax[r], this.ax[o]];
+    const [hr, ho] = first ? [g, h] : [h, g];
     const k = kind % 3;
     const [u, v] = [(k + 1) % 3, (k + 2) % 3];
     let near = 0;
@@ -240,8 +248,8 @@ export class Fall {
     const [p1, p2] = [(m + 1) % 3, (m + 2) % 3];
     const O = this.bodies[o].p;
     const C = this.bodies[r].p;
-    let poly: V3[] = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => [0, 1, 2].map((q) => O[q] + Y[m][q] * h[m] * s + Y[p1][q] * h[p1] * a + Y[p2][q] * h[p2] * b) as V3);
-    for (const [axis, size] of [[u, h[u]], [v, h[v]]] as const)
+    let poly: V3[] = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => [0, 1, 2].map((q) => O[q] + Y[m][q] * ho[m] * s + Y[p1][q] * ho[p1] * a + Y[p2][q] * ho[p2] * b) as V3);
+    for (const [axis, size] of [[u, hr[u]], [v, hr[v]]] as const)
       for (const side of [1, -1]) {
         const next: V3[] = [];
         const at = (p: V3) => size - side * dot(less(p, C), X[axis]);
@@ -254,7 +262,7 @@ export class Fall {
         poly = next;
         if (!poly.length) return;
       }
-    const deep = poly.map((p) => ({ p, d: h[k] - dot(less(p, C), out) })).filter((x) => x.d > 0);
+    const deep = poly.map((p) => ({ p, d: hr[k] - dot(less(p, C), out) })).filter((x) => x.d > 0);
     // Four points hold a face; more only cost time.
     for (const { p, d: depth } of deep.length > 4 ? this.four(deep) : deep) this.add(i, j, p, n, depth);
   }
@@ -269,23 +277,23 @@ export class Fall {
 
   /** Edge against edge: the point between the two where they are nearest. */
   private edges(i: number, j: number, [k, l]: [number, number], n: V3, depth: number): void {
-    const h = this.half;
-    const point = (at: V3, X: [V3, V3, V3], along: number, s: number): V3 => {
+    const [g, h] = [this.half[i], this.half[j]];
+    const point = (at: V3, X: [V3, V3, V3], size: V3, along: number, s: number): V3 => {
       const p: V3 = [...at];
       for (let q = 0; q < 3; q++) {
         if (q === along) continue;
-        const f = h[q] * Math.sign(dot(X[q], n)) * s;
+        const f = size[q] * Math.sign(dot(X[q], n)) * s;
         for (let c = 0; c < 3; c++) p[c] += X[q][c] * f;
       }
       return p;
     };
-    const p = point(this.bodies[i].p, this.ax[i], k, 1);
-    const q = point(this.bodies[j].p, this.ax[j], l, -1);
+    const p = point(this.bodies[i].p, this.ax[i], g, k, 1);
+    const q = point(this.bodies[j].p, this.ax[j], h, l, -1);
     const [a, b] = [this.ax[i][k], this.ax[j][l]];
     const r = less(p, q);
     const [ab, ar, br] = [dot(a, b), dot(a, r), dot(b, r)];
     const m = 1 - ab * ab;
-    const s = Math.max(-h[k], Math.min(h[k], (ab * br - ar) / m));
+    const s = Math.max(-g[k], Math.min(g[k], (ab * br - ar) / m));
     const t = Math.max(-h[l], Math.min(h[l], (br - ab * ar) / m));
     this.add(i, j, [0, 1, 2].map((c) => (p[c] + a[c] * s + q[c] + b[c] * t) / 2) as V3, n, depth);
   }
@@ -306,7 +314,7 @@ export class Fall {
   /** What a push turns: the torque taken into the box's own axes, divided by its inertia there, and back. */
   private spin(i: number, t: V3): V3 {
     const X = this.ax[i];
-    const [a, b, c] = [dot(X[0], t) * this.inv[0], dot(X[1], t) * this.inv[1], dot(X[2], t) * this.inv[2]];
+    const [a, b, c] = [dot(X[0], t) * this.inv[i][0], dot(X[1], t) * this.inv[i][1], dot(X[2], t) * this.inv[i][2]];
     return [X[0][0] * a + X[1][0] * b + X[2][0] * c, X[0][1] * a + X[1][1] * b + X[2][1] * c, X[0][2] * a + X[1][2] * b + X[2][2] * c];
   }
 
@@ -314,7 +322,7 @@ export class Fall {
     const one = (i: number) => {
       if (i < 0 || this.bodies[i].asleep) return 0;
       const t = cross(less(c.p, this.bodies[i].p), d);
-      return 1 + dot(t, this.spin(i, t));
+      return this.light[i] + dot(t, this.spin(i, t));
     };
     return one(c.a) + one(c.b);
   }
@@ -326,7 +334,7 @@ export class Fall {
       if (o.asleep) continue;
       const J: V3 = [d[0] * s, d[1] * s, d[2] * s];
       const w = this.spin(i, cross(less(c.p, o.p), J));
-      for (let k = 0; k < 3; k++) (o.v[k] += J[k]), (o.w[k] += w[k]);
+      for (let k = 0; k < 3; k++) (o.v[k] += J[k] * this.light[i]), (o.w[k] += w[k]);
     }
   }
 

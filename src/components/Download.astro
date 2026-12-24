@@ -1,10 +1,11 @@
 ---
 // The one main action. Without a verified release it leads to the releases page instead. On a phone or
-// tablet the file is for another computer: where `copy` is set, a link to copy comes with it.
+// tablet the file is for another computer: where `copy` is set, a link to copy comes with it. `large`: where the
+// download is what the place is about.
 import { installer, named, RELEASES_URL, size } from '../lib/site';
 import Mark from './Mark.astro';
-interface Props { copy?: boolean }
-const { copy = false } = Astro.props;
+interface Props { copy?: boolean; large?: boolean }
+const { copy = false, large = false } = Astro.props;
 ---
-<a class="btn btn-main" href={installer?.url ?? RELEASES_URL}><span><Mark of="windows" /><span>Download for Windows{installer && <small>{named}, {size}</small>}</span></span></a>
+<a class:list={['btn btn-main', { 'is-large': large }]} href={installer?.url ?? RELEASES_URL}><span><Mark of="windows" /><span>Download for Windows{installer && <small>{named}, {size}</small>}</span></span></a>
 {copy && installer && <button type="button" class="text-btn touch-only" data-copy={installer.url} hidden><span data-label>Copy the link for your PC</span></button>}

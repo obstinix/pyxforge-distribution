@@ -16,17 +16,17 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
       <ul class="ways" data-near>{ways.map(([href, name, about]) => <li><a href={to(href)}>{name}</a><span>{about}</span></li>)}</ul>
     </nav>
     <div class="faults">
-      <section class="pane fault" aria-label="What happened">
-        <div class="pane-bar"><h2 class="pane-name">Page fault</h2><span class="note">vector 14</span></div>
-        <dl class="trap">
+      <section class="win" aria-label="What happened">
+        <div class="win-tab"><h2>Page fault</h2><span class="note">vector 14</span></div>
+        <dl class="trap win-body">
           <div><dt>address</dt><dd data-path>unknown</dd></div>
           <div><dt>error</dt><dd>0004 <span>a read, from user mode, of a page that is not present</span></dd></div>
           <div><dt>status</dt><dd>404 <span>the same thing, in HTTP</span></dd></div>
         </dl>
       </section>
-      <section class="pane fault" aria-label="The address you asked for, in bytes">
-        <div class="pane-bar"><h2 class="pane-name">Address</h2><span class="note" data-size></span></div>
-        <pre data-dump tabindex="0" aria-label="The address in bytes">000  2f                       /</pre>
+      <section class="win" aria-label="The address you asked for, in bytes">
+        <div class="win-tab"><h2>Address</h2><span class="note" data-size></span></div>
+        <pre class="win-body bytes" data-dump tabindex="0" aria-label="The address in bytes">000  2f                       /</pre>
       </section>
     </div>
   </div>

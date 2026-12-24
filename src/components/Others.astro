@@ -1,0 +1,16 @@
+---
+// The systems beside Windows: Linux, where it is built from source, and macOS, which is to come.
+import { to } from '../lib/url';
+import Mark from './Mark.astro';
+---
+<div class="other">
+  <Mark of="linux" />
+  <h3>Linux</h3>
+  <p><a href={to('/docs/building-from-source')}>Build from source</a></p>
+  <p class="dim">There is no package yet. It takes Go and a C compiler.</p>
+</div>
+<div class="other dim">
+  <Mark of="apple" />
+  <h3>macOS</h3>
+  <p>Coming soon</p>
+</div>

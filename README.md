@@ -22,8 +22,9 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
   pointer moves.
 - **The search** in the drawer (`Ctrl K` or `/`): what is typed is written across the background in huge
   letters, and every result sends a ripple through them.
-- **The graph** in Explore: PyxForge's own source in 3D. Every sheet is a file, every string between two
-  packages is an import, and the text on them is real.
+- **The graph** in Explore: PyxForge's own source as blocks like the one on the home page. Every slab is a
+  file with its real text, a package is a stack of them, and pointing at one draws its imports. With gravity on
+  they fall in a heap.
 - **The documentation**: guides by hand, reference lists generated from PyxForge's source, and output
   recorded from the released program.
 - **The release data** (`src/data/releases.json`): PyxForge's published releases, validated.
@@ -53,9 +54,9 @@ commands that make them again.
 src/
   pages/, layouts/, components/   the site
   content/docs/                   the documentation, one Markdown file per topic
-  block/                          the block on the home page: its shape, its print, its weight
+  block/                          the block on the home page: its shape, its print, the weight of boxes in space
   desk/                           the windows on the home page: editor, terminal, machine
-  graph/                          the 3D graph: data to characters, camera, weight, page
+  graph/                          the 3D graph: data to printed blocks, camera, springs, page
   engraving/                      the picture in the footer: a solid, and the lines that are laid on it
   gl/                             the characters the graph and the background are drawn with
   physics/                        a solver for boxes that fall, stack and rest, and the windows that do
@@ -79,6 +80,19 @@ docs/                             architecture, development, security
 - No page carries a version, date, size, hash or file address of its own: they come from the data.
 - What exists as a list in PyxForge's code is generated, never typed.
 - Simulated things say so.
+
+## Rules for the look
+
+- Six colours, all from the logo. Crimson is for the one main action and the text cursor. The eight colours of
+  the graph's parts stay on Explore, the colours of syntax in code.
+- Buttons are blocks: solid for the one main action of a page, an outline for the next one. Everything else is a
+  text link.
+- A window is a black sheet with its title on a tab. Files, what programs print, pictures of the app and tools
+  are windows. Plain text is not put in a box.
+- Code and file names are in PF Source, everything that is read in Atkinson Hyperlegible Next, headlines in
+  PF Display.
+- Movement answers something the visitor did. Three things move by themselves: the background, very slowly, the
+  block, by a few degrees, and the search control, which types examples until somebody points at it.
 
 More in [Architecture](docs/ARCHITECTURE.md), [Development](docs/DEVELOPMENT.md) and
 [Security](docs/SECURITY.md).

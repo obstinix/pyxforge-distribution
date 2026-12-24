@@ -4,7 +4,7 @@ import graphJson from '../data/graph.json';
 import sheetsUrl from '../data/sheets.json?url';
 import { clamp, type Vec3 } from '../gl/gl';
 import { calm, say } from '../ui/env';
-import { LOOK } from './looks';
+import { LOOK, QUIET } from './looks';
 import { Scene, type Pose, type Room } from './scene';
 import { GROUP_NAMES, type GraphData, type SheetData } from './types';
 
@@ -12,6 +12,8 @@ export const graph = graphJson as unknown as GraphData;
 const sourceOf = (path: string) => `${graph.repo}/tree/${graph.tag ?? graph.commit}/${path}`;
 
 export interface Options {
+  /** Without the colours of the parts: beside a text. */
+  quiet?: boolean;
   pose: (scene?: Scene) => Pose;
   /** Where to put the package's panel. Without one, `onPick` is told which package was clicked. */
   panel?: HTMLElement;
@@ -24,7 +26,7 @@ export interface Options {
 }
 
 /** Where the camera stands when everything lies on the floor. */
-const FALLEN: Pick<Pose, 'at' | 'far' | 'pitch'> = { at: [2, -47, 4], far: 78, pitch: 0.34 };
+const FALLEN: Pick<Pose, 'at' | 'far' | 'pitch'> = { at: [2, -46, 2], far: 88, pitch: 0.36 };
 
 export class View {
   readonly scene: Scene;
@@ -42,7 +44,7 @@ export class View {
     const canvas = host.querySelector('canvas')!;
     try {
       const sheets = (await (await fetch(sheetsUrl)).json()) as SheetData;
-      const scene = await Scene.make(canvas, graph, sheets, LOOK, options.pose());
+      const scene = await Scene.make(canvas, graph, sheets, options.quiet ? QUIET : LOOK, options.pose());
       return new View(host, scene, options);
     } catch (e) {
       console.info('graph: still picture instead,', (e as Error).message);
@@ -53,11 +55,6 @@ export class View {
   private constructor(readonly host: HTMLElement, scene: Scene, readonly o: Options) {
     this.scene = scene;
     this.canvas = scene.canvas;
-    if (calm()) {
-      scene.arrive = 1;
-      scene.compile = 0;
-      scene.still = true;
-    }
     host.classList.add('is-live');
     new ResizeObserver(() => this.resize()).observe(this.canvas);
     this.resize();
@@ -106,16 +103,17 @@ export class View {
     this.last = now;
     this.govern(ms);
     if (calm()) {
-      // Reduced motion: every change is a cut, and nothing moves by itself.
+      // Reduced motion: every change is a cut.
       this.scene.jump();
-      for (let i = 0; i < (this.scene.sim.moving ? 12 : 1); i++) this.scene.update(0.05);
+      for (let i = 0; i < 12; i++) this.scene.update(0.05);
       this.paint();
-      if (this.scene.sim.moving || --this.dirty > 0 || this.scene.fading) this.frame = requestAnimationFrame(this.tick);
+      if (this.scene.sim.moving || --this.dirty > 0) this.frame = requestAnimationFrame(this.tick);
       return;
     }
     this.scene.update(Math.min(0.05, ms / 1000));
     this.paint();
-    this.frame = requestAnimationFrame(this.tick);
+    // Nothing moves by itself: when all has come to rest, so does this.
+    if (this.scene.busy || --this.dirty > 0) this.frame = requestAnimationFrame(this.tick);
   };
 
   private paint(): void {
@@ -123,7 +121,7 @@ export class View {
     this.scene.draw();
   }
 
-  /** Draws less when pictures come too slowly: first fewer pixels, then fewer characters. */
+  /** Draws fewer pixels when pictures come too slowly. */
   private govern(ms: number): void {
     if (ms > 250) return;
     this.samples++;
@@ -133,7 +131,6 @@ export class View {
     this.samples = this.slow = 0;
     if (!bad || this.quality <= 0.5) return;
     this.quality -= 0.17;
-    this.scene.detail = Math.max(0.45, this.scene.detail - 0.2);
     this.resize();
   }
 
@@ -213,6 +210,7 @@ export class View {
           const li = document.createElement('li');
           const b = document.createElement('button');
           b.type = 'button';
+          b.className = 'text-btn';
           b.dataset.group = graph.nodes[j].group;
           b.textContent = graph.nodes[j].path.replace(/^internal\//, '');
           b.addEventListener('click', () => this.choose(j));

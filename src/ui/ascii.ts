@@ -612,6 +612,8 @@ export let ascii: Ascii | null = null;
 export async function mountAscii(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('canvas.art');
   if (!canvas) return;
+  // The words first: a browser that has just been started takes a moment to find its graphics card.
+  await new Promise((r) => (document.hidden ? setTimeout(r) : requestAnimationFrame(() => setTimeout(r))));
   ascii = await Ascii.make(canvas).catch((e: Error) => (console.info('art: still picture instead,', e.message), null));
   if (!ascii) document.body.prepend(document.querySelector<HTMLTemplateElement>('[data-art-still]')!.content.cloneNode(true));
   (window as unknown as { ascii?: Ascii | null }).ascii = ascii;

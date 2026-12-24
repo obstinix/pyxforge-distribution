@@ -2,28 +2,31 @@
 // Beside the tutorial: the sector it builds, at the step that is being read. It is the emulator of the home
 // page, with the tutorial's own bytes, and it can be stepped along with the text.
 ---
-<section class="follow pane js-only" data-follow aria-label="The boot sector at this step">
-  <div class="pane-bar"><span class="pane-name">boot.bin</span><span class="note">at this step</span></div>
+<section class="follow win js-only" data-follow aria-label="The boot sector at this step">
+  <div class="win-tab"><span>boot.bin</span><span class="note">at this step</span></div>
+  <div class="win-body">
   <div class="tube"><canvas aria-hidden="true"></canvas></div>
   <pre class="dump" data-bytes-of hidden></pre>
   <dl>{['ip', 'ax', 'si', 'sp'].map((r) => <div><dt>{r}</dt><dd data-r={r}>0000</dd></div>)}</dl>
   <p class="now" data-next></p>
   <p class="meta" data-says role="status"></p>
   <button type="button" class="text-btn" data-do hidden></button>
+  </div>
 </section>
 <script>
   import '../../panels/follow';
 </script>
 <style>
-  .follow { margin-bottom: 1.5rem; padding-bottom: 0.8rem; background: var(--black); font-family: var(--mono); }
-  .follow > :not(.pane-bar, .tube) { margin-inline: 0.8rem; }
+  .follow { --tab: 2.125rem; margin-bottom: 1.75rem; }
+  .win-tab { margin-left: 1.25rem; padding-inline: 1rem; font-size: 0.9375rem; }
+  .win-body { padding-block: 0.75rem 0.9rem; }
+  .win-body > :not(.tube) { margin-inline: 0.9rem; }
   .tube { height: 5.5rem; background: #000; overflow: hidden; }
   canvas { display: block; width: 100%; height: auto; }
-  .dump { margin-top: 0.7rem; font: 450 0.6875rem/1.7 var(--mono); color: var(--g-build); white-space: pre; overflow: hidden; }
+  .dump { font: 450 0.6875rem/1.7 var(--mono); white-space: pre; overflow: hidden; }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.1rem 1.2rem; margin-block: 0.7rem 0.4rem; font: 500 0.8125rem/1.6 var(--mono); }
   dl div { display: flex; justify-content: space-between; }
   dt { color: var(--ash); }
-  dd { color: var(--bone); }
-  dd:global(.is-changed) { color: var(--bone); }
+  dd:global(.is-changed) { font-weight: 700; }
   .now { font: 600 0.875rem/1.5 var(--mono); color: var(--bone); }
 </style>

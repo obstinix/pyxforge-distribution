@@ -14,7 +14,6 @@ export const REPO_URL = `https://github.com/${SOURCE_REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
 export const ISSUES_URL = `${REPO_URL}/issues`;
 export const NEW_ISSUE_URL = `${REPO_URL}/issues/new/choose`;
-export const LINUX_URL = `${REPO_URL}#linux`;
 export const CHANGELOG_URL = `${REPO_URL}/blob/main/CHANGELOG.md`;
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const PRIVACY_URL = `${REPO_URL}/blob/main/PRIVACY.md`;

@@ -6,7 +6,7 @@ import reference from '../data/reference.json';
 import { CONFIG } from './config-keys';
 import { diagram } from './diagrams';
 import { esc, whole } from './highlight';
-import { codeBlock, slug, tableHtml } from './markdown';
+import { codeBlock, slug, tableHtml, textWindow } from './markdown';
 
 type Run = { command: string; exit: number | null; out: string; err: string };
 const runs = cli.runs as Record<string, Run>;
@@ -54,17 +54,17 @@ export function block(name: string, arg: string): string {
       if (!r) throw new Error(`docs: no recorded run ${arg}`);
       const text = `${r.out}${r.out && r.err ? '\n' : ''}${r.err}`.trimEnd();
       const status = r.exit === null ? 'stopped with Ctrl+C' : `exit status ${r.exit}`;
-      return `<div class="code run"><div class="code-bar"><span>${esc(r.command)}</span><span>${status}</span></div><pre tabindex="0"><code>${esc(text)}</code></pre></div>`;
+      return textWindow(r.command, `<span>${status}</span>`, esc(text));
     }
     case 'json': {
       const r = runs[arg];
       if (!r) throw new Error(`docs: no recorded run ${arg}`);
-      return codeBlock(r.out.trimEnd(), 'json');
+      return codeBlock(r.out.trimEnd(), 'json', r.command);
     }
     case 'help': {
       const r = runs[`help-${arg}`];
       if (!r) throw new Error(`docs: no recorded help for ${arg}`);
-      return codeBlock(r.out.trimEnd(), 'text');
+      return textWindow(r.command, '', esc(r.out.trimEnd()));
     }
     case 'cli':
       return table('Commands', ['Command', 'What it does'], reference.cli.map((c) => [`<a href="#pyxforge-${c.name}">${code(`pyxforge ${c.name}`)}</a>`, whole(esc(c.summary))]));

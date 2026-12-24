@@ -1,21 +1,20 @@
-// The graph as a place. Draws every package as its files, with their text, joined by the import paths
-// between them; moves the camera; and answers which package is under the pointer. It knows nothing of
-// the page: src/graph/view.ts connects the two.
+// The graph as a place. Draws every package as a stack of printed slabs, one for each file, and the imports of
+// the one that is pointed at; moves the camera; and answers which package is under the pointer. It knows nothing
+// of the page: src/graph/view.ts connects the two.
 import { atlas, glyph } from '../gl/atlas';
 import { clamp, dot, ease, lerp, length, lookAt, multiply, normal, perspective, programs, quatMul, quatYawPitch, sub, Table, type Program, type Quat, type Vec3 } from '../gl/gl';
-import { build, buildLinks, pause, CH, RECORD, SHEET_H, SHEET_W, type Built } from './build';
-import { CHAR_FS, CHAR_VS, DUST_VS, LINK_VS, NAME_VS, PANE_FS, PANE_VS } from './shaders';
+import { build, buildLinks, pause, CH, RECORD, SHEET_H, SHEET_ROWS, SHEET_W, STEP, type Built } from './build';
+import { CHAR_FS, CHAR_VS, FLOOR_VS, LINK_VS, NAME_VS, PANE_FS, PANE_VS } from './shaders';
 import { FLOOR, Sim } from './sim';
 import { GROUPS, type GraphData, type SheetData } from './types';
 
 export interface Look {
   back: Vec3;
-  pane: Vec3;
-  line: Vec3;
-  text: Vec3;
+  paper: Vec3;
+  ink: Vec3;
   faint: Vec3;
-  strong: Vec3;
-  accent: Vec3;
+  red: Vec3;
+  grey: Vec3;
   groups: Vec3[];
 }
 
@@ -38,6 +37,13 @@ export interface Room {
 }
 
 const FOV = 0.9;
+/** How far a stack is turned away from the eye: its side is seen as well, as that of the block on the home page. */
+const ASIDE = 0.55;
+/** Where the lamp stands, seen from the eye: to the right, up, and towards it. The block's own. */
+const LAMP: Vec3 = normal([-1.9, 6, 14.6]);
+/** No more names than this at once. */
+const NAMES = 8;
+
 export class Scene {
   readonly sim: Sim;
   private nodes: Table;
@@ -45,7 +51,8 @@ export class Scene {
   private links: Table;
   private names: Table;
   private atlas!: WebGLTexture;
-  private prog!: Record<'pane' | 'char' | 'link' | 'name' | 'dust', Program>;
+  private rows: WebGLTexture;
+  private prog!: Record<'pane' | 'char' | 'link' | 'name' | 'floor', Program>;
   private vao: Record<'none' | 'char' | 'link' | 'name', WebGLVertexArrayObject>;
   private charBuffer: WebGLBuffer;
   private linkCount: number;
@@ -63,7 +70,7 @@ export class Scene {
   private w = 1;
   private h = 1;
   private ratio = 1;
-  time = 0;
+  private time = 0;
   hover = -1;
   chosen = -1;
   /** Packages a search found; null when there is none. */
@@ -71,31 +78,30 @@ export class Scene {
   hotSheet = -1;
   /** Boxes of the picture where words of the page stand: no package is named under them. */
   quiet: [x0: number, y0: number, x1: number, y1: number][] = [];
-  /** Nothing moves by itself: reduced motion. */
-  still = false;
+  /** How much of the picture is only a shadow, on the left and at the top, in CSS pixels: no names there. */
+  edge: [left: number, top: number] = [0, 0];
   /** Packages lit while nothing is pointed at: what the text beside it is about. */
   path: Set<number> | null = null;
-  /** Beside a text: only the packages it is about have names. */
-  few = false;
-  /** Seconds between two passes of the compiler's light; 0 turns it off. */
-  compile = 14;
+  /** The whole is being looked at: its parts have their names, and packages only when one is pointed at. */
+  whole = false;
+  /** How much light each package has, and how much it is going to have. */
   private light: number[];
-  private dim: number[];
-  private fade: number[];
-  private lightGoal: number[] = [];
-  private dimGoal: number[] = [];
+  private lightGoal: number[];
+  /** Packages that are out of reach: not what was searched for, or behind the page's words. */
+  private off: boolean[];
   private linkLight: number[];
-  private linkDim: number[];
+  private linkGoal: number[];
+  /** How far each line is drawn. */
+  private drawnTo: number[];
   private nameAlpha: number[];
+  private nameGoal: number[];
   /** Where each name stands: over its package, or a line higher. */
   private nameAt: number[] = [];
   private hot: number[];
+  /** How far each package comes forward because it is pointed at. */
+  private near: number[];
   /** How far each package is opened. */
   private open: number[];
-  /** Quality: 1 is full. Falls when pictures take too long. */
-  detail = 1;
-  drawn = 0;
-  arrive = 0;
 
   static async make(canvas: HTMLCanvasElement, graph: GraphData, sheets: SheetData, look: Look, pose: Pose): Promise<Scene> {
     // A browser that draws WebGL on the processor would crawl: it refuses here and keeps the picture.
@@ -103,38 +109,39 @@ export class Scene {
     if (!gl) throw new Error('no WebGL2 on a graphics card');
     // Every step here may wait for the graphics card: the page goes on between them.
     await pause();
-    const compiled = programs(gl, [[PANE_VS, PANE_FS], [CHAR_VS, CHAR_FS], [LINK_VS, CHAR_FS], [NAME_VS, CHAR_FS], [DUST_VS, CHAR_FS]]);
+    const compiled = programs(gl, [[PANE_VS, PANE_FS], [CHAR_VS, CHAR_FS], [LINK_VS, CHAR_FS], [NAME_VS, CHAR_FS], [FLOOR_VS, CHAR_FS]]);
     const built = await build(graph, sheets);
     await pause();
     const s = new Scene(gl, canvas, graph, built, look, pose);
     await pause();
     s.atlas = await atlas(gl);
     await pause();
-    const [pane, char, link, name, dust] = await compiled;
-    s.prog = { pane, char, link, name, dust };
+    const [pane, char, link, name, floor] = await compiled;
+    s.prog = { pane, char, link, name, floor };
     return s;
   }
 
   private constructor(private gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly graph: GraphData, private built: Built, private colours: Look, pose: Pose) {
-    this.sim = new Sim(graph);
+    this.sim = new Sim(graph, built.boxes);
     const n = graph.nodes.length;
     this.nodes = new Table(gl, n, 3);
-    this.sheets = new Table(gl, this.built.sheets.length, 2);
+    this.sheets = new Table(gl, this.built.sheets.length, 3);
     this.links = new Table(gl, graph.links.length, 2);
     this.names = new Table(gl, n, 1);
     this.built.sheets.forEach((s, i) => {
       this.sheets.set(i, 0, s.x, s.y, s.z, s.scale);
       this.sheets.set(i, 1, s.yaw, s.node, 0, s.long);
     });
+    this.rows = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, this.rows);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, SHEET_ROWS + 1, this.built.sheets.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.built.rows);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     this.groupOf = new Int32Array(80);
     graph.nodes.forEach((p, i) => (this.groupOf[i] = GROUPS.indexOf(p.group)));
-    this.light = graph.nodes.map(() => 0);
-    this.dim = graph.nodes.map(() => 0);
-    this.open = graph.nodes.map(() => 0);
-    this.fade = graph.nodes.map(() => 0);
-    this.nameAlpha = graph.nodes.map(() => 0);
-    this.linkLight = graph.links.map(() => 0);
-    this.linkDim = graph.links.map(() => 0);
+    const none = () => graph.nodes.map(() => 0);
+    [this.light, this.lightGoal, this.open, this.near, this.nameAlpha, this.nameGoal] = [none(), none(), none(), none(), none(), none()];
+    this.off = graph.nodes.map(() => false);
+    [this.linkLight, this.linkGoal, this.drawnTo] = [0, 1, 2].map(() => graph.links.map(() => 0));
     this.hot = this.built.sheets.map(() => 0);
     this.now = { shift: [0, 0], ...pose, at: [...pose.at] };
     this.goal = { ...this.now, at: [...pose.at], shift: [...(pose.shift ?? [0, 0])] };
@@ -197,6 +204,8 @@ export class Scene {
   }
   jump(): void {
     this.now = { ...this.goal, at: [...this.goal.at], shift: [...this.goal.shift] };
+    this.look();
+    this.sim.turn((i) => this.facing(i));
   }
   get pose(): Required<Pose> {
     return this.goal;
@@ -310,7 +319,7 @@ export class Scene {
     let best = -1;
     let score = Infinity;
     for (let i = 0; i < this.sim.pos.length; i++) {
-      if (this.fade[i] < 0.5 || this.dim[i] > 0.7) continue;
+      if (this.off[i]) continue;
       const s = this.project(this.sim.pos[i]);
       if (s.z < 1) continue;
       const r = Math.max(9 + slack, this.sim.r[i] * s.px * 0.72);
@@ -347,9 +356,19 @@ export class Scene {
 
   // ---- a picture ------------------------------------------------------------------------
 
-  /** True while brightness is still on its way somewhere. */
-  get fading(): boolean {
-    return this.graph.nodes.some((_, i) => Math.abs(this.light[i] - this.lightGoal[i]) + Math.abs(this.dim[i] - this.dimGoal[i]) > 0.02);
+  /** True while a picture would not be the same as the last one. */
+  get busy(): boolean {
+    const far = (a: number[], b: number[], by: number) => a.some((v, i) => Math.abs(v - b[i]) > by);
+    const [n, g] = [this.now, this.goal];
+    return (
+      this.sim.moving ||
+      far([n.yaw, n.pitch, n.far / 60, ...n.at.map((v) => v / 30), ...n.shift], [g.yaw, g.pitch, g.far / 60, ...g.at.map((v) => v / 30), ...g.shift], 0.0004) ||
+      far(this.light, this.lightGoal, 0.01) ||
+      far(this.nameAlpha, this.nameGoal, 0.02) ||
+      // The text of a line runs for as long as the line is there.
+      this.linkLight.some((v) => v > 0.02) ||
+      this.linkGoal.some(Boolean)
+    );
   }
 
   sheetOf(node: number, file: number): number {
@@ -357,9 +376,7 @@ export class Scene {
   }
 
   update(dt: number): void {
-    if (!this.still) this.time += dt;
-    this.arrive = Math.min(1, this.arrive + dt / 2.4);
-
+    this.time += dt;
     const e = ease(dt, this.speed);
     this.now.yaw += (this.goal.yaw - this.now.yaw) * e;
     this.now.pitch += (this.goal.pitch - this.now.pitch) * e;
@@ -370,71 +387,57 @@ export class Scene {
 
     this.sim.step(dt, (i) => this.facing(i));
 
-    // What is lit: the package under the pointer or the chosen one, and what it is linked to.
-    const focus = this.hover >= 0 ? this.hover : this.chosen >= 0 ? this.chosen : this.found || this.sim.gravity || !this.lead ? -1 : this.lead.node;
-    const near = focus < 0 ? null : focus === this.lead?.node && this.hover < 0 && this.chosen < 0 ? this.lead.uses : this.neighbours(focus);
+    // What is lit: the package under the pointer or the opened one, and what it is linked to.
+    const focus = this.hover >= 0 ? this.hover : this.chosen;
+    const near = focus < 0 ? null : this.neighbours(focus);
     const path = focus < 0 && !this.found && !this.sim.gravity ? this.path : null;
     const quick = ease(dt, 9);
-    const shell = this.graph.nodes.findIndex((n) => n.path === 'internal/ui/shell');
-    // The compiler's clock: which level is being built now.
-    const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
-    this.graph.nodes.forEach((n, i) => {
-      const off = this.found !== null && !this.found.has(i);
-      let dim = off ? 0.92 : near && !near.has(i) ? (this.lead?.uses === near ? 0.22 : 0.55) : path && !path.has(i) ? 0.45 : 0;
+    this.graph.nodes.forEach((_, i) => {
       // What stands behind the page's words is only a shadow there.
       const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
-      if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
-      this.dimGoal[i] = dim;
-      this.dim[i] += (dim - this.dim[i]) * quick;
-      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? (this.whole ? 1 : 0.4) : path?.has(i) ? 0.85 : this.whole && !off ? 0.75 : focus < 0 && !this.path && !off ? 0.3 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
+      const under = !!seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3]);
+      const out = this.found !== null && !this.found.has(i);
+      this.off[i] = out || under;
+      this.lightGoal[i] = this.off[i] ? 0.09 : i === focus ? 1 : near ? (near.has(i) ? (this.hover >= 0 ? 0.92 : 0.4) : 0.18) : path ? (path.has(i) ? 0.95 : 0.22) : 0.9;
       this.light[i] += (this.lightGoal[i] - this.light[i]) * quick;
-      // On arrival the graph is assembled from the window outwards.
-      const wait = i === shell ? 0 : 0.12 + 0.6 * clamp(length(sub(n.at, this.graph.nodes[shell].at)) / 90, 0, 1);
-      this.fade[i] = clamp((this.arrive - wait) / 0.22, 0, 1);
       this.open[i] += (Number(i === this.chosen) - this.open[i]) * ease(dt, 5);
-      const grow = 1 - (1 - this.fade[i]) ** 3;
+      this.near[i] += (Number(i === this.hover && i !== this.chosen) - this.near[i]) * quick;
       const p = this.sim.pos[i];
-      this.nodes.set(i, 0, p[0], p[1] - (1 - grow) * 14, p[2], 0.35 + 0.65 * grow);
+      // Pointed at, it comes out a little.
+      const to = normal(sub(this.eye, p)).map((v) => v * this.near[i] * 2.6);
+      this.nodes.set(i, 0, p[0] + to[0], p[1] + to[1], p[2] + to[2], 1);
       const q = this.sim.rot[i];
       this.nodes.set(i, 1, q[0], q[1], q[2], q[3]);
-      this.nodes.set(i, 2, this.light[i], this.dim[i], i === this.chosen ? 1 : 0, grow);
+      this.nodes.set(i, 2, this.light[i], 0, 0, 0);
     });
     this.built.sheets.forEach((s, i) => {
       const goal = i === this.hotSheet ? 1 : 0;
       this.hot[i] += (goal - this.hot[i]) * quick;
       const out = this.hot[i];
-      if (this.graph.nodes[s.node].files.length > 8) this.sheets.set(i, 0, s.x + Math.sin(s.yaw) * out * 1.6, s.y, s.z + Math.cos(s.yaw) * out * 1.6, s.scale * (1 + out * 0.12));
+      const up = 1 + this.open[s.node] * 0.8;
+      if (s.beside & 4) this.sheets.set(i, 0, s.x + Math.sin(s.yaw) * out * 1.6, s.y, s.z + Math.cos(s.yaw) * out * 1.6, s.scale * (1 + out * 0.12));
       else {
         // In a stack the sheet that is asked for comes to the front of it.
         const front = this.built.sheets[this.built.firstSheet[s.node] + this.graph.nodes[s.node].files.length - 1];
-        const z = front === s ? 0.25 : front.z + 0.9 - s.z;
-        const up = 1 + this.open[s.node] * 0.8;
+        const z = front === s ? 0.25 : front.z + 1.25 - s.z;
         this.sheets.set(i, 0, lerp(s.x, front.x, out), lerp(s.y * up, front.y * up, out), s.z + z * out, s.scale);
       }
-      this.sheets.set(i, 1, s.yaw, s.node, out, s.long);
+      this.sheets.set(i, 1, s.yaw, s.node, 0, s.long);
+      this.sheets.set(i, 2, -STEP, -STEP * up, out > 0.4 ? 0 : s.beside, s.thick);
     });
     this.graph.links.forEach(([a, b, files], i) => {
-      const mine = focus >= 0 ? ((a === focus || b === focus) && near!.has(a) && near!.has(b) ? 1 : 0) : path?.has(a) && path.has(b) ? 1 : 0;
-      // While the whole is looked at every import can be seen: it is what makes this a graph.
-      const calmly = this.whole && this.hover < 0 && this.chosen < 0;
-      const on = calmly ? Math.max(mine, 0.55) : mine;
-      const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : this.chosen >= 0 && !on ? 1 : focus >= 0 && !on ? 0.72 : 0;
-      this.linkLight[i] += (on - this.linkLight[i]) * quick;
-      this.linkDim[i] += (off - this.linkDim[i]) * quick;
-      const pa = this.sim.pos[a];
-      const pb = this.sim.pos[b];
+      // Lines are drawn for the package that is pointed at, and between those a text is about.
+      const on = this.hover >= 0 ? a === focus || b === focus : !!path?.has(a) && path.has(b);
+      this.linkGoal[i] = Number(on && !this.off[a] && !this.off[b]);
+      this.linkLight[i] += (this.linkGoal[i] - this.linkLight[i]) * quick;
+      this.drawnTo[i] = this.linkGoal[i] ? Math.min(1, this.drawnTo[i] + dt / 0.45) : this.linkLight[i] < 0.02 ? 0 : this.drawnTo[i];
       // Strings run left to right on the screen, whichever way the import goes.
-      const left = dot(sub(pb, pa), this.right) < 0 ? 1 : 0;
+      const left = dot(sub(this.sim.pos[b], this.sim.pos[a]), this.right) < 0 ? 1 : 0;
       this.links.set(i, 0, a, b, left, Math.min(4, Math.sqrt(files)));
-      this.links.set(i, 1, this.linkLight[i], this.linkDim[i], (((i * 37) % 11) / 11) * 0.16 - 0.05, clamp((clock - this.graph.nodes[b].level) / Math.max(1, this.graph.nodes[a].level - this.graph.nodes[b].level), 0, 1));
+      this.links.set(i, 1, this.linkLight[i], this.drawnTo[i], (((i * 37) % 11) / 11) * 0.16 - 0.05, Number(b === focus));
     });
     this.placeNames(dt, near, focus);
   }
-
-  /** While nobody has the graph in hand, one package is shown with what it uses. */
-  lead: { node: number; uses: Set<number> } | null = null;
-  /** The whole is being looked at: its parts have their names, and packages only when they are lit. */
-  whole = false;
 
   private look(): void {
     const { yaw, pitch, far, at, shift } = this.now;
@@ -453,19 +456,14 @@ export class Scene {
     return h / 2 / Math.tan(fov / 2);
   }
 
-  /** Stacks turn towards the visitor, never quite all the way; drums turn slowly by themselves. */
+  /** Stacks turn with the visitor and show their front and their side, and only the front when they are opened. */
   private facing(i: number): Quat {
-    const n = this.graph.nodes[i];
-    const p = this.sim.pos[i];
-    const d = sub(this.eye, p);
-    if (n.files.length > 8) return quatYawPitch(this.time * (n.files.length > 60 ? 0.035 : 0.06) + i, 0);
-    const close = i === this.chosen ? 1 : 0.8;
-    const yaw = Math.atan2(d[0], d[2]) + (1 - close) * Math.sin(i * 2.4) * 2.2 + Math.sin(this.time * 0.35 + i * 1.7) * 0.05;
-    const pitch = -Math.atan2(d[1], Math.hypot(d[0], d[2])) * 0.75 * close;
-    const q = quatYawPitch(yaw, pitch);
+    if (this.graph.nodes[i].files.length > 8) return quatYawPitch(i, 0);
+    const d = sub(this.eye, this.sim.pos[i]);
+    const open = this.open[i];
+    const q = quatYawPitch(Math.atan2(d[0], d[2]) - ASIDE * (1 - open), -Math.atan2(d[1], Math.hypot(d[0], d[2])) * lerp(0.3, 0.75, open));
     // A package that is pulled leans into the pull.
-    const v = this.sim.vel[i];
-    const lean = clamp(dot(v, this.right) * -0.012, -0.5, 0.5);
+    const lean = clamp(dot(this.sim.vel[i], this.right) * -0.012, -0.5, 0.5);
     return quatMul([0, 0, Math.sin(lean / 2), Math.cos(lean / 2)], q);
   }
 
@@ -476,8 +474,7 @@ export class Scene {
     const weight = (o: (typeof order)[number]) => (o.i === focus ? 1e6 : near?.has(o.i) ? 1e4 : 0) + o.n.r * 30 + Math.sqrt(o.n.lines) * 2 - o.s.z * 3;
     order.sort((a, b) => weight(b) - weight(a));
     const goal = this.graph.nodes.map(() => 0);
-    // While one way through the graph is lit, everything beside it keeps quiet.
-    const path = focus < 0 && !this.found && !this.sim.gravity ? this.path : null;
+    let left = NAMES;
     const [W, H] = [this.w / this.ratio, this.h / this.ratio];
     type Box = [x0: number, y0: number, x1: number, y1: number];
     const meet = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
@@ -494,21 +491,21 @@ export class Scene {
       const above = big ? o.n.r * 0.82 : 3.45 + (o.n.files.length - 1) * 0.31;
       const w = o.n.name.length * size * 0.465;
       const boxAt = (top: number): Box => [o.s.x - w / 2 - 6, o.s.y - top * o.s.px - size, o.s.x + w / 2 + 6, o.s.y - top * o.s.px + 3];
-      this.names.set(o.i, 0, this.nameAt[o.i] ?? above, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
-      if (path && !path.has(o.i)) continue;
-      if (this.few && !this.path?.has(o.i)) continue;
+      this.names.set(o.i, 0, this.nameAt[o.i] ?? above, size * this.ratio, this.nameAlpha[o.i], 0);
+      if (!left) continue;
+      if (this.path && !near && !this.path.has(o.i)) continue;
       if (this.sim.gravity && lines < 30 && o.n.r < 8) continue;
-      if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
+      if (this.off[o.i]) continue;
       if (near && !near.has(o.i)) continue;
-      if (this.whole && !near) continue;
-      // The panel beside an opened package has its name.
-      if (o.i === this.chosen) continue;
+      if (this.whole && !near && !this.found) continue;
+      // The panel beside an opened package has its name, and those of its neighbours.
+      if (o.i === this.chosen || (this.chosen >= 0 && this.hover < 0)) continue;
       const must = o.i === focus || big;
       // A package that another one hides has no name either.
       if (!must && order.some((q) => q.s.z < o.s.z && q.i !== o.i && meet([o.s.x - 2, o.s.y - 2, o.s.x + 2, o.s.y + 2], rooms.get(q.i)!))) continue;
       const free = (box: Box): boolean => {
         // A name is whole or not there: not cut by an edge, not under the page's own words.
-        if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) return false;
+        if (o.i !== focus && (box[0] < this.edge[0] + 2 || box[1] < this.edge[1] + 2 || box[2] > W - 2 || box[3] > H - 2)) return false;
         if (this.quiet.some((q) => meet(box, q))) return false;
         if (taken.some((t) => meet(box, t))) return false;
         if (o.i === focus) return true;
@@ -525,8 +522,10 @@ export class Scene {
       if (top === null) continue;
       this.nameAt[o.i] = top;
       taken.push(boxAt(top));
-      goal[o.i] = o.i === focus ? 1 : near ? (near.has(o.i) ? 1 : 0) : clamp(1.25 - o.s.z / 300, 0.82, 1);
+      goal[o.i] = 1;
+      left--;
     }
+    this.nameGoal = goal;
     const e = ease(dt, 8);
     this.nameAlpha = this.nameAlpha.map((a, i) => a + (goal[i] - a) * e);
   }
@@ -544,10 +543,14 @@ export class Scene {
     this.sheets.upload(1);
     this.links.upload(2);
     this.names.upload(3);
-    gl.activeTexture(gl.TEXTURE4);
-    gl.bindTexture(gl.TEXTURE_2D, this.atlas);
+    [this.atlas, this.rows].forEach((texture, i) => {
+      gl.activeTexture(gl.TEXTURE4 + i);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+    });
 
     const fogFrom = this.now.far * 0.7 + 10;
+    const back = normal(sub(this.eye, this.now.at));
+    const sun = [0, 1, 2].map((k) => this.right[k] * LAMP[0] + this.up[k] * LAMP[1] + back[k] * LAMP[2]);
     const use = (p: Program) => {
       gl.useProgram(p.program);
       gl.uniformMatrix4fv(p.u('uCamera'), false, this.camera);
@@ -555,25 +558,28 @@ export class Scene {
       gl.uniform1f(p.u('uFocal'), this.focal);
       gl.uniform2f(p.u('uView'), this.w, this.h);
       gl.uniform1f(p.u('uTime'), this.time % 1000);
-      gl.uniform2f(p.u('uFog'), fogFrom, 0.0078);
+      gl.uniform2f(p.u('uFog'), fogFrom, 0.0062);
       gl.uniform1i(p.u('uNodes'), 0);
       gl.uniform1i(p.u('uSheets'), 1);
       gl.uniform1i(p.u('uLinks'), 2);
       gl.uniform1i(p.u('uNames'), 3);
       gl.uniform1i(p.u('uAtlas'), 4);
+      gl.uniform1i(p.u('uRows'), 5);
+      gl.uniform3fv(p.u('uSun'), sun);
+      gl.uniform3fv(p.u('uUp'), this.up);
+      gl.uniform3fv(p.u('uRight'), this.right);
       gl.uniform3fv(p.u('uBack'), look.back);
-      gl.uniform3fv(p.u('uPane'), look.pane);
-      gl.uniform3fv(p.u('uLine'), look.line);
-      gl.uniform3fv(p.u('uText'), look.text);
+      gl.uniform3fv(p.u('uPaper'), look.paper);
+      gl.uniform3fv(p.u('uInk'), look.ink);
       gl.uniform3fv(p.u('uFaint'), look.faint);
-      gl.uniform3fv(p.u('uStrong'), look.strong);
-      gl.uniform3fv(p.u('uAccent'), look.accent);
+      gl.uniform3fv(p.u('uRed'), look.red);
+      gl.uniform3fv(p.u('uGrey'), look.grey);
       gl.uniform3fv(p.u('uGroups'), groups);
       gl.uniform1iv(p.u('uGroupOf'), this.groupOf);
       gl.uniform1f(p.u('uSoft'), -0.35);
     };
 
-    // Sheets are solid, so order does not matter: the depth buffer sorts them.
+    // Slabs are solid, so order does not matter: the depth buffer sorts them.
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
@@ -581,40 +587,36 @@ export class Scene {
     gl.polygonOffset(1, 2);
     use(this.prog.pane);
     gl.bindVertexArray(this.vao.none);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.built.sheets.length);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, this.built.sheets.length);
     gl.disable(gl.POLYGON_OFFSET_FILL);
-
     gl.depthMask(false);
-    use(this.prog.dust);
-    gl.bindVertexArray(this.vao.none);
-    gl.uniform1f(this.prog.dust.u('uFloor'), FLOOR);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 72 * 72);
 
-    use(this.prog.link);
-    gl.uniform1f(this.prog.link.u('uFlow'), 2.2);
-    gl.bindVertexArray(this.vao.link);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.linkCount);
+    if (this.sim.gravity) {
+      use(this.prog.floor);
+      gl.uniform1f(this.prog.floor.u('uFloor'), FLOOR);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 72 * 72);
+    }
+    if (this.linkLight.some((v) => v > 0.01)) {
+      use(this.prog.link);
+      gl.bindVertexArray(this.vao.link);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.linkCount);
+    }
 
-    // Characters, package by package: only as many as its size on the screen can show.
+    // Characters, for the packages that are near enough to be read.
     use(this.prog.char);
     gl.bindVertexArray(this.vao.char);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.charBuffer);
-    this.drawn = 0;
     this.graph.nodes.forEach((n, i) => {
-      if (this.fade[i] <= 0) return;
+      if (this.light[i] < 0.12) return;
       const s = this.project(this.sim.pos[i]);
-      if (s.z < -n.r || s.x < -n.r * s.px * 1.4 || s.y < -n.r * s.px * 1.4 || s.x * this.ratio > this.w + n.r * s.px * 1.4 * this.ratio || s.y * this.ratio > this.h + n.r * s.px * 1.4 * this.ratio) return;
+      const r = n.r * s.px * 1.4;
+      if (s.z < -n.r || s.x < -r || s.y < -r || s.x > this.w / this.ratio + r || s.y > this.h / this.ratio + r) return;
       const scale = this.built.sheets[this.built.firstSheet[i]].scale;
-      const px = (CH * scale * this.focal) / Math.max(1, s.z - n.r * 0.6);
-      const keep = clamp((px / 3.4) ** 1.5, n.files.length > 60 ? 0.22 : 0.1, 1) * (px < 6 ? this.detail : 1);
+      if ((CH * scale * this.focal) / Math.max(1, s.z - n.r) < 4) return;
       const [from, count] = this.built.range[i];
-      const many = Math.ceil(count * keep);
       gl.vertexAttribIPointer(0, 1, gl.UNSIGNED_SHORT, RECORD, from * RECORD);
       gl.vertexAttribIPointer(1, 4, gl.UNSIGNED_BYTE, RECORD, from * RECORD + 2);
-      gl.uniform1f(this.prog.char.u('uGrow'), Math.min(2.8, 1.12 / Math.sqrt(keep)));
-      gl.uniform1f(this.prog.char.u('uTint'), clamp(0.62 - px * 0.045, 0.1, 0.55));
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, many);
-      this.drawn += many;
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     });
 
     // Names are in front of everything.
@@ -623,9 +625,5 @@ export class Scene {
     gl.bindVertexArray(this.vao.name);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.nameCount);
     gl.bindVertexArray(null);
-  }
-
-  destroy(): void {
-    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 }
