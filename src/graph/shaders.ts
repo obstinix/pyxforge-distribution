@@ -1,7 +1,7 @@
 // The graph's shaders. Positions come from tables (textures) so that moving a package, its sheets,
 // its links and its name costs the processor one row of numbers.
 import { ATLAS_GLSL, glyph } from '../gl/atlas';
-import { CH, CW, SHEET_H, SHEET_ROWS, SHEET_W } from './build';
+import { CH, CW, SHEET_H, SHEET_W } from './build';
 
 const f = (n: number) => n.toFixed(5);
 
@@ -258,4 +258,3 @@ export const SCREEN_FS = /* glsl */ `
     color = vec4(mix(c, uBack, vFog * .6), 1.);
   }`;
 
-export const ROWS_OF_TEXT = SHEET_ROWS;

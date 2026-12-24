@@ -28,5 +28,5 @@ export const named = version && (version.includes(status.toLowerCase()) ? versio
 /** The release the documentation, the graph and the recorded output were made from. */
 export const documented = reference.tag.replace(/^v/, '');
 
-export const fmtDate = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const fmtDate = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const released = release ? fmtDate(release.publishedAt) : null;

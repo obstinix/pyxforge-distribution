@@ -36,7 +36,7 @@ function clip(poly: Pt[], a: Pt, b: Pt): Pt[] {
 }
 
 /** The Voronoi cells of the sites inside the rectangle 0,0 – w,h. */
-export function voronoi(sites: readonly Pt[], w: number, h: number): Pt[][] {
+function voronoi(sites: readonly Pt[], w: number, h: number): Pt[][] {
   return sites.map((s, i) => {
     let poly: Pt[] = [[0, 0], [w, 0], [w, h], [0, h]];
     const near = sites.map((q, j) => [j, (q[0] - s[0]) ** 2 + (q[1] - s[1]) ** 2] as const).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]);

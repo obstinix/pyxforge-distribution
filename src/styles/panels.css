@@ -12,7 +12,7 @@
 .is-held > .pane-bar { cursor: grabbing; }
 .is-folded > :not(.pane-bar) { display: none !important; }
 .is-folded > .pane-bar { border-bottom-color: transparent; }
-.is-folded .pane-bar .note, .is-folded .pane-bar [data-when-open] { display: none; }
+.is-folded .pane-bar .note { display: none; }
 [data-panel]:not(.is-loose) :is([data-fold], [data-home]) { display: none; }
 .is-loose [data-loose] { display: none; }
 .slot { display: grid; place-items: center; color: var(--edge); border: 1px dashed var(--edge); border-radius: var(--r); background: repeating-linear-gradient(135deg, transparent 0 9px, rgb(255 255 255 / 0.018) 9px 10px); }

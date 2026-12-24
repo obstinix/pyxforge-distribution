@@ -40,9 +40,12 @@ try {
   const text = `${JSON.stringify({ tag, commit: git('rev-parse', 'HEAD'), ...data }, null, 1)}\n`;
   const file = here('../src/data/reference.json');
   if (flag === '--check') {
-    if (readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== text) {
-      writeFileSync(here('../reference.now.json'), text);
-      throw new Error('src/data/reference.json is not what the source says; the difference is in reference.now.json');
+    const kept = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    if (kept !== text) {
+      const [old, now] = [kept, text].map((t) => t.split('\n'));
+      for (const l of old.filter((x) => !now.includes(x)).slice(0, 40)) console.error(`- ${l}`);
+      for (const l of now.filter((x) => !old.includes(x)).slice(0, 40)) console.error(`+ ${l}`);
+      throw new Error('src/data/reference.json is not what the source says: - is in the file, + is what it should be');
     }
     console.log(`reference: up to date with ${tag ?? data.commit}`);
   } else {

@@ -17,7 +17,7 @@ html.js .is-still .still { display: block; }
 .graph-tools { position: absolute; right: var(--side); bottom: 1rem; display: flex; gap: 0.35rem; opacity: 0; }
 .is-live .graph-tools { opacity: 1; }
 /* The graph has the keyboard: the ring lies over everything in it. */
-.stage[data-keys]:has(canvas:focus-visible)::after { content: ''; position: absolute; inset: 0; z-index: 4; border: 2px solid var(--accent); pointer-events: none; }
+.stage:has(canvas:focus-visible)::after { content: ''; position: absolute; inset: 0; z-index: 4; border: 2px solid var(--accent); pointer-events: none; }
 .graph-tools .btn { background: var(--pane-solid); }
 .graph-tools .tools-open { display: none; }
 @media (max-width: 959px) {

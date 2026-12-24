@@ -1,6 +1,6 @@
 // What the page may do, asked in one place.
 export type Theme = 'source' | 'binary';
-export const THEME_KEY = 'pyxforge-site-theme';
+const THEME_KEY = 'pyxforge-site-theme';
 
 export const theme = (): Theme => (document.documentElement.dataset.theme === 'binary' ? 'binary' : 'source');
 const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');

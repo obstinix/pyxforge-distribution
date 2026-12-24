@@ -8,7 +8,7 @@ import { fracture, type Fracture, type Pt } from './fracture';
 import { createShards, type Shards } from './shards';
 import { snapshot, warm } from './snapshot';
 
-export const HITS = 4;
+const HITS = 4;
 const REACH = [0.16, 0.34, 0.62, 3];
 const HEAL = 5000;
 

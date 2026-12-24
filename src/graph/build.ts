@@ -6,7 +6,7 @@ import type { GraphData, SheetData } from './types';
 
 export const CH = 0.27; // height of a line of text on a sheet
 export const CW = CH * 0.465;
-export const SHEET_COLS = 52;
+const SHEET_COLS = 52;
 export const SHEET_ROWS = 20;
 export const SHEET_W = SHEET_COLS * CW + 0.6;
 export const SHEET_H = SHEET_ROWS * CH + 1.05;
@@ -14,7 +14,7 @@ export const SHEET_H = SHEET_ROWS * CH + 1.05;
 const TITLE_ROW = 255;
 const NONE = 0;
 /** In place of a length: this file is not in the program, and its sheet is only an outline there. */
-export const ABSENT = 1.2;
+const ABSENT = 1.2;
 const DOT = glyph('.');
 const DUMP_ROWS = SHEET_ROWS;
 const HEX = [...'0123456789abcdef'].map(glyph);

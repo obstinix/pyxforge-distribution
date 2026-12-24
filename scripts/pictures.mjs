@@ -34,7 +34,7 @@ const PARTS = {
   wizard: { wizard: [472, 200, 1616, 1200] },
   pocket: { 'narrow-hero': [108, 226, 910, 476] },
   kernel: { kernel: null, 'mid-kernel': [788, 73, 2312, 1822], 'narrow-kernel': [2322, 168, 776, 1196] },
-  stopped: { stopped: null, 'narrow-stopped': [630, 771, 980, 1112] },
+  stopped: { stopped: null },
 };
 const SCENES = ['edit', 'build', 'disasm', 'hex', 'program', 'terminal', 'palette', 'settings-machine', 'settings-appearance', 'settings-hotkeys', 'wizard', 'toolchains', 'graph', 'notes', 'git', 'hero', ...Object.keys(PARTS)];
 const wanted = only.length ? only : [...new Set(SCENES)];

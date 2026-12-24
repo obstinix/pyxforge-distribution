@@ -25,7 +25,7 @@ a:hover { text-decoration-color: var(--accent); }
 html[data-theme='binary'] :is(.prose, .foot, .plain) a:hover { background: var(--strong); color: var(--ground); text-decoration: none; }
 strong { color: var(--strong); font-weight: 600; }
 button, input, select { font: inherit; color: inherit; }
-code, kbd, pre, samp, .mono { font-family: var(--mono); font-variant-ligatures: none; }
+code, kbd, pre, samp { font-family: var(--mono); font-variant-ligatures: none; }
 code, samp { font-size: 0.9em; }
 ::selection { background: var(--accent); color: var(--on-accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r-s); }

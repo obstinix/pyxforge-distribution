@@ -4,7 +4,7 @@ export const COLS = 16;
 export const ROWS = 7;
 const MARKS = '─│·●■▸×┼░▒▓█';
 /** The width of a character cell as a share of its height, in both faces. */
-export const ASPECT = 0.465;
+const ASPECT = 0.465;
 
 export const glyph = (ch: string): number => {
   const c = ch.charCodeAt(0);
@@ -13,7 +13,7 @@ export const glyph = (ch: string): number => {
   return m < 0 ? 0 : 95 + m;
 };
 
-export const FACES = ['PF Source', 'PF Binary'] as const;
+const FACES = ['PF Source', 'PF Binary'] as const;
 
 export async function atlas(gl: WebGL2RenderingContext, weight = 500): Promise<WebGLTexture> {
   // Big enough for a name at 60 px on a sharp screen; mipmaps do the rest.

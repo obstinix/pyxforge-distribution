@@ -1,7 +1,7 @@
 /* Controls. Every one is complete without scripts. Pointed at, a control is underlined from the place
    where the pointer came in (src/ui/surface.ts says where), like the tab of an open file. */
 .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.55rem 1.15rem; font: 600 0.9375rem/1.25 var(--mono); letter-spacing: -0.02em; color: var(--strong); text-decoration: none; background: var(--pane-solid); border: 1px solid var(--edge); border-radius: var(--r-s); cursor: pointer; user-select: none; touch-action: manipulation; }
-.btn > :not(.fx) { position: relative; z-index: 1; }
+.btn > * { position: relative; z-index: 1; }
 .btn::after, .tab::before, [role='tab']::before, .design button::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: var(--from, 0) 50%; pointer-events: none; }
 .btn-main::after { background: currentColor; }
 :is(.btn:not([disabled]):hover, .btn:focus-visible)::after, :is(.tab, [role='tab']):hover::before, .design button:hover::after { transform: none; }
