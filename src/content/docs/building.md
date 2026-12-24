@@ -25,7 +25,7 @@ Arguments go to the tool as they are written, never through a shell. So `*.c` is
 
 ## Problems
 
-{{shot:problems | A C file with an undeclared name and a missing semicolon, both underlined, and the Problems panel listing them | The compiler and clangd agree}}
+{{shot:tour-problems | A C file with an undeclared name and a missing semicolon, both underlined, and the Problems panel listing them | The compiler and clangd agree}}
 
 Errors and warnings from a build are listed in Problems, beside those of the language servers, and underlined in the editor. {{key:problems.next}} and {{key:problems.previous}} go through them.
 

@@ -5,6 +5,8 @@ packages: lsp
 ---
 A language server is a separate program that knows one language. PyxForge starts the right one when you open a file, and stops it with the window. It finds them; it does not bundle them.
 
+{{shot:tour-edit | kmain.c with a completion list open: vga_write and vga_write_hex with their parameters | clangd completing a kernel's own functions}}
+
 ## What they add
 
 | What | How |

@@ -61,7 +61,7 @@ Open `build/boot.bin` from the explorer. It opens as bytes, with a map of the se
 
 Press {{key:run.run}}. PyxForge builds, starts QEMU with the image, and opens the machine's serial port as a session in the terminal.
 
-{{shot:boot | The boot sector running in QEMU. The serial session shows PyxForge boot sector OK | The guest's serial port in the terminal}}
+{{shot:tour-boot | The boot sector running in QEMU. The serial session shows PyxForge boot sector OK | The guest's serial port in the terminal}}
 
 `PyxForge boot sector OK` came out of your 512 bytes. {{key:run.stop}} stops the machine.
 

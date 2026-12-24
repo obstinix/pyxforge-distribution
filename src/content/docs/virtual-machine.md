@@ -21,7 +21,7 @@ Name either a `boot_image`, a raw disk image, or a `kernel` that QEMU loads itse
 
 {{key:run.run}} builds and starts the machine, and {{key:run.stop}} stops it. A machine also ends when PyxForge does, so none is left running.
 
-{{shot:boot | A guest running, with the output of its serial port in the terminal | The guest's serial port}}
+{{shot:tour-boot | A guest running, with the output of its serial port in the terminal | The guest's serial port}}
 
 The guest's serial port is a session in the terminal. It is read-only until you switch on **Send input**; then what you type goes to the guest.
 

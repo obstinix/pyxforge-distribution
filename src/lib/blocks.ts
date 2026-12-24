@@ -36,7 +36,8 @@ export function inline(name: string, arg: string): string {
       return key(c.keys);
     }
     case 'cmd':
-      return `<strong>${esc(command(arg).title)}</strong>`;
+      // Without the dots that say a dialog follows, and without the hint about an editor key.
+      return `<strong>${esc(command(arg).title.replace(/ \(.*\)$/, '').replace(/…$/, ''))}</strong>`;
     case 'count': {
       const n = { commands: commands.length, themes: reference.themes.length, highlighted: reference.highlightedLanguages, settings: reference.settings.reduce((s, p) => s + p.settings.length, 0) }[arg];
       if (n === undefined) throw new Error(`docs: nothing to count called ${arg}`);
@@ -102,13 +103,23 @@ export function block(name: string, arg: string): string {
       return `<p>${reference.accents.map((a) => esc(a.name)).join(', ')}.</p>`;
     case 'servers':
       return table('Language servers', ['Server', 'Files', 'Starts'], reference.languageServers.map((s) => [code(s.name), s.extensions.map((e: string) => code(e)).join(' '), s.needsTrust ? 'In a trusted folder' : 'In any folder']));
-    case 'runfile':
-      return table('Run Current File', ['Language', 'Files', 'What runs'], [...new Map(reference.runFile.map((r) => [r.language + r.run + (r.build ?? []).join(), r])).values()].map((r) => [esc(r.language), reference.runFile.filter((x) => x.language === r.language && x.run === r.run && String(x.build) === String(r.build)).map((x) => code(x.extension)).join(' '), [...((r.build as string[] | null) ?? []), r.run].map((x) => code(x as string)).join('<br>')]));
+    case 'runfile': {
+      // One row for each way of running: extensions that only differ in their name share it.
+      const rows = new Map<string, { language: string; ext: string[]; run: string[] }>();
+      for (const r of reference.runFile) {
+        const run = [...((r.build as string[] | null) ?? []), r.run];
+        const key = r.language + run.join('\n').replaceAll(`file${r.extension}`, 'file');
+        const row = rows.get(key) ?? rows.set(key, { language: r.language, ext: [], run }).get(key)!;
+        row.ext.push(r.extension);
+      }
+      return table('Run Current File', ['Language', 'Files', 'What runs'], [...rows.values()].map((r) => [esc(r.language), r.ext.map(code).join(' '), r.run.map(code).join('<br>')]));
+    }
     case 'toolchains':
       return table('Toolchains', ['Id', 'What it is', 'Version', 'Download'], reference.toolchains.map((t) => [code(t.id), `<strong>${esc(t.name)}</strong><br>${esc(t.about)}`, esc(String(t.version)), `${Math.round(t.bytes / 1e6)} MB`]));
     case 'tools': {
       const areas = [...new Set(reference.tools.map((t) => t.area))];
-      return areas.map((a) => `<h3 id="${slug(a)}" class="heading">${esc(a)}</h3>${table(`Tools: ${a}`, ['Tool', 'Used for', 'Windows', 'Ubuntu, Debian'], reference.tools.filter((t) => t.area === a).map((t) => [`<strong>${esc(t.label)}</strong>`, esc(t.feature), t.windows ? code(t.windows) : '–', t.linux ? code(t.linux) : '–']))}`).join('');
+      const how = (x?: string) => (!x ? '–' : /^(winget|go|cargo|npm|rustup|sudo|pip) /.test(x) && !/\(/.test(x) ? code(x) : esc(x[0].toUpperCase() + x.slice(1)));
+      return areas.map((a) => `<h3 id="${slug(a)}" class="heading">${esc(a)}</h3>${table(`Tools: ${a}`, ['Tool', 'Windows', 'Ubuntu, Debian'], reference.tools.filter((t) => t.area === a).map((t) => [`<strong>${esc(t.label)}</strong><br><span class="dim">${esc(t.feature)}</span>`, how(t.windows), how(t.linux)]))}`).join('');
     }
     case 'presets':
       return table('Kinds of project', ['Kind', 'What you get'], reference.projectPresets.map((p) => [`<strong>${esc(p.name)}</strong>`, esc(p.description)]));
