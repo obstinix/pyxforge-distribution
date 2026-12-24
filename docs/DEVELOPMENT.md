@@ -28,12 +28,19 @@ git clone --branch v<version> https://github.com/obstinix/PyxForge.git ../app
 node scripts/graph.mjs ../app ../pyxforge.exe
 node scripts/reference.mjs ../app
 node scripts/capture.mjs <app folder> <work folder> <tools folder>  # the released program's own output
+node scripts/pictures.mjs ../PyxForge ../pictures                   # the pictures of the app
 ```
 
 The head of each script says what it needs. A new package has to be given a part of the work in
 `scripts/graph.mjs`, and a new key of `pyxforge.toml` a description in `src/lib/config-keys.ts`; both stop
 with a message until that is done. The pictures in `src/assets/shots` come from PyxForge's own
-`tools/snapshot`, once in Smoked Kraft with the crimson accent and once in Pure Black with amber.
+`tools/snapshot`, once in Smoked Kraft with the crimson accent and once in Pure Black with amber; their
+scenes are in `scripts/pictures`. When the window of the first screen changes, measure its terminal again
+for `PICTURES` in `src/graph/home.ts`.
+
+The pictures in `src/assets/still` stand in where the graph cannot be drawn. To make one, open the page in
+a window as large as the picture, let the graph arrive, and run
+`graph.scene.screen = null; graph.scene.draw(); graph.canvas.toDataURL()` in the console.
 
 ## Tests
 

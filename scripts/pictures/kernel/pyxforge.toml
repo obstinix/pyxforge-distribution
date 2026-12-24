@@ -1,0 +1,6 @@
+[project]
+name = "kernel"
+
+[profiles.kernel]
+tool = "gcc"
+args = ["-ffreestanding", "-c", "kmain.c", "-o", "build/kmain.o"]

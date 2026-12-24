@@ -21,6 +21,7 @@ html[data-theme='binary'] .prose :not(pre) > code { border-radius: 0; }
 .prose :is(th, td) { padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .prose tr:last-child td { border-bottom: 0; }
 .prose td:first-child { color: var(--strong); }
+.prose td:first-child > a:only-child { display: inline-block; padding-block: 0.15rem; }
 .prose [data-cols='2'] td:first-child code { white-space: nowrap; }
 .prose td kbd { white-space: nowrap; }
 .prose .shot, .prose .diagram { margin-block: 1.7rem; }
