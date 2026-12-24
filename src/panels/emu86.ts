@@ -57,8 +57,8 @@ export function makeMemory(typed: ReadonlyMap<number, number> = new Map()): Uint
 
 /** A BIOS boots a disk only when its first sector ends in 55 AA. */
 export const bootable = (m: Uint8Array): boolean => m[ORG + 510] === 0x55 && m[ORG + 511] === 0xaa;
-/** What SeaBIOS, the BIOS that QEMU brings, prints otherwise. */
-export const REFUSED = 'Booting from Hard Disk...\r\nBoot failed: not a bootable disk\r\n\r\nNo bootable device.';
+/** What SeaBIOS, the BIOS that QEMU brings, prints otherwise: read from QEMU's screen with such a sector. */
+export const REFUSED = 'Boot failed: not a bootable disk\r\n\r\nBooting from Floppy...\r\nBoot failed: could not read the boot disk\r\n\r\nBooting from DVD/CD...\r\nBoot failed: Could not read from CDROM (code 0003)\r\nNo bootable device.';
 
 export function reset(): Cpu {
   // As the BIOS hands over: CS:IP = 0000:7C00, DL = boot drive 0x80; other registers as QEMU's

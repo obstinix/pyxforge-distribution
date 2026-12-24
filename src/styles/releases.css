@@ -1,11 +1,15 @@
 /* The release notes as what they are: a diff. */
-.rel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 3rem clamp(2rem, 6vw, 6rem); align-items: start; padding-top: clamp(2.5rem, 6vw, 5.5rem); }
-.rel > header { position: sticky; top: calc(var(--bar-h) + 2rem); }
+.rel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 3rem clamp(2rem, 6vw, 6rem); padding-top: clamp(2.5rem, 6vw, 5.5rem); }
+.left > header { margin-bottom: 2.5rem; }
+/* The graph keeps beside the changes, and looks at the packages of the part being read. */
+.reading { position: sticky; top: calc(var(--bar-h) + 1.5rem); height: min(26rem, 60svh); }
+.diff { align-self: start; }
+.diff section.is-read h2 { color: var(--s); }
 .rel h1 { font-size: clamp(2.4rem, 1rem + 3.9vw, 4.6rem); white-space: nowrap; }
 .rel .lede { margin-top: 0.8rem; color: var(--dim); }
 .rel .intro { margin-top: 1.3rem; }
 .rel .acts { margin-top: 1.7rem; }
-.rel > header .meta { margin-top: 0.9rem; }
+.rel header .meta { margin-top: 0.9rem; }
 .more { list-style: none; padding: 1.1rem 0 0; margin-top: 1.5rem; border-top: 1px solid var(--line); font: 500 0.9375rem/1.9 var(--mono); }
 .assets { width: 100%; margin-top: 2rem; border-collapse: collapse; font: 500 0.9375rem/1.5 var(--mono); }
 .assets caption { padding-bottom: 0.4rem; text-align: start; font-size: 0.8125rem; color: var(--dim); }
@@ -31,4 +35,4 @@
 .diff section > ul > li::before { position: absolute; left: 0.15rem; font: 700 1rem/1.6 var(--mono); color: var(--s); content: '+'; }
 .diff [data-sign='~'] > ul > li::before { content: '~'; }
 .diff [data-sign='!'] > ul > li::before { content: '!'; }
-@media (max-width: 899px) { .rel { grid-template-columns: minmax(0, 1fr); } .rel > header { position: static; } .diff section { padding-inline: 1.1rem; } }
+@media (max-width: 899px) { .rel { grid-template-columns: minmax(0, 1fr); } .reading { display: none; } .diff section { padding-inline: 1.1rem; } }

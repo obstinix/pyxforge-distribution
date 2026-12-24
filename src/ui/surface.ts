@@ -34,7 +34,7 @@ class Surface {
   private col = { main: '', ground: '', text: '', edge: '', lit: '' };
   private last = 0;
   private begun = 0;
-  /** The text that runs around the outline: a whole number of times, evenly spaced. */
+  /** The text that runs along the outline, with a gap before it starts again. */
   private train = '';
 
   constructor(private el: HTMLElement, private kind: string, private chars: string) {
@@ -111,17 +111,13 @@ class Surface {
       const range = document.createRange();
       range.selectNodeContents(c);
       const r = c.tagName.toLowerCase() === 'svg' ? c.getBoundingClientRect() : range.getBoundingClientRect();
-      return [r.left - box.left - 5, r.top - box.top + 1, r.right - box.left + 5, r.bottom - box.top - 1];
+      return [r.left - box.left - 12, r.top - box.top + 1, r.right - box.left + 12, r.bottom - box.top - 1];
     });
     const cols = Math.ceil(this.w / CW);
     const rows = Math.ceil(this.h / CH);
     const sx = this.w / cols;
     const sy = this.h / rows;
-    const around = 2 * cols;
-    const word = this.kind === 'eat' ? this.chars : `${this.chars} `;
-    const times = Math.max(1, Math.round(around / word.length));
-    this.train = Array.from({ length: around }, (_, p) => word[Math.floor(((p * times) / around) % 1 * word.length)] ?? ' ').join('');
-    if (word.length > around) this.train = word.slice(0, around);
+    this.train = `${this.chars}  `;
     this.cells = [];
     for (let j = 0; j < rows; j++)
       for (let i = 0; i < cols; i++) {
@@ -202,10 +198,11 @@ class Surface {
     g.fillStyle = col.main;
     if (s > 0) g.fillRect(c.x + (sx * (1 - s)) / 2, c.y + (sy * (1 - s)) / 2, sx * s, sy * s);
     else {
-      const p = this.rim(c, sx, sy);
+      // All of it is one text, line after line, moving on together.
       const n = this.train.length;
+      const p = Math.round(c.y / sy) * Math.round(this.w / sx) + Math.round(c.x / sx);
       g.fillStyle = c.e > 0.7 ? col.lit : col.main;
-      g.fillText(p >= 0 ? this.train[(p + Math.floor(step * 0.6)) % n] : c.ch, c.x + sx / 2, c.y + sy / 2 + 0.5);
+      g.fillText(this.train[(p + Math.floor(step * 0.6)) % n], c.x + sx / 2, c.y + sy / 2 + 0.5);
     }
   }
 

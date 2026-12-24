@@ -1,0 +1,23 @@
+---
+// The graph beside a text, about some packages. The flat map stands in until, and unless, it can be drawn.
+import Map from './Map.astro';
+interface Props { about: string[]; class?: string }
+const { about, class: cls } = Astro.props;
+---
+<div class:list={['beside', cls]} data-beside={about.join(' ')} data-graph data-no-snapshot-text>
+  <canvas aria-hidden="true"></canvas>
+  <Map lit={about} />
+</div>
+<script>
+  import '../graph/beside';
+</script>
+<style>
+  .beside { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--ground); }
+  .beside :global(.map) { border: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; }
+  .is-live canvas { opacity: 1; }
+  /* Drawn, the graph has the pointer; the link under it stays for the keyboard. */
+  .is-live :global(.map svg) { visibility: hidden; }
+  .beside:has(:global(a:focus-visible)) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .beside :global(a:focus-visible) { outline: none; }
+</style>

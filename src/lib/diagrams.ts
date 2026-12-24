@@ -134,13 +134,14 @@ function draw(d: Diagram, shape: string): string {
     const [p, q] = [box(at.get(a)!), box(at.get(b)!)];
     const same = p.x === q.x;
     const back = q.x < p.x;
-    const [x1, y1] = same ? [p.x + W / 2, q.y > p.y ? p.y + H : p.y] : [back ? p.x : p.x + W, p.y + H / 2];
-    const [x2, y2] = same ? [q.x + W / 2, q.y > p.y ? q.y : q.y + H] : [back ? q.x + W : q.x, q.y + H / 2];
+    // The sheet behind shows five pixels above and to the right.
+    const [x1, y1] = same ? [p.x + W / 2, q.y > p.y ? p.y + H : p.y - 5] : [back ? p.x : p.x + W + 5, p.y + H / 2];
+    const [x2, y2] = same ? [q.x + W / 2, q.y > p.y ? q.y - 5 : q.y + H] : [back ? q.x + W + 5 : q.x, q.y + H / 2];
     const bend = same ? `C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2}` : `C${x1 + (x2 - x1) / 2} ${y1} ${x1 + (x2 - x1) / 2} ${y2}`;
     const g = at.get(b)!.group ?? 'core';
     const dy = Math.sign(y2 - y1) || 1;
     const tip = same ? `M${x2 - 4} ${y2 - 7 * dy}l4 ${7 * dy}l4 ${-7 * dy}` : `M${x2 - (back ? -7 : 7)} ${y2 - 4}l${back ? -7 : 7} 4l${back ? 7 : -7} 4`;
-    const label = word ? `<text x="${(x1 + x2) / 2 + (same ? 8 : 0)}" y="${(y1 + y2) / 2 - (same ? -4 : 8)}" class="word"${same ? ' text-anchor="start"' : ''}>${esc(word)}</text>` : '';
+    const label = word ? `<text x="${(x1 + x2) / 2 + (same ? 9 : 0)}" y="${(y1 + y2) / 2 - (same ? -4 : 8)}" class="word${same ? ' is-beside' : ''}">${esc(word)}</text>` : '';
     return `<g data-group="${g}"><path d="M${x1} ${y1}${bend} ${x2} ${y2}" class="string"/><path d="${tip}" class="tip"/>${label}</g>`;
   });
   const sheets = d.sheets.map((s) => {

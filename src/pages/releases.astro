@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Beside from '../components/Beside.astro';
 import Download from '../components/Download.astro';
 import graph from '../data/graph.json';
 import { render } from '../lib/markdown';
@@ -28,10 +29,14 @@ const parts = rest.map((p) => {
   return { name, id: name.toLowerCase().replace(/[^a-z]+/g, '-'), sign: sign[name] ?? '+', count: body.filter((l) => /^- /.test(l)).length, html: render(body.join('\n')).html };
 });
 const width = Math.max(...parts.map((p) => p.name.length), 0);
-const total = parts.reduce((n, p) => n + p.count, 0);
+const changed = parts.filter((p) => p.sign !== '!');
+const total = changed.reduce((n, p) => n + p.count, 0);
+const limits = parts.find((p) => p.sign === '!')?.count ?? 0;
+const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)))];
 ---
 <Base title={version ? `PyxForge ${version}: what changed` : 'PyxForge releases'} description={version ? `What is new in PyxForge ${version}, published on ${released}, what was fixed, and its known limits.` : 'PyxForge releases.'}>
   <div class="rel wrap">
+    <div class="left">
     <header>
       <h1 data-chars-type>{version ?? 'Releases'}</h1>
       {release ? <p class="lede">{status}, published on <time datetime={release.publishedAt}>{released}</time></p> : <p class="lede">There is no verified release to show right now.</p>}
@@ -50,11 +55,13 @@ const total = parts.reduce((n, p) => n + p.count, 0);
         <li><a href={NEW_ISSUE_URL}>Report a problem</a></li>
       </ul>
     </header>
+    {all.length > 0 && <Beside about={all} class="reading" />}
+    </div>
     <div class="diff pane">
       <div class="pane-bar"><span class="pane-name">What changed</span><span class="note">since the 3.0 previews</span></div>
-      <pre class="stat" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}</b>{'\n'}</span>)}{` ${parts.length} parts, ${total} changes`}</pre>
+      <pre class="stat" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}</b>{'\n'}</span>)}{` ${total} changes in ${changed.length} parts${limits ? `, ${limits} known limits` : ''}`}</pre>
       {parts.map((p) => (
-        <section data-sign={p.sign} aria-labelledby={p.id}>
+        <section data-sign={p.sign} data-about={packages(p.name).map((n) => n.path).join(' ')} aria-labelledby={p.id}>
           <header>
             <h2 id={p.id}>{p.name}</h2>
             {packages(p.name).length > 0 && <ul class="made-of" aria-label={`Packages behind ${p.name}`}>{packages(p.name).map((n) => <li data-group={n.group}><a href={`${to('/explore')}#${n.path}`}>{n.path.replace(/^internal\//, '')}</a></li>)}</ul>}

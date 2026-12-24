@@ -9,12 +9,18 @@ import { FLOOR, Sim } from './sim';
 import { GROUPS, type GraphData, type SheetData } from './types';
 import { glyph } from '../gl/atlas';
 
-/** Where the picture of the app's window hangs, how large it is and which way it is turned. */
-export interface ScreenPlace {
+/** The picture of the app's window, and the terminal in it: in parts of the picture. */
+export interface WindowPicture {
+  /** Where the text starts, and the size of one character. */
+  term: [x: number, y: number, w: number, h: number];
+  /** Rows of text, where they end on the right, and a height where the terminal is empty. */
+  rows: [count: number, right: number, blank: number];
+}
+/** Where it hangs, how large it is and which way it is turned. */
+interface Place {
   at: Vec3;
   w: number;
   h: number;
-  yaw: number;
 }
 
 export interface Look {
@@ -47,6 +53,8 @@ export interface Room {
 }
 
 const FOV = 0.9;
+/** Two lengths in one number: the shader takes them apart. */
+const longOf = ([words, code]: [number, number]): number => Math.round(code * 256) + words * 0.499;
 const mix3 = (a: Vec3, b: Vec3, t: number): Vec3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 export class Scene {
@@ -62,7 +70,6 @@ export class Scene {
   private linkCount: number;
   private nameCount = 0;
   private groupOf: Int32Array;
-  private reach: Float32Array;
 
   private now: Required<Pose>;
   private goal: Required<Pose>;
@@ -94,6 +101,8 @@ export class Scene {
   lit: string | null = null;
   /** Packages lit while nothing is pointed at: what the first screen is about. */
   path: Set<number> | null = null;
+  /** Beside a text: only the packages it is about have names. */
+  few = false;
   /** Seconds between two passes of the compiler's light; 0 turns it off. */
   compile = 14;
   private light: number[];
@@ -115,19 +124,20 @@ export class Scene {
     return this.graph.nodes.findIndex((n) => n.path === 'cmd/pyxforge');
   }
 
-  static async make(canvas: HTMLCanvasElement, graph: GraphData, sheets: SheetData, looks: [Look, Look], pose: Pose, screen?: ScreenPlace): Promise<Scene> {
+  static async make(canvas: HTMLCanvasElement, graph: GraphData, sheets: SheetData, looks: [Look, Look], pose: Pose, window?: boolean): Promise<Scene> {
     // A browser that draws WebGL on the processor would crawl: it refuses here and keeps the picture.
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
     if (!gl) throw new Error('no WebGL2 on a graphics card');
     const compiled = programs(gl, [[PANE_VS, PANE_FS], [CHAR_VS, CHAR_FS], [LINK_VS, CHAR_FS], [NAME_VS, CHAR_FS], [DUST_VS, CHAR_FS], [SCREEN_VS, SCREEN_FS]]);
-    const s = new Scene(gl, canvas, graph, await build(graph, sheets), looks, pose, screen);
+    const s = new Scene(gl, canvas, graph, await build(graph, sheets), looks, pose, window);
     s.atlas = await atlas(gl);
     const [pane, char, link, name, dust, pic] = await compiled;
     s.prog = { pane, char, link, name, dust, screen: pic };
     return s;
   }
 
-  private constructor(private gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly graph: GraphData, private built: Built, private looks: [Look, Look], pose: Pose, readonly screen?: ScreenPlace) {
+  private constructor(private gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly graph: GraphData, private built: Built, private looks: [Look, Look], pose: Pose, window = false) {
+    if (window) this.screen = { at: [30, -12, 44], w: 30, h: 19 };
     this.sim = new Sim(graph);
     const n = graph.nodes.length;
     this.nodes = new Table(gl, n + 1, 3); // the last is the window
@@ -136,12 +146,10 @@ export class Scene {
     this.names = new Table(gl, n, 1);
     this.built.sheets.forEach((s, i) => {
       this.sheets.set(i, 0, s.x, s.y, s.z, s.scale);
-      this.sheets.set(i, 1, s.yaw, s.node, 0, 0);
+      this.sheets.set(i, 1, s.yaw, s.node, 0, longOf(s.long));
     });
     this.groupOf = new Int32Array(80);
     graph.nodes.forEach((p, i) => (this.groupOf[i] = GROUPS.indexOf(p.group)));
-    this.reach = new Float32Array(80);
-    graph.nodes.forEach((p, i) => (this.reach[i] = p.r));
     this.light = graph.nodes.map(() => 0);
     this.dim = graph.nodes.map(() => 0);
     this.fade = graph.nodes.map(() => 0);
@@ -167,7 +175,7 @@ export class Scene {
       gl.vertexAttribDivisor(i, 1);
     }
     this.groupOf[n] = GROUPS.indexOf('window');
-    const link = buildLinks(graph, 0.27, screen && { from: this.main, at: screen.at });
+    const link = buildLinks(graph, 0.27, this.screen ? { from: this.main, at: this.screen.at } : undefined);
     this.linkCount = link.count;
     gl.bindVertexArray(this.vao.link);
     buffer(link.data);
@@ -238,8 +246,8 @@ export class Scene {
     return [1 - (room.left + w - room.right) / w, (room.top + h - room.bottom) / h - 1];
   }
 
-  /** The pose from which every package can be seen, in the part of the picture that is free. */
-  poseAll(yaw: number, pitch: number, room: Room): Pose {
+  /** The pose from which every package, or some, can be seen, in the part of the picture that is free. */
+  poseAll(yaw: number, pitch: number, room: Room, some?: Set<number> | null): Pose {
     const [w, h] = [this.w / this.ratio, this.h / this.ratio];
     const shift = this.shiftFor(room);
     const f = this.focalFor(w, h) / 1;
@@ -253,6 +261,7 @@ export class Scene {
     for (let k = 0; k < 14; k++) {
       let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
       for (let i = 0; i < this.graph.nodes.length; i++) {
+        if (some?.size && !some.has(i)) continue;
         const d = sub(this.sim.home[i], at);
         const z = Math.max(8, far - dot(d, back));
         const r = this.sim.r[i] * 0.8;
@@ -375,7 +384,7 @@ export class Scene {
     const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
     this.graph.nodes.forEach((n, i) => {
       const off = (this.only && !this.only.has(n.group)) || (this.found && !this.found.has(i));
-      let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? 0.3 : 0;
+      let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? 0.5 : 0;
       // What stands behind the page's words is only a shadow there.
       const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
       if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
@@ -404,7 +413,7 @@ export class Scene {
         const z = front === s ? 0.25 : front.z + 0.9 - s.z;
         this.sheets.set(i, 0, lerp(s.x, front.x, out), lerp(s.y, front.y, out), s.z + z * out, s.scale);
       }
-      this.sheets.set(i, 1, s.yaw, s.node, out, 0);
+      this.sheets.set(i, 1, s.yaw, s.node, out, longOf(s.long));
     });
     this.graph.links.forEach(([a, b, files], i) => {
       const on = focus >= 0 ? (a === focus || b === focus ? 1 : 0) : path?.has(a) && path.has(b) ? 0.75 : 0;
@@ -418,33 +427,82 @@ export class Scene {
       this.links.set(i, 0, a, b, left, Math.min(4, Math.sqrt(files)));
       this.links.set(i, 1, this.linkLight[i], this.linkDim[i], (((i * 37) % 11) / 11) * 0.16 - 0.05, clamp((clock - this.graph.nodes[b].level) / Math.max(1, this.graph.nodes[a].level - this.graph.nodes[b].level), 0, 1));
     });
-    if (this.screen) {
-      const n = this.graph.nodes.length;
-      const want = this.chosen < 0 && !this.lit && !this.found && !this.sim.gravity && this.arrive > 0.8 && this.pics.some(Boolean) ? 1 : 0;
-      this.shown = clamp(this.shown + Math.sign(want - this.shown) * Math.min(Math.abs(want - this.shown), this.still ? 1 : dt / 1.1), 0, 1);
-      const top = Math.max(...this.graph.nodes.map((x) => x.level));
-      const built = Math.exp(-((clock - top - 1.4) ** 2) * 0.9);
-      this.glow += ((this.screenLit ? 1 : built) - this.glow) * quick;
-      this.nodes.set(n, 0, ...this.screen.at, 0);
-      this.nodes.set(n, 1, 0, 0, 0, 1);
-      this.nodes.set(n, 2, 0, 0, 0, this.shown);
-      const a = this.sim.pos[this.main];
-      this.links.set(this.graph.links.length, 0, this.main, n, dot(sub(this.screen.at, a), this.right) < 0 ? 1 : 0, 2);
-      this.links.set(this.graph.links.length, 1, 0.55 + this.glow * 0.45, 1 - this.shown, 0.04, 0);
-    }
+    if (this.screen) this.window(dt, clock, quick);
     this.placeNames(dt, near, focus);
   }
-  private glow = 0;
 
   // ---- the window -----------------------------------------------------------------------
+  /** The app's own window. It hangs in the graph, turned to the eye, and falls with everything else. */
+  screen: Place | null = null;
   private pics: [WebGLTexture | null, WebGLTexture | null] = [null, null];
+  private about: WindowPicture | null = null;
   /** 0 is not there, 1 is the sharp picture; between them it is made of characters. */
   private shown = 0;
+  private glow = 0;
+  /** Seconds since the program in it was run. */
+  private boot = 99;
+  /** Seconds of falling; 0 is hanging. */
+  private fall = 0;
   screenLit = false;
 
+  /** Hangs it so that, seen from a pose, it fills a box of the canvas, given in CSS pixels. */
+  hang(box: { x: number; y: number; w: number; h: number } | null, from: Pose): void {
+    if (!box || box.w < 60) return void (this.screen = null);
+    const was = this.now;
+    this.now = { ...from, at: [...from.at], shift: from.shift ?? [0, 0] };
+    this.look();
+    const depth = from.far * 0.5;
+    const back = normal(sub(this.eye, this.now.at));
+    const at = this.under(box.x + box.w / 2, box.y + box.h / 2, [0, 1, 2].map((k) => this.eye[k] - back[k] * depth) as Vec3);
+    const unit = (depth / this.focal) * this.ratio;
+    this.screen = { at, w: box.w * unit, h: box.h * unit };
+    this.now = was;
+    this.look();
+  }
+
+  private window(dt: number, clock: number, quick: number): void {
+    const s = this.screen!;
+    const n = this.graph.nodes.length;
+    const want = this.chosen < 0 && !this.lit && !this.found && this.arrive > 0.8 && this.about ? 1 : 0;
+    this.shown = clamp(this.shown + Math.sign(want - this.shown) * Math.min(Math.abs(want - this.shown), this.still ? 1 : dt / 1.1), 0, 1);
+    // Once the last package is built the program is linked, and runs.
+    const since = clock - Math.max(...this.graph.nodes.map((x) => x.level)) - 1.2;
+    this.boot = clock > -5 && since > 0 ? since / 1.55 : 99;
+    this.glow += ((this.screenLit ? 1 : Math.exp(-((since - 0.2) ** 2) * 0.9)) - this.glow) * quick;
+    this.fall = this.sim.gravity ? Math.min(6, this.fall + (this.still ? 6 : dt)) : Math.max(0, this.still ? 0 : Math.min(this.fall, 1.2) - dt);
+    this.nodes.set(n, 0, ...this.placed().at, 0);
+    this.nodes.set(n, 1, 0, 0, 0, 1);
+    this.nodes.set(n, 2, 0, 0, 0, this.shown);
+    const a = this.sim.pos[this.main];
+    this.links.set(this.graph.links.length, 0, this.main, n, dot(sub(s.at, a), this.right) < 0 ? 1 : 0, 2);
+    this.links.set(this.graph.links.length, 1, 0.55 + this.glow * 0.45, 1 - this.shown, 0.04, 0);
+  }
+
+  /** Where it is now: hanging, falling, or leaning back on the floor in front of the heap. */
+  private placed(): Place & { turn: Quat } {
+    const s = this.screen!;
+    const sway = this.still ? 0 : 1;
+    const free = quatYawPitch(this.now.yaw + (0.035 + Math.sin(this.time * 0.4) * 0.012) * sway, -this.now.pitch + Math.sin(this.time * 0.31) * 0.008 * sway);
+    if (!this.fall) return { ...s, turn: free };
+    const [side, near] = [7, 27];
+    const lie: Vec3 = [side * Math.cos(this.now.yaw) + near * Math.sin(this.now.yaw), FLOOR + s.h * 0.48, near * Math.cos(this.now.yaw) - side * Math.sin(this.now.yaw)];
+    if (!this.sim.gravity) {
+      const e = 1 - (1 - (1 - this.fall / 1.2)) ** 3;
+      return { ...s, at: [0, 1, 2].map((k) => lerp(lie[k], s.at[k], e)) as Vec3, turn: free };
+    }
+    const down = Math.sqrt((2 * Math.max(1, s.at[1] - lie[1])) / 46);
+    const e = Math.min(1, this.fall / down);
+    const after = Math.max(0, this.fall - down);
+    const y = after ? lie[1] + Math.abs(Math.sin(after * 7)) * 3.2 * Math.exp(-after * 3.4) : s.at[1] - 23 * this.fall ** 2;
+    const lean = -0.24 * (1 - Math.exp(-after * 3));
+    return { ...s, at: [lerp(s.at[0], lie[0], e * e * (3 - 2 * e)), y, lerp(s.at[2], lie[2], e * e * (3 - 2 * e))], turn: quatYawPitch(this.now.yaw + 0.05, lean) };
+  }
+
   /** Gives the window its picture in one of the designs. */
-  picture(which: 0 | 1, img: TexImageSource): void {
+  picture(which: 0 | 1, img: TexImageSource, about: WindowPicture): void {
     const { gl } = this;
+    this.about = about;
+    if (this.pics[which]) gl.deleteTexture(this.pics[which]);
     const t = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE5 + which);
     gl.bindTexture(gl.TEXTURE_2D, t);
@@ -460,7 +518,7 @@ export class Scene {
   /** Whether a point of the canvas is on the window. */
   onScreen(x: number, y: number): boolean {
     if (!this.screen || this.shown < 0.9) return false;
-    const c = this.project(this.screen.at);
+    const c = this.project(this.placed().at);
     return c.z > 1 && Math.abs(x - c.x) < (this.screen.w / 2) * c.px && Math.abs(y - c.y) < (this.screen.h / 2) * c.px;
   }
 
@@ -505,13 +563,16 @@ export class Scene {
     const weight = (o: (typeof order)[number]) => (o.i === focus ? 1e6 : near?.has(o.i) ? 1e4 : 0) + o.n.r * 30 + Math.sqrt(o.n.lines) * 2 - o.s.z * 3;
     order.sort((a, b) => weight(b) - weight(a));
     const goal = this.graph.nodes.map(() => 0);
+    // While one way through the graph is lit, small packages beside it keep quiet.
+    const path = focus < 0 && !this.lit && !this.found && !this.sim.gravity ? this.path : null;
     for (const o of order) {
       const lines = Math.sqrt(o.n.lines);
       const size = clamp((o.n.r > 9 ? 2.8 : 2.1) * o.s.px, o.i === focus ? 18 : 12.5, o.i === focus ? 34 : 28) + (lines > 60 ? 4 : 0);
       const top = o.n.files.length > 8 ? o.n.r * 0.82 : 4.1 + o.n.files.length * 0.3;
       this.names.set(o.i, 0, top, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
       // A small screen names only the main packages until somebody comes closer.
-      if (W0 < 700 && !near && this.now.far > 70 && lines < 27 && o.n.r < 8) continue;
+      if (path && !path.has(o.i) && lines < 30 && o.n.r < 8) continue;
+      if (this.few ? !this.path?.has(o.i) : W0 < 700 && !near && this.now.far > 70 && lines < 27 && o.n.r < 8) continue;
       if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
       const w = o.n.name.length * size * 0.465;
       const y = o.s.y - top * o.s.px;
@@ -519,13 +580,13 @@ export class Scene {
       // A name is whole or not there: not cut by an edge, not under the page's own words.
       const [W, H] = [this.w / this.ratio, this.h / this.ratio];
       if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) continue;
-      // Nor half behind another package, or behind the window.
+      // Nor of a package that is hidden by another, or by the window.
       if (this.screen && this.shown > 0.3) {
-        const c = this.project(this.screen.at);
+        const c = this.project(this.placed().at);
         const [hw, hh] = [(this.screen.w / 2) * c.px, (this.screen.h / 2) * c.px];
-        if (c.z < o.s.z && box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh) continue;
+        if (box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh) continue;
       }
-      if (o.i !== focus && o.n.r < 9 && order.some((q) => q.s.z < o.s.z - o.n.r * 0.5 && Math.abs(q.s.x - o.s.x) < q.n.r * q.s.px * 0.62 + w / 2 && q.s.y - q.n.r * q.s.px * 0.62 < box[3] && q.s.y + q.n.r * q.s.px * 0.62 > box[1])) continue;
+      if (o.i !== focus && o.n.r < 9 && order.some((q) => q.s.z < o.s.z - o.n.r * 0.5 && Math.hypot(q.s.x - o.s.x, q.s.y - o.s.y) < q.n.r * q.s.px * 0.62)) continue;
       if (this.quiet.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       if (o.i !== focus && taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box);
@@ -592,25 +653,6 @@ export class Scene {
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.built.sheets.length);
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
-    if (this.screen && this.shown > 0.01) {
-      const p = this.prog.screen;
-      use(p);
-      const [a, b] = [this.pics[0] ?? this.pics[1], this.pics[1] ?? this.pics[0]];
-      for (const [k, tex] of [[0, a], [1, b]] as const) {
-        gl.activeTexture(gl.TEXTURE5 + k);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-      }
-      gl.uniform1i(p.u('uPicA'), 5);
-      gl.uniform1i(p.u('uPicB'), 6);
-      gl.uniform3fv(p.u('uAt'), this.screen.at);
-      gl.uniform2f(p.u('uSize'), this.screen.w, this.screen.h);
-      gl.uniform4fv(p.u('uTurn'), quatYawPitch(this.screen.yaw + Math.sin(this.time * 0.4) * 0.015, Math.sin(this.time * 0.31) * 0.01));
-      gl.uniform1f(p.u('uShow'), this.shown);
-      gl.uniform1f(p.u('uLight'), this.glow);
-      gl.bindVertexArray(this.vao.none);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-
     gl.depthMask(false);
     use(this.prog.dust);
     gl.bindVertexArray(this.vao.none);
@@ -646,8 +688,31 @@ export class Scene {
       this.drawn += many;
     });
 
+    // The window is in front of the graph, and names are in front of both.
+    gl.disable(gl.DEPTH_TEST);
+    if (this.screen && this.shown > 0.01) {
+      const p = this.prog.screen;
+      use(p);
+      const [a, b] = [this.pics[0] ?? this.pics[1], this.pics[1] ?? this.pics[0]];
+      for (const [k, tex] of [[0, a], [1, b]] as const) {
+        gl.activeTexture(gl.TEXTURE5 + k);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+      }
+      gl.uniform1i(p.u('uPicA'), 5);
+      gl.uniform1i(p.u('uPicB'), 6);
+      const place = this.placed();
+      gl.uniform3fv(p.u('uAt'), place.at);
+      gl.uniform2f(p.u('uSize'), place.w, place.h);
+      gl.uniform4fv(p.u('uTurn'), place.turn);
+      gl.uniform4fv(p.u('uTerm'), this.about!.term);
+      gl.uniform3fv(p.u('uRows'), this.about!.rows);
+      gl.uniform1f(p.u('uBoot'), this.boot);
+      gl.uniform1f(p.u('uShow'), this.shown);
+      gl.uniform1f(p.u('uLight'), this.glow);
+      gl.bindVertexArray(this.vao.none);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
     use(this.prog.name);
-    gl.uniform1fv(this.prog.name.u('uReach'), this.reach);
     gl.bindVertexArray(this.vao.name);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.nameCount);
     gl.bindVertexArray(null);

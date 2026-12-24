@@ -1,26 +1,29 @@
 ---
+import { BIOS } from '../../panels/vga';
 import Pane from './Pane.astro';
 ---
-<Pane kind="machine" name="machine" title="Machine" note="16-bit real mode" class="is-blank">
+<Pane kind="machine" name="machine" title="Machine" note="80 × 25, 16-bit real mode">
   <div class="out">
     <div class="tube">
-      <pre class="vga"><span data-vga></span><i aria-hidden="true"></i></pre>
-      <p class="idle" data-idle>Not started. Boot it, or step.</p>
+      <canvas data-tube aria-hidden="true"></canvas>
+      <i data-cursor aria-hidden="true"></i>
+      <pre class="words"><span>{BIOS}</span><span data-vga></span></pre>
     </div>
-    <h4>Serial port, COM1</h4>
-    <pre class="com" data-com></pre>
+    <div class="com"><h4>COM1</h4><pre data-com role="region" aria-label="Serial port, COM1" tabindex="0"></pre></div>
   </div>
 </Pane>
 <style>
-  .out { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0.9rem; }
-  /* The PC's text screen, light grey on black, with a cursor that blinks. */
-  .tube { flex: 1; min-height: 8rem; position: relative; container-type: inline-size; background: #000; border: 1px solid var(--edge); overflow: hidden; }
-  .vga { padding: 0.9rem 1rem; font: 500 clamp(0.9rem, 4.6cqw, 1.5rem)/1.3 var(--mono); color: #f2f2f2; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .vga i { display: inline-block; width: 0.58em; height: 0.14em; background: currentColor; vertical-align: -0.12em; }
-  .idle { position: absolute; inset: auto 1rem 0.8rem; font: 450 0.8125rem/1.4 var(--mono); color: #a5a5a5; }
-  :global(.p-machine:not(.is-blank)) .idle { display: none; }
-  h4 { margin-top: 0.8rem; font: 500 0.75rem/1.8 var(--mono); color: var(--dim); }
-  .com { min-height: 2.6rem; padding: 0.5rem 0.75rem; background: var(--deep); border: 1px solid var(--line); font: 500 0.875rem/1.5 var(--mono); color: var(--strong); white-space: pre-wrap; overflow-wrap: anywhere; }
-  @media (prefers-reduced-motion: no-preference) { .vga i { animation: blink 1.06s steps(1) infinite; } }
+  .out { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem 0.75rem; }
+  .tube { flex: 1; min-height: 8rem; position: relative; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+  /* The words are there for a screen reader, and for everybody where the canvas is not drawn. */
+  .words { padding: 0.5rem; font: 450 0.8125rem/1.35 var(--mono); color: #aaa; white-space: pre-wrap; overflow-wrap: anywhere; }
+  :global(html.js) .words { position: absolute; inset: 0; clip-path: inset(50%); }
+  i { position: absolute; left: 0; top: 0; width: 8px; height: 2px; background: #aaa; }
+  :global(html:not(.js)) i { display: none; }
+  .com { display: flex; align-items: center; min-height: 2rem; background: var(--deep); border: 1px solid var(--line); }
+  h4 { padding: 0 0.7rem; font: 500 0.75rem/1 var(--mono); color: var(--dim); }
+  .com pre { flex: 1; min-width: 0; padding: 0.3rem 0.7rem 0.3rem 0; font: 500 0.8125rem/1.4 var(--mono); color: var(--strong); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 4.4rem; overflow: auto; }
+  @media (prefers-reduced-motion: no-preference) { i { animation: blink 0.53s steps(1) infinite alternate; } }
   @keyframes blink { 50% { opacity: 0; } }
 </style>

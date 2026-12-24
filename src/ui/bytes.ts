@@ -39,7 +39,7 @@ export async function showBytes(at = 0): Promise<void> {
   const bar = document.createElement('div');
   bar.className = 'pane-bar';
   const name = Object.assign(document.createElement('span'), { className: 'pane-name', textContent: location.pathname.split('/').at(-1) || 'index.html' });
-  const note = Object.assign(document.createElement('span'), { className: 'note', textContent: `${bytes.length.toLocaleString('en')} bytes, as your browser received them` });
+  const note = Object.assign(document.createElement('span'), { className: 'note', textContent: binary ? `${bytes.length.toLocaleString('en')} bytes, as your browser received them` : `${bytes.length.toLocaleString('en')} bytes, shown with a line for every tag` });
   const close = Object.assign(document.createElement('button'), { type: 'button', className: 'push', textContent: 'Close' });
   close.addEventListener('click', () => d.close());
   bar.append(name, note, close);
@@ -78,7 +78,8 @@ export async function showBytes(at = 0): Promise<void> {
           add('t-com', String(n + 1).padStart(5));
           const m = lines[n].text.match(/^(<[!/]?[\w-]*)?([\s\S]*)$/)!;
           add('t-key', m[1] ?? '');
-          add('', m[2].slice(0, 400));
+          // Attributes, their values, and the text between tags.
+          for (const [, key, value, rest] of m[2].slice(0, 400).matchAll(/([\w:-]+(?=="))|("[^"]*"?)|([^"\w]+|\w+)/g)) add(key ? 't-num' : value ? 't-str' : '', key ?? value ?? rest);
         }
         return row;
       }),

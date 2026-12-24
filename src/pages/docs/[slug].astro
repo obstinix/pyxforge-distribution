@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import DocsNav from '../../components/DocsNav.astro';
-import Map from '../../components/Map.astro';
+import Beside from '../../components/Beside.astro';
 import { docs, type Doc } from '../../lib/docs';
 import { REPO_URL } from '../../lib/site';
 import { to } from '../../lib/url';
@@ -41,7 +41,7 @@ const contents = top.length > 1 ? (top.length < 12 ? doc.headings.filter((h) => 
       <p class="meta wrong">Something wrong or missing here? <a href={`${REPO_URL}/issues/new/choose`}>Say so</a>.</p>
     </article>
     <aside class="on-page" data-sticky>
-      {doc.packages.length > 0 && <Map lit={doc.packages.map((p) => p.path)} />}
+      {doc.packages.length > 0 && <Beside about={doc.packages.map((p) => p.path)} />}
       {contents.length > 2 && (
         <nav aria-label="On this page" data-spy>
           <h2>On this page</h2>

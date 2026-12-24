@@ -27,6 +27,8 @@ html {
   --bad: #ff7d8d;
   --g-edit: #e6d3b1; --g-build: #dfa254; --g-boot: #6fb8a8; --g-debug: #ec5f74;
   --g-git: #a690d8; --g-window: #a4c4f4; --g-core: #cfc6b8; --g-tools: #a0978a;
+  /* Code, in the colours of the app's own theme for this design: Smoked Kraft. */
+  --s-com: #969088; --s-key: #ece8e0; --s-str: #9fb08e; --s-num: #f6bb84; --s-con: #ffdcbf; --s-att: #c0bbb3;
   --mono: 'PF Source', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --read: 'Atkinson Next', 'Segoe UI', system-ui, sans-serif;
   --display-weight: 560;
@@ -62,6 +64,8 @@ html[data-theme='binary'] {
   --bad: #ff8a5c;
   --g-edit: #cfd8e6; --g-build: #ffb224; --g-boot: #58b7e8; --g-debug: #ff7a45;
   --g-git: #9d9bf0; --g-window: #9dbdec; --g-core: #a7afbb; --g-tools: #8592a1;
+  /* Pure Black. */
+  --s-com: #a3a3a3; --s-key: #ffffff; --s-str: #9ed8a4; --s-num: #f5c08a; --s-con: #f2b866; --s-att: #d0c4ff;
   --mono: 'PF Binary', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --display-weight: 330;
   --display-track: -0.06em;

@@ -66,7 +66,7 @@ function detach(el: HTMLElement, small = false): Loose {
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'slot-btn';
-  back.textContent = `The ${name(el)} is loose. Bring it back.`;
+  back.textContent = `${el.querySelector('h3, .pane-name')?.textContent ?? name(el)}: loose. Bring it back`;
   slot.append(back);
   el.replaceWith(slot);
   // Its size first: a list that is not cut off has nothing to be scrolled by.

@@ -83,10 +83,16 @@ if (strings.length && !calm()) {
 
 // ---- the page as a file: a heading carries its address in it -------------------------------------
 const bytes = (at = 0) => void import('./bytes').then((m) => m.showBytes(at));
-for (const h of $$('main h2[data-addr]').filter((h) => !h.closest('.pane, .plist, .package, nav, aside'))) {
+const heads = $$('main h2[data-addr]').filter((h) => !h.closest('.pane, .plist, .package, nav, aside, .ask'));
+const address = (h: HTMLElement) => parseInt(h.dataset.addr!, 16);
+heads.forEach((h, i) => {
   h.dataset.at = h.dataset.addr;
-  h.addEventListener('click', (e) => theme() === 'binary' && e.offsetY < 20 && bytes(parseInt(h.dataset.at!, 16)));
-}
+  // As long as it goes on: up to the next heading, or the end of the text.
+  const end = heads[i + 1] ? address(heads[i + 1]) : address($('footer h2') ?? h) || address(h);
+  h.dataset.size = Math.max(0, end - address(h)).toLocaleString('en');
+  h.addEventListener('click', (e) => theme() === 'binary' && e.offsetY < 20 && bytes(address(h)));
+});
+if (heads.length > 1) void import('./rail').then((m) => m.mountRail(heads));
 document.addEventListener('site:bytes', () => bytes());
 
 // ---- once the page has settled ------------------------------------------------------------------

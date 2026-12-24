@@ -55,7 +55,7 @@ async function start(): Promise<void> {
   view = await View.mount(host, {
     // On a tall screen it is seen from where it is narrowest, and from higher up.
     pose: (scene) => (!scene ? first : wide() ? closer(scene.poseAll(0.3, 0.12, { left: 24, right: 24, top: 34, bottom: 64 })) : [0.6, 0.9, 1.2, 1.5, 1.8, 2.1].map((yaw) => scene.poseAll(yaw, 0.42, { left: 2, right: 2, top: 30, bottom: 14 })).reduce((a, b) => (b.far < a.far ? b : a))),
-    panel: $('[data-package]', host)!,
+    panel: $<HTMLElement>('[data-package]', host) ?? undefined,
     room: () => (wide() ? { left: 16, right: rem(25.5), top: 40, bottom: 60 } : { left: 8, right: 8, top: 56, bottom: host.querySelector('.stage')!.clientHeight * 0.74 }),
     onChoose: (i) => {
       host.classList.toggle('has-package', i >= 0);

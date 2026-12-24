@@ -12,6 +12,8 @@ import Terminal from '../components/panels/Terminal.astro';
 import { getImage } from 'astro:assets';
 import heroSource from '../assets/shots/hero-source.webp';
 import heroBinary from '../assets/shots/hero-binary.webp';
+import pocketSource from '../assets/shots/narrow-hero-source.webp';
+import pocketBinary from '../assets/shots/narrow-hero-binary.webp';
 import cli from '../data/cli.json';
 import data from '../data/graph.json';
 import { installer, release, released, REPO_URL, status, version } from '../lib/site';
@@ -20,7 +22,7 @@ import '../styles/home.css';
 import Still from '../components/Still.astro';
 
 const t = data.totals;
-const screens = await Promise.all([heroSource, heroBinary].map((src) => getImage({ src, width: 1280, quality: 80 })));
+const [sourceWide, binaryWide, sourceNarrow, binaryNarrow] = await Promise.all([heroSource, heroBinary, pocketSource, pocketBinary].map(async (src) => (await getImage({ src, width: Math.min(1440, src.width), quality: 82 })).src));
 const session = [cli.runs.build, { ...cli.runs.run, out: cli.runs.run.out }];
 const n = (x: number) => x.toLocaleString('en');
 const parts = [
@@ -31,7 +33,7 @@ const parts = [
 ] as const;
 ---
 <Base title="PyxForge: a native code editor that builds, boots and debugs operating systems" description="PyxForge puts an editor, a terminal, QEMU and GDB in one native Windows window. Write a boot sector or a kernel, build it, boot it and step through it. Free, offline, no telemetry.">
-  <div class="world" data-graph data-graph-home data-screen-source={screens[0].src} data-screen-binary={screens[1].src}>
+  <div class="world" data-graph data-graph-home>
     <div class="stage" data-sticky>
       <canvas tabindex="0" role="application" aria-roledescription="3D graph" aria-label="The source code of PyxForge as a graph of its packages. Arrow keys turn it, plus and minus zoom, comma and full stop go from package to package, Enter opens one, Escape closes it. Explore has the same as a list."></canvas>
       <Still />
@@ -47,6 +49,11 @@ const parts = [
 
     <section class="hero" data-stop="hero">
       <div class="hero-shade" data-quiet aria-hidden="true"></div>
+      <div class="hang" data-source-wide={sourceWide} data-binary-wide={binaryWide} data-source-narrow={sourceNarrow} data-binary-narrow={binaryNarrow} aria-hidden="true">
+        {([['source', sourceWide, sourceNarrow], ['binary', binaryWide, binaryNarrow]] as const).map(([t, big, small]) => (
+          <picture class={`in-${t}`}><source media="(max-width: 959px)" srcset={small} /><img src={big} width="1680" height="1060" alt="" loading="lazy" decoding="async" /></picture>
+        ))}
+      </div>
       <div class="hero-text">
         <h1 data-chars-type>A native editor that builds, boots and debugs operating systems.</h1>
         <p class="lede">PyxForge puts the editor, the terminal, QEMU and GDB in one window, around one small project file. It is a single program written in Go, with no browser engine inside, no account and no telemetry.</p>
@@ -74,17 +81,21 @@ const parts = [
 
   <section class="whole wrap">
     <header>
-      <h2 data-chars-type>It draws your project, too</h2>
-      <p class="lede">The graph above is this website’s own. This one is in the app: what includes, imports and calls what, for any folder you open. Here PyxForge has its own source open, at the file that lays the graph out.</p>
+      <h2 data-chars-type>Stopped in the middle of a word</h2>
+      <p class="lede">A breakpoint at line 20, hit for the sixth time. The machine has printed <samp>PyxFo</samp> on its serial port; the next letter is in <samp>al</samp>. Around the source are its disassembly from memory, the registers that changed, and which of the 512 bytes are used.</p>
     </header>
-    <Shot name="whole" narrow="narrow-whole" alt="PyxForge with layout.go in the editor on the left and, on the right, the graph of its own 342 source files, coloured by folder" sizes="(max-width: 1700px) 94vw, 100rem" />
-    <p class="part-links"><a href={to('/docs/project-graph')}>The project graph</a><a href={to('/docs/notes')}>Notes that link to code</a></p>
+    <Shot name="stopped" narrow="narrow-stopped" alt="PyxForge debugging a boot sector: disassembly on the left, boot.asm in the middle, registers and the map of the sector on the right, and the serial port below, which reads PyxFo" sizes="(max-width: 1700px) 94vw, 100rem" />
+    <div class="also">
+      <p>The app draws your project as a graph, too: what includes, imports and calls what, for any folder. <a href={to('/docs/project-graph')}>The project graph</a></p>
+      <p>Notes in Markdown live beside the code and link to its lines and symbols. <a href={to('/docs/notes')}>Notes</a></p>
+      <p>Inspect ELF files, symbols and raw images without running them. <a href={to('/docs/binary-inspection')}>Looking inside binaries</a></p>
+    </div>
   </section>
 
   <section class="bench wrap" id="bench">
     <header>
       <h2 data-chars-type>Take it apart</h2>
-      <p class="lede">These 512 bytes are the boot sector that comes with PyxForge, stopped at line 19 with six letters out. Step it, or click a byte of <code>boot.bin</code>, type over it, and boot what you made. Every panel shows the same machine. Then take one by its title bar, pull it off the page and throw it.</p>
+      <p class="lede">The 512 bytes of the boot sector that comes with PyxForge, and a small machine that runs them. Step through it, or click a byte of <code>boot.bin</code>, type over it, and boot what you made. Every panel shows the same machine. Take one by its title bar, pull it off the page and throw it.</p>
       <div class="acts">
         <button type="button" class="btn btn-main" data-act="boot"><span>Boot it</span></button>
         <button type="button" class="btn" data-gravity aria-pressed="false"><span data-label>Turn gravity on</span></button>

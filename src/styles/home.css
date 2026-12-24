@@ -29,8 +29,15 @@ html.js .is-still .still { display: block; }
 /* Nothing of the graph is drawn behind the column of words. */
 .hero-shade { position: absolute; inset: 0 auto 0 0; width: min(calc(46rem + var(--side)), 49%); pointer-events: none !important; }
 .hero-text { position: relative; width: min(46rem, 100%); }
-.hero h1 { max-width: 16em; }
-.hero .lede { margin-top: 1.4rem; max-width: 33em; }
+/* The place of the app's window: the graph hangs it there (src/graph/home.ts); without the graph it is a
+   picture. Beside the headline, as wide as the headline leaves room. */
+.hero { --words: calc(10.4 * clamp(2.1rem, 1.2rem + 3.2vw, 4.25rem)); }
+.hang { position: absolute; right: var(--side); bottom: 4.75rem; width: min(43%, 48rem, calc(100% - 2 * var(--side) - var(--words) - 2rem)); aspect-ratio: 1680 / 1060; pointer-events: none !important; }
+.hang img { width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--edge); border-radius: var(--r); }
+html.js .world:not(.is-still) .hang img { visibility: hidden; }
+.has-package .hang { visibility: hidden; }
+.hero h1 { max-width: var(--words); }
+.hero .lede { margin-top: 1.4rem; max-width: min(33em, var(--words)); }
 .hero .meta { margin-top: 1rem; }
 .hero .hero-note { position: absolute; left: var(--side); bottom: 1.1rem; max-width: min(33rem, calc(100% - 27rem)); color: var(--text); font-size: 0.9688rem; line-height: 1.5; }
 .as-link { padding: 0; font: inherit; color: var(--strong); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
@@ -49,19 +56,23 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
 
 .whole { padding-top: clamp(2rem, 5vw, 4rem); }
 .whole header { margin-bottom: 1.6rem; }
-.whole .part-links { margin-top: 1rem; }
+.also { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem clamp(1.5rem, 3.5vw, 3.5rem); margin-top: 1.4rem; }
+.also p { color: var(--dim); }
+.also a { display: block; margin-top: 0.3rem; font: 500 0.9063rem/1.5 var(--mono); }
+.lede samp { color: var(--strong); }
+@media (max-width: 899px) { .also { grid-template-columns: minmax(0, 1fr); } }
 .whole .lede { margin-top: 0.6rem; }
 .bench { padding-top: clamp(3rem, 6vw, 5.5rem); }
 .bench header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.75rem 3rem; margin-bottom: 2rem; }
 .bench header h2, .bench header .lede { grid-column: 1; }
 .bench header .acts { grid-column: 2; grid-row: 1 / 3; margin: 0; }
-.grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(24, minmax(0, 1fr)); grid-template-rows: 30rem 25rem; }
-.p-editor { grid-area: 1 / 1 / 2 / 10; }
-.p-debugger { grid-area: 1 / 10 / 2 / 16; }
+.grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(24, minmax(0, 1fr)); grid-template-rows: 18.5rem 16.5rem 20rem; }
+.p-editor { grid-area: 1 / 1 / 3 / 10; }
+.p-debugger { grid-area: 1 / 10 / 3 / 16; }
 .p-machine { grid-area: 1 / 16 / 2 / 25; }
-.p-terminal { grid-area: 2 / 1 / 3 / 10; }
-.p-build { grid-area: 2 / 10 / 3 / 16; }
 .p-sector { grid-area: 2 / 16 / 3 / 25; }
+.p-terminal { grid-area: 3 / 1 / 4 / 16; }
+.p-build { grid-area: 3 / 16 / 4 / 25; }
 .bench .lede code { color: var(--strong); }
 .bench > .note { margin: 1rem 0 0; max-width: 58rem; }
 
@@ -80,11 +91,11 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
 .now .lede { margin-top: 1rem; }
 
 @media (min-width: 1160px) {
-  html[data-theme='binary'] .p-sector { grid-area: 1 / 1 / 2 / 10; }
+  html[data-theme='binary'] .p-sector { grid-area: 1 / 1 / 3 / 10; }
   html[data-theme='binary'] .p-editor { grid-area: 2 / 16 / 3 / 25; }
 }
 @media (max-width: 1159px) {
-  .grid { grid-template-rows: 30rem 27rem 25rem; }
+  .grid { grid-template-rows: 30rem 24rem 25rem; }
   .p-machine { grid-area: 1 / 1 / 2 / 15; }
   .p-debugger { grid-area: 1 / 15 / 2 / 25; }
   .p-editor { grid-area: 2 / 1 / 3 / 13; }
@@ -94,11 +105,13 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
 }
 @media (max-width: 959px) {
   /* A phone sees the graph first and the words under it, then the graph between the parts. */
-  .hero { justify-content: flex-start; padding-top: 32svh; padding-bottom: 1.5rem; min-height: 0; margin-bottom: 8svh; }
-  .hero-shade { inset: 30svh 0 0; width: auto; }
-  .hero::before { inset: 20svh 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--ground) 84%, transparent) 7svh, var(--ground) 14svh, var(--ground) 85%, transparent); }
+  .hero { --hang: min(34rem, 100vw - 2 * var(--pad)); --under: calc(var(--hang) * 0.765 + 4rem); justify-content: flex-start; padding-top: 3.75rem; padding-bottom: 1.5rem; min-height: 0; margin-bottom: 8svh; }
+  .hang { position: relative; right: auto; bottom: auto; width: var(--hang); aspect-ratio: 894 / 684; margin-bottom: 1.75rem; }
+  .hero-shade { inset: var(--under) 0 0; width: auto; }
+  .hero::before { inset: var(--under) 0 0; background: linear-gradient(transparent, var(--ground) 1.5rem, var(--ground) 85%, transparent); }
   .hero > * { z-index: 1; }
-  .hero h1 { font-size: clamp(1.75rem, 7.6vw, 2.6rem); }
+  .hero h1 { max-width: none; font-size: clamp(1.75rem, 7.6vw, 2.6rem); }
+  .hero .lede { max-width: 33em; }
   .hero .lede { margin-top: 0.9rem; }
   .hero .acts { margin-top: 1.3rem; }
   .still .wide { display: none; }
@@ -106,7 +119,7 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
   .hero .hero-note { position: relative; left: auto; bottom: auto; max-width: 34rem; margin-top: 1.4rem; font-size: 0.9688rem; color: var(--dim); }
   .hero .lede { font-size: 1.0625rem; line-height: 1.5; }
   .graph-tools { bottom: auto; top: 0.75rem; }
-  .world:not([data-at='hero']) .graph-tools { visibility: hidden; }
+  .world .graph-tools { display: none; }
   .part { min-height: 150svh; align-items: flex-end; padding: 60svh var(--pad) 5rem; }
   .package { top: 42%; bottom: 0.75rem; left: 0.75rem; right: 0.75rem; width: auto; }
   .start, .now { grid-template-columns: minmax(0, 1fr); }
@@ -114,13 +127,12 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
   .bench header .acts { grid-column: 1; grid-row: auto; margin-top: 0.75rem; }
 }
 @media (min-width: 600px) and (max-width: 959px) {
-  .hero { padding-top: 40svh; }
-  .hero::before { inset: 27svh 0 0; }
   .part { padding-top: 48svh; min-height: 120svh; }
+  .part-text { width: 100%; }
 }
 @media (max-width: 720px) {
   .grid { display: flex; flex-direction: column; }
-  .p-machine { order: -1; height: 21rem; } .p-editor { height: 24rem; } .p-debugger { height: auto; } .p-build { height: 19rem; } .p-terminal { height: 24rem; } .p-sector { height: 24rem; }
+  .p-machine { order: -3; height: 17rem; } .p-debugger { order: -2; height: auto; } .p-sector { order: -1; height: 22rem; } .p-editor { height: 24rem; } .p-build { height: 19rem; } .p-terminal { height: 24rem; }
 }
 @media (max-height: 640px) and (min-width: 960px) {
   .hero h1 { font-size: 2.5rem; }

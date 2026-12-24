@@ -16,7 +16,7 @@ const COMMON = /* glsl */ `
   float changed(float r) { return clamp(uMix * 1.7 - r * .7, 0., 1.); }`;
 
 const SHEETS = /* glsl */ `
-  uniform sampler2D uSheets;  // row 0: place, scale  1: yaw, package, lift, spare
+  uniform sampler2D uSheets;  // row 0: place, scale  1: yaw, package, lift, length
   vec3 onSheet(int sheet, vec2 at, float rise, out vec3 face, out vec4 state, out int node) {
     vec4 a = texelFetch(uSheets, ivec2(sheet, 0), 0), b = texelFetch(uSheets, ivec2(sheet, 1), 0);
     node = int(b.y + .5);
@@ -30,10 +30,14 @@ const SHEETS = /* glsl */ `
   }`;
 
 export const PANE_VS = /* glsl */ `${COMMON}${SHEETS}
-  out vec2 vAt; out float vLight; out float vFog; out vec4 vState; flat out int vNode; flat out float vLift; out float vEdge;
+  out vec2 vAt; flat out float vFoot; out float vLight; out float vFog; out vec4 vState; flat out int vNode; flat out float vLift; out float vEdge;
   void main() {
     vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-    vec2 at = (k - .5) * vec2(${f(SHEET_W)}, ${f(SHEET_H)});
+    // As long as its text: two numbers in one, for source and for machine code.
+    float both = texelFetch(uSheets, ivec2(gl_InstanceID, 1), 0).w, code = floor(both), words = fract(both) * 2.;
+    float tall = mix(words, code / 256., smoothstep(0., 1., uMix));
+    vFoot = ${f(SHEET_H / 2)} - ${f(SHEET_H)} * tall;
+    vec2 at = vec2((k.x - .5) * ${f(SHEET_W)}, k.y > 0. ? ${f(SHEET_H / 2)} : vFoot);
     vec3 face; vec4 state; int node;
     vec3 p = onSheet(gl_InstanceID, at, 0., face, state, node);
     vec3 toEye = normalize(uEye - p);
@@ -48,12 +52,12 @@ export const PANE_VS = /* glsl */ `${COMMON}${SHEETS}
 
 export const PANE_FS = /* glsl */ `
   uniform vec3 uBack; uniform vec3 uPane; uniform vec3 uLine; uniform vec3 uAccent; uniform vec3 uGroups[8]; uniform int uGroupOf[80]; uniform float uMix;
-  in vec2 vAt; in float vLight; in float vFog; in vec4 vState; flat in int vNode; flat in float vLift; in float vEdge;
+  in vec2 vAt; flat in float vFoot; in float vLight; in float vFog; in vec4 vState; flat in int vNode; flat in float vLift; in float vEdge;
   out vec4 color;
   void main() {
     vec2 half_ = vec2(${f(SHEET_W)}, ${f(SHEET_H)}) * .5;
     vec2 px = fwidth(vAt);
-    vec2 d = half_ - abs(vAt);
+    vec2 d = vec2(half_.x - abs(vAt.x), min(half_.y - vAt.y, vAt.y - vFoot));
     float line = 1. - smoothstep(.8, 1.6, min(d.x / px.x, d.y / px.y));
     float bar = 1. - smoothstep(.6, 1.4, abs(vAt.y - half_.y + .62) / px.y);
     vec3 g = uGroups[uGroupOf[vNode]];
@@ -154,7 +158,7 @@ export const LINK_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
 
 export const NAME_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
   layout(location = 0) in uvec4 aName; // package, place in the word, character, length of the word
-  uniform float uReach[80];
+ 
   uniform sampler2D uNames;   // lift above the centre, size in pixels, strength, chosen
   uniform vec3 uBack; uniform vec3 uStrong; uniform vec3 uAccent; uniform vec3 uGroups[8]; uniform int uGroupOf[80];
   out vec3 vUv; out vec4 vColor;
@@ -167,9 +171,7 @@ export const NAME_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     vec2 px = plate ? vec2((k.x - .5) * (float(aName.w) * .465 + .5), .86 - k.y * .98) * l.y : vec2((float(aName.y) - float(aName.w) * .5 + k.x) * .465, 1. - k.y) * l.y;
     // On whole pixels, so names stay sharp.
     vec2 at = floor((c.xy / c.w * .5 + .5) * uView) + px;
-    // As near as the front of its package: whatever stands before that hides the name.
-    vec4 front = uCamera * vec4(n.xyz + vec3(0., l.x, 0.) + normalize(uEye - n.xyz) * uReach[node], 1.);
-    gl_Position = vec4((at / uView * 2. - 1.) * c.w, front.z / front.w * c.w, c.w);
+    gl_Position = vec4((at / uView * 2. - 1.) * c.w, 0., c.w);
     if (c.w < 1. || l.z < .02) gl_Position = vec4(2.);
     float f = fog(n.xyz) * .5;
     vColor = vec4(mix(mix(uStrong, uGroups[uGroupOf[node]], .42 - .42 * l.w), uBack, f), l.z * st.w);
@@ -207,6 +209,9 @@ export const SCREEN_VS = /* glsl */ `${COMMON}
 export const SCREEN_FS = /* glsl */ `
   uniform sampler2D uPicA; uniform sampler2D uPicB; uniform mediump sampler2DArray uAtlas; uniform vec2 uSize; uniform float uShow; uniform float uMix; uniform float uTime; uniform float uLight;
   uniform vec3 uBack; uniform vec3 uLine; uniform vec3 uText; uniform vec3 uAccent;
+  uniform vec4 uTerm;   // where the terminal's text starts in the picture, and one character of it
+  uniform vec3 uRows;   // how many rows, where they end, and a height where there is nothing
+  uniform float uBoot;  // seconds since it was run
   in vec2 vUv; in float vFog; out vec4 color;
   ${ATLAS_GLSL}
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -218,6 +223,17 @@ export const SCREEN_FS = /* glsl */ `
     float side = step(.5, clamp(uMix * 1.7 - r * .7, 0., 1.));
     vec4 a = texture(uPicA, vUv, -.6), b = texture(uPicB, vUv, -.6);
     vec3 pic = mix(a.rgb, b.rgb, side);
+    // What the machine prints arrives as it does on a serial line: rows at once, the message by letters.
+    vec2 q = (vUv - uTerm.xy) / uTerm.zw;
+    if (q.x > -.5 && vUv.x < uRows.y && q.y > 0. && q.y < uRows.x) {
+      float row = floor(q.y), last = uRows.x - 1., typed = (uBoot - last * .2 - .5) * 15.;
+      bool hide = row < last ? uBoot < row * .2 : q.x > typed;
+      if (hide) {
+        vec2 blank = vec2(uTerm.x, uRows.z);
+        pic = mix(texture(uPicA, blank).rgb, texture(uPicB, blank).rgb, side);
+        if (row == last && q.x < max(0., floor(typed)) + 1.) pic = uText;
+      }
+    }
     vec3 mean = mix(textureLod(uPicA, (cell + .5) / cells, 4.).rgb, textureLod(uPicB, (cell + .5) / cells, 4.).rgb, side);
     int g = 1 + int(hash(cell + floor(uTime * 12. + r * 7.)) * 93.);
     float ink = texture(uAtlas, vec3(atlasUv(g, in_), side), -.5).r;

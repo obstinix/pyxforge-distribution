@@ -1,0 +1,59 @@
+// The graph beside a text: on the documentation pages, on their overview and on the releases page. It
+// looks at the packages the text is about, and moves on when the text does. Only on wide screens, and
+// only once the page has nothing else to do; until then, and without WebGL, there is the flat map.
+import { $$ } from '../ui/env';
+
+const host = $$('[data-beside]').find((h) => h.offsetParent);
+
+async function start(host: HTMLElement): Promise<void> {
+  const { graph, View } = await import('./view');
+  const ids = (paths: string) => new Set(paths.split(' ').filter(Boolean).map((p) => graph.nodes.findIndex((n) => n.path === p)).filter((i) => i >= 0));
+  let about = ids(host.dataset.beside!);
+  const small = host.clientWidth < 420;
+  const base = document.querySelector<HTMLAnchorElement>('.brand')!.getAttribute('href')!.replace(/\/$/, '');
+  const view = await View.mount(host, {
+    pose: (scene) => scene?.poseAll(0.3, 0.14, small ? { left: 26, right: 26, top: 30, bottom: 12 } : { left: 14, right: 14, top: 34, bottom: 8 }, about) ?? { at: [0, 0, 0], yaw: 0.3, pitch: 0.14, far: 150 },
+    room: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
+    onPick: (i) => (location.href = `${base}/explore#${graph.nodes[i].path}`),
+  });
+  if (!view) return;
+  const { scene } = view;
+  scene.compile = 0;
+  scene.few = true;
+  scene.path = about;
+  const look = (paths: string) => {
+    const next = ids(paths);
+    if (!next.size) return;
+    scene.path = about = next;
+    view.travel();
+    view.wake();
+  };
+  const first = host.dataset.beside!;
+  // A list whose rows are about packages: the one pointed at is looked at.
+  for (const row of $$('[data-lights]')) {
+    const go = () => look(row.dataset.lights!);
+    row.addEventListener('pointerenter', go);
+    row.addEventListener('focusin', go);
+    row.addEventListener('pointerleave', () => look(first));
+  }
+  // Sections that are about packages: the one being read.
+  const parts = $$('[data-about]');
+  let now: HTMLElement | undefined;
+  const read = () => {
+    const line = innerHeight * 0.42;
+    const at = parts.filter((p) => p.getBoundingClientRect().top < line).at(-1);
+    if (at === now) return;
+    now = at;
+    parts.forEach((p) => p.classList.toggle('is-read', p === at));
+    look(at?.dataset.about || first);
+  };
+  if (parts.length) {
+    addEventListener('scroll', read, { passive: true });
+    read();
+  }
+}
+if (host) {
+  const go = () => ('requestIdleCallback' in window ? requestIdleCallback(() => void start(host), { timeout: 1500 }) : setTimeout(() => void start(host), 400));
+  if (document.readyState === 'complete') go();
+  else addEventListener('load', go);
+}

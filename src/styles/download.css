@@ -1,7 +1,8 @@
 .get { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem clamp(2rem, 6vw, 6rem); align-items: start; padding-top: clamp(2.5rem, 6vw, 5.5rem); }
 .get .lede { margin-block: 1.1rem 1.8rem; }
 .get .btn-get { min-height: 5rem; padding-inline: 1.9rem; }
-.get .btn-get + .meta { margin-top: 0.9rem; overflow-wrap: anywhere; }
+.get .acts { margin-top: 0; }
+.get .acts + .meta { margin-top: 0.9rem; overflow-wrap: anywhere; }
 .facts { margin-top: 1.6rem; border-top: 1px solid var(--line); font: 500 0.9375rem/1.5 var(--mono); }
 .facts div { display: grid; grid-template-columns: 8rem 1fr; padding-block: 0.6rem; border-bottom: 1px solid var(--line); }
 .facts dt { color: var(--dim); }

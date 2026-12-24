@@ -5,7 +5,7 @@ import sheetsUrl from '../data/sheets.json?url';
 import { clamp, lerp, type Vec3 } from '../gl/gl';
 import { calm, say, theme, type Theme } from '../ui/env';
 import { LOOKS } from './looks';
-import { Scene, type Pose, type Room, type ScreenPlace } from './scene';
+import { Scene, type Pose, type Room } from './scene';
 import { GROUP_NAMES, type GraphData, type Group, type SheetData } from './types';
 
 export const graph = graphJson as unknown as GraphData;
@@ -20,13 +20,14 @@ export interface Stop {
 export interface Options {
   pose: (scene?: Scene) => Pose;
   stops?: Stop[];
-  /** Where to put the package's panel. */
-  panel: HTMLElement;
+  /** Where to put the package's panel. Without one, `onPick` is told which package was clicked. */
+  panel?: HTMLElement;
+  onPick?: (node: number) => void;
   onChoose?: (node: number) => void;
   /** Called with the part of the work the page has come to. */
   onStop?: (group: Group | null) => void;
-  /** The app's window, hung in the graph. */
-  screen?: ScreenPlace;
+  /** The box of the canvas the app's window hangs in at first, or null when there is no room. */
+  window?: () => { x: number; y: number; w: number; h: number } | null;
   /** Called when the window is clicked. */
   onScreen?: () => void;
   /** What the panel and the controls cover while a package is open. */
@@ -59,7 +60,7 @@ export class View {
     const canvas = host.querySelector('canvas')!;
     try {
       const sheets = (await (await fetch(sheetsUrl)).json()) as SheetData;
-      const scene = await Scene.make(canvas, graph, sheets, LOOKS, options.pose(), options.screen);
+      const scene = await Scene.make(canvas, graph, sheets, LOOKS, options.pose(), !!options.window);
       return new View(host, scene, options);
     } catch (e) {
       console.info('graph: still picture instead,', (e as Error).message);
@@ -107,6 +108,7 @@ export class View {
     const max = r.width < 700 ? 2 : 1.75;
     this.scene.resize(this.canvas.clientWidth, this.canvas.clientHeight, Math.max(0.75, Math.min(max, devicePixelRatio || 1) * this.quality));
     this.dirty = 2;
+    if (this.o.window) this.scene.hang(this.o.window(), this.o.stops?.[0].pose() ?? this.o.pose(this.scene));
     if (this.scene.chosen < 0) this.travel();
     this.wake();
   }
@@ -239,6 +241,7 @@ export class View {
   private opener: HTMLElement | null = null;
 
   choose(i: number, fly = true): void {
+    if (!this.o.panel) return void (i >= 0 && this.o.onPick?.(i));
     const s = this.scene;
     const was = s.chosen;
     if (i === was) return;
@@ -246,7 +249,7 @@ export class View {
     s.hover = -1;
     if (i >= 0) s.quiet = [];
     else this.hush();
-    const { panel } = this.o;
+    const { panel } = this.o as { panel: HTMLElement };
     if (i < 0) {
       panel.hidden = true;
       this.openedAt = null;
@@ -267,7 +270,7 @@ export class View {
 
   private fill(i: number): void {
     const n = graph.nodes[i];
-    const { panel } = this.o;
+    const { panel } = this.o as { panel: HTMLElement };
     panel.dataset.group = n.group;
     const q = (k: string) => panel.querySelector<HTMLElement>(`[data-p="${k}"]`)!;
     q('name').textContent = n.path;
@@ -471,7 +474,7 @@ export class View {
         p: () => step(-1),
         '.': () => step(1),
         ',': () => step(-1),
-        Enter: () => (s.chosen >= 0 ? this.o.panel.querySelector<HTMLElement>('a, button')?.focus() : step(1)),
+        Enter: () => (s.chosen >= 0 ? this.o.panel?.querySelector<HTMLElement>('a, button')?.focus() : step(1)),
       };
       if (e.key === 'Escape' && s.chosen >= 0) {
         e.stopPropagation();
@@ -484,7 +487,7 @@ export class View {
       f();
       this.wake();
     });
-    this.o.panel.addEventListener('keydown', (e) => {
+    this.o.panel?.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       e.stopPropagation();
       this.choose(-1);

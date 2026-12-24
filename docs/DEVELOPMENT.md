@@ -44,8 +44,8 @@ with a message until that is done. The pictures in `src/assets/shots` come from 
 | `releases.test.ts`, `worker.test.ts` | Versions, channels, validation and updates against real releases and their `SHA256SUMS`; every API route, its limits and its fallbacks |
 | `docs.test.ts` | Links, pictures, and that pages, lists and settings match the generated data |
 | `bodies.test.ts` | Panels fall, stack, stay in the window and come to rest |
-| `fracture.test.ts` | The mosaic closes, and cracks stay connected |
-| `emu86.test.ts`, `sector.test.ts` | The boot sector's bytes against NASM's listing, and what they do |
+| `fracture.test.ts` | The pieces cover the page, and every crack is connected to the blow |
+| `emu86.test.ts`, `sector.test.ts` | The boot sector's bytes against NASM's listing, what they do, and what a sector somebody typed over does |
 | `commands.test.ts` | Windows paths in commands that can be copied |
 
 ## Testing the install scripts

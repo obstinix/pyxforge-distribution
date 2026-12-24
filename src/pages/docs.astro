@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Beside from '../components/Beside.astro';
 import reference from '../data/reference.json';
 import { docs, sections } from '../lib/docs';
 import { documented, version } from '../lib/site';
@@ -21,14 +22,16 @@ const command = (name: string) => {
   return `pyxforge ${name}`;
 };
 // What people come for, and the shortcut or the command that does it.
+const about = (d: (typeof docs)[number]) => d.packages.map((p) => p.path).join(' ');
+const start = docs.find((d) => d.slug === 'tutorial')!.packages.map((p) => p.path);
 const ways = [
   ['Boot the image I just built', 'virtual-machine', keys('run.run')],
   ['Stop a kernel at an address and look around', 'debugging-qemu', keys('run.debug')],
   ['Use the cross-compiler I already have', 'toolchains', command('doctor')],
   ['Build on a CI machine', 'cli', command('build')],
   ['Look inside an ELF file or a disk image', 'binary-inspection', command('inspect')],
-  ['Know what opening a folder can run', 'trust', null],
-  ['Find out why it does not build', 'troubleshooting', null],
+  ['Know what opening a folder can run', 'trust', 'Trust'],
+  ['Find out why it does not build', 'troubleshooting', 'Troubleshooting'],
 ] as const;
 ---
 <Base title="PyxForge documentation" description={`How to install PyxForge, build and boot a boot sector, debug it, and every command, setting and shortcut of version ${documented}.`}>
@@ -44,16 +47,17 @@ const ways = [
           <a class="btn" href={page('cli')}><span>Command line</span></a>
         </div>
       </div>
-      <nav class="want pane" aria-labelledby="want">
-        <div class="pane-bar"><h2 id="want" class="pane-name">I want to</h2></div>
-        <ul>{ways.map(([what, slug, how]) => <li><a href={page(slug)}>{what}</a>{how && (how.startsWith('pyx') ? <code>{how}</code> : <kbd>{how}</kbd>)}</li>)}</ul>
-      </nav>
+      <Beside about={start} />
     </header>
+    <nav class="want pane" aria-labelledby="want">
+      <div class="pane-bar"><h2 id="want" class="pane-name">I want to</h2></div>
+      <ul>{ways.map(([what, slug, how]) => <li><a href={page(slug)}>{what}</a>{how.startsWith('pyx') ? <code>{how}</code> : /\+/.test(how) ? <kbd>{how}</kbd> : <span>{how}</span>}</li>)}</ul>
+    </nav>
     <div class="parts">
       {sections.map((s) => (
         <section class={`of-${s.title.split(' ')[0].toLowerCase()}`}>
           <h2>{s.title}</h2>
-          <ul class="index">{s.pages.map((d) => <li><a href={to(d.path)}>{d.title}</a><span>{d.summary}</span></li>)}</ul>
+          <ul class="index">{s.pages.map((d) => <li data-lights={about(d)}><a href={to(d.path)} title={d.summary}>{d.title}</a></li>)}</ul>
         </section>
       ))}
     </div>

@@ -17,7 +17,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       {installer && release ? (
         <Fragment>
           <p class="lede">{status === 'Beta' ? 'Ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
-          <Download />
+          <div class="acts"><Download /><button type="button" class="btn copy touch-only" data-copy={installer.url} hidden><span data-label>Copy the link for your PC</span></button></div>
           <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a></p>
           <div class="ask">
             <h2>Windows will ask once</h2>

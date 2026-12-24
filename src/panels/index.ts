@@ -4,6 +4,7 @@ import cliUrl from '../data/cli.json?url';
 import { $, $$, calm, say, theme } from '../ui/env';
 import { BOOT_BIN } from './bootbin';
 import { machine, ORG, type Moment } from './machine';
+import { BIOS, vga } from './vga';
 
 const hex = (n: number, w = 4) => n.toString(16).padStart(w, '0');
 
@@ -228,14 +229,12 @@ function sector(root: HTMLElement): void {
 
 // ---- the machine's screen and serial port ----------------------------------------------------
 function screen(root: HTMLElement): void {
-  const [vga, com, idle] = [$('[data-vga]', root)!, $('[data-com]', root)!, $('[data-idle]', root)!];
+  const [words, com] = [$('[data-vga]', root)!, $('[data-com]', root)!];
+  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, $('[data-cursor]', root)!);
   machine.listen(({ cpu }) => {
-    const text = (s: string) => s.replace(/\r/g, '').replace(/[\0-\x09\x0b-\x1f]/g, '·').slice(-900);
-    vga.textContent = text(cpu.screen);
-    com.textContent = text(cpu.serial);
-    root.classList.toggle('is-halted', cpu.halted);
-    root.classList.toggle('is-blank', !cpu.screen);
-    idle.textContent = cpu.steps ? 'Nothing printed yet.' : 'Not started. Boot it, or step.';
+    words.textContent = cpu.screen.replace(/\r/g, '');
+    com.textContent = cpu.serial.replace(/\r/g, '').replace(/[\0-\x09\x0b-\x1f]/g, '·').slice(-600);
+    show(BIOS + cpu.screen);
   });
 }
 

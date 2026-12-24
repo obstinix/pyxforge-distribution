@@ -19,7 +19,7 @@ const small = narrow ? await Promise.all(['source', 'binary'].map((t) => make(na
   <button type="button" class="pic" style={`--ratio:${wide[0].ratio};--narrow:${(small ?? wide)[0].ratio}`} data-chars-pic data-zoom aria-label={`Enlarge: ${alt}`}>
     {wide.map((p, i) => (
       <picture class={`in-${p.t}`}>
-        {small && <source media="(max-width: 959px)" srcset={small[i].set} sizes="92vw" width={small[i].width} height={small[i].height} />}
+        {small && <source media="(max-width: 599px)" srcset={small[i].set} sizes="92vw" width={small[i].width} height={small[i].height} />}
         <img src={p.src} srcset={p.set} sizes={sizes} width={p.width} height={p.height} alt={alt} loading="lazy" decoding="async" />
       </picture>
     ))}

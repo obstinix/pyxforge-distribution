@@ -5,7 +5,8 @@
 .prose > h3 { margin-top: 2.1rem; font-size: 1.1875rem; }
 .prose > h4 { margin-top: 1.6rem; font-size: 1rem; font-weight: 600; }
 .prose > :is(h2, h3, h4) + * { margin-top: 0.7rem; }
-.prose ul, .prose ol { padding-inline-start: 1.35rem; }
+.prose ul { padding-inline-start: 1.35rem; }
+.prose ol { padding-inline-start: 2.1rem; }
 .prose li + li { margin-top: 0.35rem; }
 .prose li::marker { color: var(--faint); font-family: var(--mono); font-size: 0.875em; }
 .prose li > :is(ul, ol) { margin-top: 0.35rem; }

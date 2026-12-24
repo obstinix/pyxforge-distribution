@@ -35,6 +35,8 @@ export interface SheetPlace {
   z: number;
   scale: number;
   yaw: number;
+  /** How much of a full sheet its text needs, as source and as machine code. */
+  long: [number, number];
 }
 
 export interface Built {
@@ -48,7 +50,7 @@ export interface Built {
 }
 
 /** A few files are a stack with the largest in front; many are a drum around the centre. */
-function place(files: number, file: number): Omit<SheetPlace, 'node' | 'file'> {
+function place(files: number, file: number): Omit<SheetPlace, 'node' | 'file' | 'long'> {
   if (files <= 8) {
     const k = file - (files - 1) / 2;
     return { x: -k * 0.62, y: -k * 0.62, z: k * 1.25, scale: 1, yaw: 0 };
@@ -119,8 +121,8 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
         began = performance.now();
       }
       const id = sheets.length;
-      sheets.push({ node, file, ...place(files.length, file) });
       const s = data.sheets[node][file];
+      let rows = 0;
       let ns = 0;
       for (let i = 0, col = 0, row = 0; i < s.t.length; i++) {
         const ch = s.t[i];
@@ -131,6 +133,7 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
         }
         if (ch !== ' ' && col < SHEET_COLS && row < SHEET_ROWS) {
           const o = ns++ * 4;
+          rows = row + 1;
           source[o] = col;
           source[o + 1] = row;
           source[o + 2] = glyph(ch);
@@ -147,7 +150,7 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
         machine[o + 2] = g;
         machine[o + 3] = kind;
       };
-      if (!code) [...'no machine code in this file'].forEach((ch, i) => ch !== ' ' && mark(12 + i, 0, glyph(ch), 1));
+      if (!code) [...'not part of PyxForge.exe'].forEach((ch, i) => ch !== ' ' && mark(2 + i, 0, glyph(ch), 1));
       for (let i = 0; i < code.length; i++) {
         const v = code.charCodeAt(i);
         const row = i >> 3;
@@ -160,6 +163,8 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
         mark(col + 1, row, HEX[v & 15], kind);
         mark(36 + b, row, v > 32 && v < 127 ? v - 32 : DOT, v > 32 && v < 127 ? 3 : 1);
       }
+      const share = (r: number) => Math.min(1, (Math.max(3, r) * CH + 1.3) / SHEET_H);
+      sheets.push({ node, file, ...place(files.length, file), long: [share(rows), share(code ? Math.ceil(code.length / 8) : 1)] });
       const title = files[file][0].slice(0, 40);
       for (let i = 0; i < title.length; i++) put(id, i, TITLE_ROW, i, TITLE_ROW, glyph(title[i]), 5, glyph(title[i]), 5);
       // Pair characters at random places, so the change from text to bytes has no direction.

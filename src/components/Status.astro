@@ -3,13 +3,15 @@
 import graph from '../data/graph.json';
 import { named, release, REPO_URL } from '../lib/site';
 import { to } from '../lib/url';
+import Design from './Design.astro';
 ---
 <div class="status" data-sticky role="region" aria-label="Status">
   {release && <a href={to('/releases')}>{named}</a>}
   <a href={`${REPO_URL}/tree/${graph.commit}`} class="num">{graph.commit.slice(0, 7)}</a>
   <span>{graph.totals.packages} packages, {graph.totals.links} imports</span>
-  <button type="button" class="status-btn js-only" data-bytes><span class="in-source">View this page’s source</span><span class="in-binary">View this page’s bytes</span></button>
+  <button type="button" class="status-btn js-only" data-bytes><span class="in-source">This page’s source</span><span class="in-binary">This page’s bytes, at the addresses shown</span></button>
   <span class="push"></span>
   <button type="button" class="status-btn is-home" data-send-home hidden>Send panels home</button>
+  <span class="view-as js-only">View as <Design /></span>
   <button type="button" class="status-btn is-strike" data-strike aria-keyshortcuts="Alt+B" title="This page is glass. Four hits break it, and the other design is behind it. Alt+B">Break this page <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
 </div>
