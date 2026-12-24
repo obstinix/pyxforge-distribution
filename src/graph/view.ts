@@ -83,6 +83,12 @@ export class View {
     if (o.stops?.length) addEventListener('scroll', () => this.travel(), { passive: true });
     this.travel(true);
     host.querySelectorAll<HTMLButtonElement>('[data-graph-do]').forEach((b) => b.addEventListener('click', () => this.act(b.dataset.graphDo!)));
+    // On a phone the controls wait behind one button.
+    const tools = host.querySelector<HTMLElement>('[data-tools]');
+    tools?.querySelector('[data-tools-open]')?.addEventListener('click', (e) => {
+      const on = tools.classList.toggle('is-open');
+      (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(on));
+    });
     (this.canvas as HTMLCanvasElement & { capture?: (t: Theme) => string }).capture = (t) => this.capture(t);
   }
 
@@ -334,7 +340,9 @@ export class View {
     let node = -1;
     let travelled = 0;
     let pinch = 0;
-    const hold = (p: { x: number; y: number }) => (s.sim.hold = s.under(p.x, p.y, s.sim.pos[node]));
+    // A package that is held comes forward, in front of the others.
+    let plane: Vec3 = [0, 0, 0];
+    const hold = (p: { x: number; y: number }) => (s.sim.hold = s.under(p.x, p.y, plane));
     c.addEventListener('pointerdown', (e) => {
       if (e.button > 1) return;
       const p = at(e);
@@ -355,7 +363,9 @@ export class View {
       node = s.pick(p.x, p.y, e.pointerType === 'touch' ? 10 : 0);
       if (node >= 0 && e.pointerType !== 'touch') {
         s.sim.held = node;
-        hold(p);
+        const at = s.sim.pos[node];
+        plane = [0, 1, 2].map((k) => at[k] + (s.eye[k] - at[k]) * 0.3) as Vec3;
+        s.sim.hold = [...at];
       }
       this.wake();
     });

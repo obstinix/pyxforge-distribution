@@ -21,6 +21,8 @@
 .btn-get .get-name { display: block; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.035em; }
 .btn-get .get-meta { display: block; margin-top: 0.15rem; font-size: 0.8125rem; font-weight: 550; letter-spacing: -0.01em; }
 .btn-get svg { flex: none; }
+@media (max-width: 720px) { .btn-get { width: 100%; } }
+@media (hover: hover), (pointer: fine) { .touch-only { display: none !important; } }
 @media (max-width: 420px) { .btn-get { gap: 0.8rem; padding-inline: 1.1rem !important; } .btn-get .get-name { font-size: 1.0625rem; } }
 html[data-theme='binary'] .btn:not(.fx-on, [disabled]) { --d: transparent calc(50% - 0.8px), var(--edge) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px); background-image: linear-gradient(to top right, var(--d)), linear-gradient(to top right, var(--d)); background-size: 10px 10px; background-position: 100% 0, 0 100%; background-origin: border-box; background-repeat: no-repeat; }
 html[data-theme='binary'] .btn.btn-main, html[data-theme='binary'] .btn.btn-bare { background-image: none; }
@@ -40,9 +42,9 @@ html[data-theme='binary'] .btn-main { font-weight: 600; }
 .copy[data-state='failed'] { color: var(--bad); border-color: var(--bad); }
 
 /* Tabs inside a page. */
-.tablist { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 0.875rem; }
-.tablist [role='tab'] { position: relative; min-height: 2.5rem; padding: 0.4rem 1rem; background: none; border: 0; color: var(--dim); cursor: pointer; }
-.tablist [role='tab']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: transparent; }
+.tablist { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 0.875rem; }
+.tablist [role='tab'] { position: relative; flex: none; min-height: 2.5rem; padding: 0.4rem 0.9rem; background: none; border: 0; color: var(--dim); cursor: pointer; }
+.tablist [role='tab']::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: transparent; }
 .tablist [role='tab']:hover { color: var(--strong); }
 .tablist [role='tab'][aria-selected='true'] { color: var(--strong); }
 .tablist [role='tab'][aria-selected='true']::after { background: var(--accent); }
@@ -72,6 +74,8 @@ html[data-theme='binary'] .pane-bar > :is(h3, .pane-name, .note) { background: v
 .shot button.pic { display: block; width: 100%; padding: 0; cursor: zoom-in; }
 .shot button.pic:hover { border-color: var(--edge); }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+.shot picture { display: block; height: 100%; }
+@media (max-width: 959px) { .shot .pic { aspect-ratio: var(--narrow, var(--ratio, 1.6)); } }
 .shot figcaption { margin-top: 0.6rem; font: 450 0.8125rem/1.5 var(--mono); color: var(--dim); }
 html:not([data-theme='binary']) .in-binary, html[data-theme='binary'] .in-source { display: none !important; }
 

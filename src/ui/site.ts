@@ -80,6 +80,14 @@ if (strings.length && !calm()) {
   pull();
 }
 
+// ---- Binary counts: every heading carries its own offset down the page -----------------------------
+const heads = $$('main h2').filter((h) => !h.closest('.pane, .plist, .package, nav, aside'));
+if (heads.length) {
+  const number = () => heads.forEach((h) => (h.dataset.at = Math.round(h.getBoundingClientRect().top + scrollY).toString(16).padStart(4, '0')));
+  number();
+  new ResizeObserver(number).observe(document.body);
+}
+
 // ---- once the page has settled ------------------------------------------------------------------
 const later = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));
 later(() => {

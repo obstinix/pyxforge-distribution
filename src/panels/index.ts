@@ -1,34 +1,39 @@
 // Brings the working panels to life. Each is complete HTML before this runs: the first state of the
 // machine, the listing, all 512 bytes, and one recorded session in the terminal.
 import cliUrl from '../data/cli.json?url';
-import { $, $$, calm, say } from '../ui/env';
-import { machine, ORG, type Moment } from './machine';
+import { $, $$, calm, say, theme } from '../ui/env';
+import { decodeAt, machine, ORG, type Moment } from './machine';
 
 const hex = (n: number, w = 4) => n.toString(16).padStart(w, '0');
 
 // ---- boot.asm --------------------------------------------------------------------------------
 function editor(root: HTMLElement): void {
-  const lines = new Map($$('[data-at]', root).map((l) => [Number(l.dataset.at), l]));
-  const code = $('.lines', root)!;
-  let on: HTMLElement | null = null;
-  machine.listen((m) => {
-    on?.classList.remove('is-now');
-    on?.removeAttribute('aria-current');
-    on = m.cpu.halted ? (lines.get(m.cpu.ip) ?? null) : (lines.get(m.next.at) ?? null);
-    if (!on) return;
-    on.classList.add('is-now');
-    on.setAttribute('aria-current', 'step');
-    const top = on.offsetTop - code.clientHeight / 2;
-    if (Math.abs(top - code.scrollTop) > code.clientHeight / 3) code.scrollTo({ top, behavior: calm() || m.running ? 'instant' : 'smooth' });
-  });
+  // The same address is a line of the source and a line of the disassembly.
+  const all = $$('[data-at]', root);
+  const follow = (m: Moment) => {
+    const at = m.cpu.halted ? m.cpu.ip : m.next.at;
+    for (const l of all) {
+      const on = Number(l.dataset.at) === at;
+      l.classList.toggle('is-now', on);
+      if (on) l.setAttribute('aria-current', 'step');
+      else l.removeAttribute('aria-current');
+      const code = l.closest<HTMLElement>('.lines')!;
+      if (!on || code.hidden) continue;
+      const top = l.offsetTop - code.clientHeight / 2;
+      if (Math.abs(top - code.scrollTop) > code.clientHeight / 3) code.scrollTo({ top, behavior: calm() || m.running ? 'instant' : 'smooth' });
+    }
+  };
+  machine.listen(follow);
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-break]');
     if (!b) return;
     const set = machine.toggleBreak(Number(b.dataset.break));
-    b.setAttribute('aria-pressed', String(set));
-    say(set ? `Breakpoint at line ${b.textContent}.` : `Breakpoint at line ${b.textContent} removed.`);
+    $$(`[data-break="${b.dataset.break}"]`, root).forEach((x) => x.setAttribute('aria-pressed', String(set)));
+    say(set ? `Breakpoint at ${b.textContent}.` : `Breakpoint at ${b.textContent} removed.`);
   });
   const tabs = $$('[role="tab"]', root);
+  const face = () => pick(theme() === 'binary' ? tabs.length - 1 : 0);
+  document.addEventListener('themechange', face);
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => pick(i));
     t.addEventListener('keydown', (e) => {
@@ -45,6 +50,8 @@ function editor(root: HTMLElement): void {
       t.tabIndex = k === i ? 0 : -1;
       document.getElementById(t.getAttribute('aria-controls')!)!.hidden = k !== i;
     });
+  tabs.forEach((t) => t.addEventListener('click', () => follow(machine.now)));
+  if (theme() === 'binary') face();
 }
 
 // ---- registers -------------------------------------------------------------------------------
@@ -53,6 +60,7 @@ function debuggerPanel(root: HTMLElement): void {
   const now = $('[data-now]', root)!;
   const state = $('[data-state]', root)!;
   const goBtn = $<HTMLButtonElement>('[data-go]', root)!;
+  const ahead = $$('[data-ahead] li', root);
   const flash = (el: HTMLElement, changed: boolean) => el.classList.toggle('is-changed', changed);
   machine.listen((m: Moment) => {
     const { cpu, was } = m;
@@ -68,6 +76,14 @@ function debuggerPanel(root: HTMLElement): void {
       flash(el, old !== null && old !== v);
     }
     now.textContent = m.next.text;
+    let a = m.next.at;
+    for (const li of ahead) {
+      const i = decodeAt(a);
+      li.children[0].textContent = hex(i.at);
+      li.children[1].textContent = i.bytes.map((b) => hex(b, 2)).join(' ');
+      li.children[2].textContent = i.text;
+      a += i.len;
+    }
     const paused = m.running ? 'Running' : cpu.halted ? `Halted after ${cpu.steps} instructions` : cpu.steps ? `Paused at ${hex(cpu.ip)}, ${cpu.steps} ${cpu.steps === 1 ? 'instruction' : 'instructions'} run` : `Paused at ${hex(ORG)}, before the first instruction`;
     state.textContent = paused;
     goBtn.querySelector('[data-label]')!.textContent = m.running ? 'Pause' : cpu.halted ? 'Run again' : 'Run';
@@ -100,7 +116,10 @@ function sector(root: HTMLElement): void {
     cells.forEach((x, k) => x.classList.toggle('is-same', k >= span[1] && k < span[1] + span[2] && span[2] < 100));
     what.textContent = `${hex(i, 3)}  ${hex(v, 2)}  ${v}  ${v > 31 && v < 127 ? `'${String.fromCharCode(v)}'` : '·'}   ${span[0]}${span[3] ? `, line ${span[3]}` : ''}`;
   };
+  let mine = false; // a visitor is reading bytes: the machine no longer moves the reading
+  grid.addEventListener('pointerleave', () => (mine = false));
   grid.addEventListener('pointerover', (e) => {
+    mine = true;
     const c = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
     if (c) show(Number(c.dataset.i));
   });
@@ -118,7 +137,11 @@ function sector(root: HTMLElement): void {
     e.preventDefault();
     show(Math.min(511, Math.max(0, at + by)), true);
   });
-  machine.listen((m) => cells.forEach((c, i) => c.classList.toggle('is-now', i >= m.next.at - ORG && i < m.next.at - ORG + m.next.len)));
+  machine.listen((m) => {
+    const at = m.next.at - ORG;
+    cells.forEach((c, i) => c.classList.toggle('is-now', i >= at && i < at + m.next.len));
+    if (!mine && !grid.contains(document.activeElement)) show(at);
+  });
 }
 
 // ---- the machine's screen and serial port ----------------------------------------------------
@@ -129,7 +152,8 @@ function screen(root: HTMLElement): void {
     com.textContent = cpu.serial.replace(/\r/g, '');
     root.classList.toggle('is-halted', cpu.halted);
     root.classList.toggle('is-blank', !cpu.screen);
-    idle.textContent = cpu.steps ? 'Nothing printed yet' : 'Not started. Boot it, or step.';
+    idle.textContent = cpu.steps ? 'Nothing printed yet: the first letter has just been loaded.' : 'Not started. Boot it, or step.';
+    if (cpu.steps && cpu.steps !== 9) idle.textContent = 'Nothing printed yet.';
   });
 }
 
@@ -160,7 +184,6 @@ function build(root: HTMLElement): void {
       p.textContent = `${line}\n`;
       p.className = /error|FAILED|failed/.test(line) ? 't-bad' : /warning/.test(line) && !/0 warnings/.test(line) ? 't-warn' : /^ok|succeeded/.test(line) ? 't-ok' : '';
       log.append(p);
-      log.scrollTop = log.scrollHeight;
       await wait(line.startsWith('==>') ? 180 : 45);
     }
     state.textContent = r.exit ? `Failed, exit status ${r.exit}` : 'Succeeded, exit status 0';
@@ -252,11 +275,33 @@ function terminal(root: HTMLElement): void {
   });
 }
 
+/** Goes to line 19 when the bench comes into view, so that it is never found dead. */
+function begin(): void {
+  const bench = $('.grid');
+  if (!bench) return;
+  const seen = new IntersectionObserver(
+    (list) => {
+      if (!list.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      if (machine.now.cpu.steps) return;
+      let n = 9;
+      const next = () => {
+        if (machine.now.running || !n--) return;
+        machine.step();
+        setTimeout(next, calm() ? 0 : 110);
+      };
+      next();
+    },
+    { rootMargin: '0px 0px -25% 0px' },
+  );
+  seen.observe(bench);
+}
+
 export function mountPanels(): void {
   const kinds: Record<string, (r: HTMLElement) => void> = { editor, debugger: debuggerPanel, sector, machine: screen, build, terminal };
   for (const p of $$('[data-kind]')) kinds[p.dataset.kind!]?.(p);
+  begin();
   // A step seen once explains the set: from here every panel shows the same machine.
-  $$('[data-act="step"]').forEach((b) => b.addEventListener('click', () => machine.step()));
   $$('[data-act="boot"]').forEach((b) =>
     b.addEventListener('click', () => {
       machine.reset();

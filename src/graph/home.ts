@@ -5,11 +5,11 @@ import type { Group } from './types';
 const host = $('[data-graph-home]')!;
 
 async function start(): Promise<void> {
-  const { View, poseOf } = await import('./view');
+  const { graph, View, poseOf } = await import('./view');
   const wide = () => innerWidth >= 960;
   const rem = (n: number) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
   const poses: Record<string, () => ReturnType<typeof poseOf>> = {
-    hero: () => (wide() ? { at: [10, 0, 8], yaw: 0.2, pitch: 0.05, far: 92, shift: [-0.3, 0.02] } : { at: [6, -4, 6], yaw: 0.25, pitch: 0.12, far: 112, shift: [0, -0.62] }),
+    hero: () => (wide() ? { at: [12, -1, 8], yaw: 0.2, pitch: 0.05, far: 94, shift: [-0.36, -0.02] } : { at: [6, -4, 6], yaw: 0.25, pitch: 0.12, far: 112, shift: [0, -0.62] }),
     edit: () => poseOf('edit', -0.55, 0.14, wide() ? 58 : 74, wide() ? [-0.42, 0] : [0, -0.5]),
     build: () => poseOf('build', 0.35, 0.2, wide() ? 46 : 60, wide() ? [0.42, 0] : [0, -0.5]),
     boot: () => poseOf('boot', 0.75, 0.08, wide() ? 60 : 76, wide() ? [-0.42, 0] : [0, -0.5]),
@@ -24,6 +24,8 @@ async function start(): Promise<void> {
     onChoose: (i) => host.classList.toggle('has-package', i >= 0),
   });
   if (!view) return void host.classList.add('is-still');
+  // At rest the first screen shows one way through: build, boot, debug, and the tools they share.
+  view.scene.path = new Set(['internal/toolchain', 'internal/build', 'internal/qemu', 'internal/gdb', 'internal/config', 'internal/listing'].map((p) => graph.nodes.findIndex((n) => n.path === p)));
   document.addEventListener('gravity', (e) => view.drop((e as CustomEvent<boolean>).detail));
   (window as unknown as { graph?: unknown }).graph = view;
 }

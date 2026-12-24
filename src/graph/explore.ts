@@ -51,7 +51,8 @@ async function start(): Promise<void> {
   const rem = (n: number) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
   const first: Pose = { at: [2, 0, 4], yaw: 0.3, pitch: 0.12, far: 150 };
   view = await View.mount(host, {
-    pose: (scene) => scene?.poseAll(0.3, 0.12, { left: 24, right: 24, top: 34, bottom: 64 }) ?? first,
+    // On a tall screen it is seen from where it is narrowest, and from higher up.
+    pose: (scene) => (!scene ? first : wide() ? scene.poseAll(0.3, 0.12, { left: 24, right: 24, top: 34, bottom: 64 }) : [0.6, 0.9, 1.2, 1.5, 1.8, 2.1].map((yaw) => scene.poseAll(yaw, 0.42, { left: 2, right: 2, top: 30, bottom: 14 })).reduce((a, b) => (b.far < a.far ? b : a))),
     panel: $('[data-package]', host)!,
     room: () => (wide() ? { left: 16, right: rem(25.5), top: 40, bottom: 60 } : { left: 8, right: 8, top: 56, bottom: host.querySelector('.stage')!.clientHeight * 0.74 }),
     onChoose: (i) => {

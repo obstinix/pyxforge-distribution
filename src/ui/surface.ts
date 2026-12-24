@@ -74,7 +74,8 @@ class Surface {
   }
 
   private start(): void {
-    if (calm() || (this.el as HTMLButtonElement).disabled) return;
+    // Too narrow for characters beside the label: the plain states are enough there.
+    if (calm() || (this.el as HTMLButtonElement).disabled || (this.kind !== 'settle' && this.el.offsetWidth < 96)) return;
     if (!this.canvas.isConnected) {
       this.measure();
       this.el.prepend(this.canvas);

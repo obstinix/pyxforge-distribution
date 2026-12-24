@@ -37,6 +37,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
         <div class="pane-bar"><h2 id="hash-title" class="pane-name">SHA-256</h2><span class="note">{installer.name}</span></div>
         <div class="hash-in">
           <p class="digits"><span class="sr">{installer.sha256}</span>{[...installer.sha256].map((c) => <span aria-hidden="true">{c}</span>)}</p>
+          <p class="bits in-binary" aria-hidden="true">{[...installer.sha256].map((c) => <span>{parseInt(c, 16).toString(2).padStart(4, '0')}</span>)}</p>
           <div class="acts"><button type="button" class="btn copy" data-copy={installer.sha256} hidden><span data-label>Copy SHA-256</span></button></div>
           <div class="drop js-only" data-drop>
             <p><strong>Drop the file you downloaded here</strong> and this page works out its SHA-256 on your computer. Nothing is sent.</p>
@@ -49,8 +50,9 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
     )}
   </div>
 
+  <div class="after wrap">
   {installer && (
-    <section class="how-check wrap">
+    <section>
       <h2 data-chars-type>Check it yourself</h2>
       <div class="prose">
         <p>PowerShell can do the same. Run this in the folder you downloaded to and compare the result with the digits above.</p>
@@ -61,7 +63,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
     </section>
   )}
 
-  <section class="how-check wrap" id="smartscreen">
+  <section id="smartscreen">
     <h2 data-chars-type>Windows will ask once</h2>
     <div class="prose">
       <p>The installer is not code-signed yet, so SmartScreen may show a blue window that says <em>Windows protected your PC</em>. It is about the missing signature. It does not mean that something was found in the file.</p>
@@ -73,7 +75,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
     </div>
   </section>
 
-  <section class="how-check wrap" id="requirements">
+  <section id="requirements">
     <h2 data-chars-type>What it needs</h2>
     <div class="prose">
       <ul>
@@ -85,6 +87,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> holds the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
     </div>
   </section>
+  </div>
 
   <section class="others wrap">
     <div><h2>Linux</h2><p>Supported, and built from source for now. <a href={LINUX_URL}>The commands are in the README</a>.</p></div>

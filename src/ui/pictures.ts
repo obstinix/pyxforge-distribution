@@ -1,7 +1,7 @@
 // Screenshots arrive as characters and sharpen into the picture; under the pointer they turn back.
 // Large type does the same once, when it is first seen.
 import { cells, type Cells, type Picture } from '../gl/cells';
-import { $$, calm, theme, touch } from './env';
+import { $$, calm, touch } from './env';
 
 const overlay = (host: HTMLElement): HTMLCanvasElement => {
   const c = document.createElement('canvas');
@@ -26,7 +26,7 @@ function picture(host: HTMLElement): void {
   let at: [number, number] = [0, 0];
   let last = 0;
   let of: HTMLImageElement | null = null;
-  const shown = () => $$<HTMLImageElement>('img', host).find((i) => i.classList.contains(`in-${theme()}`) || !i.className.includes('in-'))!;
+  const shown = () => $$<HTMLImageElement>('img', host).find((i) => i.offsetParent) ?? $$<HTMLImageElement>('img', host)[0];
   const start = async () => {
     // The renderer is made for the first picture that is really seen.
     const made = await cells();

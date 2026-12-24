@@ -3,7 +3,7 @@ import asm from '../../data/boot-sector/boot.asm?raw';
 import toml from '../../data/boot-sector/pyxforge.toml?raw';
 import lst from '../../data/boot-sector/boot.lst?raw';
 import { highlight } from '../../lib/highlight';
-import { ORG } from '../../panels/emu86';
+import { listing, makeMemory, ORG } from '../../panels/emu86';
 import Pane from './Pane.astro';
 // Which line starts at which address: from NASM's listing.
 const at = new Map<number, number>();
@@ -16,6 +16,7 @@ const can = (n: number) => at.has(n) && at.get(n)! < ORG + 0x31;
   <div class="tablist" role="tablist" aria-label="Open files">
     <button type="button" role="tab" id="tab-asm" aria-selected="true" aria-controls="file-asm"><span>boot.asm</span></button>
     <button type="button" role="tab" id="tab-toml" aria-selected="false" aria-controls="file-toml" tabindex="-1"><span>pyxforge.toml</span></button>
+    <button type="button" role="tab" id="tab-dis" aria-selected="false" aria-controls="file-dis" tabindex="-1"><span>disassembly</span></button>
   </div>
   <div class="lines" id="file-asm" role="tabpanel" aria-labelledby="tab-asm" tabindex="0">
     <ol>
@@ -30,6 +31,16 @@ const can = (n: number) => at.has(n) && at.get(n)! < ORG + 0x31;
   <div class="lines" id="file-toml" role="tabpanel" aria-labelledby="tab-toml" tabindex="0" hidden>
     <ol>{code(toml, 'toml').map((l, i) => <li><span class="gutter">{i + 1}</span><code set:html={l || ' '} /></li>)}</ol>
   </div>
+  <div class="lines dis" id="file-dis" role="tabpanel" aria-labelledby="tab-dis" tabindex="0" hidden>
+    <ol>
+      {listing(makeMemory()).map((i) => (
+        <li data-at={i.at}>
+          <button type="button" class="gutter" data-break={i.at} aria-pressed="false" title="Set a breakpoint">{i.at.toString(16)}</button>
+          <code><span class="t-com">{i.bytes.map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(11)}</span>{i.text}</code>
+        </li>
+      ))}
+    </ol>
+  </div>
 </Pane>
 <style>
   .lines { flex: 1; min-height: 0; overflow: auto; padding-block: 0.6rem; font: 450 0.8125rem/1.5rem var(--mono); scrollbar-width: thin; }
@@ -42,6 +53,7 @@ const can = (n: number) => at.has(n) && at.get(n)! < ORG + 0x31;
   button.gutter:hover::before { background: color-mix(in srgb, var(--g-debug) 55%, transparent); }
   button.gutter[aria-pressed='true']::before { background: var(--g-debug); }
   button.gutter:focus-visible { outline-offset: -2px; }
+  .dis .gutter { width: 4.2rem; }
   .is-now { background: color-mix(in srgb, var(--accent) 17%, transparent); box-shadow: inset 2px 0 var(--accent); }
   .is-now .gutter { color: var(--strong); }
 </style>

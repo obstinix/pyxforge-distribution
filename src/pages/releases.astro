@@ -25,8 +25,10 @@ const kinds: Record<string, string> = { installer: 'Installer', portable: 'Porta
 const parts = rest.map((p) => {
   const [head, ...body] = p.split('\n');
   const name = head.replace(/^#+\s*/, '');
-  return { name, id: name.toLowerCase().replace(/[^a-z]+/g, '-'), sign: sign[name] ?? '+', html: render(body.join('\n')).html };
+  return { name, id: name.toLowerCase().replace(/[^a-z]+/g, '-'), sign: sign[name] ?? '+', count: body.filter((l) => /^- /.test(l)).length, html: render(body.join('\n')).html };
 });
+const width = Math.max(...parts.map((p) => p.name.length), 0);
+const total = parts.reduce((n, p) => n + p.count, 0);
 ---
 <Base title={version ? `PyxForge ${version}: what changed` : 'PyxForge releases'} description={version ? `What is new in PyxForge ${version}, published on ${released}, what was fixed, and its known limits.` : 'PyxForge releases.'}>
   <div class="rel wrap">
@@ -50,6 +52,7 @@ const parts = rest.map((p) => {
     </header>
     <div class="diff pane">
       <div class="pane-bar"><span class="pane-name">What changed</span><span class="note">since the 3.0 previews</span></div>
+      <pre class="stat" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}</b>{'\n'}</span>)}{` ${parts.length} parts, ${total} changes`}</pre>
       {parts.map((p) => (
         <section data-sign={p.sign} aria-labelledby={p.id}>
           <header>

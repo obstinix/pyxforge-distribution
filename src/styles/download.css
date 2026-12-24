@@ -13,6 +13,7 @@
 .digits .same { color: var(--ok); }
 .digits .other { color: var(--ground); background: var(--bad); }
 [data-result='busy'] .digits { color: var(--faint); }
+.bits { display: grid; grid-template-columns: repeat(16, 1fr); margin-top: 0.9rem; font: 500 clamp(0.5rem, 0.82vw, 0.8125rem)/1.5 var(--mono); letter-spacing: 0; color: var(--g-boot); text-align: center; }
 .hash .acts { margin-top: 1rem; }
 .drop { margin-top: 1.3rem; padding: 1rem 1.1rem 1.1rem; border: 1px dashed var(--edge); border-radius: var(--r-s); }
 .is-over .drop { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
@@ -22,13 +23,17 @@
 .verdict:not(:empty) { margin-top: 0.8rem; font-size: 0.875rem; }
 [data-result='same'] .verdict { color: var(--ok); }
 [data-result='other'] .verdict { color: var(--bad); }
-.how-check { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 1.2rem clamp(2rem, 6vw, 6rem); padding-top: clamp(2.75rem, 5vw, 4.25rem); }
-.how-check h2 { font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.1rem); }
+.after { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 3.5vw, 3.5rem); margin-top: clamp(3rem, 6vw, 5rem); padding-top: 2.25rem; border-top: 1px solid var(--line); }
+.after h2 { font-size: 1.5rem; letter-spacing: -0.04em; }
+.after .prose { margin-top: 0.8rem; font-size: 1rem; }
+.after .code { font-size: 0.8125rem; }
+.after .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .others { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin-top: clamp(2.75rem, 5vw, 4.25rem); padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .others h2 { font-size: 1.125rem; letter-spacing: -0.02em; font-weight: 600; }
 .others p { margin-top: 0.35rem; }
+@media (max-width: 1199px) { .after { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 899px) {
-  .get, .how-check, .others { grid-template-columns: minmax(0, 1fr); }
+  .get, .others { grid-template-columns: minmax(0, 1fr); }
   .digits { font-size: clamp(1.05rem, 5.2vw, 2rem); }
 }
 @media (max-width: 420px) { .hash-in { padding-inline: 1rem; } .facts div { grid-template-columns: 6rem 1fr; } }

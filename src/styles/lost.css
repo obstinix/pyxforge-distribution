@@ -15,4 +15,4 @@
 .lost nav h2 { font-size: 1.375rem; }
 .lost .ways { margin-top: 0.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 2rem; }
 @media (max-width: 899px) { .lost { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 480px) { .fault pre { font-size: 0.8125rem; } .trap { font-size: 0.875rem; } .trap div { grid-template-columns: 4.6rem minmax(0, 1fr); } }
+@media (max-width: 480px) { .fault pre { font-size: 0.75rem; } .trap { font-size: 0.875rem; } .trap div { grid-template-columns: 4.6rem minmax(0, 1fr); } }

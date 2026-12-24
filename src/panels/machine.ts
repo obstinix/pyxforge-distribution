@@ -83,4 +83,7 @@ class Machine {
   }
 }
 export const machine = new Machine();
+const fresh = makeMemory();
+/** The instruction at an address, as it was assembled. */
+export const decodeAt = (at: number): Ins => decode(fresh, at);
 export { ORG };

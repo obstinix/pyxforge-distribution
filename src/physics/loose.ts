@@ -1,12 +1,12 @@
 // Panels with weight. Any working panel can be taken by its title bar and pulled off the page. It is
 // then a body: it can be thrown, it hits the others and the edges of the window, and comes to rest at
 // the foot of it. The page keeps its place, drawn in characters, and it goes on working all the while.
-// A panel left lying folds to its title bar and slides to the right corner, so it never lies over what
-// somebody is reading; its button opens it again.
+// A panel left lying folds to its title bar and parks in a stack at the right edge, so it never lies over
+// what somebody is reading; its button opens it again.
 import { $$, calm, say } from '../ui/env';
 import { step, wake, type Box, type World } from './bodies';
 
-const BAR_W = 268;
+const BAR_W = 236;
 const LIE = 1700; // ms a panel lies open before it folds
 const LOOSE = { w: 440, h: 330 }; // the size of each when several are let go, so that they have room to fall
 
@@ -15,6 +15,8 @@ interface Loose extends Box {
   slot: HTMLElement;
   full: { w: number; h: number };
   folded: boolean;
+  /** Folded and on its way to, or at, its place in the stack at the right edge. */
+  parked: boolean;
   landed: number;
   z: number;
   /** While it is held: puts it back under the hand after it has changed size. */
@@ -29,7 +31,10 @@ let last = 0;
 let top = 1;
 
 const name = (el: HTMLElement) => el.dataset.panel ?? 'panel';
-const announce = () => document.dispatchEvent(new CustomEvent('loosechange', { detail: loose.size }));
+const announce = () => {
+  document.documentElement.classList.toggle('has-loose', loose.size > 0);
+  document.dispatchEvent(new CustomEvent('loosechange', { detail: loose.size }));
+};
 
 function room(): void {
   const bar = document.querySelector<HTMLElement>('.status');
@@ -60,11 +65,12 @@ function detach(el: HTMLElement, small = false): Loose {
   back.textContent = `The ${name(el)} is loose. Bring it back.`;
   slot.append(back);
   el.replaceWith(slot);
-  carry(el, () => layer.append(el));
-  el.classList.add('is-loose');
+  // Its size first: a list that is not cut off has nothing to be scrolled by.
   el.style.width = `${r.width}px`;
   el.style.height = `${r.height}px`;
-  const b: Loose = { el, slot, x: r.left + r.width / 2, y: r.top + r.height / 2, a: 0, vx: 0, vy: 0, va: 0, w: r.width, h: r.height, full: small ? { w: Math.min(r.width, LOOSE.w), h: Math.min(r.height, LOOSE.h) } : { w: r.width, h: Math.min(r.height, innerHeight * 0.72) }, folded: false, landed: 0, z: ++top };
+  carry(el, () => layer.append(el));
+  el.classList.add('is-loose');
+  const b: Loose = { el, slot, x: r.left + r.width / 2, y: r.top + r.height / 2, a: 0, vx: 0, vy: 0, va: 0, w: r.width, h: r.height, full: small ? { w: Math.min(r.width, LOOSE.w), h: Math.min(r.height, LOOSE.h) } : { w: r.width, h: Math.min(r.height, innerHeight * 0.72) }, folded: false, parked: false, landed: 0, z: ++top };
   back.addEventListener('click', () => home(b));
   el.style.zIndex = String(b.z);
   loose.set(el, b);
@@ -79,6 +85,8 @@ function detach(el: HTMLElement, small = false): Loose {
 function fold(b: Loose, on: boolean): void {
   if (b.folded === on) return;
   b.folded = on;
+  b.parked = on;
+  b.held = false;
   const bar = b.el.querySelector<HTMLElement>('.pane-bar')!;
   b.el.classList.toggle('is-folded', on);
   const btn = b.el.querySelector<HTMLButtonElement>('[data-fold]');
@@ -92,7 +100,7 @@ function fold(b: Loose, on: boolean): void {
     b.y = world.floor - h / 2 - 1;
     b.x = Math.min(world.right - w / 2, Math.max(world.left + w / 2, b.x));
     b.el.style.zIndex = String((b.z = ++top));
-  } else if (Math.abs(Math.sin(b.a)) > 0.7) b.a = 0;
+  } else b.a = Math.atan2(Math.sin(b.a), Math.cos(b.a));
   b.w = w;
   b.h = h;
   b.el.style.width = `${w}px`;
@@ -112,7 +120,9 @@ function home(b: Loose): void {
   world.boxes = world.boxes.filter((x) => x !== b);
   carry(el, () => slot.replaceWith(el));
   el.classList.remove('is-loose', 'is-held', 'is-folded');
+  const at = [...el.querySelectorAll<HTMLElement>('.lines, .hex, .term-log')].map((x) => [x, x.scrollTop] as const);
   for (const p of ['width', 'height', 'transform', 'zIndex'] as const) el.style[p] = '';
+  for (const [x, t] of at) x.scrollTop = t;
   const to = el.getBoundingClientRect();
   had?.focus({ preventScroll: true });
   if (!calm() && to.width) {
@@ -188,6 +198,21 @@ function move(now: number): boolean {
     return false;
   }
   let busy = false;
+  // Folded panels lie in a stack at the right edge, one bar on the other. They are fixed there for the
+  // rest, which can still land on them.
+  let y = world.floor;
+  for (const b of loose.values()) {
+    if (!b.parked) continue;
+    const [gx, gy] = [world.right - b.w / 2, y - b.h / 2];
+    y -= b.h + 4;
+    const e = 1 - Math.exp(-dt * 9);
+    b.x += (gx - b.x) * e;
+    b.y += (gy - b.y) * e;
+    b.a += -b.a * e;
+    b.vx = b.vy = b.va = 0;
+    b.held = true;
+    if (Math.abs(gx - b.x) + Math.abs(gy - b.y) > 0.4) busy = true;
+  }
   // A panel just taken off the page draws together to its loose size.
   for (const b of loose.values()) {
     if (b.folded || (Math.abs(b.w - b.full.w) < 0.5 && Math.abs(b.h - b.full.h) < 0.5)) continue;
@@ -199,18 +224,18 @@ function move(now: number): boolean {
     b.asleep = false;
     busy = true;
   }
-  // Folded bars lean to the right, where they pile up in the corner.
   for (const b of loose.values()) {
-    if (b.folded && !b.held && !b.asleep) b.vx += 900 * dt;
-    if (!b.held && !b.asleep) {
-      // A panel rights itself as it settles, a folded one from any side: its name has to be read.
-      const lean = Math.atan2(Math.sin(b.a), Math.cos(b.a));
-      if (b.folded || Math.hypot(b.vx, b.vy) < 220) b.va -= lean * (b.folded ? 70 : 22) * dt;
-      if (b.folded && Math.abs(lean) < 0.04) (b.a = lean * 0.8), (b.va *= 0.7);
-    }
+    if (b.held || b.asleep) continue;
+    // An open panel rights itself as it settles.
+    const lean = Math.atan2(Math.sin(b.a), Math.cos(b.a));
+    if (Math.hypot(b.vx, b.vy) < 220) b.va -= lean * 22 * dt;
   }
   if (step(world, dt)) busy = true;
   for (const b of loose.values()) {
+    if (b.parked) {
+      place(b);
+      continue;
+    }
     if (b.held) {
       busy = true;
       b.landed = 0;
@@ -219,10 +244,9 @@ function move(now: number): boolean {
       if (!b.landed) b.landed = now;
       const used = b.el.matches(':hover, :focus-within') || b.el.dataset.keep === 'true';
       if (used) b.landed = now;
-      if (!b.folded) {
-        busy = true;
-        if (now - b.landed > LIE) fold(b, true);
-      }
+      busy = true;
+      // Left alone, it folds; a bar that was thrown goes back to the stack.
+      if (now - b.landed > LIE) b.folded ? (b.parked = true) : fold(b, true);
     } else b.landed = 0;
     place(b);
   }
@@ -231,6 +255,7 @@ function move(now: number): boolean {
 
 function grab(el: HTMLElement, id: number, sx: number, sy: number): void {
   const b = loose.get(el) ?? detach(el);
+  b.parked = false;
   b.held = true;
   b.asleep = false;
   delete el.dataset.keep;
@@ -280,6 +305,7 @@ function grab(el: HTMLElement, id: number, sx: number, sy: number): void {
     b.vy = Math.max(-3800, Math.min(3800, b.vy));
     b.va = Math.max(-5, Math.min(5, (b.vx * arm[1] - b.vy * arm[0]) / -(b.w * b.w * 0.35)));
     if (gone < 5 && b.folded) fold(b, false);
+    else if (b.folded) b.landed = 0;
     wake(world);
     rouse();
   };

@@ -84,6 +84,8 @@ export class Scene {
   still = false;
   /** The part of the work the page is talking about: a little brighter than the rest. */
   lit: string | null = null;
+  /** Packages lit while nothing is pointed at: what the first screen is about. */
+  path: Set<number> | null = null;
   /** Seconds between two passes of the compiler's light; 0 turns it off. */
   compile = 14;
   private light: number[];
@@ -349,16 +351,20 @@ export class Scene {
     // What is lit: the package under the pointer or the chosen one, and what it is linked to.
     const focus = this.hover >= 0 ? this.hover : this.chosen;
     const near = focus >= 0 ? this.neighbours(focus) : null;
+    const path = focus < 0 && !this.lit && !this.found && !this.sim.gravity ? this.path : null;
     const quick = ease(dt, 9);
     const shell = this.graph.nodes.findIndex((n) => n.path === 'internal/ui/shell');
     // The compiler's clock: which level is being built now.
     const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
     this.graph.nodes.forEach((n, i) => {
       const off = (this.only && !this.only.has(n.group)) || (this.found && !this.found.has(i));
-      const dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : 0;
+      let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? 0.3 : 0;
+      // What stands behind the page's words is only a shadow there.
+      const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
+      if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 0.86);
       this.dimGoal[i] = dim;
       this.dim[i] += (dim - this.dim[i]) * quick;
-      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
+      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : path?.has(i) ? 0.5 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
       this.light[i] += (this.lightGoal[i] - this.light[i]) * quick;
       // On arrival the graph is assembled from the window outwards.
       const wait = i === shell ? 0 : 0.12 + 0.6 * clamp(length(sub(n.at, this.graph.nodes[shell].at)) / 90, 0, 1);
@@ -384,7 +390,7 @@ export class Scene {
       this.sheets.set(i, 1, s.yaw, s.node, out, 0);
     });
     this.graph.links.forEach(([a, b, files], i) => {
-      const on = focus >= 0 && (a === focus || b === focus) ? 1 : 0;
+      const on = focus >= 0 ? (a === focus || b === focus ? 1 : 0) : path?.has(a) && path.has(b) ? 0.75 : 0;
       const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : focus >= 0 && !on ? 0.72 : 0;
       this.linkLight[i] += (on - this.linkLight[i]) * quick;
       this.linkDim[i] += (off - this.linkDim[i]) * quick;
@@ -434,6 +440,7 @@ export class Scene {
   /** Decides which names can be read without covering each other; important ones first. */
   private placeNames(dt: number, near: Set<number> | null, focus: number): void {
     const taken: [number, number, number, number][] = [];
+    const W0 = this.w / this.ratio;
     const order = this.graph.nodes.map((n, i) => ({ i, s: this.project(this.sim.pos[i]), n })).filter((o) => o.s.z > 2);
     const weight = (o: (typeof order)[number]) => (o.i === focus ? 1e6 : near?.has(o.i) ? 1e4 : 0) + o.n.r * 30 + Math.sqrt(o.n.lines) * 2 - o.s.z * 3;
     order.sort((a, b) => weight(b) - weight(a));
@@ -443,6 +450,8 @@ export class Scene {
       const size = clamp((o.n.r > 9 ? 2.8 : 1.9) * o.s.px, o.i === focus ? 18 : 11.5, o.i === focus ? 34 : 28) + (lines > 60 ? 4 : 0);
       const top = o.n.files.length > 8 ? o.n.r * 0.82 : 4.1 + o.n.files.length * 0.3;
       this.names.set(o.i, 0, top, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
+      // A small screen names only the main packages until somebody comes closer.
+      if (W0 < 700 && !near && this.now.far > 70 && lines < 27 && o.n.r < 8) continue;
       if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
       const w = o.n.name.length * size * 0.465;
       const y = o.s.y - top * o.s.px;
@@ -450,10 +459,12 @@ export class Scene {
       // A name is whole or not there: not cut by an edge, not under the page's own words.
       const [W, H] = [this.w / this.ratio, this.h / this.ratio];
       if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) continue;
+      // Nor half behind another package.
+      if (o.i !== focus && order.some((q) => q.s.z < o.s.z - o.n.r * 0.5 && Math.abs(q.s.x - o.s.x) < q.n.r * q.s.px * 0.62 + w / 2 && q.s.y - q.n.r * q.s.px * 0.62 < box[3] && q.s.y + q.n.r * q.s.px * 0.62 > box[1])) continue;
       if (this.quiet.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       if (o.i !== focus && taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box);
-      goal[o.i] = o.i === focus ? 1 : near ? (near.has(o.i) ? 0.95 : 0.12) : clamp(1.15 - o.s.z / 260, 0.35, 0.92);
+      goal[o.i] = o.i === focus ? 1 : near ? (near.has(o.i) ? 0.95 : 0.12) : clamp(1.25 - o.s.z / 300, 0.62, 1);
     }
     const e = ease(dt, 8);
     this.nameAlpha = this.nameAlpha.map((a, i) => a + (goal[i] - a) * e);

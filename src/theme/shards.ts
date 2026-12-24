@@ -32,8 +32,9 @@ void main() {
   float d = dot(n, L);
   if (vKind > .5) {
     // Glass is light at its edges.
-    vec3 c = mix(vec3(.55, .62, .66), vec3(1.), pow(clamp(d * .5 + .5, 0., 1.), 2.)) * (vKind > 1.5 ? .12 : .85);
-    float a = (vKind > 1.5 ? .5 : .75) * (1. - smoothstep(0., .35, uGone));
+    vec3 c = mix(vec3(.55, .62, .66), vec3(1.), pow(clamp(d * .5 + .5, 0., 1.), 2.)) * (vKind > 1.5 ? .1 : .85);
+    float a = (vKind > 1.5 ? .82 : .9) * (1. - smoothstep(0., .35, uGone));
+    if (a < .04) discard;
     o = vec4(c * a, a);
     return;
   }
@@ -41,9 +42,11 @@ void main() {
   float r = hash(cell);
   vec3 page = texture(uTex, vPx / uView).rgb;
   float k = clamp(d, 0., 1.) / L.z;
-  page *= mix(.45, 1., clamp(k, 0., 1.)) + max(k - 1., 0.) * .1;
+  page *= mix(.8, 1., clamp(k, 0., 1.)) + max(k - 1., 0.) * .25;
   vec3 ref = reflect(-L, n);
-  page += pow(max(ref.z, 0.), 36.) * (1. - smoothstep(.995, 1., n.z)) * .4;
+  // One band of light crosses a piece as it turns.
+  float band = smoothstep(.09, 0., abs(dot(vPx / uView.y, normalize(vec2(.8, .6))) - 1.6 * n.x - .7 - n.y));
+  page += (pow(max(ref.z, 0.), 36.) * .35 + band * .22) * (1. - smoothstep(.995, 1., abs(n.z)));
   if (uGone <= 0.) { o = vec4(page, 1.); return; }
   // Cell by cell the page becomes the characters it is written in, and they go out one by one.
   float t = uGone * 1.9 - r * .5;
@@ -56,6 +59,7 @@ void main() {
   float left = 1. - smoothstep(.75, 1.35, t);
   vec3 c = mix(lit * ink, page, glassy);
   float a = mix(ink * left, 1., glassy);
+  if (a < .04) discard;
   o = vec4(c * mix(left, 1., glassy), a) * uFade;
 }`;
 
@@ -181,6 +185,9 @@ export async function createShards(f: Fracture, page: HTMLCanvasElement, impact:
       // Glass is clear, so far pieces are drawn before near ones.
       state.sort((m, n) => m.move[2] - n.move[2]);
       for (const shadow of [true, false]) {
+        // Faces of one piece hide each other by depth; shadows lie flat under everything.
+        if (shadow) gl.disable(gl.DEPTH_TEST);
+        else gl.enable(gl.DEPTH_TEST);
         gl.uniform1f(p.u('uShadow'), shadow ? 1 : 0);
         for (const s of state) {
           if ((shadow && s.lift === 0) || s.gone >= 1 || s.move[1] > f.h * 1.4) continue;

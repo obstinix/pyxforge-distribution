@@ -1,8 +1,9 @@
 ---
-import { makeMemory, decode, reset } from '../../panels/emu86';
+import { makeMemory, decode, listing, reset } from '../../panels/emu86';
 import Pane from './Pane.astro';
 const cpu = reset();
-const h = (n: number) => n.toString(16).padStart(4, '0');
+const h = (n: number, w = 4) => n.toString(16).padStart(w, '0');
+const ahead = listing(makeMemory()).slice(0, 8);
 const general = ['ip', 'sp', 'ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'cs', 'ds', 'es', 'ss'] as const;
 const flags = [['zf', 'ZF', 'zero'], ['sf', 'SF', 'sign'], ['if', 'IF', 'interrupts']] as const;
 ---
@@ -20,11 +21,13 @@ const flags = [['zf', 'ZF', 'zero'], ['sf', 'SF', 'sign'], ['if', 'IF', 'interru
     <dl class="regs">
       {general.map((r) => <div data-reg={r}><dt>{r}</dt><dd>{h(cpu[r])}</dd></div>)}
     </dl>
+    <ol class="ahead" data-ahead aria-label="Instructions from here">{ahead.map((i) => <li><span>{h(i.at)}</span><span>{i.bytes.map((b) => h(b, 2)).join(' ')}</span><span>{i.text}</span></li>)}</ol>
     <p class="meta" data-state>Paused at 7c00, before the first instruction</p>
   </div>
 </Pane>
 <style>
-  .dbg { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.7rem; height: 100%; overflow: auto; scrollbar-width: thin; }
+  .dbg { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.7rem; height: 100%; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .dbg > * { flex-shrink: 0; }
   .next { font: 450 0.875rem/1.4 var(--mono); }
   .next code { color: var(--accent-lit); font-size: 1.0625rem; font-weight: 600; margin-inline-start: 0.4rem; }
   .acts { display: flex; gap: 0.4rem; margin: 0; }
@@ -36,5 +39,9 @@ const flags = [['zf', 'ZF', 'zero'], ['sf', 'SF', 'sign'], ['if', 'IF', 'interru
   dd { color: var(--strong); }
   .is-changed { box-shadow: inset 0 0 0 1px var(--accent); }
   .is-changed dd { color: var(--accent-lit); }
+  .dbg > .ahead { flex: 1 1 0; min-height: 0; overflow: hidden; list-style: none; padding: 0; font: 450 0.8125rem/1.6 var(--mono); }
+  .ahead li { display: grid; grid-template-columns: 2.6rem 5rem minmax(0, 1fr); white-space: nowrap; color: var(--text); }
+  .ahead li > :first-child, .ahead li > :nth-child(2) { color: var(--faint); }
+  .ahead li:first-child { color: var(--accent-lit); font-weight: 600; }
   .meta { margin-top: auto; }
 </style>

@@ -51,6 +51,7 @@ const image = Astro.site ? new URL(social.src, Astro.site).href : social.src;
     <main id="main" tabindex="-1"><slot /></main>
     {foot && <Foot />}
     <Status />
+    <button type="button" class="btn btn-main home-chip" data-send-home hidden><span data-label>Send panels home</span></button>
     <p class="sr" data-say role="status"></p>
     <script>
       import '../ui/site';

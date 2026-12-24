@@ -25,3 +25,11 @@
 .t-ok { color: var(--ok); }
 .t-warn { color: var(--warn); }
 .t-bad { color: var(--bad); }
+/* The controls of the graph make room for the stack of folded panels. */
+.has-loose .graph-tools { right: calc(236px + 1.6rem); }
+.is-home { color: var(--on-accent) !important; background: var(--accent) !important; font-weight: 650; }
+.is-home:hover { background: var(--accent-lit) !important; }
+@media (max-width: 700px) { .has-loose .graph-tools { right: 0.75rem; } }
+/* Without a status bar, the way home floats at the foot of the screen. */
+.home-chip { display: none; }
+@media (max-width: 959px) { .home-chip:not([hidden]) { display: inline-flex; position: fixed; z-index: 39; left: 0.75rem; bottom: 0.75rem; } }

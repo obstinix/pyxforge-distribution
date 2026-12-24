@@ -8,15 +8,16 @@ import Machine from '../components/panels/Machine.astro';
 import Package from '../components/Package.astro';
 import Sector from '../components/panels/Sector.astro';
 import Shot from '../components/Shot.astro';
-import Str from '../components/Str.astro';
 import Terminal from '../components/panels/Terminal.astro';
+import cli from '../data/cli.json';
 import data from '../data/graph.json';
-import { release, released, REPO_URL, status, version } from '../lib/site';
+import { installer, release, released, REPO_URL, status, version } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/home.css';
 import Still from '../components/Still.astro';
 
 const t = data.totals;
+const session = [cli.runs.build, { ...cli.runs.run, out: cli.runs.run.out }];
 const n = (x: number) => x.toLocaleString('en');
 const parts = [
   { id: 'edit', title: 'Edit', text: 'Tabs in up to three groups, folding, find and replace, and highlighting for the usual languages. Language servers add completion, hover, definitions, references, rename and formatting. Files keep their encoding and every line its own ending.', shot: 'tour-edit', alt: 'The editor with pyxforge.toml and boot.asm side by side, and the outline of boot.asm', links: [['Editor', '/docs/editor'], ['Language servers', '/docs/language-servers']] },
@@ -31,7 +32,8 @@ const parts = [
       <canvas tabindex="0" role="application" aria-roledescription="3D graph" aria-label="The source code of PyxForge as a graph of its packages. Arrow keys turn it, plus and minus zoom, comma and full stop go from package to package, Enter opens one, Escape closes it. Explore has the same as a list."></canvas>
       <Still />
       <Package />
-      <div class="graph-tools" role="group" aria-label="Graph">
+      <div class="graph-tools" role="group" aria-label="Graph" data-tools>
+        <button type="button" class="btn btn-small tools-open" data-tools-open aria-expanded="false"><span>Graph</span></button>
         <button type="button" class="btn btn-icon btn-small" data-graph-do="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
         <button type="button" class="btn btn-icon btn-small" data-graph-do="out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>
         <button type="button" class="btn btn-small" data-graph-do="home"><span>Reset</span></button>
@@ -46,6 +48,7 @@ const parts = [
         <div class="acts">
           <Download />
           <a class="btn" href={to('/docs/tutorial')}><span>Boot your first sector</span></a>
+          {installer && <button type="button" class="btn copy touch-only" data-copy={installer.url} hidden><span data-label>Copy the link for your PC</span></button>}
         </div>
         <p class="meta">Windows 10 (1809) or later, 64-bit. <a href={to('/download')}>Checksum, SmartScreen and Linux</a></p>
       </div>
@@ -57,7 +60,7 @@ const parts = [
         <div class="part-text pane" data-quiet>
           <h2 data-chars-type>{p.title}</h2>
           <p>{p.text}</p>
-          <Shot name={p.shot} alt={p.alt} sizes="(max-width: 960px) 92vw, 42rem" />
+          <Shot name={p.shot} narrow={p.shot.replace('tour-', 'narrow-')} alt={p.alt} sizes="42rem" />
           <p class="part-links">{p.links.map(([label, href]) => <a href={to(href)}>{label}</a>)}</p>
         </div>
       </section>
@@ -72,15 +75,12 @@ const parts = [
     <Shot name="debug" alt="PyxForge with boot.asm paused at line 19, the registers ax, si and ip marked as changed, and memory from address 7c00" sizes="(max-width: 1700px) 94vw, 100rem" />
   </section>
 
-  <Str from="internal/gdb" />
-
   <section class="bench wrap" id="bench">
     <header>
       <h2 data-chars-type>Take it apart</h2>
-      <p class="lede">These 512 bytes are the boot sector that comes with PyxForge. Boot them here, or go through them one instruction at a time: every panel shows the same machine. Then take a panel by its title bar, pull it off the page and throw it.</p>
+      <p class="lede">These 512 bytes are the boot sector that comes with PyxForge, stopped at the nineteenth line. Boot it, or go on one instruction at a time: every panel shows the same machine. Then take a panel by its title bar, pull it off the page and throw it.</p>
       <div class="acts">
         <button type="button" class="btn btn-main" data-act="boot"><span>Boot it</span></button>
-        <button type="button" class="btn" data-act="step"><span>Step one instruction</span></button>
         <button type="button" class="btn" data-gravity aria-pressed="false"><span data-label>Turn gravity on</span></button>
       </div>
     </header>
@@ -89,8 +89,6 @@ const parts = [
     </div>
     <p class="meta note">A demonstration. In this page a small 8086 emulator runs the sector, and the terminal and the build log replay what pyxforge printed on Windows for exactly these commands. The app itself uses QEMU, GDB and your compilers.</p>
   </section>
-
-  <Str from="internal/build" />
 
   <section class="start wrap" id="start">
     <h2 data-chars-type>From download to a booted sector</h2>
@@ -108,7 +106,10 @@ const parts = [
         <p><kbd>Ctrl+Shift+B</kbd> builds it, <kbd>Ctrl+Shift+R</kbd> boots it, <kbd>Ctrl+Shift+D</kbd> stops at its first instruction. The <a href={to('/docs/tutorial')}>tutorial</a> goes through all of it.</p>
       </li>
     </ol>
-    <Shot name="wizard" alt="The setup wizard asking what you will build: systems and OS development, Rust, Go, Python, Java, JavaScript or general" caption="The setup wizard, second of five steps" />
+    <div class="session pane" role="group" aria-label="The same project from a terminal">
+      <div class="pane-bar"><h3>The same from a terminal</h3><span class="note">recorded from pyxforge {cli.version}</span></div>
+      <pre tabindex="0">{session.map((r) => <Fragment><span class="t-in">{`> ${r.command}\n`}</span><span>{`${r.out.trim()}\n\n`}</span></Fragment>)}<i aria-hidden="true"></i></pre>
+    </div>
   </section>
 
   <section class="now wrap">

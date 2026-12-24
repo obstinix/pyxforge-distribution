@@ -9,6 +9,6 @@ import { to } from '../lib/url';
   <a href={`${REPO_URL}/tree/${graph.commit}`} class="num">{graph.commit.slice(0, 7)}</a>
   <span>{graph.totals.packages} packages, {graph.totals.links} imports</span>
   <span class="push"></span>
-  <button type="button" class="status-btn" data-send-home hidden>Send panels home</button>
+  <button type="button" class="status-btn is-home" data-send-home hidden>Send panels home</button>
   <button type="button" class="status-btn is-strike" data-strike aria-keyshortcuts="Alt+B" title="This page is glass. Four hits break it, and the other design is behind it. Alt+B">Break this page <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
 </div>

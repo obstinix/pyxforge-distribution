@@ -139,7 +139,7 @@ export const LINK_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     size *= max(1., 2.6 / px);
     p += way * (k.x - .5) * size * .5 + up * (.5 - k.y) * size;
     gl_Position = uCamera * vec4(p, 1.);
-    float f = fog(p), ends = smoothstep(0., .06, t) * smoothstep(1., .94, t);
+    float f = fog(p), ends = smoothstep(.02, .16, t) * smoothstep(.98, .84, t);
     vec3 col = mix(mix(mix(uFaint, uText, .3), uGroups[uGroupOf[int(l.y)]], .35), mix(uGroups[uGroupOf[int(l.y)]], uAccent, .35), m.x);
     // When a package is done, light runs back along its links to the packages that waited for it.
     float pulse = m.w > 0. && m.w < 1. ? pow(max(0., 1. - abs(t - (1. - m.w)) * 7.), 2.) : 0.;
@@ -170,7 +170,7 @@ export const NAME_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     vec4 front = uCamera * vec4(n.xyz + vec3(0., l.x, 0.) + normalize(uEye - n.xyz) * uReach[node], 1.);
     gl_Position = vec4((at / uView * 2. - 1.) * c.w, front.z / front.w * c.w, c.w);
     if (c.w < 1. || l.z < .02) gl_Position = vec4(2.);
-    float f = fog(n.xyz) * .75;
+    float f = fog(n.xyz) * .5;
     vColor = vec4(mix(mix(uStrong, uGroups[uGroupOf[node]], .42 - .42 * l.w), uBack, f), l.z * st.w);
     vUv = vec3(atlasUv(int(aName.z), k), step(.5, uMix));
   }`;
