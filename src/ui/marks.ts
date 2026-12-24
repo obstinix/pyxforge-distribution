@@ -1,5 +1,5 @@
-// The mark of Fyne on the home page. It puts itself together once, when it comes into view, and again when somebody
-// points at it or reaches it with the keyboard. The movements are in home.css; here is only when.
+// The marks of Go and Fyne on the home page. Each puts itself together once, when it comes into view, and again
+// when somebody points at it or reaches it with the keyboard. The movements are in home.css; here is only when.
 import { $$, calm } from './env';
 
 export function mountMarks(): void {

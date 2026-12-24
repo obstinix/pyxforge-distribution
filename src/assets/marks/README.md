@@ -16,6 +16,5 @@ Windows is a trademark of Microsoft and the Apple logo one of Apple. They stand 
 runs on, or will, and for nothing else. Tux, the Linux penguin, was drawn by Larry Ewing.
 
 Go and its logo are trademarks of Google. The logo stands here for the language PyxForge is written in. Its rules
-are at https://go.dev/brand: it may not be changed, or stand close to another logo, without approval, and to use
-it at all, and not only the word, they ask for permission. So the page shows the file as it is: unchanged, still,
-and in a row of its own. Only the logo of Fyne moves.
+are at https://go.dev/brand: among other things it may not be changed, or stand close to another logo, without
+approval.

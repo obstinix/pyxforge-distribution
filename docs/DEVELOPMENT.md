@@ -99,7 +99,7 @@ size of an operand where NASM takes a byte, and it leaves out what NASM adds whe
 | `emu86.test.ts` | The processor and the BIOS do what an i386 in QEMU did; the boot sector does what it should, and one that somebody typed over does no harm |
 | `shell.test.ts` | Building, booting, breakpoints, files and completion in the terminal; `pyxforge` says what the released program said |
 | `engraving.test.ts` | The solid of the engraving is whole, faces outwards, and is as large as the compass it copies |
-| `marks.test.ts` | Every logo names its source and licence; Go's is the published file and does not move, Fyne's is whole when it is cut |
+| `marks.test.ts` | Every logo names its source and licence; those of Go and Fyne are whole and in their own colours |
 | `highlight.test.ts` | The colours of code leave the text as it is, whatever somebody types into the editor |
 | `commands.test.ts` | Windows paths in commands that can be copied |
 
