@@ -10,8 +10,8 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
 
 ## What is here
 
-- **The site** (Astro, static): home, a tour, Explore, download, releases, the documentation and a 404
-  page. All text and the download work without JavaScript and without WebGL.
+- **The site** (Astro, static): home, a tour, Explore, download, releases, the documentation, credits and a
+  404 page. All text and the download work without JavaScript and without WebGL.
 - **The block** on the home page: the logo as a solid of thirty bricks, printed with lines of PyxForge's
   own source. It can be turned, dropped, thrown and rebuilt, and each brick leads to its package.
 - **The desk** on the home page: an editor, a terminal and a small 16-bit machine that belong together. A boot

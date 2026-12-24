@@ -24,6 +24,7 @@ export function index(docs: Pick<Doc, 'title' | 'summary' | 'path' | 'headings' 
     { k: 'Page', t: 'Tour', u: to('/tour'), w: 'Edit, build, boot and debug, with pictures of the app' },
     { k: 'Page', t: 'Explore the source', u: to('/explore'), w: 'The graph of every package' },
     { k: 'Page', t: 'Releases', u: to('/releases'), w: 'What changed, changelog, fixed, known limits' },
+    { k: 'Page', t: 'Credits', u: to('/credits'), w: 'Who made it, special thanks, what it is built with, names and logos' },
     { k: 'Page', t: 'PyxForge, the home page', u: to('/'), w: 'What it is' },
     { k: 'Page', t: 'Try it here', u: to('/#desk'), w: 'Change a boot sector, build it, and boot it in a small machine in the page' },
   ];

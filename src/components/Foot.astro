@@ -1,31 +1,25 @@
 ---
 // The end of every page: thanks, one sentence, the ways on, and a picture that closes it.
 import still from '../assets/still/engraving.webp';
+import { AUTHOR, BUILT_WITH } from '../lib/credits';
 import { ISSUES_URL, LICENSE_URL, PRIVACY_URL, REPO_URL } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/foot.css';
-const thanks = [
-  ['Go', 'https://go.dev', 'the language it is written in'],
-  ['Fyne', 'https://fyne.io', 'the toolkit that draws its window'],
-  ['QEMU', 'https://www.qemu.org', 'the machine it boots'],
-  ['GDB', 'https://www.sourceware.org/gdb/', 'the debugger it steps with'],
-  ['NASM', 'https://www.nasm.us', 'the assembler of its boot sectors'],
-] as const;
 const cols = [
   ['PyxForge', [['Tour', to('/tour')], ['Explore the source', to('/explore')], ['Releases', to('/releases')], ['Download', to('/download')]]],
   ['Docs', [['Install', to('/docs/installation')], ['Tutorial', to('/docs/tutorial')], ['Command line', to('/docs/cli')], ['Troubleshooting', to('/docs/troubleshooting')]]],
-  ['Project', [['Source', REPO_URL], ['Report a problem', ISSUES_URL], ['Security', to('/docs/security')], ['Privacy', PRIVACY_URL]]],
+  ['Project', [['Source', REPO_URL], ['Report a problem', ISSUES_URL], ['Security', to('/docs/security')], ['Privacy', PRIVACY_URL], ['Credits', to('/credits')]]],
 ] as const;
 ---
 <footer class="foot">
   <section class="wrap thanks" aria-labelledby="thanks">
     <h2 id="thanks">Thanks to</h2>
-    <ul>{thanks.map(([name, href, what]) => <li><a href={href}>{name}</a> <span>{what}</span></li>)}</ul>
+    <ul>{BUILT_WITH.slice(0, 5).map(([name, href, what]) => <li><a href={href}>{name}</a> <span>{what}</span></li>)}</ul>
   </section>
   <div class="wrap foot-ways">
     <div>
       <p class="closing">For everyone who wants to know <br />what happens after power on.</p>
-      <p class="credit">Made by <a href="https://github.com/obstinix">obstinix</a> and <a href="https://github.com/t7-rehan">t7-rehan</a><br /><a href={LICENSE_URL}>Apache License 2.0</a></p>
+      <p class="credit">Made by <a href={AUTHOR[1]}>{AUTHOR[0]}</a><br /><a href={LICENSE_URL}>Apache License 2.0</a></p>
     </div>
     {cols.map(([title, links]) => (
       <nav aria-label={title}>
