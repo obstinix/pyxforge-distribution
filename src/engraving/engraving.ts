@@ -507,10 +507,7 @@ export class Engraving {
 
 export async function mountEngraving(canvas: HTMLCanvasElement): Promise<void> {
   const engraving = await Engraving.make(canvas).catch((e: Error) => (console.info('engraving: still picture instead,', e.message), null));
-  const still = () => {
-    canvas.closest('.foot')!.classList.add('is-still');
-    canvas.replaceWith(document.querySelector<HTMLTemplateElement>('[data-engraving-still]')!.content.cloneNode(true));
-  };
+  const still = () => canvas.replaceWith(document.querySelector<HTMLTemplateElement>('[data-engraving-still]')!.content.cloneNode(true));
   if (engraving) {
     canvas.classList.add('is-drawn');
     canvas.addEventListener('webglcontextlost', still, { once: true });

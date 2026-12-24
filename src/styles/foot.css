@@ -1,5 +1,5 @@
 /* The end of every page: black, quiet, and closed by a picture. */
-.foot { position: relative; margin-top: clamp(8rem, 13vw, 13rem); background: var(--black); overflow-x: clip; }
+.foot { position: relative; margin-top: clamp(8rem, 13vw, 13rem); padding-bottom: clamp(2.5rem, 4vw, 4rem); background: var(--black); overflow-x: clip; }
 /* The picture behind the page goes out before it. */
 .foot::before { content: ''; position: absolute; inset: auto 0 calc(100% - 1px); height: clamp(5rem, 9vw, 9rem); background: linear-gradient(transparent, var(--black)); pointer-events: none; }
 .foot h2 { font: 700 1rem/1.7 var(--read); letter-spacing: 0; }
@@ -29,12 +29,6 @@
 .print canvas { opacity: 0; }
 .print canvas.is-drawn { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .print canvas { transition: opacity 0.6s; } }
-.colophon { padding-block: 0.5rem 2.75rem; font-size: 0.9375rem; line-height: 1.55; color: var(--ash); }
-.colophon a { color: inherit; text-decoration-color: currentColor; }
-/* It says what is true here: not every browser draws the picture itself, and not everywhere the light moves. */
-.when-still, html:not(.js) .when-live, .is-still .when-live { display: none; }
-html:not(.js) .when-still, .is-still .when-still { display: inline; }
-@media (prefers-reduced-motion: reduce) { .when-moving { display: none; } }
 
 @media (max-width: 1099px) {
   .foot-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -1,6 +1,5 @@
 ---
 // The end of every page: thanks, one sentence, the ways on, and a picture that closes it.
-import block from '../data/block.json';
 import still from '../assets/still/engraving.webp';
 import { ISSUES_URL, LICENSE_URL, PRIVACY_URL, REPO_URL } from '../lib/site';
 import { to } from '../lib/url';
@@ -40,7 +39,6 @@ const cols = [
     <template data-engraving-still><img src={still.src} width={still.width} height={still.height} alt="" loading="lazy" /></template>
     <noscript><img src={still.src} width={still.width} height={still.height} alt="" loading="lazy" /></noscript>
   </div>
-  <p class="wrap colophon">The compass and the sea are a model made by a script, <span class="when-live">cut into lines by your browser as you look<span class="when-moving">; <span class="mouse-only">the pointer</span><span class="touch-only">a touch</span> moves the moon</span>.</span><span class="when-still">cut into lines.</span> The block on the home page is printed with PyxForge’s own source, at commit <a href={`${REPO_URL}/tree/${block.commit}`}>{block.commit.slice(0, 12)}</a>.</p>
 </footer>
 <script>
   // The picture is made when somebody comes near the end of the page.
