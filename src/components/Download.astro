@@ -1,12 +1,10 @@
 ---
-// The one download control. Without a verified release it leads to the releases page instead. On a phone
-// or tablet the file is for another computer, so a link to copy comes with it, and before it.
+// The one main action. Without a verified release it leads to the releases page instead. On a phone or
+// tablet the file is for another computer: where `copy` is set, a link to copy comes with it.
 import { installer, named, RELEASES_URL, size } from '../lib/site';
-interface Props { meta?: boolean }
-const { meta = true } = Astro.props;
+import Mark from './Mark.astro';
+interface Props { copy?: boolean }
+const { copy = false } = Astro.props;
 ---
-<a class="btn btn-main btn-get" href={installer?.url ?? RELEASES_URL}>
-  <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M13 3v14m0 0 6-6m-6 6-6-6M4 22.5h18" /></svg>
-  <span><span class="get-name">Download for Windows</span>{meta && installer && <span class="get-meta">{named}, {size}</span>}</span>
-</a>
-{installer && <button type="button" class="btn copy touch-only" data-copy={installer.url} hidden><span data-label>Copy the link for your PC</span></button>}
+<a class="btn btn-main" href={installer?.url ?? RELEASES_URL}><span><Mark of="windows" /><span>Download for Windows{installer && <small>{named}, {size}</small>}</span></span></a>
+{copy && installer && <button type="button" class="text-btn touch-only" data-copy={installer.url} hidden><span data-label>Copy the link for your PC</span></button>}

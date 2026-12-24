@@ -19,12 +19,14 @@
   },
   "dependencies": {
     "astro": "7.4.14",
-    "marked": "18.2.1"
+    "marked": "18.2.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@cloudflare/workers-types": "5.20261129.1",
     "@types/node": "22.20.7",
+    "@types/three": "0.188.0",
     "typescript": "5.9.3",
     "vitest": "5.1.2",
     "wrangler": "4.170.0"

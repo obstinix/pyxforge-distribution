@@ -3,12 +3,12 @@
 export function zoom(from: HTMLElement): void {
   const img = from.querySelector('img')!;
   const d = document.createElement('dialog');
-  d.className = 'zoom pane';
+  d.className = 'zoom';
   d.setAttribute('aria-label', img.alt);
   const bar = document.createElement('div');
-  bar.className = 'pane-bar';
-  const name = Object.assign(document.createElement('span'), { className: 'note', textContent: img.alt });
-  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'push', textContent: 'Close' });
+  bar.className = 'zoom-bar';
+  const name = Object.assign(document.createElement('span'), { textContent: img.alt });
+  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'text-btn', textContent: 'Close' });
   close.addEventListener('click', () => d.close());
   bar.append(name, close);
   const box = document.createElement('div');

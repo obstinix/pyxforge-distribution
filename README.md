@@ -12,8 +12,12 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
 
 - **The site** (Astro, static): home, a tour, Explore, download, releases, the documentation and a 404
   page. All text and the download work without JavaScript and without WebGL.
-- **The graph**: PyxForge's own source, drawn in characters in 3D. Every sheet is a file, every string
-  between two packages is an import, and the text on them is real.
+- **The block** on the home page: the logo as a solid of thirty bricks, printed with lines of PyxForge's
+  own source. It can be turned, dropped, thrown and rebuilt, and each brick leads to its package.
+- **The background** of every page: a ship's compass in a heavy sea, drawn in characters that answer the
+  pointer. Pyxis is the mariner's compass.
+- **The graph** in Explore: PyxForge's own source in 3D. Every sheet is a file, every string between two
+  packages is an import, and the text on them is real.
 - **The documentation**: guides by hand, reference lists generated from PyxForge's source, and output
   recorded from the released program.
 - **The release data** (`src/data/releases.json`): PyxForge's published releases, validated.
@@ -35,7 +39,7 @@ npm run typecheck
 
 When a new PyxForge is released, `releases.yml` updates the release data by itself. The documentation and
 the graph describe the release they were made from and say so; [Development](docs/DEVELOPMENT.md) has the
-three commands that make them again.
+commands that make them again.
 
 ## Layout
 
@@ -43,16 +47,18 @@ three commands that make them again.
 src/
   pages/, layouts/, components/   the site
   content/docs/                   the documentation, one Markdown file per topic
+  block/                          the block on the home page: its shape, its print, its weight
   graph/                          the 3D graph: data to characters, camera, weight, page
-  gl/                             the characters it is drawn with, and the WebGL2 code under it
+  gl/                             the characters the graph and the background are drawn with
   physics/                        a solver for boxes that fall, stack and rest
   panels/                         the boot sector's emulator, and the machine beside the tutorial
-  ui/                             search, copying, enlarging pictures
+  ui/                             the background, the drawer and its search, copying, enlarging pictures
   lib/                            releases, links, Markdown, what documentation pages can ask for
-  data/                           generated: releases, graph, reference, recorded output
+  data/                           generated: releases, graph, block, reference, recorded output
+  assets/                         fonts, marks, the background's pictures, pictures of the app
   worker/                         the Cloudflare Worker: static files and /api/v1
 public/                           install scripts
-scripts/                          what makes src/data, the security policy, a check of dist/
+scripts/                          what makes src/data and the background, the security policy, a check of dist/
 tests/                            vitest suites; install/ tests the install scripts
 docs/                             architecture, development, security
 ```
@@ -78,4 +84,5 @@ addresses. To serve the site under a sub-path, set `base` in `astro.config.mjs`.
 ## License
 
 Apache License 2.0, as PyxForge. The fonts in `src/assets/fonts` are under the SIL Open Font License, with
-their licence files beside them.
+their licence files beside them. `src/assets/marks` holds the marks of other projects; its README names their
+sources. The block is drawn with [Three.js](https://threejs.org) (MIT).

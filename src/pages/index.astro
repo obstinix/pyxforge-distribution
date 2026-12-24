@@ -1,14 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
 import Download from '../components/Download.astro';
+import Mark from '../components/Mark.astro';
+import block from '../assets/still/block.webp';
 import { to } from '../lib/url';
 import '../styles/home.css';
 ---
-<Base title="PyxForge: a native code editor that builds, boots and debugs operating systems" description="PyxForge puts an editor, a terminal, QEMU and GDB in one native Windows window. Write a boot sector or a kernel, build it, boot it and step through it. Free, offline, no telemetry.">
-  <section class="hero wrap">
-    <h1>A native editor that builds, boots and debugs operating systems.</h1>
-    <p class="lede">The editor, the terminal, QEMU and GDB in one window, around one small project file.</p>
-    <div class="acts"><Download /></div>
-    <p class="meta"><a href={to('/docs/building-from-source')}>Build from source on Linux</a></p>
+<Base title="PyxForge: a native code editor that builds, boots and debugs operating systems" description="PyxForge puts an editor, a terminal, QEMU and GDB in one native Windows window. Write a boot sector or a kernel, build it, boot it and step through it. Free, offline, no telemetry." quiet={false}>
+  <section class="hero" data-hero>
+    <div class="hero-text">
+      <h1>A native editor that builds, boots and debugs operating systems.</h1>
+      <p class="lede">The editor, the terminal, QEMU and GDB in one window, around one small project file.</p>
+      <div class="hero-get"><Download /></div>
+      <ul class="systems" data-on-art>
+        <li><a href={to('/docs/building-from-source')}><Mark of="linux" /><span>Build from source<span class="sr"> on Linux</span></span></a></li>
+        <li><Mark of="apple" /><span><span class="sr">macOS: </span>Coming soon</span></li>
+      </ul>
+    </div>
+    <div class="block-box" data-anchor data-block tabindex="0" role="application" aria-label="The PyxForge logo as a solid block of thirty bricks, printed with lines of PyxForge’s own source. The arrow keys turn it. Space lets it fall, and puts it back together. Explore has its packages as a list."><img class="block-still" src={block.src} width={block.width} height={block.height} alt="" /></div>
+    <canvas class="block-canvas" data-block-canvas aria-hidden="true"></canvas>
+    <p class="block-name" data-block-name aria-hidden="true" hidden></p>
+    <p class="block-hint js-only" data-on-art data-block-hint data-whole="Double-click to drop it" data-fallen="Double-click to rebuild it">Double-click to drop it</p>
   </section>
 </Base>
+<script>
+  // After the words and the download are there and the page has settled.
+  const go = () => void import('../block/block').then((m) => m.mountBlock());
+  const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 300));
+  if (document.readyState === 'complete') soon();
+  else addEventListener('load', soon);
+</script>

@@ -24,7 +24,7 @@ export function tableHtml(name: string, head: string[], rows: string[][]): strin
 /** One code block with its copy button (the button is shown only when scripts run). */
 export function codeBlock(code: string, lang: string, label = 'Copy'): string {
   const name = { sh: 'Shell', powershell: 'PowerShell', toml: 'pyxforge.toml', text: 'Text', nasm: 'Assembly', c: 'C', json: 'JSON', output: 'Output' }[lang] ?? lang;
-  return `<div class="code"><div class="code-bar"><span>${esc(name)}</span><button type="button" class="btn copy" data-copy hidden><span data-label>${esc(label)}</span></button></div><pre tabindex="0"><code>${highlight(code, lang)}</code></pre></div>`;
+  return `<div class="code"><div class="code-bar"><span>${esc(name)}</span><button type="button" class="text-btn copy" data-copy hidden><span data-label>${esc(label)}</span></button></div><pre tabindex="0"><code>${highlight(code, lang)}</code></pre></div>`;
 }
 
 /** Markdown to HTML. blocks are finished pieces of HTML, put in for lines that read @@0@@, @@1@@ … */

@@ -25,6 +25,7 @@ After a PyxForge release, make them again on Windows, with Go, a C compiler, NAS
 ```sh
 git clone --branch v<version> https://github.com/obstinix/PyxForge.git ../app
 node scripts/graph.mjs ../app
+node scripts/block.mjs                                              # the print of the block, from the graph's data
 node scripts/reference.mjs ../app
 node scripts/capture.mjs <app folder> <work folder> <tools folder>  # the released program's own output
 node scripts/pictures.mjs ../PyxForge ../pictures                   # the pictures of the app
@@ -35,9 +36,25 @@ The head of each script says what it needs. A new package has to be given a part
 with a message until that is done. The pictures in `src/assets/shots` come from PyxForge's own
 `tools/snapshot`, in Smoked Kraft with the crimson accent; their scenes are in `scripts/pictures`.
 
-The pictures in `src/assets/still` stand in where the graph cannot be drawn. To make one, open the page in
-a window as large as the picture, let the graph arrive, and run
-`graph.scene.draw(); graph.canvas.toDataURL()` in the console.
+## The background and the still pictures
+
+The picture behind every page is made in Blender 5.3 by a script, in a wide and a tall version, and then graded
+and cut into its parts:
+
+```sh
+blender --factory-startup -b -P scripts/art/compass.py -- wide ../wide.png
+python scripts/art/finish.py wide ../wide.png src/assets/art        # needs numpy and Pillow
+```
+
+Everything that is drawn live has a still picture for browsers that cannot draw it. After a change to the
+background, the block or the graph, make them again: open the page, let everything arrive, and take the
+address that the console gives.
+
+| Picture | Page and window | In the console |
+|---|---|---|
+| `src/assets/art/still-wide.webp`, `still-tall.webp` | `/` at 1440 × 900; at 390 × 844 with two pixels to one | `ascii.still()` |
+| `src/assets/still/block.webp` | `/` at 1440 × 900 with two pixels to one, cut to the block's square and 5 % around it | `block.still()` |
+| `src/assets/still/explore*.webp` | `/explore` in a window as large as the picture | `graph.scene.draw(); graph.canvas.toDataURL()` |
 
 ## Tests
 
@@ -47,7 +64,9 @@ a window as large as the picture, let the graph arrive, and run
 |---|---|
 | `releases.test.ts`, `worker.test.ts` | Versions, channels, validation and updates against real releases and their `SHA256SUMS`; every API route, its limits and its fallbacks |
 | `docs.test.ts` | Links, pictures, and that pages, lists and settings match the generated data |
-| `bodies.test.ts` | Boxes fall, stack, stay in the room and come to rest |
+| `block.test.ts` | The thirty bricks are a P and an F, and carry real lines of real files; they fall, stay in the room and come to rest |
+| `drawer.test.ts` | The drawer's outline is one closed line that grows without a jump; its spring can be caught half way |
+| `bodies.test.ts` | Flat boxes fall, stack, stay in the room and come to rest |
 | `emu86.test.ts` | The boot sector's bytes against NASM's listing, what they do, and what a sector somebody typed over does |
 | `commands.test.ts` | Windows paths in commands that can be copied |
 

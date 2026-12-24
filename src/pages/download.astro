@@ -12,12 +12,12 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
 ---
 <Base title="Download PyxForge for Windows" description={installer ? `PyxForge ${version} (${status}) for 64-bit Windows: the installer, its SHA-256 checksum, how to check it, and what Windows will ask.` : 'PyxForge for 64-bit Windows.'}>
   <div class="get wrap is-page">
-    <section>
+    <section class="falls">
       <h1>PyxForge for Windows</h1>
       {installer && release ? (
         <Fragment>
           <p class="lede">{status === 'Beta' ? 'Ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
-          <div class="acts"><Download /></div>
+          <div class="acts"><Download copy /></div>
           <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a></p>
           <div class="needs" id="requirements">
             <h2>What it needs</h2>
@@ -48,10 +48,10 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
         <div class="pane-bar"><h2 id="hash-title" class="pane-name">Check the file</h2><span class="note">{installer.name}</span></div>
         <div class="hash-in">
           <p class="digits"><span class="sr">{installer.sha256}</span>{installer.sha256.match(/../g)!.map((two) => <span class="byte" aria-hidden="true">{[...two].map((c) => <span data-digit>{c}</span>)}</span>)}</p>
-          <div class="acts"><button type="button" class="btn copy" data-copy={installer.sha256} hidden><span data-label>Copy SHA-256</span></button></div>
+          <div class="acts"><button type="button" class="text-btn copy" data-copy={installer.sha256} hidden><span data-label>Copy SHA-256</span></button></div>
           <div class="drop js-only" data-drop>
             <p><strong>Drop the file you downloaded here</strong> and this page works out its SHA-256 on your computer. Nothing is sent.</p>
-            <label class="btn btn-small" for="pick"><span>Choose the file</span></label>
+            <label class="btn" for="pick"><span>Choose the file</span></label>
             <input id="pick" type="file" accept=".exe" class="sr" />
             <p class="verdict meta" data-verdict role="status"></p>
           </div>
@@ -64,7 +64,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
           </details>
         </div>
       </section>
-          <div class="ask" id="smartscreen">
+          <div class="ask falls" id="smartscreen">
             <h2>Windows will ask once</h2>
             <p>The installer is not code-signed yet, so SmartScreen stops it with a window much like this one. It is about the missing signature. It does not mean that something was found in the file.</p>
             <div class="smarts" role="img" aria-label="Two drawings of the window. In the first, choose More info. In the second, choose Run anyway.">
@@ -77,7 +77,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
     )}
   </div>
 
-  <p class="others wrap"><span><strong>Linux</strong>: supported, and built from source for now, with <a href={LINUX_URL}>the commands in the README</a>.</span> <span><strong>macOS</strong>: not supported.</span> <span><strong>Earlier versions</strong>: every file is on <a href={RELEASES_URL}>GitHub Releases</a>.</span></p>
+  <p class="others wrap falls"><span><strong>Linux</strong>: supported, and built from source for now, with <a href={LINUX_URL}>the commands in the README</a>.</span> <span><strong>macOS</strong>: not supported.</span> <span><strong>Earlier versions</strong>: every file is on <a href={RELEASES_URL}>GitHub Releases</a>.</span></p>
 </Base>
 <script>
   import '../ui/hash';

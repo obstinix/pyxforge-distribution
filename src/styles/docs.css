@@ -1,120 +1,118 @@
 /* The documentation: the list of pages, the page, and what is on it. */
-.docs { display: grid; grid-template-columns: 16.5rem minmax(0, 47rem) 15rem; justify-content: space-between; gap: 0 clamp(1.5rem, 3vw, 3.5rem); padding-inline: var(--side); }
+.docs { display: grid; grid-template-columns: 16.5rem minmax(0, 47rem) 15rem; justify-content: space-between; gap: 0 clamp(1.5rem, 3vw, 3.5rem); padding: var(--bar-h) var(--side) 0; }
 .docs-nav, .on-page { position: sticky; top: var(--bar-h); align-self: start; height: calc(100svh - var(--bar-h)); overflow: hidden auto; padding-block: 1.75rem 2.5rem; scrollbar-width: thin; font: 400 0.9688rem/1.35 var(--read); }
 .docs-nav { padding-inline: 0 0.9rem; border-inline-end: 1px solid var(--line); }
 .docs-nav summary { display: none; }
-.docs-nav h2, .on-page h2 { font: 600 0.8125rem/1.5 var(--mono); letter-spacing: 0; color: var(--strong); }
+.docs-nav h2, .on-page h2 { font: 700 0.9688rem/1.5 var(--read); letter-spacing: 0; color: var(--bone); }
 .docs-nav section { margin-top: 1.4rem; }
 .docs-nav ul, .on-page ul { list-style: none; padding: 0; margin-top: 0.35rem; }
-.docs-nav a { display: block; padding: 0.3rem 0.7rem; color: var(--dim); text-decoration: none; border-inline-start: 1px solid var(--line); }
+.docs-nav a { display: block; padding: 0.3rem 0.7rem; color: var(--ash); text-decoration: none; border-inline-start: 1px solid var(--line); }
 .docs-nav .top { border: 0; padding-inline-start: 0; }
-.docs-nav a:hover, .on-page a:hover { color: var(--strong); }
-.docs-nav a:active { background: var(--raised); }
-.docs-nav a[aria-current] { color: var(--strong); border-inline-start-color: var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent); }
+.docs-nav a:hover, .on-page a:hover { color: var(--bone); }
+.docs-nav a:active { background: var(--line); }
+.docs-nav a[aria-current] { color: var(--bone); border-inline-start-color: var(--bone); background: linear-gradient(90deg, color-mix(in srgb, var(--bone) 13%, transparent), transparent); }
 .docs-nav .top[aria-current] { background: none; }
 .made-from { max-width: 47rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-.made-from h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
+.made-from h2 { font-size: 2rem; }
 .made-from .made-of { margin-block: 0.8rem 1rem; }
 .made-from .beside { height: 17rem; }
-.on-page a { display: block; padding: 0.25rem 0; color: var(--dim); text-decoration: none; overflow-wrap: anywhere; }
+.on-page a { display: block; padding: 0.25rem 0; color: var(--ash); text-decoration: none; overflow-wrap: anywhere; }
 .on-page .d3 a { padding-inline-start: 1rem; font-size: 0.8125rem; }
-.on-page a[aria-current] { color: var(--accent-lit); }
+.on-page a[aria-current] { color: var(--bone); }
 .on-page-small { display: none; }
 .doc { padding-block: clamp(1.75rem, 3vw, 3rem) 2rem; min-width: 0; }
 .doc header { max-width: 46rem; margin-bottom: 2.25rem; }
-.doc h1 { font-size: clamp(1.9rem, 1.2rem + 1.6vw, 2.75rem); }
+.doc h1 { font-size: clamp(2.5rem, 1.5rem + 2.4vw, 4rem); }
 .doc header .meta { margin-bottom: 0.7rem; }
-.doc header .lede { margin-top: 0.9rem; color: var(--dim); }
+.doc header .lede { margin-top: 0.9rem; color: var(--ash); }
 .turn { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; max-width: 46rem; margin-top: 3.5rem; }
-.turn a { display: block; padding: 0.85rem 1.1rem; font: 600 1rem/1.4 var(--mono); letter-spacing: -0.02em; text-decoration: none; border: 1px solid var(--line); border-radius: var(--r-s); }
-.turn a:hover { border-color: var(--strong); }
-.turn a:active { background: var(--raised); }
-.turn a span { display: block; font: 450 0.8125rem/1.5 var(--mono); letter-spacing: 0; color: var(--dim); }
+.turn a { display: block; padding: 0.85rem 1.1rem; font: 600 1rem/1.4 var(--mono); letter-spacing: -0.02em; text-decoration: none; border: 1px solid var(--line); }
+.turn a:hover { border-color: var(--bone); }
+.turn a:active { background: var(--line); }
+.turn a span { display: block; font: 450 0.8125rem/1.5 var(--mono); letter-spacing: 0; color: var(--ash); }
 .turn [rel='next'] { text-align: end; }
 .wrong { margin-top: 1.25rem; }
 .run pre { max-height: 34rem; overflow: auto; }
 .run .code-bar { padding-inline-end: 1.1rem; }
-.run .code-bar span:first-child { color: var(--strong); font-weight: 600; overflow-wrap: anywhere; }
+.run .code-bar span:first-child { color: var(--bone); font-weight: 600; overflow-wrap: anywhere; }
 
 /* The overview: what most people come for, and everything there is. */
-.over { padding-top: var(--top); }
 .over header { display: grid; grid-template-columns: var(--split); gap: 2.5rem var(--split-gap); align-items: center; }
 .over .beside { height: clamp(16rem, 36svh, 24rem); border: 0; background: none; -webkit-mask: linear-gradient(transparent, #000 18%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent); mask: linear-gradient(transparent, #000 18%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .look .meta { text-align: center; text-wrap: balance; }
 .over header .lede { margin-top: 1.1rem; }
 .over header .meta { margin-top: 0.8rem; }
-.want { margin-top: clamp(1.75rem, 3vw, 2.75rem); background: var(--pane-solid); overflow: hidden; }
-.want h2 { font: inherit; letter-spacing: 0; }
+.want { margin-top: calc(var(--tab) + clamp(1.75rem, 3vw, 2.75rem)); }
 .want ul { list-style: none; padding: 0.35rem 0; columns: 2; column-gap: 0; }
 .want li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.875rem; padding: 0.4rem 1rem; break-inside: avoid; cursor: pointer; }
-.want li::after { content: '→'; order: 9; color: var(--faint); font-family: var(--mono); }
-.want li:hover::after { color: var(--accent-lit); }
-.want li:hover { background: var(--raised); }
+.want li:hover { background: var(--line); }
 .want li:active { background: var(--line); }
 .want a { flex: 1; font: 550 1.0625rem/1.35 var(--read); text-decoration: none; }
 .want a::after { content: ''; position: absolute; inset: 0; }
-.want li:hover a { color: var(--accent-lit); }
-.want :is(kbd, code, span) { flex: none; font: 500 0.8125rem/1.5 var(--mono); color: var(--dim); }
+.want li:hover a { color: var(--bone); }
+.want :is(kbd, code, span) { flex: none; font: 500 0.8125rem/1.5 var(--mono); color: var(--ash); }
 .first { margin-top: clamp(2rem, 4vw, 3.25rem); }
 .first ol { list-style: none; padding: 0; margin-top: 0.8rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 2.6vw, 3rem); }
-.first li { position: relative; padding: 0.7rem 0 0.9rem; border-top: 2px solid var(--edge); }
-.first li:hover { border-color: var(--accent); }
+.first li { position: relative; padding: 0.7rem 0 0.9rem; border-top: 2px solid var(--ash); }
+.first li:hover { border-color: var(--bone); }
 .first a { font: 650 1.125rem/1.35 var(--read); text-decoration: none; }
 .first a::after { content: ''; position: absolute; inset: 0; }
-.first li:hover a { color: var(--accent-lit); }
-.first p { margin-top: 0.3rem; color: var(--dim); font-size: 0.9688rem; }
+.first li:hover a { color: var(--bone); }
+.first p { margin-top: 0.3rem; color: var(--ash); font-size: 0.9688rem; }
 /* The guides are what most of the reading is: they have their summaries, and half of the width. */
 .of-guides .index { columns: 2; column-gap: clamp(1.25rem, 2.6vw, 3rem); }
 .of-guides .index li { break-inside: avoid; padding: 0.5rem 0 0.6rem; }
 .of-guides { grid-area: 1 / 1 / 3 / 3; }
 .of-guides .index a { padding: 0; }
-.of-guides .index p { color: var(--dim); font-size: 0.9063rem; line-height: 1.45; }
+.of-guides .index p { color: var(--ash); font-size: 0.9063rem; line-height: 1.45; }
 .of-help { grid-column: 3 / -1; }
 .of-help .index { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(1.25rem, 2.6vw, 3rem); }
 .over .parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem clamp(1.25rem, 2.6vw, 3rem); margin-top: clamp(1.75rem, 3vw, 2.75rem); }
-.over :is(.parts, .first) h2 { font-size: 1.375rem; font-weight: var(--head-weight); letter-spacing: -0.03em; }
+.over :is(.parts, .first) h2 { font-size: 2rem; }
 .index { list-style: none; padding: 0; margin-top: 0.7rem; border-top: 1px solid var(--line); }
 .index li { position: relative; border-bottom: 1px solid var(--line); }
-.index a { display: block; padding: 0.42rem 0; font: 550 1.0625rem/1.4 var(--read); color: var(--strong); text-decoration: none; }
-.index li:hover a { color: var(--accent-lit); }
+.index a { display: block; padding: 0.42rem 0; font: 550 1.0625rem/1.4 var(--read); color: var(--bone); text-decoration: none; }
+.index li:hover a { color: var(--bone); }
 .index a:hover { text-decoration: underline; }
 
 /* Diagrams: sheets and strings, as in the graph. */
-.diagram-box { overflow-x: auto; padding: 1.1rem; background: var(--deep); border: 1px solid var(--line); border-radius: var(--r); scrollbar-width: thin; }
+.diagram-box { overflow-x: auto; padding: 1.1rem; background: var(--black); border: 1px solid var(--line); scrollbar-width: thin; }
 .diagram svg { display: block; height: auto; max-width: 100%; margin-inline: auto; font-family: var(--mono); }
 .diagram .is-tall { display: none; }
 @media (max-width: 640px) { .diagram .is-wide { display: none; } .diagram .is-tall { display: block; } }
-.diagram figcaption { margin-top: 0.6rem; font: 450 0.875rem/1.5 var(--read); color: var(--dim); }
-.diagram .sheet { fill: var(--pane-solid); stroke: color-mix(in srgb, var(--c) 60%, var(--line)); }
-.diagram .behind { fill: var(--deep); stroke: color-mix(in srgb, var(--c) 35%, var(--line)); }
-.diagram .band { fill: color-mix(in srgb, var(--c) 26%, var(--pane-solid)); stroke: color-mix(in srgb, var(--c) 60%, var(--line)); }
-.diagram .outside .sheet { stroke-dasharray: 3 4; fill: none; stroke: var(--edge); }
-.diagram .name { font-size: 13px; font-weight: 600; fill: var(--strong); letter-spacing: -0.02em; }
-.diagram .outside .name { font-weight: 450; fill: var(--text); font-size: 12.5px; }
-.diagram .line { font-size: 12px; fill: var(--dim); letter-spacing: -0.02em; }
+.diagram figcaption { margin-top: 0.6rem; font: 450 0.875rem/1.5 var(--read); color: var(--ash); }
+.diagram .sheet { fill: var(--black); stroke: color-mix(in srgb, var(--c) 60%, var(--line)); }
+.diagram .behind { fill: var(--black); stroke: color-mix(in srgb, var(--c) 35%, var(--line)); }
+.diagram .band { fill: color-mix(in srgb, var(--c) 26%, var(--black)); stroke: color-mix(in srgb, var(--c) 60%, var(--line)); }
+.diagram .outside .sheet { stroke-dasharray: 3 4; fill: none; stroke: var(--ash); }
+.diagram .name { font-size: 13px; font-weight: 600; fill: var(--bone); letter-spacing: -0.02em; }
+.diagram .outside .name { font-weight: 450; fill: var(--bone); font-size: 12.5px; }
+.diagram .line { font-size: 12px; fill: var(--ash); letter-spacing: -0.02em; }
 .diagram .string { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 5 3; opacity: 0.8; }
 .diagram .tip { fill: none; stroke: var(--c); stroke-width: 1.5; }
-.diagram .word { font-size: 11.5px; fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--deep); stroke-width: 5px; }
+.diagram .word { font-size: 11.5px; fill: var(--bone); text-anchor: middle; paint-order: stroke; stroke: var(--black); stroke-width: 5px; }
 .diagram .word.is-beside { text-anchor: start; }
 
+/* A soft dark under both lists: their grey words stay readable when the light passes. */
+@media (min-width: 960px) { .docs-nav, .on-page { margin-inline-start: -1.5rem; padding-inline-start: 1.5rem; background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.62) 1.5rem); } }
 @media (max-width: 1099px) { .over .parts, .first ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .of-guides { grid-area: auto / 1 / auto / -1; } .of-help { grid-column: 1 / -1; } }
 @media (max-width: 899px) { .over header { grid-template-columns: minmax(0, 1fr); } .look { display: none; } .want ul { columns: 1; } }
 @media (max-width: 599px) { .over .parts, .first ol { grid-template-columns: minmax(0, 1fr); } .of-guides .index { columns: 1; } .want li { padding-inline: 0.85rem; } }
 @media (max-width: 1279px) {
   .docs { grid-template-columns: 16rem minmax(0, 1fr); }
   .on-page { display: none; }
-  .on-page-small { display: block; max-width: 46rem; margin-bottom: 2rem; border: 1px solid var(--line); border-radius: var(--r-s); font: 450 0.9063rem/1.5 var(--mono); }
+  .on-page-small { display: block; max-width: 46rem; margin-bottom: 2rem; border: 1px solid var(--line); font: 450 0.9063rem/1.5 var(--mono); }
   .on-page-small summary { min-height: 2.75rem; padding: 0.65rem 1rem; cursor: pointer; }
   .on-page-small ul { list-style: none; padding: 0 1rem 0.8rem; }
   .on-page-small a { display: block; padding: 0.3rem 0; }
   .on-page-small .d3 a { padding-inline-start: 1rem; }
 }
 @media (max-width: 959px) {
-  .docs { display: block; padding: 0; }
+  .docs { display: block; padding: var(--bar-h) 0 0; }
   .doc { padding-inline: var(--pad); }
-  .docs-nav { position: static; height: auto; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: var(--deep); }
-  .docs-nav summary { display: flex; align-items: center; gap: 0.75rem; min-height: 2.875rem; padding: 0 var(--pad); cursor: pointer; color: var(--strong); font-weight: 600; }
-  .docs-nav summary .now { color: var(--dim); font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .docs-nav { position: static; height: auto; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: var(--black); }
+  .docs-nav summary { display: flex; align-items: center; gap: 0.75rem; min-height: 2.875rem; padding: 0 var(--pad); cursor: pointer; color: var(--bone); font-weight: 600; }
+  .docs-nav summary .now { color: var(--ash); font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .docs-nav details[open] { padding-bottom: 1.25rem; }
   .docs-nav :is(section, .top) { margin-inline: var(--pad); }
   .docs-nav a { padding-block: 0.55rem; }

@@ -16,14 +16,14 @@ const parts = [
 ---
 <Base title="A tour of PyxForge" description="Edit, build, boot and debug in PyxForge, from a 512-byte boot sector to a 64-bit kernel, and the way from the download to your first booted sector.">
   <div class="tour wrap is-page">
-    <header>
+    <header class="falls">
       <h1>A tour of PyxForge</h1>
       <p class="lede">The editor, the terminal, QEMU and GDB in one window, around one small project file. These are its four parts, a kernel in it, and the way from the download to your first booted sector.</p>
     </header>
 
     {parts.map((p) => (
       <section class="part" id={p.id}>
-        <div class="part-text">
+        <div class="part-text falls">
           <h2>{p.title}</h2>
           <p>{p.text}</p>
           <p class="part-links">{p.links.map(([label, href]) => <a href={to(href)}>{label}</a>)}</p>
@@ -33,19 +33,19 @@ const parts = [
     ))}
 
     <section class="kernel" id="kernel">
-      <header>
+      <header class="falls">
         <h2>A 64-bit kernel, stopped in its page allocator</h2>
         <p class="lede">It is C and assembly. NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB stopped it at <button type="button" class="points" data-m="line">line 23 of kmain.c</button>. The <button type="button" class="points" data-m="stack">call stack</button> goes back to <button type="button" class="points" data-m="long">the jump into long mode</button>.</p>
       </header>
       <div class="proof"><Shot name="kernel" mid="mid-kernel" narrow="narrow-kernel" alt="PyxForge debugging a 64-bit kernel in QEMU, stopped in page_alloc at kmain.c line 23: disassembly on the left, the C source in the middle, 64-bit registers and the call stack page_alloc, kmain, long_mode on the right, and the kernel’s serial output below" sizes="(max-width: 1700px) 94vw, 100rem" /><i class="ring" aria-hidden="true"></i></div>
-      <div class="also">
+      <div class="also falls">
         <p>The app draws your project as a graph, too: what includes, imports and calls what, for any folder. <a href={to('/docs/project-graph')}>The project graph</a></p>
         <p>Notes in Markdown live beside the code and link to its lines and symbols. <a href={to('/docs/notes')}>Notes</a></p>
         <p>Inspect ELF files, symbols and raw images without running them. <a href={to('/docs/binary-inspection')}>Looking inside binaries</a></p>
       </div>
     </section>
 
-    <section class="start" id="start">
+    <section class="start falls" id="start">
       <h2>From download to a booted sector</h2>
       <ol>
         <li>

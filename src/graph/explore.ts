@@ -52,7 +52,7 @@ const lands = $$('[data-land]', host).map((el) => ({ el, on: -1, w: 0, h: 0 }));
 type Rect = [x0: number, y0: number, x1: number, y1: number];
 const meet = (a: Rect, b: Rect) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 let shown = false;
-let chosen = 0; // when the places were last chosen
+let chosen = -Infinity; // when the places were last chosen
 function name(scene: Scene): void {
   const on = scene.whole && !scene.sim.gravity && !scene.found && scene.chosen < 0;
   if (on !== shown) for (const { el } of lands) el.style.opacity = on ? '1' : '0';

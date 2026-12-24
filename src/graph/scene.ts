@@ -99,7 +99,7 @@ export class Scene {
 
   static async make(canvas: HTMLCanvasElement, graph: GraphData, sheets: SheetData, look: Look, pose: Pose): Promise<Scene> {
     // A browser that draws WebGL on the processor would crawl: it refuses here and keeps the picture.
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
     if (!gl) throw new Error('no WebGL2 on a graphics card');
     // Every step here may wait for the graphics card: the page goes on between them.
     await pause();
@@ -536,7 +536,7 @@ export class Scene {
     const look = this.colours;
     const groups = new Float32Array(look.groups.flat());
     gl.viewport(0, 0, this.w, this.h);
-    gl.clearColor(...look.back, 1);
+    gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

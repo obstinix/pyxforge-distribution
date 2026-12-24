@@ -1,51 +1,34 @@
-/* Smoked glass over warm black, set in PF Source. A colour stands for a part of the work (edit, build,
-   boot, debug …) or for the one action a page is about; everything else is a shade of the ground. The
-   graph's copy is src/graph/looks.ts. */
+/* The palette is the logo's: bone, crimson and maroon on black, ash for what steps back, and one line
+   colour. Crimson is for the one main action of a page and for the text cursor. The colours of the eight
+   groups are for the graph alone, the syntax colours for code. The graph's copy is src/graph/looks.ts. */
+@font-face { font-family: 'PF Display'; src: url('../assets/fonts/pf-display.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'PF Source'; src: url('../assets/fonts/pf-source.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
 @font-face { font-family: 'Atkinson Next'; src: url('../assets/fonts/atkinson-next.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 
 html {
   color-scheme: dark;
-  --ground: #0f0d0b;
-  --deep: #0a0807;
-  --pane: rgb(32 28 24 / 0.78);
-  --pane-solid: #1a1714;
-  --raised: #26211d;
-  --line: #3a332c;
-  --edge: #5a5148;
-  --text: #e4dccf;
-  --dim: #bcb2a4;
-  --faint: #9c9184;
-  --strong: #fff6e8;
-  --accent: #ec5f74;
-  --accent-lit: #ff8795;
-  --on-accent: #1c060a;
-  --ok: #7fc0a0;
-  --warn: #e3ae62;
-  --bad: #ff7d8d;
+  --black: #000000;
+  --bone: #e9e1d3;
+  --ash: #8d867b;
+  --line: #2b2723;
+  --crimson: #ec5f74;
+  --maroon: #7a2734;
   --g-edit: #e6d3b1; --g-build: #dfa254; --g-boot: #6fb8a8; --g-debug: #ec5f74;
   --g-git: #a690d8; --g-window: #a4c4f4; --g-core: #cfc6b8; --g-tools: #a0978a;
-  /* Code, in the colours of the app's own theme for this design: Smoked Kraft. */
+  /* Code, in the colours of the app's own theme Smoked Kraft. */
   --s-com: #969088; --s-key: #ece8e0; --s-str: #9fb08e; --s-num: #f6bb84; --s-con: #ffdcbf; --s-att: #c0bbb3;
+  --display: 'PF Display', 'Iowan Old Style', Georgia, serif;
   --mono: 'PF Source', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --read: 'Atkinson Next', 'Segoe UI', system-ui, sans-serif;
-  --display-weight: 560;
-  --head-weight: 600;
-  --display-track: -0.045em;
-  --r: 10px;
-  --r-s: 6px;
-  --blur: blur(18px) saturate(1.25);
-  --pane-shadow: 0 1px 0 rgb(255 240 220 / 0.07) inset, 0 24px 60px -24px rgb(0 0 0 / 0.75);
-  --bar-h: 3.25rem;
-  --pad: clamp(1rem, 3.4vw, 3.5rem);
-  --wide: 100rem;
-  /* The pages beside the home page: where they begin, the size of their title, and their two columns. */
-  --top: clamp(2.5rem, 5vw, 4.5rem);
-  --title: clamp(2.1rem, 1rem + 2.9vw, 3.6rem);
+  /* The bar, the page's margin, and how wide a page becomes. */
+  --bar-h: 4.75rem;
+  --pad: clamp(1.25rem, 4.2vw, 4.5rem);
+  --wide: 92rem;
+  /* Where everything starts and ends: the margin, or more when the window is wider than the page. */
+  --side: max(var(--pad), calc((100% - var(--wide)) / 2));
+  /* The pages beside the home page: the size of their title, and their two columns. */
+  --title: clamp(2.75rem, 1.6rem + 3.6vw, 5rem);
   --split: minmax(0, 1fr) minmax(0, 1.05fr);
   --split-gap: clamp(2rem, 5vw, 5rem);
-  /* The right one of the two columns, for what is not laid out in them but stands on the same line. */
-  --right: calc((min(100vw, 100%) - 2 * var(--side) - var(--split-gap)) * 0.5122);
-  /* Where everything starts and ends: the page's margin, or more when the window is wider than the page. */
-  --side: max(var(--pad), calc((100% - var(--wide)) / 2));
 }
+

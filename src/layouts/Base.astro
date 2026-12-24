@@ -2,14 +2,18 @@
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/controls.css';
-import source from '../assets/fonts/pf-source.woff2?url';
+import '../styles/bar.css';
+import display from '../assets/fonts/pf-display.woff2?url';
 import read from '../assets/fonts/atkinson-next.woff2?url';
+import stillTall from '../assets/art/still-tall.webp';
+import stillWide from '../assets/art/still-wide.webp';
 import social from '../assets/identity/social.png';
 import Bar from '../components/Bar.astro';
 import Foot from '../components/Foot.astro';
 import { to } from '../lib/url';
-interface Props { title: string; description: string; noindex?: boolean; foot?: boolean }
-const { title, description, noindex, foot = true } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean; foot?: boolean; quiet?: boolean }
+// quiet: a page of long texts, where the picture behind it steps back.
+const { title, description, noindex, foot = true, quiet = true } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
 const canonical = Astro.site && !noindex ? new URL(path, Astro.site).href : null;
 const image = Astro.site ? new URL(social.src, Astro.site).href : social.src;
@@ -30,17 +34,21 @@ const image = Astro.site ? new URL(social.src, Astro.site).href : social.src;
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The PyxForge logo, and PyxForge's own source code as a graph of files around its window." />
+    <meta property="og:image:alt" content="The PyxForge logo as a solid block of thirty bricks printed with its own source code, in front of a ship’s compass drawn in characters." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0f0d0b" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" href={to('/favicon.ico')} sizes="32x32" />
     <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={to('/apple-touch-icon.png')} />
-    <link rel="preload" href={source} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={read} as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
-  <body>
+  <body data-art={quiet ? 'quiet' : undefined}>
+    <canvas class="art" aria-hidden="true"></canvas>
+    <canvas class="art-top" aria-hidden="true"></canvas>
+    <template data-art-still><picture class="art-still"><source media="(max-aspect-ratio: 82/100)" srcset={stillTall.src} /><img src={stillWide.src} alt="" /></picture></template>
+    <noscript><picture class="art-still"><source media="(max-aspect-ratio: 82/100)" srcset={stillTall.src} /><img src={stillWide.src} alt="" /></picture></noscript>
     <a class="skip" href="#main">Skip to content</a>
     <Bar />
     <main id="main" tabindex="-1"><slot /></main>

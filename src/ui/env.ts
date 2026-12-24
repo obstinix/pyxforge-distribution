@@ -13,3 +13,6 @@ export const $ = <T extends Element = HTMLElement>(q: string, root: ParentNode =
 export const $$ = <T extends Element = HTMLElement>(q: string, root: ParentNode = document): T[] => [...root.querySelectorAll<T>(q)];
 /** Where the site begins, for addresses made in the browser. */
 export const base = (): string => $<HTMLAnchorElement>('.brand')!.getAttribute('href')!.replace(/\/$/, '');
+
+/** Lets the browser do what is waiting, such as a click or a picture, before heavy work goes on. */
+export const breath = (): Promise<void> => new Promise((done) => setTimeout(done));

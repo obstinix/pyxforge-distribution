@@ -1,5 +1,42 @@
-/* The home page. */
-.hero { min-height: calc(100svh - var(--bar-h)); display: flex; flex-direction: column; justify-content: center; padding-block: 3rem; }
-.hero h1 { max-width: 12em; }
-.hero .lede { margin-top: 1.4rem; }
-.hero .meta { margin-top: 1rem; }
+/* The home page: one full screen first. The words are on the left, the block on the right, as large as 60 %
+   of the window's height and never into the words. */
+.hero { --block: min(62svh, 43vw, 46rem); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--block); align-items: center; column-gap: clamp(1.5rem, 3vw, 4rem); min-height: max(100svh, 35rem); padding: var(--bar-h) var(--side) 2.75rem; touch-action: pan-y pinch-zoom; }
+/* The soft dark behind the words: under the block, which may stand in it. */
+.hero::before { content: ''; position: absolute; z-index: 0; inset: 2% calc(var(--side) + var(--block) - 5rem) 0 calc(var(--side) - 14rem); background: radial-gradient(closest-side, rgb(0 0 0 / 0.88) 45%, rgb(0 0 0 / 0.6) 72%, transparent); pointer-events: none; }
+.hero h1 { font-size: clamp(2.75rem, min(6.5vw, 12.2svh), 7rem); line-height: 0.875; max-width: 7.6em; }
+.hero .lede { margin-top: 1.5rem; max-width: 27em; }
+.hero-get { margin-top: 1.75rem; }
+.systems { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem 2.25rem; margin-top: 1.4rem; }
+.systems li, .systems a { display: flex; align-items: center; gap: 0.55rem; }
+.systems a { text-decoration: none; }
+.systems a > span { text-decoration: underline; text-decoration-color: var(--ash); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.systems a:hover > span { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.systems li:not(:has(a)) { color: var(--ash); }
+.hero-text { position: relative; z-index: 2; pointer-events: none; }
+.hero-text > * { pointer-events: auto; width: fit-content; }
+.block-box { position: relative; justify-self: center; width: var(--block); aspect-ratio: 1; }
+.block-box:focus-visible { outline-offset: 0; }
+/* The block as a picture, in its place until it is drawn, and where it cannot be. */
+.block-still { position: absolute; inset: -5%; width: 110%; max-width: none; pointer-events: none; }
+.is-live .block-still { opacity: 0; }
+/* The block is drawn over the whole first screen, so that it can fall to its lower edge. */
+.block-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.is-live .block-canvas { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .block-canvas { transition: opacity 0.45s; } .block-still { transition: opacity 0.35s 0.35s; } }
+.block-name { position: absolute; left: 0; top: 0; z-index: 3; padding: 0.3rem 0.6rem 0.35rem; font: 500 0.875rem/1.2 var(--mono); white-space: nowrap; background: var(--black); border: 1px solid var(--ash); pointer-events: none; }
+.block-hint { position: absolute; z-index: 1; right: calc(var(--side) + var(--block) / 2); top: calc(50% + (var(--bar-h) - 2.75rem) / 2 + var(--block) * 0.53); translate: 50% 0; font-size: 1rem; white-space: nowrap; pointer-events: none; opacity: 0; }
+.is-live .block-hint { opacity: 1; }
+.is-fallen .block-hint { top: 42%; animation: later 0.3s 1.1s backwards; }
+@keyframes later { from { opacity: 0; } }
+@media (max-width: 799px) {
+  /* On a small screen the block stands above the headline. */
+  .hero { --block: min(34svh, 66vw); grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 1rem; padding-top: calc(var(--bar-h) + 0.25rem); }
+  .block-box { grid-row: 1; }
+  /* The lower right of the letters is empty: the line stands there. */
+  .block-hint { top: calc(var(--bar-h) + var(--block) - 1.1rem); right: var(--side); translate: none; font-size: 0.9375rem; }
+  .is-fallen .block-hint { top: calc(var(--bar-h) + 1.25rem); right: 50%; translate: 50% 0; }
+  .hero h1 { font-size: clamp(2.5rem, 12.4vw, 5rem); }
+  .hero .lede { margin-top: 0.9rem; font-size: 1.0625rem; }
+  .hero-get { margin-top: 1.25rem; }
+  .hero::before { inset: calc(var(--bar-h) + var(--block) - 9rem) -8rem 0; }
+}

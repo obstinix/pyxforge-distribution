@@ -38,7 +38,7 @@ const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)
 <Base title={version ? `PyxForge ${version}: what changed` : 'PyxForge releases'} description={version ? `What is new in PyxForge ${version}, published on ${released}, what was fixed, and its known limits.` : 'PyxForge releases.'}>
   <div class="rel wrap is-page">
     <div class="left">
-    <header>
+    <header class="falls">
       <h1>{version ?? 'Releases'}</h1>
       {release ? <p class="lede">{status}, published on <time datetime={release.publishedAt}>{released}</time></p> : <p class="lede">There is no verified release to show right now.</p>}
       <div class="intro prose"><Fragment set:html={render(lead).html} /></div>

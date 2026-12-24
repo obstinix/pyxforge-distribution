@@ -1,39 +1,38 @@
 /* The release notes as what they are: a diff. */
-.rel { display: grid; grid-template-columns: var(--split); gap: 3rem var(--split-gap); padding-top: var(--top); }
+.rel { display: grid; grid-template-columns: var(--split); gap: 3rem var(--split-gap); }
 .left > header { margin-bottom: 1.75rem; }
 /* The graph keeps beside the changes, and looks at the packages of the part being read. */
 .reading { position: sticky; top: calc(var(--bar-h) + 1.5rem); height: min(30rem, 100svh - var(--bar-h) - 3rem); }
 .diff { align-self: start; }
-.diff section.is-read { box-shadow: inset 2px 0 var(--accent); }
-.diff section.is-read h2 { color: var(--accent-lit); }
+.diff section.is-read { box-shadow: inset 2px 0 var(--bone); }
+.diff section.is-read h2 { color: var(--bone); }
 .rel h1 { white-space: nowrap; }
-.rel .lede { margin-top: 0.8rem; color: var(--dim); }
+.rel .lede { margin-top: 0.8rem; color: var(--ash); }
 .rel .intro { margin-top: 1.3rem; }
 .rel .acts { margin-top: 1.7rem; }
 .rel header .meta { margin-top: 0.9rem; }
 .more { list-style: none; padding: 1.1rem 0 0; margin-top: 1.5rem; border-top: 1px solid var(--line); font: 500 0.9375rem/1.9 var(--mono); }
 .assets { width: 100%; margin-top: 2rem; border-collapse: collapse; font: 500 0.9375rem/1.5 var(--mono); }
-.assets caption { padding-bottom: 0.4rem; text-align: start; font-size: 0.8125rem; color: var(--dim); }
+.assets caption { padding-bottom: 0.4rem; text-align: start; font-size: 0.8125rem; color: var(--ash); }
 .assets :is(th, td) { padding-block: 0.55rem; border-top: 1px solid var(--line); text-align: start; font-weight: 500; }
 .assets th { overflow-wrap: anywhere; }
-.assets th span { display: block; font-size: 0.8125rem; color: var(--dim); }
-.assets td { text-align: end; vertical-align: top; color: var(--dim); white-space: nowrap; }
+.assets th span { display: block; font-size: 0.8125rem; color: var(--ash); }
+.assets td { text-align: end; vertical-align: top; color: var(--ash); white-space: nowrap; }
 .diff section > header { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.2rem; }
 .diff .made-of { margin: 0; padding: 0; }
 .diff .made-of li { padding: 0; }
 .diff .made-of li::before { content: none; }
-.diff { overflow: hidden; background: var(--pane-solid); }
-.stat { padding: 1rem 1rem 1.1rem; overflow-x: auto; font: 500 0.9063rem/1.6 var(--mono); color: var(--dim); border-bottom: 1px solid var(--line); }
-.stat span { color: var(--text); }
-.stat b { font-weight: 700; color: var(--ok); }
+.stat { padding: 1rem 1rem 1.1rem; overflow-x: auto; font: 500 0.9063rem/1.6 var(--mono); color: var(--ash); border-bottom: 1px solid var(--line); }
+.stat span { color: var(--bone); }
+.stat b { font-weight: 700; color: var(--bone); }
 @media (max-width: 599px) { .stat { padding-inline: 0.6rem; white-space: pre-wrap; font-size: 0.8125rem; } }
-.stat [data-sign='~'] b { color: var(--warn); }
-.stat [data-sign='!'] b { color: var(--bad); }
-.diff section { padding: 1.25rem 1.5rem 1.3rem; border-bottom: 1px solid var(--line); --s: var(--ok); }
+.stat [data-sign='~'] b { color: var(--ash); }
+.stat [data-sign='!'] b { color: var(--bone); }
+.diff section { padding: 1.25rem 1.5rem 1.3rem; border-bottom: 1px solid var(--line); --s: var(--bone); }
 .diff section:last-child { border-bottom: 0; }
-.diff section[data-sign='~'] { --s: var(--warn); }
-.diff section[data-sign='!'] { --s: var(--bad); }
-.diff h2 { font-size: 1.125rem; letter-spacing: -0.02em; font-weight: 600; }
+.diff section[data-sign='~'] { --s: var(--ash); }
+.diff section[data-sign='!'] { --s: var(--bone); }
+.diff h2 { font: 700 1.1875rem/1.3 var(--read); letter-spacing: 0; }
 .diff section > ul { list-style: none; padding: 0; margin-top: 0.6rem; }
 .diff section > ul > li { position: relative; padding: 0.3rem 0 0.3rem 1.7rem; }
 .diff section > ul > li::before { position: absolute; left: 0.15rem; font: 700 1rem/1.6 var(--mono); color: var(--s); content: '+'; }

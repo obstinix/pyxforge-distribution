@@ -38,14 +38,14 @@ const ways = [
 <Base title="PyxForge documentation" description={`How to install PyxForge, build and boot a boot sector, debug it, and every command, setting and shortcut of version ${documented}.`}>
   <div class="over wrap is-page">
     <header>
-      <div>
+      <div class="falls">
         <h1>Documentation</h1>
         <p class="lede">For PyxForge {documented}. Lists of commands, settings, keys and shortcuts are generated from its source, and the output shown is what the released program printed.</p>
         {version && version !== documented && <p class="meta">The current release is {version}. What is new in it is under <a href={to('/releases')}>Releases</a>.</p>}
         <div class="acts">
-          <a class="btn btn-do" href={page('tutorial')}><span>Read the tutorial</span></a>
-          <a class="btn" href={page('installation')}><span>Install</span></a>
-          <a class="btn" href={page('cli')}><span>Command line</span></a>
+          <a class="btn" href={page('tutorial')}><span>Read the tutorial</span></a>
+          <a href={page('installation')}>Install</a>
+          <a href={page('cli')}>Command line</a>
         </div>
       </div>
       <div class="look">
@@ -57,11 +57,11 @@ const ways = [
       <div class="pane-bar"><h2 id="want" class="pane-name">I want to</h2></div>
       <ul>{ways.map(([what, slug, how]) => <li><a href={page(slug)}>{what}</a>{how.startsWith('pyx') ? <code>{how}</code> : /\+/.test(how) ? <kbd>{how}</kbd> : <span>{how}</span>}</li>)}</ul>
     </nav>
-    <section class="first">
+    <section class="first falls">
       <h2>{sections[0].title}</h2>
       <ol>{sections[0].pages.map((d) => <li data-lights={about(d)}><a href={to(d.path)}>{d.title}</a><p>{d.summary}</p></li>)}</ol>
     </section>
-    <div class="parts">
+    <div class="parts falls">
       {sections.slice(1).map((s) => {
         const guides = s.title === 'Guides';
         return (

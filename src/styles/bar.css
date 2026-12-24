@@ -1,0 +1,77 @@
+/* The bar has no ground of its own: the picture goes on under it. */
+.bar { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; height: var(--bar-h); padding-inline: var(--side); pointer-events: none; }
+.bar > * { pointer-events: auto; }
+html:not(.js) .bar { position: absolute; gap: 1.25rem; }
+.brand { display: flex; align-items: center; gap: 0.4rem; padding-block: 0.6rem; text-decoration: none; }
+.logo-p { fill: #f3ecdf; } .logo-f { fill: #ec5f74; } .logo-top { fill: #7a2734; }
+.logo-mark { width: 32px; height: 32px; }
+.logo-word { width: 118px; height: 29px; }
+.bar-end { display: flex; align-items: center; gap: 1.75rem; font-size: 1.0625rem; }
+/* The download, once the first screen with its large button is gone. */
+.bar-get { font-weight: 700; visibility: hidden; opacity: 0; }
+.is-past .bar-get { visibility: visible; opacity: 1; }
+html:not(.js) .bar-get { visibility: visible; opacity: 1; }
+.find { display: flex; align-items: center; gap: 0.35rem; padding: 0.6rem 0; background: none; border: 0; cursor: pointer; }
+.find i { width: 0.55em; height: 1.15em; background: var(--crimson); }
+.find:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+
+/* The drawer. Its outline is one line, drawn by src/ui/drawer.ts; everything else lies in it. */
+.drawer { --th: 2.75rem; position: absolute; inset: 0 0 auto; pointer-events: none; }
+.drawer-shape { position: absolute; left: 0; top: 0; width: 100%; height: 100svh; overflow: visible; }
+.drawer-shape path { fill: var(--black); stroke: var(--ash); stroke-width: 1.5px; pointer-events: auto; }
+.drawer-tab { position: absolute; left: 50%; top: 0; height: var(--th); min-width: 8.75rem; padding: 0 1.75rem 0.2rem; font: 700 1.0625rem/1 var(--read); background: none; border: 0; cursor: grab; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; transform: translate(-50%, 0); }
+.drawer-tab:active { cursor: grabbing; }
+.drawer-tab:focus-visible { outline-offset: -7px; border-radius: 14px; }
+.drawer-sheet { position: absolute; left: 50%; top: 0; width: min(100% - 2 * var(--pad), 74rem); overflow: hidden; pointer-events: auto; transform: translate(-50%, -100%); }
+.is-ready .drawer-sheet[inert] { visibility: hidden; }
+.drawer-menu { padding: clamp(1.75rem, 3.4vw, 3rem) clamp(1.5rem, 3.6vw, 3.5rem) clamp(1.5rem, 2.6vw, 2.25rem); }
+.drawer-menu ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.6vw, 2.5rem) clamp(1.25rem, 3vw, 3rem); }
+.drawer-menu a { display: block; text-decoration: none; }
+.drawer-menu strong { position: relative; display: table; font: 600 clamp(2rem, 1.1rem + 2vw, 3.125rem)/0.95 var(--display); letter-spacing: -0.012em; }
+/* What is pointed at has the cursor. */
+.drawer-menu strong::after { content: ''; position: absolute; left: calc(100% + 0.14em); top: 0.1em; width: 0.42em; height: 0.76em; background: var(--crimson); opacity: 0; }
+.drawer-menu a:is(:hover, :focus-visible) strong::after { opacity: 1; }
+.drawer-menu span { display: block; margin-top: 0.55rem; color: var(--ash); }
+.drawer-menu a[aria-current] span::after { content: '. You are here.'; }
+.drawer-menu a:hover span { color: var(--bone); }
+.drawer-menu a:focus-visible { outline-offset: 10px; }
+.drawer-find { padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3.6vw, 3.5rem) clamp(1.25rem, 2.4vw, 2rem); }
+.find-line input { width: 100%; padding: 0; font: 600 clamp(2.25rem, 1.2rem + 3.4vw, 4.5rem)/1.15 var(--display); letter-spacing: -0.012em; background: none; border: 0; outline: none; caret-color: var(--crimson); caret-shape: block; }
+.found { margin: 0.75rem -0.75rem 0; max-height: calc(100svh - 14rem); overflow-y: auto; scrollbar-width: thin; }
+.found:empty { display: none; }
+.found-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding: 0.5rem 0.75rem; font-size: 1.125rem; cursor: pointer; }
+.found-row[aria-selected='true'] { background: var(--bone); color: var(--black); }
+.found-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.found-row small { flex: none; font-size: 0.9375rem; color: var(--ash); }
+.found-row[aria-selected='true'] small { color: var(--black); }
+.found mark { background: none; color: inherit; font-weight: 700; }
+.found p { padding: 0.5rem 0.75rem; color: var(--ash); }
+/* While it is out, the page behind it steps back a little. */
+.is-pulled :is(main, .foot) { transform: scale(calc(1 - 0.03 * var(--pulled, 0))); transform-origin: 50% var(--mid, 50%); filter: brightness(calc(1 - 0.7 * var(--pulled, 0))); }
+.is-pulled :is(.brand, .bar-end) { opacity: calc(1 - 2.2 * var(--pulled, 0)); }
+.is-pulled .foot { transform-origin: 50% 0; }
+@media (max-width: 799px) {
+  .logo-word { display: none; }
+  .logo-mark { width: 40px; height: 40px; }
+  .bar-get { display: none; }
+  .drawer-tab { min-width: 7.25rem; }
+  .drawer-sheet { width: calc(100% - 1.5rem); }
+  .drawer-menu ul { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  .drawer-menu strong { font-size: 2.125rem; }
+  .drawer-menu span { margin-top: 0.2rem; }
+  .found-row small { display: none; }
+}
+@media (max-width: 359px) { .drawer-tab { min-width: 5.75rem; padding-inline: 1rem; } .bar-end { font-size: 1rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .bar-get { transition: opacity 0.2s, visibility 0.2s; }
+  .find i { animation: blink 1.1s steps(1) infinite; }
+  .drawer-menu a:is(:hover, :focus-visible) strong::after { animation: blink 1.1s steps(1) 0.5s infinite; }
+}
+@keyframes blink { 50% { opacity: 0; } }
+/* Without scripts: a plain list under the bar's upper edge. */
+html:not(.js) .drawer { position: static; }
+html:not(.js) .drawer-sheet { position: static; width: auto; transform: none; }
+html:not(.js) .drawer-menu { padding: 0; }
+html:not(.js) .drawer-menu ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+html:not(.js) .drawer-menu strong { font: 700 1.0625rem/1.4 var(--read); letter-spacing: 0; text-decoration: underline; }
+html:not(.js) .drawer-menu :is(span, strong::after), html:not(.js) .bar-get { display: none; }

@@ -2,6 +2,7 @@
 
 | File | Made from | Licence |
 |---|---|---|
+| `pf-display.woff2` | Grenze SemiBold by Omnibus-Type, from `@fontsource/grenze` 5.3.1 | SIL OFL 1.1 |
 | `pf-source.woff2` | Monaspace Neon 1 by GitHub | SIL OFL 1.1 |
 | `atkinson-next.woff2` | Atkinson Hyperlegible Next by the Braille Institute | SIL OFL 1.1 |
 

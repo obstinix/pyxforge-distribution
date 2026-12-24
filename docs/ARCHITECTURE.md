@@ -29,8 +29,9 @@ an optional `GITHUB_TOKEN` secret raises it to 5,000. When GitHub fails, answers
 `"source": "stale-cache" | "snapshot"` and `"stale": true`, with a shorter browser cache.
 
 **Static-first pages.** Every page is prerendered and complete without JavaScript, and the pages never
-call `/api/v1`. The graph loads after the page is ready, and only on a graphics card with WebGL2;
-everywhere else a picture of it stands in. See [The website](#the-website).
+call `/api/v1`. The background, the block and the graph load after the page is ready, and only on a graphics
+card with WebGL2; everywhere else pictures of them stand in, in the same places. See
+[The website](#the-website).
 
 **Relative URLs; the domain is deferred.** Nothing hard-codes a hostname. `PUBLIC_SITE_URL` (build
 time) enables canonical links, the sitemap and absolute Open Graph URLs. Every internal address goes
@@ -40,27 +41,32 @@ through `to()` in `src/lib/url.ts`, so a sub-path needs only `base` in `astro.co
 
 | Part | Where | Notes |
 |---|---|---|
-| Characters | `src/gl/` | `atlas.ts` draws PF Source into a texture; `gl.ts` is the little WebGL2 and matrix code the site needs. No library |
+| The look | `src/styles/tokens.css`, `controls.css` | Six colours, taken from the logo. Buttons are blocks: one solid for the one main action, an outline for the next; everything else is a text link. The colours of the eight groups and of code belong to the graph and to code |
+| The background | `src/ui/ascii.ts`, `src/assets/art/` | One canvas behind every page. A picture (made by `scripts/art`) is read once for each cell of about 9 × 16 pixels, then a character is chosen for the cell: by its shape where there is an edge, by how much ink it has where there is none. At rest it is dark and moves slowly; near the pointer it lights up, in the middle it inverts, and the light trails behind. `body[data-art='quiet']` dims it behind long texts. `[data-on-art]` marks words that lie on it: no light goes under them. It draws about 14 pictures a second at rest, all of them while something answers, and none in a hidden tab |
+| The block | `src/block/` | The logo as a solid: the intersection of a P and an F on a grid of 4 × 6 × 4 is thirty bricks (`shape.ts`). `material.ts` prints them in the shader, one character a cell, so they are sharp from any distance; `fall.ts` is the weight of equal boxes in space, without DOM; `block.ts` ties both to the page. Drawn with Three.js, which only the home page loads, and only after its words and its download are there |
+| The drawer | `src/ui/drawer.ts`, `outline.ts`, `spring.ts`, `src/components/Bar.astro` | The tab at the top and the sheet it grows into are one line (`outline.ts`), moved by springs that can be caught half way. It holds the pages, or the search (`find.ts`). Without JavaScript it is a list of links |
+| Characters | `src/gl/` | `atlas.ts` draws PF Source into a texture; `gl.ts` is the little WebGL2 and matrix code that the graph and the background need. No library |
 | The graph | `src/graph/` | PyxForge's own source. `explore.ts` names the eight parts while the whole is seen, and lights one package after the other until somebody takes over. `beside.ts` puts a small one on documentation pages and beside the release notes, looking at the packages a text is about; on small screens a flat map stands there. `build.ts` packs about 140,000 characters into 8 bytes each; `scene.ts` draws and moves the camera; `sim.ts` is the weight; `view.ts` ties it to the page. Far packages draw a random part of their characters, enlarged; slow computers get fewer pixels, then fewer characters |
-| Boxes that fall | `src/physics/bodies.ts` | A solver for boxes in the plane (contacts, friction, stacking, sleep) without DOM. No page uses it at the moment |
+| Boxes in the plane | `src/physics/bodies.ts` | A solver for flat boxes (contacts, friction, stacking, sleep) without DOM. No page uses it at the moment |
 | The logo | `src/components/Logo.astro`, `public/favicon.*`, `src/assets/identity/` | One block that is a P from the left and an F from the right. The bar has the drawing for small sizes |
 | The boot sector's machine | `src/panels/` | `emu86.ts` is a tiny emulator, `machine.ts` one machine that several views can show, `vga.ts` and `vgafont.ts` the PC's screen in the font of the video BIOS that QEMU ships. `follow.ts` shows the tutorial's sector beside it, as it is at the step being read |
-| Controls | `src/styles/controls.css` | CSS |
-| Search | `src/pages/search.json.ts`, `src/ui/search.ts` | One JSON file made at build time, and how well an entry answers. The 404 page uses it to find what comes closest |
+| Search | `src/pages/search.json.ts`, `src/ui/search.ts`, `src/ui/find.ts` | One JSON file made at build time, how well an entry answers, and the line in the drawer. The 404 page uses it to find what comes closest |
 | Documentation | `src/content/docs`, `src/lib/docs.ts`, `src/lib/blocks.ts` | Markdown with `{{...}}` for generated lists, recorded output, pictures and diagrams. Asking for something that does not exist fails the build |
 
-Reduced motion is a version of its own: the camera cuts, and nothing moves by itself.
+Reduced motion is a version of its own: the background is one still picture, the block turns and falls in one
+step, the camera cuts, and nothing moves by itself.
 
 ### Generated data
 
 | File | Made by | From |
 |---|---|---|
 | `graph.json`, `sheets.json` | `scripts/graph.mjs` | The packages and files of a checkout |
+| `block.json` | `scripts/block.mjs` | `sheets.json`: for each brick a file, and the lines of it that are printed on the brick |
 | `reference.json` | `scripts/reference.mjs` | A small Go program laid over a checkout with `-overlay`, so it can read PyxForge's internal packages |
 | `cli.json` | `scripts/capture.mjs` | The released program, run on Windows |
 | `releases.json` | `scripts/snapshot.mjs` | GitHub Releases |
 
-The first three name the commit they were made from, and a test keeps them together. CI makes the graph
+The first four name the commit they were made from, and tests keep them together. CI makes the graph
 and the reference again from that release and fails when they differ.
 
 ## Channels

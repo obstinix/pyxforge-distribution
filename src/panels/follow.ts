@@ -31,7 +31,7 @@ if (root) {
     next.textContent = cpu.halted ? 'hlt' : decode(mem, cpu.ip).text;
     says.textContent = text;
     button.hidden = !act;
-    if (act) button.firstElementChild!.textContent = act;
+    if (act) button.textContent = act;
     if (!data) show(BIOS + cpu.screen);
   };
   const fresh = () => ([cpu, mem, was] = [reset(), makeMemory(), null]);
