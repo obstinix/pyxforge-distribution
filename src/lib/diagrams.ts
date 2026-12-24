@@ -20,6 +20,8 @@ interface Diagram {
   sheets: Sheet[];
   /** From, to, and a word on the string. */
   links: [string, string, string?][];
+  /** Column and row of each sheet on a phone, where turning the drawing is not enough. */
+  phone?: Record<string, [number, number]>;
 }
 
 const CW = 214;
@@ -48,6 +50,7 @@ export const DIAGRAMS: Record<string, Diagram> = {
     text: 'The program has two faces, the window and the command line. Both call the same packages, and those own every program PyxForge starts: language servers, shells, compilers, GDB, QEMU and Git.',
     cols: 4,
     rows: 4,
+    phone: { cmd: [0, 0], shell: [0, 1], cli: [1, 1], lsp: [0, 2], term: [0, 3], build: [1, 2], dbg: [1, 3] },
     sheets: [
       { id: 'cmd', x: 0, y: 1, title: 'cmd/pyxforge', lines: ['one program'], group: 'core' },
       { id: 'shell', x: 1, y: 0, title: 'ui/shell', lines: ['the window'], group: 'window' },
@@ -109,6 +112,20 @@ export const DIAGRAMS: Record<string, Diagram> = {
 export function diagram(name: string): string {
   const d = DIAGRAMS[name];
   if (!d) throw new Error(`no diagram called ${name}`);
+  const tall = upright(d);
+  return `<figure class="diagram"><div class="diagram-box">${draw(d, 'is-wide')}${draw(tall, 'is-tall')}</div><figcaption>${esc(d.text)}</figcaption></figure>`;
+}
+
+/** The same sheets from top to bottom. Programs that only close a line are left to the words below. */
+function upright(d: Diagram): Diagram {
+  const sheets = d.sheets.filter((s) => s.lines);
+  const kept = new Set(sheets.map((s) => s.id));
+  const at = d.phone ?? Object.fromEntries(sheets.map((s) => [s.id, [s.y, s.x]]));
+  const placed = sheets.map((s) => ({ ...s, x: at[s.id][0], y: at[s.id][1] }));
+  return { ...d, sheets: placed, links: d.links.filter(([a, b]) => kept.has(a) && kept.has(b)), cols: Math.max(...placed.map((s) => s.x)) + 1, rows: Math.max(...placed.map((s) => s.y)) + 1 };
+}
+
+function draw(d: Diagram, shape: string): string {
   const at = new Map(d.sheets.map((s) => [s.id, s]));
   const w = d.cols * CW - (CW - W) + 4;
   const h = d.rows * RH - (RH - H) + 14;
@@ -131,5 +148,5 @@ export function diagram(name: string): string {
     const back = s.lines ? `<rect x="${x + 5}" y="${y - 5}" width="${W}" height="${H}" class="behind"/>` : '';
     return `<g data-group="${s.group ?? 'tools'}"${s.lines ? '' : ' class="outside"'}>${back}<rect x="${x}" y="${y}" width="${W}" height="${H}" class="sheet"/>${s.lines ? `<rect x="${x}" y="${y}" width="${W}" height="25" class="band"/>` : ''}<text x="${x + 11}" y="${y + (s.lines ? 17 : H / 2 + 5)}" class="name">${esc(s.title)}</text>${(s.lines ?? []).map((l, i) => `<text x="${x + 11}" y="${y + 45 + i * 18}" class="line">${esc(l)}</text>`).join('')}</g>`;
   });
-  return `<figure class="diagram"><div class="diagram-box" tabindex="0" role="region" aria-label="Diagram: ${esc(d.title)}"><svg viewBox="0 0 ${w + 6} ${h}" width="${w + 6}" height="${h}" role="img" aria-label="${esc(d.text)}">${links.join('')}${sheets.join('')}</svg></div><figcaption>${esc(d.text)}</figcaption></figure>`;
+  return `<svg class="${shape}" viewBox="0 0 ${w + 6} ${h}" width="${w + 6}" height="${h}" role="img" aria-label="${esc(d.title)}">${links.join('')}${sheets.join('')}</svg>`;
 }

@@ -2,9 +2,17 @@
 .lost h1 { max-width: 11em; }
 .lost .lede { margin-top: 1.3rem; }
 .lost .acts { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.8rem; }
-.fault pre { padding: 1rem 1.1rem; overflow: auto; font: 500 0.8125rem/1.65 var(--mono); color: var(--text); min-height: 7rem; }
+.faults { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.fault { background: var(--pane-solid); }
+.fault pre { padding: 1rem 1.1rem; overflow: auto; font: 500 1rem/1.7 var(--mono); color: var(--strong); }
+.trap { padding: 0.6rem 1.1rem 0.8rem; font: 500 1rem/1.5 var(--mono); }
+.trap div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); padding-block: 0.4rem; }
+.trap dt { color: var(--dim); }
+.trap dd { color: var(--accent-lit); overflow-wrap: anywhere; }
+.trap dd span { color: var(--dim); font-weight: 450; }
 .fault h2 { font: inherit; }
 .lost nav { grid-column: 1 / -1; }
 .lost nav h2 { font-size: 1.375rem; }
 .lost .ways { margin-top: 0.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 2rem; }
 @media (max-width: 899px) { .lost { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .fault pre { font-size: 0.8125rem; } .trap { font-size: 0.875rem; } .trap div { grid-template-columns: 4.6rem minmax(0, 1fr); } }

@@ -23,8 +23,8 @@ export const warm = (): void => void load();
 
 const press = (q: string) => () => $(q)?.click();
 const actions: Entry[] = [
-  { k: 'Do', t: 'Change the design plainly', w: 'theme source binary switch dark colour', x: 'Alt+T', do: () => void change() },
-  { k: 'Do', t: 'Strike the glass', w: 'break theme shatter crack', x: 'Alt+B', do: () => setTimeout(() => strike(), 120) },
+  { k: 'Do', t: 'Change the design: Source or Binary', w: 'theme switch dark colour plain', x: 'Alt+T', do: () => void change() },
+  { k: 'Do', t: 'Break this page', w: 'strike hit glass theme shatter crack design', x: 'Alt+B', do: () => setTimeout(() => strike(), 120) },
   { k: 'Do', t: 'Turn gravity on or off', w: 'drop panels physics fall throw', x: 'Alt+G', do: () => document.dispatchEvent(new CustomEvent('site:gravity')) },
   { k: 'Do', t: 'Copy the SHA-256 of the installer', w: 'hash checksum verify', do: press('[data-hash] [data-copy]') },
 ];
@@ -76,7 +76,7 @@ export function open(menu = false): void {
   close.addEventListener('click', () => d.close());
   head.append(input, close);
   const foot = document.createElement('p');
-  foot.className = 'palette-foot';
+  foot.className = 'palette-foot keys-only';
   foot.innerHTML = '<span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span>';
   d.append(head, list, foot);
   document.body.append(d);

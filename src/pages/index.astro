@@ -8,6 +8,7 @@ import Machine from '../components/panels/Machine.astro';
 import Package from '../components/Package.astro';
 import Sector from '../components/panels/Sector.astro';
 import Shot from '../components/Shot.astro';
+import Str from '../components/Str.astro';
 import Terminal from '../components/panels/Terminal.astro';
 import data from '../data/graph.json';
 import { release, released, REPO_URL, status, version } from '../lib/site';
@@ -34,12 +35,12 @@ const parts = [
         <button type="button" class="btn btn-icon btn-small" data-graph-do="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
         <button type="button" class="btn btn-icon btn-small" data-graph-do="out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>
         <button type="button" class="btn btn-small" data-graph-do="home"><span>Reset</span></button>
-        <button type="button" class="btn btn-small" data-gravity aria-pressed="false"><span data-label>Gravity off</span></button>
+        <button type="button" class="btn btn-small" data-gravity aria-pressed="false"><span data-label>Turn gravity on</span></button>
       </div>
     </div>
 
     <section class="hero" data-stop="hero">
-      <div class="hero-text">
+      <div class="hero-text" data-quiet>
         <h1 data-chars-type>A native editor that builds, boots and debugs operating systems.</h1>
         <p class="lede">PyxForge puts the editor, the terminal, QEMU and GDB in one window, around one small project file. It is a single program written in Go, with no browser engine inside, no account and no telemetry.</p>
         <div class="acts">
@@ -48,12 +49,12 @@ const parts = [
         </div>
         <p class="meta">Windows 10 (1809) or later, 64-bit. <a href={to('/download')}>Checksum, SmartScreen and Linux</a></p>
       </div>
-      <p class="hero-note meta">This is PyxForge’s own source: {t.packages} packages, {t.files} files, {n(t.lines)} lines at <a href={`${REPO_URL}/tree/${data.commit}`}>{data.commit.slice(0, 7)}</a>. Drag to turn it, pull a package, or click one to read it. <kbd>Ctrl</kbd> + wheel zooms.</p>
+      <p class="hero-note" data-quiet>This is PyxForge’s own source: {t.packages} packages, {n(t.lines)} lines of Go. Drag it, pull it, click a package to read it. The page itself is glass: <button type="button" class="as-link" data-strike>break it</button>.</p>
     </section>
 
     {parts.map((p, i) => (
       <section class:list={['part', i % 2 && 'is-right']} data-stop={p.id} data-group={p.id} id={p.id}>
-        <div class="part-text pane">
+        <div class="part-text pane" data-quiet>
           <h2 data-chars-type>{p.title}</h2>
           <p>{p.text}</p>
           <Shot name={p.shot} alt={p.alt} sizes="(max-width: 960px) 92vw, 42rem" />
@@ -63,21 +64,33 @@ const parts = [
     ))}
   </div>
 
+  <section class="whole wrap">
+    <header>
+      <h2 data-chars-type>All of it in one window</h2>
+      <p class="lede">A boot sector stopped at its nineteenth line: the code, the registers that the last instruction changed, and the memory it was read from.</p>
+    </header>
+    <Shot name="debug" alt="PyxForge with boot.asm paused at line 19, the registers ax, si and ip marked as changed, and memory from address 7c00" sizes="(max-width: 1700px) 94vw, 100rem" />
+  </section>
+
+  <Str from="internal/gdb" />
+
   <section class="bench wrap" id="bench">
     <header>
       <h2 data-chars-type>Take it apart</h2>
-      <p class="lede">These 512 bytes are the boot sector that comes with PyxForge, and they run here: every panel shows the same machine. Step through it, set breakpoints, read any byte. Then pull a panel off the page by its title bar and throw it.</p>
+      <p class="lede">These 512 bytes are the boot sector that comes with PyxForge. Boot them here, or go through them one instruction at a time: every panel shows the same machine. Then take a panel by its title bar, pull it off the page and throw it.</p>
       <div class="acts">
-        <button type="button" class="btn btn-main" data-act="step"><span>Step one instruction</span></button>
-        <button type="button" class="btn" data-gravity aria-pressed="false"><span data-label>Gravity off</span></button>
-        <button type="button" class="btn" data-send-home hidden><span data-label>Send panels home</span></button>
+        <button type="button" class="btn btn-main" data-act="boot"><span>Boot it</span></button>
+        <button type="button" class="btn" data-act="step"><span>Step one instruction</span></button>
+        <button type="button" class="btn" data-gravity aria-pressed="false"><span data-label>Turn gravity on</span></button>
       </div>
     </header>
     <div class="grid">
-      <Editor /><Debugger /><Machine /><Build /><Terminal /><Sector />
+      <Editor /><Debugger /><Machine /><Terminal /><Build /><Sector />
     </div>
     <p class="meta note">A demonstration. In this page a small 8086 emulator runs the sector, and the terminal and the build log replay what pyxforge printed on Windows for exactly these commands. The app itself uses QEMU, GDB and your compilers.</p>
   </section>
+
+  <Str from="internal/build" />
 
   <section class="start wrap" id="start">
     <h2 data-chars-type>From download to a booted sector</h2>

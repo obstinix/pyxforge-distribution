@@ -1,5 +1,5 @@
 // The page is a sheet of glass, and the other design is behind it. Strike it four times and it breaks.
-// The first blow comes from a "Strike the glass" control or from Alt+B; while it is cracked, every
+// The first blow comes from a "Break the page" control or from Alt+B; while it is cracked, every
 // click or tap strikes where it lands, and left alone the cracks close again. Escape closes them at
 // once. The plain switch changes the design without any of this.
 import { $$, applyTheme, calm, say, theme, type Theme } from '../ui/env';
@@ -81,6 +81,9 @@ async function shatter(at: Pt): Promise<void> {
     s.canvas.setAttribute('data-no-snapshot', '');
     s.draw(0);
     document.body.append(s.canvas);
+    // The glass has to be on the screen before the page behind it changes.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    s.draw(0);
     cracks?.destroy();
     cracks = null;
     cover?.remove();
@@ -147,9 +150,9 @@ export function strike(at?: Pt): void {
 export function mountGlass(): void {
   addEventListener('pointermove', (e) => (pointer = [e.clientX, e.clientY]), { passive: true });
   document.addEventListener('click', (e) => {
-    const t = (e.target as HTMLElement).closest?.('[data-strike], [data-theme-switch]');
+    const t = (e.target as HTMLElement).closest?.<HTMLElement>('[data-strike], [data-theme-set]');
     if (!t) return;
-    if (t.hasAttribute('data-theme-switch')) return void change();
+    if (t.dataset.themeSet) return void (t.dataset.themeSet !== theme() && change(t.dataset.themeSet as Theme));
     // A key press has no place: it strikes somewhere near the middle.
     const me = e as MouseEvent;
     strike(me.detail ? [me.clientX, me.clientY] : undefined);
@@ -168,7 +171,7 @@ export function mountGlass(): void {
     },
     true,
   );
-  const sync = () => $$('[data-theme-switch]').forEach((s) => s.setAttribute('aria-checked', String(theme() === 'binary')));
+  const sync = () => $$('[data-theme-set]').forEach((s) => s.setAttribute('aria-pressed', String(s.dataset.themeSet === theme())));
   document.addEventListener('themechange', sync);
   sync();
   // The cracks belong to this size of the window.

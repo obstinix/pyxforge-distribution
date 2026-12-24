@@ -3,7 +3,7 @@
 //   eat      the solid surface is eaten away around the pointer into the characters it is made of
 //   scatter  the outline becomes a train of characters that step aside for the pointer
 //   settle   (tabs) characters shuffle under the label until they are a line
-//   flip     (switches) bits flip across the track
+//   flip     (the switch between designs) bits flip across it
 // Cells under a label stay solid or empty, so a label is always read on a plain ground.
 import { $$, calm, theme } from './env';
 
@@ -197,7 +197,7 @@ class Surface {
     let y = c.y + sy / 2;
     if (rim) {
       // Walk around the outline: this cell shows the character that has got this far.
-      const p = j === 0 ? i : i === cols - 1 ? cols + j : j === rows - 1 ? cols + rows + (cols - i) : 2 * cols + rows + (rows - j);
+      const p = j === 0 ? i : i === cols - 1 ? cols + j : j === rows - 1 ? cols + rows + i : 2 * cols + rows + j;
       const n = this.chars.length;
       g.fillStyle = c.e > 0.4 ? col.lit : col.edge;
       g.globalAlpha = 0.45 + 0.55 * c.e;
@@ -242,10 +242,10 @@ class Surface {
 }
 
 /** The characters a control is made of: what it leads to, or what it stands for. */
-const material = (el: HTMLElement): string => (el.dataset.chars || (el as HTMLAnchorElement).href?.replace(/^https?:\/\//, '') || el.textContent || '').replace(/\s+/g, '') || '01';
+const material = (el: HTMLElement): string => (el.dataset.chars || (el as HTMLAnchorElement).pathname || el.textContent || '').replace(/\s+/g, '') || '01';
 
 export function mountSurfaces(root: ParentNode = document): void {
   for (const el of $$('.btn', root)) if (!el.dataset.fx) (el.dataset.fx = el.classList.contains('btn-main') ? 'eat' : 'scatter'), new Surface(el, el.dataset.fx, material(el));
   for (const el of $$('.tab, [role="tab"]', root)) if (!el.dataset.fx) (el.dataset.fx = 'settle'), new Surface(el, 'settle', '01<>/{}[]=+-*');
-  for (const el of $$('.switch', root)) if (!el.dataset.fx) (el.dataset.fx = 'flip'), new Surface(el, 'flip', '01');
+  for (const el of $$('.design button', root)) if (!el.dataset.fx) (el.dataset.fx = 'flip'), new Surface(el, 'flip', '01');
 }

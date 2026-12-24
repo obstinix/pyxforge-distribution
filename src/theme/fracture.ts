@@ -156,6 +156,23 @@ export function fracture(w: number, h: number, impact: Pt, count: number, seed: 
   return { w, h, nodes, edges, shards, at };
 }
 
+/**
+ * The joints nearest to a point, one for each direction around it: where the first splits of a blow
+ * lead. Corners of the sheet are left out, because nothing can crack there.
+ */
+export function around(f: Fracture, from: Pt, most = 6): number[] {
+  const near = f.nodes
+    .map((n, i) => ({ i, d: Math.hypot(n[0] - from[0], n[1] - from[1]), a: Math.atan2(n[1] - from[1], n[0] - from[0]) }))
+    .filter((n) => f.at[n.i].some((e) => !f.edges[e].border))
+    .sort((a, b) => a.d - b.d);
+  const out: typeof near = [];
+  for (const n of near) {
+    if (out.length === most || (out.length > 2 && n.d > out[0].d * 3 + 90)) break;
+    if (out.every((o) => Math.abs(Math.atan2(Math.sin(o.a - n.a), Math.cos(o.a - n.a))) > 0.7)) out.push(n);
+  }
+  return out.map((n) => n.i);
+}
+
 export interface Growth {
   edge: number;
   from: number; // the node the crack enters by
@@ -172,15 +189,10 @@ export function grow(f: Fracture, from: Pt, reach: number, seed: number, keep = 
   const cost = f.edges.map((e) => (e.border ? Infinity : e.length * (0.7 + rand() * 0.6)));
   const dist = f.nodes.map(() => Infinity);
   const via = f.nodes.map(() => -1);
-  // Start at the nearest joint, but not at a corner of the sheet, where nothing can crack.
-  const away = (n: Pt) => Math.hypot(n[0] - from[0], n[1] - from[1]);
-  let start = -1;
-  f.nodes.forEach((n, i) => {
-    if (f.at[i].some((e) => !f.edges[e].border) && (start < 0 || away(n) < away(f.nodes[start]))) start = i;
-  });
-  if (start < 0) return [];
-  dist[start] = 0;
-  const open = new Set([start]);
+  const starts = around(f, from);
+  if (!starts.length) return [];
+  for (const s of starts) dist[s] = 0;
+  const open = new Set(starts);
   while (open.size) {
     let n = -1;
     for (const i of open) if (n < 0 || dist[i] < dist[n]) n = i;
@@ -197,7 +209,7 @@ export function grow(f: Fracture, from: Pt, reach: number, seed: number, keep = 
     }
   }
   const out: Growth[] = [];
-  const kept = new Set([start]);
+  const kept = new Set(starts);
   const order = f.nodes.map((_, i) => i).filter((i) => via[i] >= 0 && dist[i] < reach).sort((a, b) => dist[a] - dist[b]);
   for (const n of order) {
     const e = f.edges[via[n]];

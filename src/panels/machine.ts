@@ -50,7 +50,7 @@ class Machine {
       return;
     }
     this.timer = window.setInterval(() => {
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 5; i++) {
         this.one();
         if (this.cpu.halted || this.cpu.fault || this.breaks.has(this.cpu.ip)) {
           this.stop();

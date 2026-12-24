@@ -1,7 +1,7 @@
 // Markdown to HTML at build time, for the docs and the changelog. Raw HTML in the source is shown
 // as text, images are dropped, and every internal link goes through to().
 import { Marked, type Tokens } from 'marked';
-import { esc, highlight } from './highlight';
+import { esc, highlight, whole } from './highlight';
 import { to } from './url';
 
 export interface Heading {
@@ -12,6 +12,14 @@ export interface Heading {
 
 const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 export const slug = (s: string) => plain(s).toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-');
+
+/** A table that stays a table to a screen reader when a phone lays its rows out as blocks. */
+export function tableHtml(name: string, head: string[], rows: string[][]): string {
+  const headed = head.some(Boolean);
+  const top = headed ? `<thead role="rowgroup"><tr role="row">${head.map((h) => `<th role="columnheader">${esc(h)}</th>`).join('')}</tr></thead>` : '';
+  const body = rows.map((r) => `<tr role="row">${r.map((c, i) => `<td role="cell"${i > 1 && head[i] ? ` data-label="${esc(head[i])}"` : ''}>${c}</td>`).join('')}</tr>`).join('');
+  return `<div class="table" data-cols="${head.length}" tabindex="0" role="region" aria-label="${esc(name)}"><table role="table">${top}<tbody role="rowgroup">${body}</tbody></table></div>`;
+}
 
 /** One code block with its copy button (the button is shown only when scripts run). */
 export function codeBlock(code: string, lang: string, label = 'Copy'): string {
@@ -46,8 +54,7 @@ export function render(markdown: string, shift = 0, blocks: string[] = []): { ht
         const section = headings.at(-1)?.text;
         const name = `${section ? `${section}: ` : ''}${t.header.map((h) => plain(h.text)).filter(Boolean).join(', ') || 'details'}`;
         const headed = t.header.some((h) => h.text.trim());
-        const cell = (c: Tokens.TableCell, tag: string) => `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>`;
-        return `<div class="table" data-cols="${t.header.length}" tabindex="0" role="region" aria-label="${esc(name)}"><table>${headed ? `<thead><tr>${t.header.map((c) => cell(c, 'th')).join('')}</tr></thead>` : ''}<tbody>${t.rows.map((r) => `<tr>${r.map((c) => cell(c, 'td')).join('')}</tr>`).join('')}</tbody></table></div>\n`;
+        return `${tableHtml(name, headed ? t.header.map((h) => plain(h.text)) : t.header.map(() => ''), t.rows.map((r) => r.map((c) => whole(this.parser.parseInline(c.tokens)))))}\n`;
       },
     },
   });

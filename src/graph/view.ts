@@ -5,7 +5,7 @@ import sheetsUrl from '../data/sheets.json?url';
 import { clamp, lerp, type Vec3 } from '../gl/gl';
 import { calm, say, theme, type Theme } from '../ui/env';
 import { LOOKS } from './looks';
-import { Scene, type Pose } from './scene';
+import { Scene, type Pose, type Room } from './scene';
 import { GROUP_NAMES, type GraphData, type Group, type SheetData } from './types';
 
 export const graph = graphJson as unknown as GraphData;
@@ -18,13 +18,15 @@ export interface Stop {
   group: Group | null;
 }
 export interface Options {
-  pose: () => Pose;
+  pose: (scene?: Scene) => Pose;
   stops?: Stop[];
   /** Where to put the package's panel. */
   panel: HTMLElement;
   onChoose?: (node: number) => void;
-  /** Room the panel takes, as a shift of the picture, while a package is open. */
-  shift: () => [number, number];
+  /** Called with the part of the work the page has come to. */
+  onStop?: (group: Group | null) => void;
+  /** What the panel and the controls cover while a package is open. */
+  room: () => Room;
 }
 
 const centre = (g: Group): Vec3 => {
@@ -92,6 +94,7 @@ export class View {
     const max = r.width < 700 ? 2 : 1.75;
     this.scene.resize(this.canvas.clientWidth, this.canvas.clientHeight, Math.max(0.75, Math.min(max, devicePixelRatio || 1) * this.quality));
     this.dirty = 2;
+    if (this.scene.chosen < 0) this.travel();
     this.wake();
   }
 
@@ -160,7 +163,7 @@ export class View {
   /** Follows the page: between two parts of the text the camera is between their two places. */
   travel(jump = false): void {
     const stops = this.o.stops;
-    const home = this.o.pose();
+    const home = this.o.pose(this.scene);
     let pose = home;
     let group: Group | null = null;
     if (stops?.length) {
@@ -185,6 +188,7 @@ export class View {
       }
       const near = stops[at.reduce((best, y, k) => (Math.abs(y) < Math.abs(at[best]) ? k : best), 0)];
       group = near.group;
+      this.o.onStop?.(group);
     }
     if (this.scene.chosen >= 0) {
       // Reading on closes the package.
@@ -194,9 +198,19 @@ export class View {
     }
     this.scene.lit = group;
     this.base = pose;
+    this.hush();
     this.scene.go(pose, 4.5);
     if (jump) this.scene.jump();
     this.wake();
+  }
+
+  /** Finds where the page's words stand over the picture. */
+  private hush(): void {
+    const c = this.canvas.getBoundingClientRect();
+    this.scene.quiet = [...document.querySelectorAll('[data-quiet]')]
+      .map((q) => q.getBoundingClientRect())
+      .filter((r) => r.width && r.bottom > c.top && r.top < c.bottom)
+      .map((r) => [r.left - c.left - 8, r.top - c.top - 8, r.right - c.left + 8, r.bottom - c.top + 8]);
   }
 
   home(): void {
@@ -216,6 +230,8 @@ export class View {
     if (i === was) return;
     s.chosen = i;
     s.hover = -1;
+    if (i >= 0) s.quiet = [];
+    else this.hush();
     const { panel } = this.o;
     if (i < 0) {
       panel.hidden = true;
@@ -227,7 +243,7 @@ export class View {
       this.fill(i);
       panel.hidden = false;
       this.openedAt = scrollY;
-      if (fly) s.go(s.poseFor(i, this.o.shift()), 3.2);
+      if (fly) s.go(s.poseFor(i, this.o.room()), 3.2);
       const n = graph.nodes[i];
       say(`${n.path}. ${n.about} ${s.neighbours(i).size - 1} connections.`);
     }

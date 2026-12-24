@@ -10,10 +10,11 @@ if (spy) {
     const line = 0.22 * innerHeight;
     // At the very end the last heading may never reach the line: the end of the page belongs to it.
     const end = scrollY + innerHeight > document.documentElement.scrollHeight - 4;
-    const next = end ? heads.at(-1) : (heads.filter((h) => h.getBoundingClientRect().top < line).at(-1) ?? heads[0]);
-    if (next === now || !next) return;
+    const next = end ? heads.at(-1) : heads.filter((h) => h.getBoundingClientRect().top < line).at(-1);
+    if (next === now) return;
     if (now) links.get(now.id)!.removeAttribute('aria-current');
     now = next;
+    if (!next) return;
     const a = links.get(next.id)!;
     a.setAttribute('aria-current', 'location');
     if (a.offsetTop < spy.scrollTop || a.offsetTop > spy.scrollTop + spy.clientHeight - 40) spy.scrollTop = a.offsetTop - spy.clientHeight / 2;

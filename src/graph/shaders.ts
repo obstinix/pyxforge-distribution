@@ -83,7 +83,7 @@ export const CHAR_VS = /* glsl */ `${COMMON}${SHEETS}${ATLAS_GLSL}
     int g = int(c < .5 ? aMark.x : aMark.z), kind = int(c < .5 ? aMark.y : aMark.w);
     // On the way from one to the other a character tries on others.
     if (!title && c > .04 && c < .96 && g > 0) g = 1 + int(hash(aRand * 91. + floor(uTime * 22.)) * 93.);
-    vec2 from = vec2(aPlace.xy), to = vec2(aPlace.zw) * vec2(1., 1.62);
+    vec2 from = vec2(aPlace.xy), to = vec2(aPlace.zw);
     vec2 cell = title ? vec2(aPlace.x, 0.) : mix(from, to, e);
     float big = title ? 1.18 : 1.;
     vec2 at = vec2(-${f(SHEET_W / 2 - 0.3)}, ${f(SHEET_H / 2)}) + vec2((cell.x + .5 + (k.x - .5) * uGrow) * ${f(CW)} * big, title ? -.13 - k.y * ${f(CH)} * big : -.8 - (cell.y + .5 + (k.y - .5) * uGrow) * ${f(CH)});

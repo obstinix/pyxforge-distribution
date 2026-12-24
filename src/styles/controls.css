@@ -47,18 +47,6 @@ html[data-theme='binary'] .btn-main { font-weight: 600; }
 .tablist [role='tab'][aria-selected='true'] { color: var(--strong); }
 .tablist [role='tab'][aria-selected='true']::after { background: var(--accent); }
 
-/* A switch is one bit: its track shows 0 or 1. */
-.switch { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 2rem; padding: 0; background: none; border: 0; font: 500 0.8125rem/1 var(--mono); color: var(--text); cursor: pointer; }
-.switch .bit { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 2.75rem; height: 1.375rem; align-items: center; text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--faint); background: var(--deep); border: 1px solid var(--edge); border-radius: var(--r-s); }
-.switch .bit::before { content: ''; position: absolute; top: 1px; bottom: 1px; left: 1px; width: calc(50% - 1px); background: var(--edge); border-radius: calc(var(--r-s) - 2px); }
-.switch .bit i { position: relative; font-style: normal; }
-.switch .bit i:first-child { color: var(--strong); }
-.switch[aria-checked='true'] .bit::before { left: 50%; background: var(--accent); }
-.switch[aria-checked='true'] .bit i:first-child { color: var(--faint); }
-.switch[aria-checked='true'] .bit i:last-child { color: var(--on-accent); }
-.switch:hover .bit { border-color: var(--strong); }
-.switch:disabled { opacity: 0.5; cursor: not-allowed; }
-
 .field { height: 2.75rem; width: 100%; padding: 0 0.9rem; font: 450 0.9375rem/1 var(--mono); color: var(--strong); background: var(--deep); border: 1px solid var(--edge); border-radius: var(--r-s); }
 .field::placeholder { color: var(--faint); opacity: 1; }
 .field:hover { border-color: var(--dim); }
@@ -95,13 +83,12 @@ html:not([data-theme='binary']) .in-binary, html[data-theme='binary'] .in-source
 
 @media (prefers-reduced-motion: no-preference) {
   .btn, .field, .shot .pic { transition: border-color 0.14s, color 0.14s; }
-  .switch .bit::before { transition: left 0.16s cubic-bezier(0.3, 0, 0.1, 1), background-color 0.16s; }
 }
 
 /* Characters laid over things by src/ui. */
 .fx, .type-fx { position: absolute; pointer-events: none; }
-.tab > .fx, [role='tab'] > .fx, .switch > .fx { inset: 0; }
-.switch, [data-chars-type] { position: relative; }
+.tab > .fx, [role='tab'] > .fx, .design .fx { inset: 0; }
+.design button, [data-chars-type] { position: relative; }
 .type-fx { inset: 0; width: 100%; height: 100%; }
 .is-forming { -webkit-text-fill-color: color-mix(in srgb, var(--strong) calc(var(--formed, 0) * 100%), transparent); }
 .fx-layer { position: fixed; inset: 0; width: 100vw; height: 100%; z-index: 70; pointer-events: none; }

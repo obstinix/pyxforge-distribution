@@ -5,8 +5,8 @@ import cli from '../data/cli.json';
 import reference from '../data/reference.json';
 import { CONFIG } from './config-keys';
 import { diagram } from './diagrams';
-import { esc } from './highlight';
-import { codeBlock, slug } from './markdown';
+import { esc, whole } from './highlight';
+import { codeBlock, slug, tableHtml } from './markdown';
 
 type Run = { command: string; exit: number | null; out: string; err: string };
 const runs = cli.runs as Record<string, Run>;
@@ -17,7 +17,7 @@ const byId = new Map(commands.map((c) => [c.id, c]));
 const code = (s: string) => `<code>${esc(s)}</code>`;
 const key = (s: string) => `<kbd>${esc(s)}</kbd>`;
 const table = (name: string, head: string[], rows: string[][]) =>
-  `<div class="table" data-cols="${head.length}" tabindex="0" role="region" aria-label="${esc(name)}"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  tableHtml(name, head, rows);
 
 const command = (id: string): Command => {
   const c = byId.get(id);
@@ -66,7 +66,7 @@ export function block(name: string, arg: string): string {
       return codeBlock(r.out.trimEnd(), 'text');
     }
     case 'cli':
-      return table('Commands', ['Command', 'What it does'], reference.cli.map((c) => [`<a href="#pyxforge-${c.name}">${code(`pyxforge ${c.name}`)}</a>`, esc(c.summary)]));
+      return table('Commands', ['Command', 'What it does'], reference.cli.map((c) => [`<a href="#pyxforge-${c.name}">${code(`pyxforge ${c.name}`)}</a>`, whole(esc(c.summary))]));
     case 'config':
       return table(`Keys of ${arg}`, ['Key', 'What it sets', 'Type and default', 'Example'], reference.config.filter((k) => k.table === arg).map((k) => {
         const [about, example] = CONFIG[`${k.table} ${k.key}`] ?? [];

@@ -1,5 +1,7 @@
 // Build-time colouring for the few languages the docs use. Only comments, strings, keys and
 // numbers are marked: enough to find your way, and nothing runs in the browser.
+/** An option such as --json is one word: it never breaks after its dashes. */
+export const whole = (html: string) => html.replace(/(^|[\s([])(--?[a-z][\w-]*)/g, '$1<span class="nw">$2</span>');
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const RULES: Record<string, RegExp> = {

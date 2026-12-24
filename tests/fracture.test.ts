@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fracture, grow, type Pt } from '../src/theme/fracture';
+import { around, fracture, grow, type Pt } from '../src/theme/fracture';
 
 const area = (p: readonly Pt[]) => Math.abs(p.reduce((a, [x, y], i) => a + x * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * y, 0) / 2);
 
@@ -13,8 +13,8 @@ describe('fracture', () => {
     });
     it(`grows cracks in it that stay connected to the blow`, () => {
       const g = grow(f, at, 300, 3);
-      expect(g.length).toBeGreaterThan(3);
-      const reached = new Set([g[0].from]);
+      expect(g.length + around(f, at).length).toBeGreaterThan(3);
+      const reached = new Set(around(f, at));
       for (const c of g) {
         expect(reached.has(c.from)).toBe(true);
         const e = f.edges[c.edge];

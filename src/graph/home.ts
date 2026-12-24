@@ -7,6 +7,7 @@ const host = $('[data-graph-home]')!;
 async function start(): Promise<void> {
   const { View, poseOf } = await import('./view');
   const wide = () => innerWidth >= 960;
+  const rem = (n: number) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
   const poses: Record<string, () => ReturnType<typeof poseOf>> = {
     hero: () => (wide() ? { at: [10, 0, 8], yaw: 0.2, pitch: 0.05, far: 92, shift: [-0.3, 0.02] } : { at: [6, -4, 6], yaw: 0.25, pitch: 0.12, far: 112, shift: [0, -0.62] }),
     edit: () => poseOf('edit', -0.55, 0.14, wide() ? 58 : 74, wide() ? [-0.42, 0] : [0, -0.5]),
@@ -18,7 +19,8 @@ async function start(): Promise<void> {
     pose: poses.hero,
     stops: $$('[data-stop]', host).map((el) => ({ el, pose: poses[el.dataset.stop!], group: el.dataset.stop === 'hero' ? null : (el.dataset.stop as Group) })),
     panel: $('[data-package]', host)!,
-    shift: () => (wide() ? [0.28, 0] : [0, -0.4]),
+    room: () => (wide() ? { left: 24, right: rem(26), top: 40, bottom: 70 } : { left: 8, right: 8, top: 60, bottom: $('.stage', host)!.clientHeight * 0.6 }),
+    onStop: (g) => (host.dataset.at = g ?? 'hero'),
     onChoose: (i) => host.classList.toggle('has-package', i >= 0),
   });
   if (!view) return void host.classList.add('is-still');

@@ -8,7 +8,7 @@ import { step, wake, type Box, type World } from './bodies';
 
 const BAR_W = 268;
 const LIE = 1700; // ms a panel lies open before it folds
-const LOOSE = { w: 430, h: 310 }; // a loose panel is smaller, so that several have room to fall
+const LOOSE = { w: 440, h: 330 }; // the size of each when several are let go, so that they have room to fall
 
 interface Loose extends Box {
   el: HTMLElement;
@@ -41,7 +41,15 @@ function place(b: Loose): void {
   b.el.style.transform = `translate(${(b.x - b.w / 2).toFixed(2)}px, ${(b.y - b.h / 2).toFixed(2)}px) rotate(${b.a.toFixed(4)}rad)`;
 }
 
-function detach(el: HTMLElement): Loose {
+/** Moves a panel to another parent without losing how far its lists were scrolled. */
+function carry(el: HTMLElement, move: () => void): void {
+  const at = [...el.querySelectorAll<HTMLElement>('*')].filter((x) => x.scrollTop || x.scrollLeft).map((x) => [x, x.scrollTop, x.scrollLeft] as const);
+  move();
+  for (const [x, t, l] of at) (x.scrollTop = t), (x.scrollLeft = l);
+}
+
+/** Takes a panel off the page. One pulled by hand keeps its size; of many let go together each is smaller. */
+function detach(el: HTMLElement, small = false): Loose {
   const r = el.getBoundingClientRect();
   const slot = document.createElement('div');
   slot.className = 'slot';
@@ -52,11 +60,11 @@ function detach(el: HTMLElement): Loose {
   back.textContent = `The ${name(el)} is loose. Bring it back.`;
   slot.append(back);
   el.replaceWith(slot);
-  layer.append(el);
+  carry(el, () => layer.append(el));
   el.classList.add('is-loose');
   el.style.width = `${r.width}px`;
   el.style.height = `${r.height}px`;
-  const b: Loose = { el, slot, x: r.left + r.width / 2, y: r.top + r.height / 2, a: 0, vx: 0, vy: 0, va: 0, w: r.width, h: r.height, full: { w: Math.min(r.width, LOOSE.w), h: Math.min(r.height, LOOSE.h) }, folded: false, landed: 0, z: ++top };
+  const b: Loose = { el, slot, x: r.left + r.width / 2, y: r.top + r.height / 2, a: 0, vx: 0, vy: 0, va: 0, w: r.width, h: r.height, full: small ? { w: Math.min(r.width, LOOSE.w), h: Math.min(r.height, LOOSE.h) } : { w: r.width, h: Math.min(r.height, innerHeight * 0.72) }, folded: false, landed: 0, z: ++top };
   back.addEventListener('click', () => home(b));
   el.style.zIndex = String(b.z);
   loose.set(el, b);
@@ -102,7 +110,7 @@ function home(b: Loose): void {
   const angle = b.a;
   loose.delete(el);
   world.boxes = world.boxes.filter((x) => x !== b);
-  slot.replaceWith(el);
+  carry(el, () => slot.replaceWith(el));
   el.classList.remove('is-loose', 'is-held', 'is-folded');
   for (const p of ['width', 'height', 'transform', 'zIndex'] as const) el.style[p] = '';
   const to = el.getBoundingClientRect();
@@ -134,7 +142,7 @@ export function dropAll(): number {
     return r.bottom > 0 && r.top < innerHeight;
   });
   near.forEach((p, i) => {
-    const b = detach(p);
+    const b = detach(p, true);
     // Not all at once: each has its own nudge, turn and moment.
     b.vx = (i - (near.length - 1) / 2) * 40 + (Math.random() - 0.5) * 420;
     b.vy = -Math.random() * 520;

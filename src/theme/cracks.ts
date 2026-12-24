@@ -1,13 +1,15 @@
 // The cracks before the break: lines along the fracture, drawn over the page, and the characters that
 // each hit knocks out of it.
 import type { Theme } from '../ui/env';
-import { grow, rng, type Fracture, type Growth, type Pt } from './fracture';
+import { around, grow, rng, type Fracture, type Growth, type Pt } from './fracture';
 
 interface Hit {
   at: Pt;
   begun: number;
   reach: number;
   growth: Growth[];
+  /** The first splits: straight from where it was struck to the joints around it. */
+  rays: Pt[];
 }
 interface Bit {
   x: number;
@@ -48,7 +50,7 @@ export class Cracks {
 
   hit(at: Pt, reach: number, seed: number, keep: number): void {
     const now = performance.now();
-    this.hits.push({ at, begun: this.still ? now - GROW_MS : now, reach, growth: grow(this.f, at, reach, seed, keep) });
+    this.hits.push({ at, begun: this.still ? now - GROW_MS : now, reach, growth: grow(this.f, at, reach, seed, keep), rays: around(this.f, at).map((i) => this.f.nodes[i]) });
     const r = rng(seed ^ 0x51ed);
     if (!this.still)
       for (let i = 0; i < 34; i++) {
@@ -117,6 +119,19 @@ export class Cracks {
           g.lineTo(p[0] + (q[0] - p[0]) * s + dx, p[1] + (q[1] - p[1]) * s + dy);
         }
         g.stroke();
+      }
+      for (const h of this.hits) {
+        const t = Math.min(1, (now - h.begun) / 90) * (1 - heal);
+        g.lineWidth = 1.7 * k;
+        for (const r of h.rays) {
+          // A split wavers a little on its way, the same way every time.
+          const [mx, my] = [(h.at[0] + r[0]) / 2 + (r[1] - h.at[1]) * 0.05, (h.at[1] + r[1]) / 2 - (r[0] - h.at[0]) * 0.05];
+          g.beginPath();
+          g.moveTo(h.at[0] + dx, h.at[1] + dy);
+          g.lineTo(h.at[0] + (mx - h.at[0]) * t + dx, h.at[1] + (my - h.at[1]) * t + dy);
+          if (t >= 1) g.lineTo(r[0] + dx, r[1] + dy);
+          g.stroke();
+        }
       }
     }
     if (!this.healing) for (const h of this.hits) this.crush(h);

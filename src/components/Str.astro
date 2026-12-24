@@ -1,0 +1,11 @@
+---
+// A string of the graph across the page: the imports of one package, as its links are drawn.
+import graph from '../data/graph.json';
+interface Props { from: string }
+const { from } = Astro.props;
+const i = graph.nodes.findIndex((n) => n.path === from);
+if (i < 0) throw new Error(`no package ${from}`);
+const uses = graph.links.filter((l) => l[0] === i).map((l) => graph.nodes[l[1]]);
+const line = Array.from({ length: Math.ceil(26 / uses.length) }, () => uses).flat().slice(0, 26);
+---
+<div class="str" aria-hidden="true" data-string><p>{line.map((n) => <span data-group={n.group}>{`import "${n.path}"`}</span>)}</p></div>

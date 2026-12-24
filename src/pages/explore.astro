@@ -29,12 +29,12 @@ const t = data.totals;
       <canvas tabindex="0" role="application" aria-roledescription="3D graph" aria-label="The packages of PyxForge as a graph. Arrow keys turn it, plus and minus zoom, comma and full stop go from package to package, Enter opens one, Escape closes it. The list beside it has the same."></canvas>
       <Still />
       <Package />
-      <p class="how meta">Drag to turn, <kbd>Shift</kbd> + drag to move, <kbd>Ctrl</kbd> + wheel to zoom. Pull a package to feel what hangs on it.</p>
+      <p class="how meta" data-quiet>Drag to turn, <kbd>Shift</kbd> + drag to move, <kbd>Ctrl</kbd> + wheel to zoom. Pull a package to feel what hangs on it.</p>
       <div class="graph-tools" role="group" aria-label="Graph">
         <button type="button" class="btn btn-icon btn-small" data-graph-do="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
         <button type="button" class="btn btn-icon btn-small" data-graph-do="out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>
         <button type="button" class="btn btn-small" data-graph-do="home"><span>Reset</span></button>
-        <button type="button" class="btn btn-small" data-gravity aria-pressed="false"><span data-label>Gravity off</span></button>
+        <button type="button" class="btn btn-small" data-gravity aria-pressed="false"><span data-label>Turn gravity on</span></button>
       </div>
     </div>
   </div>

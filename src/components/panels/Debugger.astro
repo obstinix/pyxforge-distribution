@@ -3,35 +3,36 @@ import { makeMemory, decode, reset } from '../../panels/emu86';
 import Pane from './Pane.astro';
 const cpu = reset();
 const h = (n: number) => n.toString(16).padStart(4, '0');
-const general = ['ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'sp', 'ip', 'cs', 'ds', 'es', 'ss'] as const;
+const general = ['ip', 'sp', 'ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'cs', 'ds', 'es', 'ss'] as const;
 const flags = [['zf', 'ZF', 'zero'], ['sf', 'SF', 'sign'], ['if', 'IF', 'interrupts']] as const;
 ---
 <Pane kind="debugger" name="debugger" title="Registers">
   <div class="dbg">
     <p class="next"><span class="dim">Next</span> <code data-now>{decode(makeMemory(), cpu.ip).text}</code></p>
     <div class="acts">
-      <button type="button" class="btn btn-main btn-small" data-step><span>Step</span></button>
+      <button type="button" class="btn btn-small" data-step><span>Step</span></button>
       <button type="button" class="btn btn-small" data-go><span data-label>Run</span></button>
       <button type="button" class="btn btn-small btn-bare" data-reset><span>Reset</span></button>
     </div>
+    <dl class="regs flags">
+      {flags.map(([id, name, about]) => <div data-reg={id}><dt><abbr title={`${about} flag`}>{name}</abbr></dt><dd>0</dd></div>)}
+    </dl>
     <dl class="regs">
       {general.map((r) => <div data-reg={r}><dt>{r}</dt><dd>{h(cpu[r])}</dd></div>)}
-    </dl>
-    <dl class="regs flags">
-      {flags.map(([id, name, about]) => <div data-reg={id}><dt>{name} <span>{about}</span></dt><dd>0</dd></div>)}
     </dl>
     <p class="meta" data-state>Paused at 7c00, before the first instruction</p>
   </div>
 </Pane>
 <style>
-  .dbg { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.8rem; height: 100%; overflow: auto; scrollbar-width: thin; }
+  .dbg { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.7rem; height: 100%; overflow: auto; scrollbar-width: thin; }
   .next { font: 450 0.875rem/1.4 var(--mono); }
   .next code { color: var(--accent-lit); font-size: 1.0625rem; font-weight: 600; margin-inline-start: 0.4rem; }
   .acts { display: flex; gap: 0.4rem; margin: 0; }
-  .regs { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.1rem, 1fr)); gap: 1px; border: 1px solid var(--line); overflow: hidden; }
+  .regs { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.8rem, 1fr)); gap: 1px; border: 1px solid var(--line); overflow: hidden; }
   .regs div { display: flex; justify-content: space-between; gap: 0.4rem; padding: 0.3rem 0.55rem; outline: 1px solid var(--line); font: 500 0.875rem/1.45 var(--mono); }
   dt { color: var(--dim); }
-  dt span { color: var(--faint); font-size: 0.75rem; }
+  .flags { grid-template-columns: repeat(3, 1fr); }
+  abbr { text-decoration: none; }
   dd { color: var(--strong); }
   .is-changed { box-shadow: inset 0 0 0 1px var(--accent); }
   .is-changed dd { color: var(--accent-lit); }

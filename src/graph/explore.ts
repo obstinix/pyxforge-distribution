@@ -48,12 +48,14 @@ find.addEventListener('keydown', (e) => {
 async function start(): Promise<void> {
   const { View } = await import('./view');
   const wide = () => innerWidth >= 960;
-  const pose = (): Pose => (wide() ? { at: [2, 0, 4], yaw: 0.3, pitch: 0.14, far: 118 } : { at: [2, -2, 4], yaw: 0.3, pitch: 0.16, far: 140 });
+  const rem = (n: number) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const first: Pose = { at: [2, 0, 4], yaw: 0.3, pitch: 0.12, far: 150 };
   view = await View.mount(host, {
-    pose,
+    pose: (scene) => scene?.poseAll(0.3, 0.12, { left: 24, right: 24, top: 34, bottom: 64 }) ?? first,
     panel: $('[data-package]', host)!,
-    shift: () => (wide() ? [0.36, 0] : [0, -0.3]),
+    room: () => (wide() ? { left: 16, right: rem(25.5), top: 40, bottom: 60 } : { left: 8, right: 8, top: 56, bottom: host.querySelector('.stage')!.clientHeight * 0.74 }),
     onChoose: (i) => {
+      host.classList.toggle('has-package', i >= 0);
       items.forEach((li) => li.classList.toggle('is-on', Number(li.dataset.node) === i));
       if (i >= 0 && wide()) items.find((li) => Number(li.dataset.node) === i)?.scrollIntoView({ block: 'nearest' });
       history.replaceState(null, '', i >= 0 ? `#${items.find((li) => Number(li.dataset.node) === i)!.querySelector('a')!.textContent}` : location.pathname);

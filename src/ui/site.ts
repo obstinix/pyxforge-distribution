@@ -17,7 +17,7 @@ const showGravity = () => {
   for (const b of $$('[data-gravity]')) {
     b.setAttribute('aria-pressed', String(down));
     const label = b.querySelector('[data-label]') ?? b;
-    label.textContent = down ? 'Gravity on' : 'Gravity off';
+    label.textContent = down ? 'Turn gravity off' : 'Turn gravity on';
   }
 };
 export function gravity(on = !down): void {
@@ -66,6 +66,19 @@ addEventListener('keydown', (e) => {
 });
 $('[data-palette]')?.addEventListener('pointerenter', () => void import('./palette').then((m) => m.warm()), { once: true });
 document.addEventListener('site:gravity', () => gravity());
+
+// ---- strings: pulled along as the page is read ---------------------------------------------------
+const strings = $$('[data-string]');
+if (strings.length && !calm()) {
+  const pull = () => {
+    for (const s of strings) {
+      const r = s.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) s.style.setProperty('--pull', String(Math.round((innerHeight - r.top) * 0.45)));
+    }
+  };
+  addEventListener('scroll', pull, { passive: true });
+  pull();
+}
 
 // ---- once the page has settled ------------------------------------------------------------------
 const later = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));

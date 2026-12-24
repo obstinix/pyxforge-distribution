@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Download from '../components/Download.astro';
+import graph from '../data/graph.json';
 import { render } from '../lib/markdown';
+import { formatBytes } from '../lib/releases';
 import { CHANGELOG_URL, installer, NEW_ISSUE_URL, release, released, RELEASES_URL, status, version } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/prose.css';
@@ -10,6 +12,16 @@ import '../styles/releases.css';
 const source = release?.changelog ?? release?.notes ?? '';
 const [lead, ...rest] = source.split(/\n(?=### )/);
 const sign: Record<string, string> = { Fixed: '~', 'Known limits': '!' };
+// The parts of the changelog and the packages of the graph they are about.
+const about: Record<string, string[]> = {
+  Editor: ['ui/codeedit', 'textbuf', 'syntax', 'lsp', 'notes'],
+  'Build, run and debug': ['build', 'runfile', 'qemu', 'gdb', 'snapshot'],
+  'Terminal and Git': ['term', 'vt', 'pty', 'git', 'diff', 'askpass'],
+  Workbench: ['ui/shell', 'graph', 'ui/theme', 'managed'],
+  Safety: ['workspace', 'managed', 'proc'],
+};
+const packages = (name: string) => (about[name] ?? []).map((p) => graph.nodes.find((n) => n.path === `internal/${p}`)!);
+const kinds: Record<string, string> = { installer: 'Installer', portable: 'Portable archive', checksums: 'SHA-256 of the files', sbom: 'What is inside (SPDX)' };
 const parts = rest.map((p) => {
   const [head, ...body] = p.split('\n');
   const name = head.replace(/^#+\s*/, '');
@@ -24,6 +36,12 @@ const parts = rest.map((p) => {
       <div class="intro prose"><Fragment set:html={render(lead).html} /></div>
       <div class="acts"><Download /></div>
       {installer && <p class="meta"><a href={to('/download')}>Checksum and requirements</a></p>}
+      {release && (
+        <table class="assets">
+          <caption>Files of this release</caption>
+          <tbody>{release.assets.map((a) => <tr><th scope="row"><a href={a.url}>{kinds[a.kind] ?? a.name}</a></th><td>{formatBytes(a.size)}</td></tr>)}</tbody>
+        </table>
+      )}
       <ul class="more">
         <li><a href={CHANGELOG_URL}>Every version, in the changelog</a></li>
         <li><a href={RELEASES_URL}>Every file, on GitHub Releases</a></li>
@@ -31,10 +49,13 @@ const parts = rest.map((p) => {
       </ul>
     </header>
     <div class="diff pane">
-      <div class="pane-bar"><span class="pane-name">What changed</span><span class="note">since 3.0</span></div>
+      <div class="pane-bar"><span class="pane-name">What changed</span><span class="note">since the 3.0 previews</span></div>
       {parts.map((p) => (
         <section data-sign={p.sign} aria-labelledby={p.id}>
-          <h2 id={p.id}>{p.name}</h2>
+          <header>
+            <h2 id={p.id}>{p.name}</h2>
+            {packages(p.name).length > 0 && <ul class="made-of" aria-label={`Packages behind ${p.name}`}>{packages(p.name).map((n) => <li data-group={n.group}><a href={`${to('/explore')}#${n.path}`}>{n.path.replace(/^internal\//, '')}</a></li>)}</ul>}
+          </header>
           <Fragment set:html={p.html} />
         </section>
       ))}

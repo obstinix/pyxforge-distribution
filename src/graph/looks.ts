@@ -5,8 +5,8 @@ import type { Look } from './scene';
 import type { Group } from './types';
 
 export const GROUP_COLORS: Record<'source' | 'binary', Record<Group, string>> = {
-  source: { edit: '#e6d3b1', build: '#dfa254', boot: '#6fb8a8', debug: '#ec5f74', git: '#a690d8', window: '#93b0da', core: '#cfc6b8', tools: '#948b7e' },
-  binary: { edit: '#cfd8e6', build: '#ffb224', boot: '#58b7e8', debug: '#ff7a45', git: '#9d9bf0', window: '#7f95b5', core: '#a7afbb', tools: '#6c7683' },
+  source: { edit: '#e6d3b1', build: '#dfa254', boot: '#6fb8a8', debug: '#ec5f74', git: '#a690d8', window: '#a4c4f4', core: '#d8cfc0', tools: '#948b7e' },
+  binary: { edit: '#cfd8e6', build: '#ffb224', boot: '#58b7e8', debug: '#ff7a45', git: '#9d9bf0', window: '#9dbdec', core: '#a7afbb', tools: '#6c7683' },
 };
 
 const look = (o: Record<Exclude<keyof Look, 'groups'>, string>, g: Record<Group, string>): Look =>

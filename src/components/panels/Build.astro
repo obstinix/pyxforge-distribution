@@ -6,13 +6,13 @@ const lines = cli.runs.build.out.trimEnd().split('\n');
 <Pane kind="build" name="build log" title="Build">
   <div class="acts">
     <button type="button" class="btn btn-small" data-build="build"><span>Build</span></button>
-    <button type="button" class="btn btn-small btn-bare" data-build="broken"><span>Build a broken file</span></button>
+    <button type="button" class="btn btn-small btn-bare" data-build="broken"><span>Build a mistake</span></button>
   </div>
   <pre data-log tabindex="0" aria-label="Build output">{lines.map((l) => <span class={/^ok|succeeded/.test(l) ? 't-ok' : ''}>{`${l}\n`}</span>)}</pre>
   <p class="meta" data-state>Succeeded, exit status 0</p>
 </Pane>
 <style>
   .acts { display: flex; gap: 0.4rem; margin: 0; padding: 0.7rem 0.9rem 0; }
-  pre { flex: 1; min-height: 6rem; margin: 0.7rem 0.9rem 0; overflow: auto; font: 450 0.8125rem/1.55 var(--mono); scrollbar-width: thin; }
+  pre { flex: 1; min-height: 6rem; margin: 0.7rem 0.9rem 0; overflow: auto; font: 450 0.8125rem/1.5rem var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; }
   .meta { padding: 0.5rem 0.9rem 0.7rem; }
 </style>

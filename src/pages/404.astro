@@ -8,13 +8,23 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
   <div class="lost wrap">
     <section>
       <h1 data-chars-type>No page is mapped at this address</h1>
-      <p class="lede">The link may be old, or mistyped. Below is what was asked for, byte by byte, and what comes closest to it.</p>
+      <p class="lede">The link may be old, or mistyped. Here is what was asked for, and what comes closest to it.</p>
       <div class="acts"><button type="button" class="btn btn-main js-only" data-palette><span>Search the site</span></button><a class="btn" href={to('/')}><span>Go home</span></a></div>
     </section>
-    <section class="pane fault" data-panel="address" aria-label="The address you asked for">
-      <div class="pane-bar"><h2 class="pane-name">Address</h2><span class="push"><button type="button" data-fold>Fold</button><button type="button" data-home>Home</button><button type="button" data-loose>Pull off</button></span></div>
-      <pre data-dump tabindex="0" aria-label="The address in bytes">00000000  2f 3f                                            |/?|</pre>
-    </section>
+    <div class="faults">
+      <section class="pane fault" data-panel="fault report" aria-label="What happened">
+        <div class="pane-bar"><h2 class="pane-name">Page fault</h2><span class="note">vector 14</span><span class="push"><button type="button" data-fold aria-expanded="true">Fold</button><button type="button" data-home>Home</button><button type="button" data-loose aria-label="Pull off the fault report">Pull off</button></span></div>
+        <dl class="trap">
+          <div><dt>address</dt><dd data-path>unknown</dd></div>
+          <div><dt>error</dt><dd>0004 <span>a read, from user mode, of a page that is not present</span></dd></div>
+          <div><dt>status</dt><dd>404 <span>the same thing, in HTTP</span></dd></div>
+        </dl>
+      </section>
+      <section class="pane fault" data-panel="address" aria-label="The address you asked for, in bytes">
+        <div class="pane-bar"><h2 class="pane-name">Address</h2><span class="note" data-size></span><span class="push"><button type="button" data-fold aria-expanded="true">Fold</button><button type="button" data-home>Home</button><button type="button" data-loose aria-label="Pull off the address">Pull off</button></span></div>
+        <pre data-dump tabindex="0" aria-label="The address in bytes">000  2f                       /</pre>
+      </section>
+    </div>
     <nav aria-label="Pages">
       <h2 data-near-title>Where to go</h2>
       <ul class="ways" data-near>{ways.map(([href, name, about]) => <li><a href={to(href)}>{name}</a><span>{about}</span></li>)}</ul>
@@ -27,11 +37,13 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
   const path = decodeURIComponent(location.pathname).slice(0, 160);
   const bytes = new TextEncoder().encode(path);
   const rows: string[] = [];
-  for (let i = 0; i < bytes.length; i += 16) {
-    const row = [...bytes.slice(i, i + 16)];
-    const hex = row.map((b, k) => b.toString(16).padStart(2, '0') + (k === 7 ? ' ' : '')).join(' ');
-    rows.push(`${i.toString(16).padStart(8, '0')}  ${hex.padEnd(49)} |${row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}|`);
+  // Eight to a row, so that the letters are beside their bytes on a phone too.
+  for (let i = 0; i < bytes.length; i += 8) {
+    const row = [...bytes.slice(i, i + 8)];
+    rows.push(`${i.toString(16).padStart(3, '0')}  ${row.map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(25)} ${row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}`);
   }
+  $('[data-path]')!.textContent = path;
+  $('[data-size]')!.textContent = `${bytes.length} bytes`;
   $('[data-dump]')!.textContent = rows.join('\n');
   const words = path.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && w !== 'docs' && w !== 'html');
   const base = document.querySelector('.brand')!.getAttribute('href')!.replace(/\/$/, '');
@@ -44,7 +56,7 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
         .map((e) => ({ e, s: words.reduce((n, w) => n + Math.max(score(e, [w]), w.length > 4 ? score(e, [w.slice(0, 4)]) * 0.6 : 0), 0) }))
         .filter((x) => x.s > 6)
         .sort((a, b) => b.s - a.s)
-        .slice(0, 5);
+        .slice(0, 8);
       if (!near.length) return;
       $('[data-near-title]')!.textContent = 'What comes closest';
       $('[data-near]')!.replaceChildren(

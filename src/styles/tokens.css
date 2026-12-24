@@ -26,7 +26,7 @@ html {
   --warn: #e3ae62;
   --bad: #ff7d8d;
   --g-edit: #e6d3b1; --g-build: #dfa254; --g-boot: #6fb8a8; --g-debug: #ec5f74;
-  --g-git: #a690d8; --g-window: #93b0da; --g-core: #cfc6b8; --g-tools: #a0978a;
+  --g-git: #a690d8; --g-window: #a4c4f4; --g-core: #cfc6b8; --g-tools: #a0978a;
   --mono: 'PF Source', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --read: 'Atkinson Next', 'Segoe UI', system-ui, sans-serif;
   --display-weight: 560;
@@ -59,7 +59,7 @@ html[data-theme='binary'] {
   --warn: #ffb224;
   --bad: #ff8a5c;
   --g-edit: #cfd8e6; --g-build: #ffb224; --g-boot: #58b7e8; --g-debug: #ff7a45;
-  --g-git: #9d9bf0; --g-window: #8ba4c8; --g-core: #a7afbb; --g-tools: #8592a1;
+  --g-git: #9d9bf0; --g-window: #9dbdec; --g-core: #a7afbb; --g-tools: #8592a1;
   --mono: 'PF Binary', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --display-weight: 330;
   --display-track: -0.06em;

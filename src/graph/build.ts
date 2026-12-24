@@ -13,6 +13,8 @@ export const SHEET_H = SHEET_ROWS * CH + 1.05;
 
 const TITLE_ROW = 255;
 const NONE = 0;
+const DOT = glyph('.');
+const DUMP_ROWS = SHEET_ROWS;
 const HEX = [...'0123456789abcdef'].map(glyph);
 
 function random(seed: number): () => number {
@@ -96,7 +98,7 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
   };
   // Four numbers a character: column, row, character, kind.
   const source = new Uint8Array(SHEET_COLS * SHEET_ROWS * 4);
-  const machine = new Uint8Array(192 * 2 * 4);
+  const machine = new Uint8Array((DUMP_ROWS * (3 + 8 * 3) + 40) * 4);
   const shuffle = (a: Uint8Array, count: number) => {
     for (let i = count - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
@@ -136,20 +138,27 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
         }
         col++;
       }
-      const code = atob(s.b);
+      const code = atob(s.b).slice(0, DUMP_ROWS * 8);
       let nm = 0;
+      const mark = (col: number, row: number, g: number, kind: number) => {
+        const o = nm++ * 4;
+        machine[o] = col;
+        machine[o + 1] = row;
+        machine[o + 2] = g;
+        machine[o + 3] = kind;
+      };
+      if (!code) [...'no machine code in this file'].forEach((ch, i) => ch !== ' ' && mark(12 + i, 0, glyph(ch), 1));
       for (let i = 0; i < code.length; i++) {
         const v = code.charCodeAt(i);
-        const col = (i % 16) * 3 + (i % 16 > 7 ? 1 : 0) + 1;
+        const row = i >> 3;
+        const b = i & 7;
+        if (!b) for (let k = 0; k < 3; k++) mark(4 + k, row, HEX[(i >> (8 - k * 4)) & 15], 1);
         // Zeros and padding step back; calls, jumps and returns stand out.
         const kind = v === 0 || v === 0xcc ? 1 : v === 0xe8 || v === 0xe9 || v === 0xc3 ? 4 : 0;
-        for (let k = 0; k < 2; k++) {
-          const o = nm++ * 4;
-          machine[o] = col + k;
-          machine[o + 1] = i >> 4;
-          machine[o + 2] = HEX[k ? v & 15 : v >> 4];
-          machine[o + 3] = kind;
-        }
+        const col = 9 + b * 3 + (b > 3 ? 1 : 0);
+        mark(col, row, HEX[v >> 4], kind);
+        mark(col + 1, row, HEX[v & 15], kind);
+        mark(36 + b, row, v > 32 && v < 127 ? v - 32 : DOT, v > 32 && v < 127 ? 3 : 1);
       }
       const title = files[file][0].slice(0, 40);
       for (let i = 0; i < title.length; i++) put(id, i, TITLE_ROW, i, TITLE_ROW, glyph(title[i]), 5, glyph(title[i]), 5);
@@ -160,7 +169,7 @@ export async function build(graph: GraphData, data: SheetData): Promise<Built> {
         const a = i * 4;
         const here = i < ns;
         const there = i < nm;
-        put(id, here ? source[a] : machine[a], here ? source[a + 1] : machine[a + 1], there ? machine[a] : source[a], there ? machine[a + 1] : Math.min(source[a + 1], 11), here ? source[a + 2] : NONE, here ? source[a + 3] : 0, there ? machine[a + 2] : NONE, there ? machine[a + 3] : 0);
+        put(id, here ? source[a] : machine[a], here ? source[a + 1] : machine[a + 1], there ? machine[a] : source[a], there ? machine[a + 1] : source[a + 1], here ? source[a + 2] : NONE, here ? source[a + 3] : 0, there ? machine[a + 2] : NONE, there ? machine[a + 3] : 0);
       }
     }
     // The package's records in random order, so that any first part of them is an even sample.

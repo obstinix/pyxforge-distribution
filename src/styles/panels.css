@@ -1,5 +1,6 @@
 /* Loose panels and the places they leave. */
-.loose { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+/* Under the title bar and the status bar: a panel never covers the way out or the download. */
+.loose { position: fixed; inset: 0; z-index: 37; pointer-events: none; }
 .loose > * { position: absolute !important; left: 0; top: 0; margin: 0 !important; pointer-events: auto; transform-origin: 50% 50%; will-change: transform; overflow: hidden; background: var(--pane-solid); border-color: var(--edge); }
 [data-panel] > .pane-bar { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .is-loose > .pane-bar { touch-action: none; }

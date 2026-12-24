@@ -1,7 +1,7 @@
 /* The home page. */
 .world { position: relative; }
 .stage { position: sticky; top: var(--bar-h); height: calc(100svh - var(--bar-h) - var(--status-h)); overflow: hidden; }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; outline-offset: -3px; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; outline: none; }
 .still { position: absolute; inset: 0; pointer-events: none; }
 .still img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
 .is-live .stage canvas { opacity: 1; }
@@ -10,18 +10,22 @@ html.js .is-still .still { display: block; }
 .still .tall { display: none; }
 .graph-tools { position: absolute; right: clamp(0.75rem, 1.6vw, 1.5rem); bottom: 1rem; display: flex; gap: 0.35rem; opacity: 0; }
 .is-live .graph-tools { opacity: 1; }
+/* The graph has the keyboard: the ring lies over everything in it. */
+.stage:has(canvas:focus-visible)::after { content: ''; position: absolute; inset: 0; z-index: 4; border: 2px solid var(--accent); pointer-events: none; }
 .graph-tools .btn { background: var(--pane-solid); }
 .package { position: absolute; z-index: 5; right: clamp(0.75rem, 1.6vw, 1.5rem); top: 1rem; bottom: 4.5rem; width: min(24rem, calc(100% - 1.5rem)); }
 
 .hero, .part { position: relative; pointer-events: none; }
 .hero > *, .part > * { pointer-events: auto; }
 .hero { min-height: calc(100svh - var(--bar-h) - var(--status-h)); margin-top: calc(-1 * (100svh - var(--bar-h) - var(--status-h))); display: flex; flex-direction: column; justify-content: center; padding: 2rem var(--pad) 5rem; }
-.hero::before { content: ''; position: absolute; inset: 0 40% 0 0; background: linear-gradient(90deg, var(--ground) 8%, color-mix(in srgb, var(--ground) 78%, transparent) 55%, transparent); pointer-events: none; }
-.hero-text { position: relative; width: min(38rem, 100%); }
-.hero h1 { max-width: 13.5em; }
+.hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ground) 6%, color-mix(in srgb, var(--ground) 82%, transparent) 34%, transparent 54%), radial-gradient(ellipse 60% 9.5rem at 0 100%, var(--ground) 45%, transparent); pointer-events: none; }
+.hero-text { position: relative; width: min(43rem, 100%); }
+.hero h1 { max-width: 16em; }
 .hero .lede { margin-top: 1.4rem; max-width: 33em; }
 .hero .meta { margin-top: 1rem; }
-.hero .hero-note { position: absolute; left: var(--pad); bottom: 1.15rem; max-width: min(62rem, calc(100% - 26rem)); color: var(--dim); }
+.hero .hero-note { position: absolute; left: var(--pad); bottom: 1.1rem; max-width: min(47rem, calc(100% - 27rem)); color: var(--text); font-size: 0.9688rem; line-height: 1.5; }
+.as-link { padding: 0; font: inherit; color: var(--strong); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.as-link:hover { color: var(--accent-lit); }
 /* With a package open the words step aside; closing it, or reading on, brings them back. */
 .has-package :is(.hero, .part) { visibility: hidden; }
 
@@ -36,20 +40,23 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
 .part-text .shot { margin-top: 1.2rem; }
 .part-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font: 550 0.9063rem/1.5 var(--mono); }
 
-.bench { padding-top: clamp(4rem, 9vw, 8rem); }
+.whole { padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem); }
+.whole header { margin-bottom: 1.6rem; }
+.whole .lede { margin-top: 0.6rem; }
+.bench { padding-top: clamp(3rem, 6vw, 5.5rem); }
 .bench header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.75rem 3rem; margin-bottom: 2rem; }
 .bench header h2, .bench header .lede { grid-column: 1; }
 .bench header .acts { grid-column: 2; grid-row: 1 / 3; margin: 0; }
-.grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 15.5rem 15.5rem 25rem; }
-.p-editor { grid-area: 1 / 1 / 3 / 6; }
-.p-debugger { grid-area: 1 / 6 / 3 / 9; }
-.p-machine { grid-area: 1 / 9 / 2 / 13; }
-.p-build { grid-area: 2 / 9 / 3 / 13; }
-.p-terminal { grid-area: 3 / 1 / 4 / 8; }
-.p-sector { grid-area: 3 / 8 / 4 / 13; }
-.bench .note { margin-top: 1rem; max-width: 58rem; }
+.grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(24, minmax(0, 1fr)); grid-template-rows: 30rem 25rem; }
+.p-editor { grid-area: 1 / 1 / 2 / 10; }
+.p-debugger { grid-area: 1 / 10 / 2 / 16; }
+.p-machine { grid-area: 1 / 16 / 2 / 25; }
+.p-terminal { grid-area: 2 / 1 / 3 / 10; }
+.p-build { grid-area: 2 / 10 / 3 / 16; }
+.p-sector { grid-area: 2 / 16 / 3 / 25; }
+.bench > .note { margin: 1rem 0 clamp(3rem, 6vw, 5rem); max-width: 58rem; }
 
-.start { padding-top: clamp(5rem, 11vw, 10rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; }
+.start { padding-top: clamp(3rem, 6vw, 5.5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; }
 .start h2 { grid-column: 1 / -1; }
 .start ol { padding: 0; list-style: none; border-inline-start: 1px solid var(--edge); }
 .start li { position: relative; padding: 0 0 2rem 1.75rem; }
@@ -57,30 +64,32 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
 .start li::before { content: ''; position: absolute; left: -5px; top: 0.45rem; width: 9px; height: 9px; background: var(--ground); border: 1px solid var(--accent); border-radius: var(--r-s); }
 .start li p { margin-top: 0.35rem; }
 
-.now { padding-top: clamp(5rem, 11vw, 10rem); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: end; }
+.now { padding-top: clamp(3.5rem, 7vw, 6.5rem); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: end; }
 .now .lede { margin-top: 1rem; }
 
 @media (max-width: 1159px) {
-  .grid { grid-template-rows: 30rem 14.5rem 25rem 25rem; }
-  .p-editor { grid-area: 1 / 1 / 2 / 8; }
-  .p-debugger { grid-area: 1 / 8 / 2 / 13; }
-  .p-machine { grid-area: 2 / 1 / 3 / 6; }
-  .p-build { grid-area: 2 / 6 / 3 / 13; }
-  .p-terminal { grid-area: 3 / 1 / 4 / 13; }
-  .p-sector { grid-area: 4 / 1 / 5 / 13; }
+  .grid { grid-template-rows: 27rem 27rem 25rem; }
+  .p-machine { grid-area: 1 / 1 / 2 / 15; }
+  .p-debugger { grid-area: 1 / 15 / 2 / 25; }
+  .p-editor { grid-area: 2 / 1 / 3 / 13; }
+  .p-sector { grid-area: 2 / 13 / 3 / 25; }
+  .p-terminal { grid-area: 3 / 1 / 4 / 15; }
+  .p-build { grid-area: 3 / 15 / 4 / 25; }
 }
 @media (max-width: 959px) {
   /* A phone sees the graph first and the words under it, then the graph between the parts. */
-  .hero { justify-content: flex-start; padding-top: 33svh; padding-bottom: 1.5rem; }
-  .hero::before { inset: 25svh 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--ground) 86%, transparent) 9svh, var(--ground) 16svh, var(--ground) 85%, transparent); }
+  .hero { justify-content: flex-start; padding-top: 27svh; padding-bottom: 1.5rem; min-height: 0; margin-bottom: 8svh; }
+  .hero::before { inset: 20svh 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--ground) 84%, transparent) 7svh, var(--ground) 14svh, var(--ground) 85%, transparent); }
+  .hero > * { z-index: 1; }
   .hero h1 { font-size: clamp(1.75rem, 7.6vw, 2.6rem); }
   .hero .lede { margin-top: 0.9rem; }
   .hero .acts { margin-top: 1.3rem; }
   .still .wide { display: none; }
   .still .tall { display: block; }
-  .hero .hero-note { position: static; max-width: none; }
+  .hero .hero-note { position: relative; left: auto; bottom: auto; order: -1; max-width: 34rem; margin-bottom: 1rem; font-size: 0.9063rem; color: var(--text); }
   .hero .lede { font-size: 1.0625rem; line-height: 1.5; }
   .graph-tools { bottom: auto; top: 0.75rem; }
+  .world:not([data-at='hero']) .graph-tools { visibility: hidden; }
   .part { min-height: 150svh; align-items: flex-end; padding: 60svh 0.75rem 5rem; }
   .part .shot .pic { --ratio: 1.12 !important; }
   .part .shot img { object-position: var(--focus, 0 0); }
@@ -91,7 +100,7 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
 }
 @media (max-width: 720px) {
   .grid { display: flex; flex-direction: column; }
-  .p-editor { height: 24rem; } .p-debugger { height: auto; } .p-machine { height: auto; } .p-build { height: 15rem; } .p-terminal { height: 24rem; } .p-sector { height: 24rem; }
+  .p-machine { order: -1; height: 21rem; } .p-editor { height: 24rem; } .p-debugger { height: auto; } .p-build { height: 19rem; } .p-terminal { height: 24rem; } .p-sector { height: 24rem; }
   .btn-get { width: 100%; }
 }
 @media (max-height: 640px) and (min-width: 960px) {

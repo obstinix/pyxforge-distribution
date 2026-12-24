@@ -3,7 +3,7 @@
 // the page: src/graph/view.ts connects the two.
 import { atlas } from '../gl/atlas';
 import { clamp, dot, ease, lerp, length, lookAt, multiply, normal, perspective, programs, quatMul, quatYawPitch, sub, Table, type Program, type Quat, type Vec3 } from '../gl/gl';
-import { build, buildLinks, CH, type Built } from './build';
+import { build, buildLinks, CH, SHEET_H, SHEET_W, type Built } from './build';
 import { CHAR_FS, CHAR_VS, DUST_VS, LINK_VS, NAME_VS, PANE_FS, PANE_VS } from './shaders';
 import { FLOOR, Sim } from './sim';
 import { GROUPS, type GraphData, type SheetData } from './types';
@@ -28,6 +28,14 @@ export interface Pose {
   far: number;
   /** Moves the picture sideways and up, in half screens, to leave room for a panel. */
   shift?: [number, number];
+}
+
+/** What of the picture is covered by other things, in CSS pixels from each side. */
+export interface Room {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
 }
 
 const FOV = 0.9;
@@ -70,6 +78,8 @@ export class Scene {
   /** Packages a search found; null when there is none. */
   found: Set<number> | null = null;
   hotSheet = -1;
+  /** Boxes of the picture where words of the page stand: no package is named under them. */
+  quiet: [x0: number, y0: number, x1: number, y1: number][] = [];
   /** Nothing moves by itself: reduced motion. */
   still = false;
   /** The part of the work the page is talking about: a little brighter than the rest. */
@@ -203,16 +213,61 @@ export class Scene {
     this.goal.far = clamp(this.goal.far * by, 6, 240);
   }
 
-  /** The pose that shows one package so that its text can be read. */
-  poseFor(i: number, shift: [number, number] = [0, 0]): Pose {
+  /** Moves the picture so that its middle is the middle of what is free. */
+  private shiftFor(room: Room): [number, number] {
+    const [w, h] = [this.w / this.ratio, this.h / this.ratio];
+    return [1 - (room.left + w - room.right) / w, (room.top + h - room.bottom) / h - 1];
+  }
+
+  /** The pose from which every package can be seen, in the part of the picture that is free. */
+  poseAll(yaw: number, pitch: number, room: Room): Pose {
+    const [w, h] = [this.w / this.ratio, this.h / this.ratio];
+    const shift = this.shiftFor(room);
+    const f = this.focalFor(w, h) / 1;
+    const half: [number, number] = [(w - room.left - room.right) / 2, (h - room.top - room.bottom) / 2];
+    const back: Vec3 = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+    const right = normal([back[2], 0, -back[0]]);
+    const up: Vec3 = [back[1] * right[2] - back[2] * right[1], back[2] * right[0] - back[0] * right[2], back[0] * right[1] - back[1] * right[0]];
+    const at: Vec3 = [0, 0, 0];
+    let far = 120;
+    // A few rounds: centre what is seen, then stand as far back as the widest package asks.
+    for (let k = 0; k < 14; k++) {
+      let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+      for (let i = 0; i < this.graph.nodes.length; i++) {
+        const d = sub(this.sim.home[i], at);
+        const z = Math.max(8, far - dot(d, back));
+        const r = this.sim.r[i] * 0.8;
+        x0 = Math.min(x0, ((dot(d, right) - r) * f) / z);
+        x1 = Math.max(x1, ((dot(d, right) + r) * f) / z);
+        y0 = Math.min(y0, ((dot(d, up) - r) * f) / z);
+        y1 = Math.max(y1, ((dot(d, up) + r * 1.5) * f) / z);
+      }
+      for (let j = 0; j < 3; j++) at[j] += ((right[j] * (x0 + x1)) / 2 + (up[j] * (y0 + y1)) / 2) * (far / f) * 0.7;
+      far *= 1 + (Math.max((x1 - x0) / 2 / half[0], (y1 - y0) / 2 / half[1]) - 1) * 0.6;
+    }
+    return { at, yaw, pitch, far, shift };
+  }
+
+  /** The pose that shows one package so that its text can be read: its front sheet, whole, in what is free. */
+  poseFor(i: number, room: Room): Pose {
     const p = this.sim.pos[i];
     const n = this.graph.nodes[i];
     const drum = n.files.length > 8;
+    const [w, h] = [this.w / this.ratio, this.h / this.ratio];
+    const free = [w - room.left - room.right, h - room.top - room.bottom];
+    const shift = this.shiftFor(room);
+    const f = this.focalFor(w, h);
+    // A line of text is never taller than 23 pixels, and smaller when the sheet would not fit.
+    const line = Math.min(23, (free[0] * 0.86 * CH) / SHEET_W, (free[1] * 0.74 * CH) / SHEET_H);
     // Come from the side the camera is already on, a little above.
     let yaw = this.goal.yaw;
     const from = Math.atan2(this.eye[0] - p[0], this.eye[2] - p[2]);
     if (Number.isFinite(from)) yaw = from + Math.round((this.goal.yaw - from) / (2 * Math.PI)) * 2 * Math.PI;
-    return { at: [...p], yaw, pitch: drum ? 0.12 : 0.1, far: drum ? n.r * 2 : 10 + n.r * 0.4, shift };
+    if (drum) return { at: [...p], yaw, pitch: 0.06, far: n.r * 0.8 + (f * CH * 0.6) / Math.min(13, line), shift };
+    // The largest file is in front, down and to the left of the others.
+    const k = (n.files.length - 1) / 2;
+    const at: Vec3 = [p[0] + Math.cos(yaw) * -k * 0.4 + Math.sin(yaw) * k * 1.25, p[1] - k * 0.32, p[2] + Math.sin(yaw) * k * 0.4 + Math.cos(yaw) * k * 1.25];
+    return { at, yaw, pitch: 0.06, far: (f * CH) / line, shift };
   }
 
   project(p: Vec3): { x: number; y: number; z: number; px: number } {
@@ -342,11 +397,15 @@ export class Scene {
     const v = lookAt(this.eye, at);
     this.right = v.right;
     this.up = v.up;
-    const aspect = this.w / this.h;
+    this.focal = this.focalFor(this.w, this.h);
+    this.camera = multiply(perspective(2 * Math.atan(this.h / 2 / this.focal), this.w / this.h, 0.5, 600, shift[0], shift[1]), v.view);
+  }
+
+  private focalFor(w: number, h: number): number {
+    const aspect = w / h;
     // On a tall screen the view is as wide as it would be on a square one.
     const fov = aspect < 1 ? 2 * Math.atan(Math.tan(FOV / 2) / Math.max(aspect, 0.55)) : FOV;
-    this.focal = this.h / 2 / Math.tan(fov / 2);
-    this.camera = multiply(perspective(fov, aspect, 0.5, 600, shift[0], shift[1]), v.view);
+    return h / 2 / Math.tan(fov / 2);
   }
 
   /** Stacks turn towards the visitor, never quite all the way; drums turn slowly by themselves. */
@@ -381,6 +440,10 @@ export class Scene {
       const w = o.n.name.length * size * 0.465;
       const y = o.s.y - top * o.s.px;
       const box: [number, number, number, number] = [o.s.x - w / 2 - 6, y - size, o.s.x + w / 2 + 6, y + 3];
+      // A name is whole or not there: not cut by an edge, not under the page's own words.
+      const [W, H] = [this.w / this.ratio, this.h / this.ratio];
+      if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) continue;
+      if (this.quiet.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       if (o.i !== focus && taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box);
       goal[o.i] = o.i === focus ? 1 : near ? (near.has(o.i) ? 0.95 : 0.12) : clamp(1.15 - o.s.z / 260, 0.35, 0.92);
@@ -467,7 +530,7 @@ export class Scene {
       if (s.z < -n.r || s.x < -n.r * s.px * 1.4 || s.y < -n.r * s.px * 1.4 || s.x * this.ratio > this.w + n.r * s.px * 1.4 * this.ratio || s.y * this.ratio > this.h + n.r * s.px * 1.4 * this.ratio) return;
       const scale = this.built.sheets[this.built.firstSheet[i]].scale;
       const px = (CH * scale * this.focal) / Math.max(1, s.z - n.r * 0.6);
-      const keep = clamp((px / 3.4) ** 1.5, 0.07, 1) * (px < 6 ? this.detail : 1);
+      const keep = clamp((px / 3.4) ** 1.5, n.files.length > 60 ? 0.22 : 0.1, 1) * (px < 6 ? this.detail : 1);
       const [from, count] = this.built.range[i];
       const many = Math.ceil(count * keep);
       gl.vertexAttribIPointer(0, 1, gl.UNSIGNED_SHORT, 12, from * 12);

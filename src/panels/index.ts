@@ -123,11 +123,13 @@ function sector(root: HTMLElement): void {
 
 // ---- the machine's screen and serial port ----------------------------------------------------
 function screen(root: HTMLElement): void {
-  const [vga, com] = [$('[data-vga]', root)!, $('[data-com]', root)!];
+  const [vga, com, idle] = [$('[data-vga]', root)!, $('[data-com]', root)!, $('[data-idle]', root)!];
   machine.listen(({ cpu }) => {
     vga.textContent = cpu.screen.replace(/\r/g, '');
     com.textContent = cpu.serial.replace(/\r/g, '');
     root.classList.toggle('is-halted', cpu.halted);
+    root.classList.toggle('is-blank', !cpu.screen);
+    idle.textContent = cpu.steps ? 'Nothing printed yet' : 'Not started. Boot it, or step.';
   });
 }
 
@@ -255,4 +257,13 @@ export function mountPanels(): void {
   for (const p of $$('[data-kind]')) kinds[p.dataset.kind!]?.(p);
   // A step seen once explains the set: from here every panel shows the same machine.
   $$('[data-act="step"]').forEach((b) => b.addEventListener('click', () => machine.step()));
+  $$('[data-act="boot"]').forEach((b) =>
+    b.addEventListener('click', () => {
+      machine.reset();
+      machine.go(calm());
+      const p = $('[data-kind="machine"]')!;
+      const r = p.getBoundingClientRect();
+      if (r.top < 60 || r.bottom > innerHeight) p.scrollIntoView({ block: 'center', behavior: calm() ? 'instant' : 'smooth' });
+    }),
+  );
 }
