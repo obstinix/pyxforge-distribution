@@ -91,6 +91,7 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 @media (max-width: 1099px) { .status .behind { display: none; } }
 /* The graph's own link picks it all up; panels nobody can see are not spoken of. */
 .is-away.is-down .is-home { display: none; }
+.status:has(> .is-home:not([hidden])) .behind { display: none; }
 .status-btn:focus-visible { outline-offset: -2px; }
 .pips { display: inline-flex; gap: 2px; }
 .pips i { width: 5px; height: 9px; background: var(--edge); }

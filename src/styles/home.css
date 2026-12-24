@@ -183,6 +183,8 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
   .p-machine { order: -3; height: 17.5rem; } .p-debugger { order: -2; height: auto; } .p-sector { order: -1; height: 19rem; } .p-editor { height: 24rem; } .p-build { height: 19rem; } .p-terminal { height: 24rem; }
 }
 @media (max-width: 479px) {
+  /* The bytes in two rows, or they could not be read. */
+  .try-hex { grid-template-columns: repeat(12, 1fr); font-size: 0.6875rem; }
   .hero .lede .more { display: none; }
   html[data-theme='binary'] .hero .line::before { content: none; }
 }
