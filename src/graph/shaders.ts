@@ -227,7 +227,7 @@ export const SCREEN_FS = /* glsl */ `
     vec2 q = (vUv - uTerm.xy) / uTerm.zw;
     if (q.x > -.5 && vUv.x < uRows.y && q.y > 0. && q.y < uRows.x) {
       float row = floor(q.y), last = uRows.x - 1., typed = (uBoot - last * .2 - .5) * 15.;
-      bool hide = row < last ? uBoot < row * .2 : q.x > typed;
+      bool hide = row < last ? uBoot < row * .2 : q.x > typed && typed < 24.;
       if (hide) {
         vec2 blank = vec2(uTerm.x, uRows.z);
         pic = mix(texture(uPicA, blank).rgb, texture(uPicB, blank).rgb, side);

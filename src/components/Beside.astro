@@ -16,6 +16,7 @@ const { about, class: cls } = Astro.props;
   .beside :global(.map) { border: 0; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; }
   .is-live canvas { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) { canvas { transition: opacity 0.5s; } }
   /* Drawn, the graph has the pointer; the link under it stays for the keyboard. */
   .is-live :global(.map svg) { visibility: hidden; }
   .beside:has(:global(a:focus-visible)) { outline: 2px solid var(--accent); outline-offset: 2px; }

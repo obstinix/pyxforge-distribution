@@ -18,6 +18,7 @@ async function start(host: HTMLElement): Promise<void> {
   });
   if (!view) return;
   const { scene } = view;
+  scene.arrive = 1;
   scene.compile = 0;
   scene.few = true;
   scene.path = about;

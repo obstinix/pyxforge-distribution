@@ -78,8 +78,8 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 /* Binary only: the page as a map of the file, its sections at their addresses in the margin. */
 .rail { display: none; }
 @media (min-width: 1200px) {
-  html[data-theme='binary'] .rail { display: block; position: fixed; z-index: 30; left: 0; top: var(--bar-h); bottom: var(--status-h); width: var(--pad); overflow: hidden; border-inline-end: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
-  .rail a { position: absolute; left: 0; right: 0; padding-inline-start: 0.4rem; font: 450 0.6875rem/1 var(--mono); color: var(--faint); text-decoration: none; }
+  html[data-theme='binary'] .rail { display: block; position: fixed; z-index: 30; left: 0; top: var(--bar-h); bottom: var(--status-h); width: calc(var(--pad) - 0.6rem); overflow: hidden; border-inline-end: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .rail a { position: absolute; left: 0; right: 0; padding-inline-start: 0.2rem; font: 450 0.625rem/1 var(--mono); color: var(--faint); text-decoration: none; }
   .rail a::before { content: ''; position: absolute; right: 0; top: 0.35em; width: 5px; height: 1px; background: currentColor; }
   .rail a:hover, .rail a.is-now { color: var(--accent); }
   .rail i { position: absolute; right: 0; width: 3px; background: var(--accent); }
