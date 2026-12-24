@@ -1,7 +1,7 @@
 // What the page may do, asked in one place.
-const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const calmQuery = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 /** Reduced motion: things change place without travelling. */
-export const calm = (): boolean => calmQuery.matches;
+export const calm = (): boolean => !!calmQuery?.matches;
 
 /** Tells a screen reader what just happened. */
 export function say(text: string): void {

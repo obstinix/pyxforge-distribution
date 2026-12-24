@@ -27,14 +27,15 @@ const entries = [
         </ul>
       </nav>
       <div class="drawer-find" data-drawer-find role="search" hidden>
-        <label class="find-line"><span class="sr">Search the site</span><input type="text" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" /></label>
+        <label class="find-line"><span class="sr">Search the site</span><i class="find-caret" data-caret aria-hidden="true"></i><input type="text" role="combobox" placeholder="Type to search" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" /></label>
         <div id="found" class="found" data-found role="listbox" aria-label="Results"></div>
+        <p class="found-none" data-none hidden></p>
       </div>
     </div>
     <button type="button" class="drawer-tab js-only" data-drawer-tab aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
   <div class="bar-end" data-on-art>
     <a class="bar-get" href={to('/download')}>Download</a>
-    <button type="button" class="find js-only" data-find aria-haspopup="dialog" aria-keyshortcuts="Control+K /">Search<i aria-hidden="true"></i></button>
+    <button type="button" class="find js-only" data-find aria-haspopup="dialog" aria-keyshortcuts="Control+K /">Search<span class="find-ask" data-ask aria-hidden="true"></span><i aria-hidden="true"></i></button>
   </div>
 </header>

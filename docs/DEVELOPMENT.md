@@ -66,6 +66,8 @@ address that the console gives.
 | `docs.test.ts` | Links, pictures, and that pages, lists and settings match the generated data |
 | `block.test.ts` | The thirty bricks are a P and an F, and carry real lines of real files; they fall, stay in the room and come to rest |
 | `drawer.test.ts` | The drawer's outline is one closed line that grows without a jump; its spring can be caught half way |
+| `search.test.ts` | The first answer to common questions is the right page, and everything the search control types by itself has an answer |
+| `writing.test.ts` | The huge letters stay in their room, say what was typed, and stay where they are while somebody types on or erases |
 | `bodies.test.ts` | Flat boxes fall, stack, stay in the room and come to rest |
 | `emu86.test.ts` | The boot sector's bytes against NASM's listing, what they do, and what a sector somebody typed over does |
 | `commands.test.ts` | Windows paths in commands that can be copied |

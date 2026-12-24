@@ -16,6 +16,8 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
   own source. It can be turned, dropped, thrown and rebuilt, and each brick leads to its package.
 - **The background** of every page: a ship's compass in a heavy sea, drawn in characters that answer the
   pointer. Pyxis is the mariner's compass.
+- **The search** in the drawer (`Ctrl K` or `/`): what is typed is written across the background in huge
+  letters, and every result sends a ripple through them.
 - **The graph** in Explore: PyxForge's own source in 3D. Every sheet is a file, every string between two
   packages is an import, and the text on them is real.
 - **The documentation**: guides by hand, reference lists generated from PyxForge's source, and output

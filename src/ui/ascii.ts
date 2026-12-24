@@ -12,12 +12,16 @@ import wideCard from '../assets/art/compass-wide-card.webp?url';
 import wideParts from '../assets/art/compass-wide-parts.webp?url';
 import { programs, type Program } from '../gl/gl';
 import { calm } from './env';
+import { Writing, type Room } from './writing';
 
 /** The size of a character's cell, in CSS pixels. */
 const CELL: [number, number] = [9, 16];
 /** Characters that are chosen by their shape, and those that are chosen by how much ink they have. */
 const SHAPES = ' .\'`,:;-_~=+*^"/\\()<>[]{}ivxzcosnuXYZVLJ7OT0#%&8@$MWH';
 const RAMP = ' .:-~=+*xo%#&@';
+/** And everything that can be typed: the huge letters are filled with their own text. */
+const TYPED = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)).join('');
+const ALL = SHAPES + RAMP + TYPED;
 /** How far the light reaches, how far it turns the characters inside out, and how long it stays. */
 const REACH = 160;
 const CORE = 60;
@@ -28,6 +32,13 @@ const TRAIL = 22;
 /** Words that lie on the picture itself: no light goes under them. */
 const WORDS = 6;
 const RING = 1300;
+/** Ripples: how many at once, how fast they go in pixels a second, how long they last, how far they push. */
+const WAVES = 8;
+const SPEED = 640;
+const LAST = 1600;
+const PUSH = 28;
+/** The longest text that fills the letters. */
+const FILL = 48;
 
 /** A part of the picture: its middle as shares of the picture, and how far it goes as a share of its height. */
 export type Region = [u: number, v: number, r: number];
@@ -48,6 +59,9 @@ const CELLS_FS = /* glsl */ `
   uniform vec4 uTone;         // the darkest and the brightest at rest, and in the light
   uniform float uInvert;
   uniform vec4 uWords[${WORDS}]; // boxes in which it stays dark: left, top, right, bottom
+  uniform sampler2D uWord;    // huge letters: six points for each cell, how much a letter covers and how much the cursor
+  uniform int uText[${FILL}]; uniform int uTextLong; uniform bool uSolid; // what the letters are filled with, or nothing
+  uniform vec4 uWaves[${WAVES}]; // ripples: x, y, how far they have come, how strong they are
   uniform vec3 uLeft[${SHAPES.length}]; uniform vec3 uRight[${SHAPES.length}];
   uniform float uInk[${RAMP.length}];
   out vec4 cell;
@@ -69,6 +83,17 @@ const CELLS_FS = /* glsl */ `
   void main() {
     vec2 id = vec2(gl_FragCoord.x - .5, uGrid.y - .5 - gl_FragCoord.y);
     vec2 px = id * uCell, mid = px + uCell * .5;
+    // ---- ripples: they push everything they pass a little, there and back
+    vec2 push = vec2(0.); float crest = 0.;
+    for (int i = 0; i < ${WAVES}; i++) {
+      vec4 w = uWaves[i];
+      if (w.w <= 0.) continue;
+      vec2 d = mid - w.xy;
+      float far = max(1., length(d)), s = far - w.z, k = exp(-s * s * .00022) * w.w;
+      push += d / far * cos(s * .042) * k;
+      crest = max(crest, k);
+    }
+    px -= push * ${PUSH.toFixed(1)}; mid -= push * ${PUSH.toFixed(1)};
     vec2 uv = (mid - uPlace.xy) / (uSize * uPlace.z);
     float part = texture(uParts, uv).r;
     sea = smoothstep(.62, .92, part); metal = step(.25, part) * step(part, .75);
@@ -92,6 +117,7 @@ const CELLS_FS = /* glsl */ `
       core = max(core, step(abs(d), 9.) * step(t, .55));
     }
     lit = max(lit, uGlow.w * (1. - smoothstep(uGlow.z * .35, uGlow.z, distance(mid, uGlow.xy))));
+    lit = max(lit, min(1., crest * 1.3));
     float under = 1.;
     for (int i = 0; i < ${WORDS}; i++) {
       vec4 w = uWords[i];
@@ -129,7 +155,38 @@ const CELLS_FS = /* glsl */ `
     }
     float strong = clamp((top * .6 + tone * .4) * shine, 0., 1.);
     float bright = mix(uTone.x + (uTone.y - uTone.x) * strong, uTone.z + (uTone.w - uTone.z) * strong, lit) * under;
-    cell = vec4(float(best) / 255., bright, core * uInvert, 1.);
+    core *= uInvert;
+    float ink = 1.;
+    // ---- the huge letters
+    vec3 la, lb; float caret = 0.;
+    vec2 whole = uGrid * uCell;
+    for (int j = 0; j < 3; j++) {
+      float y = px.y + uCell.y * (float(j) + .5) / 3.;
+      vec2 l = texture(uWord, vec2(px.x + uCell.x * .25, y) / whole).rg, m = texture(uWord, vec2(px.x + uCell.x * .75, y) / whole).rg;
+      la[j] = l.r; lb[j] = m.r; caret += (l.g + m.g) / 6.;
+    }
+    float full = dot(la + lb, vec3(1. / 6.));
+    int fill = uText[int(mod(id.x + id.y * 5., float(max(1, uTextLong))))];
+    if (caret > .5) { best = fill; bright = 1.; core = 1. - core; ink = 0.; }
+    else if (full > .1) {
+      // Inside, a letter is a page of its own text, turned inside out. On its edge a character fills just what
+      // the letter leaves free, or covers just what little there is of it.
+      bool most_ = full > .5;
+      if (full > .96) best = uSolid ? 0 : fill;
+      else {
+        vec3 ka = most_ ? 1. - la : la, kb = most_ ? 1. - lb : lb;
+        least = 9.;
+        for (int i = 0; i < ${SHAPES.length}; i++) {
+          vec3 da = ka - uLeft[i], db = kb - uRight[i];
+          float d = dot(da, da) + dot(db, db);
+          if (d < least) { least = d; best = i; }
+        }
+      }
+      bright = 1.;
+      core = most_ ? 1. - core : core;
+    }
+    if (core > .5) bright = 1.;
+    cell = vec4(float(best) / 255., bright, core, ink);
   }`;
 
 const DRAW_FS = /* glsl */ `
@@ -139,7 +196,7 @@ const DRAW_FS = /* glsl */ `
     ivec2 p = ivec2(int(gl_FragCoord.x), uAll.y - 1 - int(gl_FragCoord.y)), c = p / uPx, i = p - c * uPx;
     vec4 k = texelFetch(uCells, ivec2(c.x, textureSize(uCells, 0).y - 1 - c.y), 0);
     float ink = texelFetch(uAtlas, ivec2(int(k.r * 255. + .5) * uPx.x + i.x, i.y), 0).r;
-    color = vec4(vec3(.914, .882, .827) * mix(ink * k.g, 1. - ink, k.b), 1.);
+    color = vec4(mix(vec3(.925, .373, .455), vec3(.914, .882, .827), k.a) * mix(ink, 1. - ink, k.b) * k.g, 1.);
   }`;
 
 interface Picture {
@@ -164,6 +221,7 @@ export class Ascii {
   private ring: { x: number; y: number; at: number } | null = null;
   private region: Region | null = null;
   private glow = 0;
+  private loud = 0;
   /** The compass card: its heading and how fast it turns; and where it is to point. */
   private heading = 0;
   private spin = 0;
@@ -172,6 +230,9 @@ export class Ascii {
   private timer = 0;
   private raf = 0;
   private begun = performance.now();
+  private writing = new Writing(['600', '"PF Display"'], calm);
+  private word: WebGLTexture | null = null;
+  private waves: { x: number; y: number; at: number }[] = [];
   private slow = 0;
   private limit = 1.5;
 
@@ -179,7 +240,7 @@ export class Ascii {
     // A browser that draws WebGL on the processor would crawl: it keeps the still picture.
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
     if (!gl) return null;
-    const [[cells, draw]] = await Promise.all([programs(gl, [[VS, CELLS_FS], [VS, DRAW_FS]]), document.fonts.load('500 14px "PF Source"')]);
+    const [[cells, draw]] = await Promise.all([programs(gl, [[VS, CELLS_FS], [VS, DRAW_FS]]), document.fonts.load('500 14px "PF Source"'), document.fonts.load('600 14px "PF Display"')]);
     const a = new Ascii(canvas, gl, cells, draw);
     await a.resize();
     return a;
@@ -236,6 +297,23 @@ export class Ascii {
   }
   private glowing = false;
 
+  /** Writes a text over the picture in huge letters, with the cursor behind it; without a room it dissolves. */
+  write(text: string, room: Room | null): void {
+    this.writing.write(text.replace(/[^\x20-\x7e]/g, ' '), room);
+    if (calm()) {
+      this.loud = room ? 1 : 0;
+      this.draw(performance.now());
+    } else this.wake();
+  }
+
+  /** A ripple goes out from a place and pushes what it passes. */
+  wave(x: number, y: number): void {
+    if (calm()) return;
+    this.waves.push({ x, y, at: performance.now() });
+    if (this.waves.length > WAVES) this.waves.shift();
+    this.wake();
+  }
+
   // ---- size ---------------------------------------------------------------------------------------
 
   async resize(): Promise<void> {
@@ -265,6 +343,15 @@ export class Ascii {
     for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.cells, 0);
+    if (this.word) gl.deleteTexture(this.word);
+    this.word = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D, this.word);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG8, cols * 2, rows * 3);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
+    for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+    this.writing.grid(cols, rows, [px[0] / ratio, px[1] / ratio]);
+    this.writing.fresh = true;
     this.lay();
     this.draw(performance.now());
     canvas.classList.add('is-drawn');
@@ -307,7 +394,6 @@ export class Ascii {
   /** Draws the characters at exactly the size they are shown at, and measures the shape of each. */
   private letters([w, h]: [number, number]): void {
     const { gl } = this;
-    const all = SHAPES + RAMP;
     const paint = (cw: number, ch: number, text: string) => {
       const c = document.createElement('canvas');
       c.width = cw * text.length;
@@ -331,14 +417,14 @@ export class Ascii {
     this.atlas = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, this.atlas);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, paint(w, h, all));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, paint(w, h, ALL));
     for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     if (this.shapes) return;
     // Six parts of a cell, two across and three down: how much of each a character covers.
     const [cw, ch] = [36, 63];
-    const c = paint(cw, ch, all);
+    const c = paint(cw, ch, SHAPES + RAMP);
     const data = c.getContext('2d')!.getImageData(0, 0, c.width, ch).data;
-    const cover = [...all].map((_, i) => {
+    const cover = [...(SHAPES + RAMP)].map((_, i) => {
       const six = [0, 0, 0, 0, 0, 0];
       for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) six[Math.floor((y * 3) / ch) + (x * 2 < cw ? 0 : 3)] += data[(y * c.width + i * cw + x) * 4];
       return six;
@@ -373,10 +459,13 @@ export class Ascii {
     this.last = now;
     this.trail = this.trail.filter((t) => t.stays || now - t.at < FADE);
     if (this.ring && now - this.ring.at > RING) this.ring = null;
+    this.waves = this.waves.filter((w) => now - w.at < LAST);
+    const writing = this.writing.step(dt);
     this.glow += ((this.glowing ? 1 : 0) - this.glow) * (1 - Math.exp(-dt * 9));
+    this.loud += ((this.writing.here ? 1 : 0) - this.loud) * (1 - Math.exp(-dt * 8));
     const turning = this.turn(dt, now);
     this.draw(now);
-    const busy = this.trail.some((t) => !t.stays) || this.ring || turning || Math.abs(this.glow - (this.glowing ? 1 : 0)) > 0.01;
+    const busy = writing || Math.abs(this.loud - (this.writing.here ? 1 : 0)) > 0.01 || this.waves.length || this.trail.some((t) => !t.stays) || this.ring || turning || Math.abs(this.glow - (this.glowing ? 1 : 0)) > 0.01;
     if (busy) {
       this.govern(gone);
       this.raf = requestAnimationFrame(this.tick);
@@ -444,15 +533,36 @@ export class Ascii {
     const [gu, gv, gr] = this.region ?? [0, 0, 0];
     gl.uniform4f(u('uGlow'), this.place[0] + gu * size[0] * this.place[2], this.place[1] + gv * size[1] * this.place[2], Math.max(1, gr * size[1] * this.place[2]), this.glow);
     // Behind long texts it is hardly there, and its light is only a hint.
-    if (quiet) gl.uniform4f(u('uTone'), 0.035, 0.1, 0.1, 0.24);
-    else gl.uniform4f(u('uTone'), 0.12, 0.35, 0.42, 1);
-    gl.uniform1f(u('uInvert'), quiet ? 0 : 1);
+    // Somebody who searches does not read: then every page has the whole picture.
+    const loud = quiet ? this.loud : 1;
+    const tone = [0.035, 0.1, 0.1, 0.24].map((v, i) => v + ([0.12, 0.35, 0.42, 1][i] - v) * loud);
+    gl.uniform4f(u('uTone'), tone[0], tone[1], tone[2], tone[3]);
+    gl.uniform1f(u('uInvert'), loud > 0.5 ? 1 : 0);
     const words = new Float32Array(WORDS * 4);
     this.words.forEach((el, i) => {
       const r = el.getBoundingClientRect();
       if (r.width) words.set([r.left, r.top, r.right, r.bottom], i * 4);
     });
     gl.uniform4fv(u('uWords'), words);
+    const { writing } = this;
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D, this.word);
+    if (writing.fresh) {
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, writing.size[0], writing.size[1], gl.RG, gl.UNSIGNED_BYTE, writing.data);
+      writing.fresh = false;
+    }
+    gl.uniform1i(u('uWord'), 6);
+    const fill = [...`${writing.text.trim() || 'type to search'} `].slice(0, FILL);
+    gl.uniform1iv(u('uText'), new Int32Array(FILL).map((_, i) => (fill[i] && fill[i] !== ' ' ? SHAPES.length + RAMP.length + fill[i].charCodeAt(0) - 33 : 0)));
+    gl.uniform1i(u('uTextLong'), fill.length);
+    gl.uniform1i(u('uSolid'), writing.high < 10 ? 1 : 0);
+    const waves = new Float32Array(WAVES * 4);
+    this.waves.forEach((w, i) => {
+      const s = (now - w.at) / 1000;
+      waves.set([w.x, w.y, s * SPEED, Math.exp(-s * 1.5) * Math.min(1, s * 14)], i * 4);
+    });
+    gl.uniform4fv(u('uWaves'), waves);
     gl.uniform3fv(u('uLeft'), shapes.left);
     gl.uniform3fv(u('uRight'), shapes.right);
     gl.uniform1fv(u('uInk'), shapes.ink);

@@ -11,8 +11,11 @@ html:not(.js) .bar { position: absolute; gap: 1.25rem; }
 .bar-get { font-weight: 700; visibility: hidden; opacity: 0; }
 .is-past .bar-get { visibility: visible; opacity: 1; }
 html:not(.js) .bar-get { visibility: visible; opacity: 1; }
-.find { display: flex; align-items: center; gap: 0.35rem; padding: 0.6rem 0; background: none; border: 0; cursor: pointer; }
-.find i { width: 0.55em; height: 1.15em; background: var(--crimson); }
+.find { display: flex; align-items: center; padding: 0.6rem 0; white-space: pre; background: none; border: 0; cursor: pointer; }
+.find i { width: 0.55em; height: 1.15em; margin-inline-start: 0.35rem; background: var(--crimson); }
+/* What it types by itself. The cursor stays where it is, and the words move away from it. */
+.find-ask { color: var(--ash); }
+.is-asking i { margin-inline-start: 0.06em; }
 .find:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 
 /* The drawer. Its outline is one line, drawn by src/ui/drawer.ts; everything else lies in it. */
@@ -36,18 +39,27 @@ html:not(.js) .bar-get { visibility: visible; opacity: 1; }
 .drawer-menu a:hover span { color: var(--bone); }
 .drawer-menu a:focus-visible { outline-offset: 10px; }
 .drawer-find { padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3.6vw, 3.5rem) clamp(1.25rem, 2.4vw, 2rem); }
-.find-line input { width: 100%; padding: 0; font: 600 clamp(2.25rem, 1.2rem + 3.4vw, 4.5rem)/1.15 var(--display); letter-spacing: -0.012em; background: none; border: 0; outline: none; caret-color: var(--crimson); caret-shape: block; }
-.found { margin: 0.75rem -0.75rem 0; max-height: calc(100svh - 14rem); overflow-y: auto; scrollbar-width: thin; }
-.found:empty { display: none; }
-.found-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding: 0.5rem 0.75rem; font-size: 1.125rem; cursor: pointer; }
+.find-line { position: relative; display: block; font: 600 clamp(2.25rem, 1.2rem + 3.4vw, 4.5rem)/1.15 var(--display); letter-spacing: -0.012em; }
+.find-line input { position: relative; display: block; width: 100%; padding: 0 0.5em 0 0; font: inherit; letter-spacing: inherit; background: none; border: 0; outline: none; caret-color: transparent; }
+.find-line input:placeholder-shown { padding-inline-start: 0.52em; }
+.find-line input::placeholder { color: var(--ash); opacity: 0.6; }
+.find-line input::selection { background: var(--bone); color: var(--black); }
+/* The cursor is a block that stands on the line, behind the letter it is at. */
+.find-caret { position: absolute; left: 0; top: 0.195em; width: 0.4em; height: 0.74em; background: var(--crimson); }
+.found { margin-inline: -0.75rem; max-height: calc(var(--rows, 6) * 2.75rem); overflow-y: auto; scrollbar-width: thin; }
+.found:not(:empty) { margin-top: 0.75rem; }
+.found-none { margin-top: 0.75rem; line-height: 2.75rem; color: var(--ash); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.found-row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 2.75rem; padding: 0 0.75rem 0.1rem; font-size: 1.125rem; line-height: 1.3; cursor: pointer; }
+.found-row.is-coming { visibility: hidden; }
 .found-row[aria-selected='true'] { background: var(--bone); color: var(--black); }
 .found-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .found-row small { flex: none; font-size: 0.9375rem; color: var(--ash); }
 .found-row[aria-selected='true'] small { color: var(--black); }
 .found mark { background: none; color: inherit; font-weight: 700; }
-.found p { padding: 0.5rem 0.75rem; color: var(--ash); }
 /* While it is out, the page behind it steps back a little. */
 .is-pulled :is(main, .foot) { transform: scale(calc(1 - 0.03 * var(--pulled, 0))); transform-origin: 50% var(--mid, 50%); filter: brightness(calc(1 - 0.7 * var(--pulled, 0))); }
+/* Somebody searches: the page makes room for what is written behind it. */
+.is-seeking :is(main, .foot) { filter: none; opacity: calc(1 - 2.4 * var(--pulled, 0)); }
 .is-pulled :is(.brand, .bar-end) { opacity: calc(1 - 2.2 * var(--pulled, 0)); }
 .is-pulled .foot { transform-origin: 50% 0; }
 @media (max-width: 799px) {
@@ -64,7 +76,7 @@ html:not(.js) .bar-get { visibility: visible; opacity: 1; }
 @media (max-width: 359px) { .drawer-tab { min-width: 5.75rem; padding-inline: 1rem; } .bar-end { font-size: 1rem; } }
 @media (prefers-reduced-motion: no-preference) {
   .bar-get { transition: opacity 0.2s, visibility 0.2s; }
-  .find i { animation: blink 1.1s steps(1) infinite; }
+  :is(.find:not(.is-asking) i, .find-caret) { animation: blink 1.1s steps(1) infinite; }
   .drawer-menu a:is(:hover, :focus-visible) strong::after { animation: blink 1.1s steps(1) 0.5s infinite; }
 }
 @keyframes blink { 50% { opacity: 0; } }

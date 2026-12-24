@@ -51,7 +51,7 @@ const ways = [['/download', 'Download', 'The current installer, with its checksu
       // Any word may match, and so may its first letters: this is a guess at a mistyped address.
       const near = all
         .filter((e) => e.k === 'Page' || (e.k === 'Doc' && !e.w?.startsWith('In ')))
-        .map((e) => ({ e, s: words.reduce((n, w) => n + Math.max(score(e, [w]), w.length > 4 ? score(e, [w.slice(0, 4)]) * 0.6 : 0), 0) }))
+        .map((e) => ({ e, s: words.reduce((n, w) => n + Math.max(score({ ...e, b: undefined }, [w]), w.length > 4 ? score({ ...e, b: undefined }, [w.slice(0, 4)]) * 0.6 : 0), 0) }))
         .filter((x) => x.s > 6)
         .sort((a, b) => b.s - a.s)
         .slice(0, 8);

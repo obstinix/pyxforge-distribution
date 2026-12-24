@@ -31,7 +31,7 @@ export function mountDrawer(): void {
 
   /** How high the sheet has to be for what it holds. */
   const measure = () => {
-    full = Math.min((holds === 'menu' ? menu : find).offsetHeight, innerHeight - tab.offsetHeight - 12);
+    full = Math.min((holds === 'menu' ? menu : find).offsetHeight, (visualViewport?.height ?? innerHeight) - tab.offsetHeight - 12);
     sheet.style.height = `${full}px`;
     if (open) high.goal = full;
   };
@@ -74,7 +74,7 @@ export function mountDrawer(): void {
   /** Once it is back in its place nothing of it can be reached any more. */
   const shut = () => {
     sheet.inert = true;
-    root.classList.remove('is-pulled');
+    root.classList.remove('is-pulled', 'is-seeking');
     root.style.removeProperty('--pulled');
   };
   /** Before it moves: what is on the page steps back from the middle of the window. */
@@ -84,11 +84,13 @@ export function mountDrawer(): void {
     find.hidden = what !== 'find';
     sheet.inert = false;
     root.classList.add('is-pulled');
+    // What is typed is written behind the page: the page makes room for it. Without the picture it stays.
+    root.classList.toggle('is-seeking', what === 'find' && !!ascii);
     root.style.setProperty('--mid', `${scrollY + innerHeight / 2}px`);
     measure();
   };
 
-  const finder = mountFind(find, { grown: () => (measure(), run()), close: () => close() });
+  const finder = mountFind(find, { grown: () => (measure(), run()), close: () => close(), tab });
 
   function pull(what: Holds): void {
     if (!open) back = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : tab;
