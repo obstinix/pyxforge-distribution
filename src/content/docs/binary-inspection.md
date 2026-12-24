@@ -1,6 +1,7 @@
 ---
 title: Looking inside binaries
 summary: Hex, a map of the boot sector, ELF headers and symbols, and disassembly.
+packages: inspect, ui/hexview
 ---
 {{shot:hex | boot.bin open in the hex view, with the boot-sector map beside it showing code, padding and signature | A boot sector, byte by byte}}
 

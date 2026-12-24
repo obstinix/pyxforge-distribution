@@ -11,7 +11,7 @@ const { kind, name, title, note, class: cls } = Astro.props;
     <span class="push loose-tools">
       <button type="button" data-fold aria-expanded="true">Fold</button>
       <button type="button" data-home>Home</button>
-      <button type="button" data-loose aria-label={`Pull the ${name} off the page`}>Pull off</button>
+      <button type="button" data-loose aria-label={`Pull off the ${name}`}>Pull off</button>
     </span>
   </div>
   <div class="panel-body"><slot /></div>

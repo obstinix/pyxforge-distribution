@@ -2,7 +2,7 @@
 // between them; moves the camera; and answers which package is under the pointer. It knows nothing of
 // the page: src/graph/view.ts connects the two.
 import { atlas } from '../gl/atlas';
-import { clamp, dot, ease, lerp, length, lookAt, multiply, normal, perspective, program, quatMul, quatYawPitch, sub, Table, type Program, type Quat, type Vec3 } from '../gl/gl';
+import { clamp, dot, ease, lerp, length, lookAt, multiply, normal, perspective, programs, quatMul, quatYawPitch, sub, Table, type Program, type Quat, type Vec3 } from '../gl/gl';
 import { build, buildLinks, CH, type Built } from './build';
 import { CHAR_FS, CHAR_VS, DUST_VS, LINK_VS, NAME_VS, PANE_FS, PANE_VS } from './shaders';
 import { FLOOR, Sim } from './sim';
@@ -35,14 +35,12 @@ const mix3 = (a: Vec3, b: Vec3, t: number): Vec3 => [lerp(a[0], b[0], t), lerp(a
 
 export class Scene {
   readonly sim: Sim;
-  private gl: WebGL2RenderingContext;
-  private built: Built;
   private nodes: Table;
   private sheets: Table;
   private links: Table;
   private names: Table;
   private atlas!: WebGLTexture;
-  private prog: Record<'pane' | 'char' | 'link' | 'name' | 'dust', Program>;
+  private prog!: Record<'pane' | 'char' | 'link' | 'name' | 'dust', Program>;
   private vao: Record<'none' | 'char' | 'link' | 'name', WebGLVertexArrayObject>;
   private charBuffer: WebGLBuffer;
   private linkCount: number;
@@ -92,12 +90,20 @@ export class Scene {
   drawn = 0;
   arrive = 0;
 
-  constructor(readonly canvas: HTMLCanvasElement, readonly graph: GraphData, sheets: SheetData, private looks: [Look, Look], pose: Pose) {
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
-    if (!gl) throw new Error('no WebGL2');
-    this.gl = gl;
+  static async make(canvas: HTMLCanvasElement, graph: GraphData, sheets: SheetData, looks: [Look, Look], pose: Pose): Promise<Scene> {
+    // A browser that draws WebGL on the processor would crawl: it refuses here and keeps the picture.
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+    if (!gl) throw new Error('no WebGL2 on a graphics card');
+    const compiled = programs(gl, [[PANE_VS, PANE_FS], [CHAR_VS, CHAR_FS], [LINK_VS, CHAR_FS], [NAME_VS, CHAR_FS], [DUST_VS, CHAR_FS]]);
+    const s = new Scene(gl, canvas, graph, await build(graph, sheets), looks, pose);
+    s.atlas = await atlas(gl);
+    const [pane, char, link, name, dust] = await compiled;
+    s.prog = { pane, char, link, name, dust };
+    return s;
+  }
+
+  private constructor(private gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly graph: GraphData, private built: Built, private looks: [Look, Look], pose: Pose) {
     this.sim = new Sim(graph);
-    this.built = build(graph, sheets);
     const n = graph.nodes.length;
     this.nodes = new Table(gl, n, 3);
     this.sheets = new Table(gl, this.built.sheets.length, 2);
@@ -121,13 +127,6 @@ export class Scene {
     this.now = { shift: [0, 0], ...pose, at: [...pose.at] };
     this.goal = { ...this.now, at: [...pose.at], shift: [...(pose.shift ?? [0, 0])] };
 
-    this.prog = {
-      pane: program(gl, PANE_VS, PANE_FS),
-      char: program(gl, CHAR_VS, CHAR_FS),
-      link: program(gl, LINK_VS, CHAR_FS),
-      name: program(gl, NAME_VS, CHAR_FS),
-      dust: program(gl, DUST_VS, CHAR_FS),
-    };
     const vao = () => gl.createVertexArray()!;
     this.vao = { none: vao(), char: vao(), link: vao(), name: vao() };
     const buffer = (data: ArrayBuffer | ArrayBufferView) => {
@@ -158,10 +157,6 @@ export class Scene {
     gl.vertexAttribIPointer(0, 4, gl.UNSIGNED_SHORT, 0, 0);
     gl.vertexAttribDivisor(0, 1);
     gl.bindVertexArray(null);
-  }
-
-  async ready(): Promise<void> {
-    this.atlas = await atlas(this.gl);
   }
 
   resize(w: number, h: number, ratio: number): void {

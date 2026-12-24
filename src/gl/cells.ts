@@ -3,7 +3,7 @@
 // plain canvas over the real thing, which stays in the page underneath.
 import { theme } from '../ui/env';
 import { atlas, ATLAS_GLSL, glyph } from './atlas';
-import { program, type Program } from './gl';
+import { programs } from './gl';
 
 const VS = `out vec2 vAt; void main() { vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1); vAt = k; gl_Position = vec4(k * vec2(2., -2.) + vec2(-1., 1.), 0., 1.); }`;
 const FS = /* glsl */ `
@@ -62,7 +62,7 @@ async function make(): Promise<Cells | null> {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
-  const p: Program = program(gl, VS, FS);
+  const [p] = await programs(gl, [[VS, FS]]);
   const chars = await atlas(gl, 600);
   const vao = gl.createVertexArray();
   const ground = () => {

@@ -1,6 +1,7 @@
 ---
 title: Commands
 summary: Every command of the palette, with its shortcut and its name.
+packages: ui/shell, ui/commandpalette
 ---
 {{shot:palette | The command palette listing commands that match the word run, with their shortcuts | The command palette}}
 

@@ -1,6 +1,7 @@
 ---
 title: Privacy
 summary: No account, no telemetry, and nothing on the network that you did not ask for.
+packages: update, crash
 ---
 PyxForge collects nothing about you. It has no account, no telemetry, no analytics and no advertising, and it sends no crash reports.
 

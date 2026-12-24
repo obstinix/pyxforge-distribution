@@ -1,6 +1,7 @@
 ---
 title: Requirements
 summary: What PyxForge needs to start, and which extra tools each feature uses.
+packages: toolchain, managed
 ---
 ## To run PyxForge
 

@@ -8,19 +8,32 @@ export interface Program {
   u: (name: string) => WebGLUniformLocation | null;
 }
 
-export function program(gl: WebGL2RenderingContext, vertex: string, fragment: string): Program {
-  const compile = (type: number, src: string) => {
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${src}`);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`shader: ${gl.getShaderInfoLog(s)}`);
-    return s;
-  };
-  const p = gl.createProgram()!;
-  gl.attachShader(p, compile(gl.VERTEX_SHADER, vertex));
-  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragment));
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`link: ${gl.getProgramInfoLog(p)}`);
+/**
+ * Compiles programs side by side. Asking how a program is doing waits for it, so where the browser can
+ * say without waiting, the page goes on meanwhile.
+ */
+export async function programs(gl: WebGL2RenderingContext, sources: [vertex: string, fragment: string][]): Promise<Program[]> {
+  const started = sources.map(([vertex, fragment]) => {
+    const p = gl.createProgram()!;
+    const shaders = ([[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const).map(([type, src]) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${src}`);
+      gl.compileShader(s);
+      gl.attachShader(p, s);
+      return s;
+    });
+    gl.linkProgram(p);
+    return { p, shaders };
+  });
+  const ext = gl.getExtension('KHR_parallel_shader_compile');
+  if (ext) while (!started.every(({ p }) => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 12));
+  return started.map(({ p, shaders }) => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`shader: ${shaders.map((s) => gl.getShaderInfoLog(s)).join(' ')} ${gl.getProgramInfoLog(p)}`);
+    return wrap(gl, p);
+  });
+}
+
+function wrap(gl: WebGL2RenderingContext, p: WebGLProgram): Program {
   const known = new Map<string, WebGLUniformLocation | null>();
   return {
     program: p,

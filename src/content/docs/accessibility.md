@@ -1,6 +1,7 @@
 ---
 title: Accessibility
 summary: What works with the keyboard, with low vision and with reduced motion, and what does not work yet.
+packages: ui/theme, cli
 ---
 ## Keyboard
 

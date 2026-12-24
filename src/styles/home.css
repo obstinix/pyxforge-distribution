@@ -22,10 +22,13 @@ html.js .is-still .still { display: block; }
 .hero .lede { margin-top: 1.4rem; max-width: 33em; }
 .hero .meta { margin-top: 1rem; }
 .hero .hero-note { position: absolute; left: var(--pad); bottom: 1.15rem; max-width: min(62rem, calc(100% - 26rem)); color: var(--dim); }
-.has-package .hero-note { visibility: hidden; }
+/* With a package open the words step aside; closing it, or reading on, brings them back. */
+.has-package :is(.hero, .part) { visibility: hidden; }
 
 .part { min-height: 118svh; display: flex; align-items: center; padding: 10svh var(--pad); }
 .part.is-right { justify-content: flex-end; }
+#build, #boot { --focus: 0 100%; }
+#debug { --focus: 100% 0; }
 .part-text { width: min(41rem, 100%); padding: clamp(1.1rem, 2vw, 1.75rem); border-top: 2px solid var(--c); }
 html[data-theme='binary'] .part-text { border-top-width: 1px; }
 .part-text h2 { color: var(--c); }
@@ -78,7 +81,9 @@ html[data-theme='binary'] .part-text { border-top-width: 1px; }
   .hero .hero-note { position: static; max-width: none; }
   .hero .lede { font-size: 1.0625rem; line-height: 1.5; }
   .graph-tools { bottom: auto; top: 0.75rem; }
-  .part { min-height: 135svh; align-items: flex-end; padding: 45svh 0.75rem 4rem; }
+  .part { min-height: 150svh; align-items: flex-end; padding: 60svh 0.75rem 5rem; }
+  .part .shot .pic { --ratio: 1.12 !important; }
+  .part .shot img { object-position: var(--focus, 0 0); }
   .package { top: 42%; bottom: 0.75rem; left: 0.75rem; right: 0.75rem; width: auto; }
   .start, .now { grid-template-columns: minmax(0, 1fr); }
   .bench header { grid-template-columns: minmax(0, 1fr); }

@@ -5,7 +5,7 @@ interface Props { current?: string }
 const { current } = Astro.props;
 const now = sections.flatMap((s) => s.pages).find((p) => p.slug === current);
 ---
-<nav class="docs-nav" aria-label="Documentation" data-sticky>
+<nav class="docs-nav" aria-label="Pages of the documentation" data-sticky>
   <details open data-docs-menu>
     <summary><span>Documentation</span>{now && <span class="now">{now.title}</span>}</summary>
     <a class="top" href={to('/docs')} aria-current={current ? undefined : 'page'}>Overview</a>

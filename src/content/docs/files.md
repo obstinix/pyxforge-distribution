@@ -1,6 +1,7 @@
 ---
 title: Where files are kept
 summary: Settings, caches, toolchains and logs, on Windows and Linux.
+packages: workspace, crash, snapshot, managed
 ---
 PyxForge writes nothing into your projects except what you ask for: files you save, notes, and what your build tools make.
 

@@ -1,6 +1,7 @@
 ---
 title: Contributing
 summary: Building, testing, and what to keep in mind before a pull request.
+packages: tools/forbidcheck, tools/testsummary, tools/snapshot
 ---
 Bug reports and pull requests are welcome. The [contributing guide](https://github.com/obstinix/PyxForge/blob/main/CONTRIBUTING.md) in the repository is the one that counts; this is the short form.
 

@@ -1,6 +1,7 @@
 ---
 title: Git
 summary: Staging, committing, branches, stashes, worktrees, merges and remotes, without leaving the window.
+packages: git, diff, askpass
 ---
 {{shot:git | The changes of boot.asm side by side: two added lines are marked, with the Git panel below | A diff, and the Git panel}}
 

@@ -2,6 +2,7 @@
 import graph from '../data/graph.json';
 import reference from '../data/reference.json';
 import { docs } from '../lib/docs';
+import { esc } from '../lib/highlight';
 import { slug } from '../lib/markdown';
 import { REPO_URL } from '../lib/site';
 import { to } from '../lib/url';
@@ -23,8 +24,8 @@ export const GET = () => {
     if (/^(panel\..*\.to\.|prefs\.(theme|accent)\.|settings\.)/.test(c.id)) continue;
     out.push({ k: 'Command', t: c.title, u: `${to('/docs/commands')}#${slug(c.category)}`, w: c.category, ...(c.keys ? { x: c.keys } : {}) });
   }
-  for (const p of reference.settings) for (const s of p.settings) out.push({ k: 'Setting', t: s.title, u: `${to('/docs/settings')}#${slug(p.title)}`, w: ((s as { description?: string }).description ?? '').slice(0, 110) });
-  for (const k of reference.config) out.push({ k: 'Key', t: k.key, u: `${to('/docs/pyxforge-toml')}#${slug(k.table)}`, w: k.table });
+  for (const p of reference.settings) if (p.id !== 'about') for (const s of p.settings) out.push({ k: 'Setting', t: s.title, u: `${to('/docs/settings')}#${slug(p.title)}`, w: ((s as { description?: string }).description ?? '').slice(0, 110) });
+  for (const k of reference.config) out.push({ k: 'Key', t: k.key, u: `${to('/docs/pyxforge-toml')}#${slug(esc(k.table))}`, w: k.table });
   for (const n of graph.nodes) out.push({ k: 'Package', t: n.path, u: `${to('/explore')}#${n.path}`, w: n.about });
   return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });
 };

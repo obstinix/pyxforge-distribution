@@ -1,6 +1,7 @@
 ---
 title: Languages and architectures
 summary: What is highlighted, completed, run, debugged and booted.
+packages: syntax, lsp, runfile
 ---
 ## Highlighting
 

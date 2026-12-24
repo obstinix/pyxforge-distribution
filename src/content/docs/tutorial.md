@@ -1,6 +1,7 @@
 ---
 title: "Tutorial: boot your first sector"
 summary: Make a boot sector, build it, boot it in QEMU, stop at its first instruction, and read registers and memory.
+packages: templates, build, qemu, gdb, listing
 ---
 This takes about fifteen minutes. You need PyxForge, NASM, QEMU and GDB; [the wizard](/docs/first-run) installs the last three.
 

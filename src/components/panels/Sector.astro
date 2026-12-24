@@ -30,9 +30,9 @@ const rows = Array.from({ length: 32 }, (_, r) => bytes.slice(r * 16, r * 16 + 1
   .hex { flex: 1; min-height: 0; overflow: auto; padding: 0.7rem 0.9rem; font: 500 0.8125rem/1.55 var(--mono); scrollbar-width: thin; }
   .row { display: grid; grid-template-columns: 2.7rem repeat(16, minmax(1.35rem, 1fr)); width: max-content; min-width: 100%; }
   .addr { color: var(--faint); }
-  [role='gridcell'] { text-align: center; cursor: pointer; color: var(--text); }
+  [role='gridcell'] { text-align: center; cursor: pointer; color: var(--strong); }
   [role='gridcell']:nth-child(9) { margin-inline-end: 0.3rem; }
-  .zero { color: var(--edge); }
+  .zero { color: var(--faint); }
   .text { color: var(--g-edit); }
   .sig { color: var(--g-boot); font-weight: 700; }
   .is-same { background: var(--raised); color: var(--strong); }

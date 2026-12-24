@@ -1,6 +1,7 @@
 ---
 title: The first start
 summary: The setup wizard looks for your tools, installs what you choose, and opens a first project.
+packages: ui/shell, managed, toolchain
 ---
 The first time PyxForge starts, it opens a wizard with five steps. You can skip it, and open it again later with {{cmd:help.setup}}.
 

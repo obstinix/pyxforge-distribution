@@ -1,6 +1,7 @@
 ---
 title: Keyboard shortcuts
 summary: Every shortcut, by what it is for, and the rules behind them.
+packages: ui/shell, ui/codeedit
 ---
 The lists on this page are read out of PyxForge's source. On your own copy, {{cmd:help.keys}} shows them, and [Settings, Hotkeys](/docs/settings#hotkeys) changes them.
 

@@ -18,7 +18,7 @@ async function start(): Promise<void> {
     pose: poses.hero,
     stops: $$('[data-stop]', host).map((el) => ({ el, pose: poses[el.dataset.stop!], group: el.dataset.stop === 'hero' ? null : (el.dataset.stop as Group) })),
     panel: $('[data-package]', host)!,
-    shift: () => (wide() ? [0.3, 0] : [0, -0.4]),
+    shift: () => (wide() ? [0.28, 0] : [0, -0.4]),
     onChoose: (i) => host.classList.toggle('has-package', i >= 0),
   });
   if (!view) return void host.classList.add('is-still');

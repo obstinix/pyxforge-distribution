@@ -1,6 +1,7 @@
 ---
 title: Notes
 summary: Markdown notes that live in your project and link to files, lines and symbols.
+packages: notes, ui/mdview
 ---
 {{shot:notes | A note about a boot hang on the left, and its preview with a task list, a quote and a code block on the right | A note and its preview}}
 

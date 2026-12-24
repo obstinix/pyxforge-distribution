@@ -350,13 +350,15 @@ export function mountLoose(): void {
     const el = t?.closest<HTMLElement>('[data-panel]');
     if (!t || !el) return;
     const b = loose.get(el);
-    if (t.hasAttribute('data-home') && b) home(b);
+    if (t.hasAttribute('data-home') && b) {
+      home(b);
+      el.querySelector<HTMLElement>('[data-loose]')?.focus({ preventScroll: true });
+    }
     else if (t.hasAttribute('data-loose')) {
       // The keyboard's way to let a panel go: it drops where it hangs.
-      if (b) home(b);
-      else {
+      if (!b) {
         detach(el).va = 0.6;
-        t.focus({ preventScroll: true });
+        el.querySelector<HTMLElement>('[data-home]')?.focus({ preventScroll: true });
         rouse();
       }
     } else if (t.hasAttribute('data-fold') && b) {
@@ -370,6 +372,17 @@ export function mountLoose(): void {
     const b = el && loose.get(el);
     if (b) home(b);
   });
+  // Reading on folds whatever was left lying open, so that it never covers the text.
+  let from = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      if (Math.abs(scrollY - from) < innerHeight * 0.3) return;
+      from = scrollY;
+      for (const b of loose.values()) if (!b.folded && !b.held && b.el.dataset.keep !== 'true') fold(b, true);
+    },
+    { passive: true },
+  );
   addEventListener('resize', () => {
     wake(world);
     rouse();

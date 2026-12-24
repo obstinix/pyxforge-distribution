@@ -1,6 +1,7 @@
 ---
 title: The project graph
 summary: Your project's files as a graph of what includes, imports, calls and links to what.
+packages: graph, ui/graphview
 ---
 {{shot:graph | The graph of a project's files, with the most used ones named and a colour for each folder | The graph of PyxForge itself}}
 

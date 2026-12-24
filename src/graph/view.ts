@@ -48,14 +48,9 @@ export class View {
 
   static async mount(host: HTMLElement, options: Options): Promise<View | null> {
     const canvas = host.querySelector('canvas')!;
-    // A browser that draws WebGL on the processor would crawl: it keeps the still picture.
-    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    if (!probe) return null;
-    probe.getExtension('WEBGL_lose_context')?.loseContext();
     try {
       const sheets = (await (await fetch(sheetsUrl)).json()) as SheetData;
-      const scene = new Scene(canvas, graph, sheets, LOOKS, options.pose());
-      await scene.ready();
+      const scene = await Scene.make(canvas, graph, sheets, LOOKS, options.pose());
       return new View(host, scene, options);
     } catch (e) {
       console.info('graph: still picture instead,', (e as Error).message);

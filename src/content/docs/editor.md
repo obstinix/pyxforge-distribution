@@ -1,6 +1,7 @@
 ---
 title: The editor
 summary: Tabs and groups, finding and replacing, folding, and how files are kept exactly as they were.
+packages: ui/codeedit, textbuf, syntax, textfile
 ---
 {{shot:edit | Two editor groups with pyxforge.toml and boot.asm, and the outline of boot.asm beside them | Two groups side by side}}
 

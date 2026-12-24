@@ -5,6 +5,7 @@
 //   {{shot:debug | what it shows | caption}} on a line of its own: a picture of the app
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import graph from '../data/graph.json';
 import { block, inline } from './blocks';
 import { SECTIONS } from './docs-order';
 import { esc } from './highlight';
@@ -19,6 +20,8 @@ export interface Doc {
   summary: string;
   html: string;
   headings: Heading[];
+  /** The packages it describes. */
+  packages: { path: string; group: string }[];
   /** The words of the page, for the search. */
   text: string;
 }
@@ -63,8 +66,13 @@ async function load(slug: string, section: string): Promise<Doc> {
   const { html } = render(body, 0, blocks);
   if (/\{\{\w+:|@@\d/.test(html)) throw new Error(`docs: something in ${slug}.md was not filled in`);
   const headings = [...html.matchAll(/<h([23]) id="([^"]+)" class="heading">([\s\S]*?)<\/h\1>/g)].map((h) => ({ depth: Number(h[1]), id: h[2], text: h[3].replace(/<a class="anchor"[\s\S]*?<\/a>/, '').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') }));
+  const packages = (meta.packages ?? '').split(',').map((p) => p.trim()).filter(Boolean).map((p) => {
+    const n = graph.nodes.find((x) => x.path === `internal/${p}` || x.path === p);
+    if (!n) throw new Error(`docs: ${slug}.md names a package that does not exist: ${p}`);
+    return { path: n.path, group: n.group };
+  });
   const text = html.replace(/<(svg|script|pre)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&\w+;/g, ' ').replace(/\s+/g, ' ');
-  return { slug, path: `/docs/${slug}`, section, title: meta.title, summary: meta.summary, html, headings, text };
+  return { slug, path: `/docs/${slug}`, section, title: meta.title, summary: meta.summary, html, headings, packages, text };
 }
 
 export const sections = await Promise.all(SECTIONS.map(async (s) => ({ title: s.title, pages: await Promise.all(s.pages.map((p) => load(p, s.title))) })));

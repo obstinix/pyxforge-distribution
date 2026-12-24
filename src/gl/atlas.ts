@@ -24,26 +24,25 @@ export async function atlas(gl: WebGL2RenderingContext, weight = 500): Promise<W
   const c = document.createElement('canvas');
   c.width = w * COLS;
   c.height = h * ROWS;
-  const g = c.getContext('2d', { willReadFrequently: true })!;
+  const g = c.getContext('2d', { alpha: false })!;
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
-  g.fillStyle = '#fff';
   const t = gl.createTexture()!;
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
   const levels = 6; // beyond that, neighbours would bleed into each other
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.R8, c.width, c.height, 2);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   FACES.forEach((face, layer) => {
-    g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#fff';
     g.font = `${weight} ${px}px "${face}", monospace`;
     for (let i = 0; i < COLS * ROWS; i++) {
       const ch = i < 95 ? String.fromCharCode(32 + i) : (MARKS[i - 95] ?? '');
       g.fillText(ch, ((i % COLS) + 0.5) * w, (Math.floor(i / COLS) + 0.74) * h);
     }
-    const px4 = g.getImageData(0, 0, c.width, c.height).data;
-    const one = new Uint8Array(c.width * c.height);
-    for (let i = 0; i < one.length; i++) one[i] = px4[i * 4 + 3];
-    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, c.width, c.height, 1, gl.RED, gl.UNSIGNED_BYTE, one);
+    // White on black: the red channel is how much of a pixel is covered.
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, c.width, c.height, 1, gl.RED, gl.UNSIGNED_BYTE, c);
   });
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);

@@ -1,6 +1,7 @@
 ---
 title: Language servers
 summary: Completion, hover, definitions, references, rename, formatting and diagnostics, from the servers you have installed.
+packages: lsp
 ---
 A language server is a separate program that knows one language. PyxForge starts the right one when you open a file, and stops it with the window. It finds them; it does not bundle them.
 

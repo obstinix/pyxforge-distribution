@@ -1,6 +1,7 @@
 ---
 title: The terminal
 summary: Real shells side by side, each command with its exit status and time, and output that links to your code.
+packages: term, vt, pty, shellint
 ---
 {{shot:terminal | Two terminal panes. The left one shows commands with their exit status and duration, the right one a guest's serial port | Commands as blocks, and QEMU's serial port}}
 

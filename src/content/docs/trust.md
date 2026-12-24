@@ -1,6 +1,7 @@
 ---
 title: Trust
 summary: Opening a folder runs nothing from it. What waits until you say so, and how to take it back.
+packages: workspace, git, lsp
 ---
 A project can name programs to run: a build step, a Git hook, a script that a language server evaluates. Someone else's project could name something harmful. So PyxForge asks, once for each folder.
 

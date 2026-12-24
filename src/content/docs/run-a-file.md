@@ -1,6 +1,7 @@
 ---
 title: Running a single file
 summary: Run the file you are looking at, without a project, in the way its language runs a program.
+packages: runfile
 ---
 {{key:run.file}} saves the file in the editor and runs it, the way its language runs a program. No `pyxforge.toml` is needed.
 

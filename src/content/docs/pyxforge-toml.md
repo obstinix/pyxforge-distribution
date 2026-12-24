@@ -1,6 +1,7 @@
 ---
 title: pyxforge.toml
 summary: Every setting of a project, with its type, default and an example.
+packages: config
 ---
 One file at the root of a project says how to build, boot and debug it. PyxForge finds it from any folder inside the project; `pyxforge info` shows which one is in use. The format is [TOML](https://toml.io).
 

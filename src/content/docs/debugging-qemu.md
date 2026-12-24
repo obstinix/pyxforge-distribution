@@ -1,6 +1,7 @@
 ---
 title: Debugging a guest in QEMU
 summary: Stop a boot sector or a kernel anywhere, and read its registers, memory, code and stack.
+packages: gdb, qemu, listing, snapshot
 ---
 {{shot:debug | A boot sector paused under the debugger: changed registers are marked, and memory from 0x7c00 is below | A paused guest}}
 

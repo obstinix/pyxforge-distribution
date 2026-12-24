@@ -36,7 +36,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       <section class="hash pane" data-hash data-sha={installer.sha256} aria-labelledby="hash-title">
         <div class="pane-bar"><h2 id="hash-title" class="pane-name">SHA-256</h2><span class="note">{installer.name}</span></div>
         <div class="hash-in">
-          <p class="digits" aria-label={installer.sha256}>{[...installer.sha256].map((c) => <span aria-hidden="true">{c}</span>)}</p>
+          <p class="digits"><span class="sr">{installer.sha256}</span>{[...installer.sha256].map((c) => <span aria-hidden="true">{c}</span>)}</p>
           <div class="acts"><button type="button" class="btn copy" data-copy={installer.sha256} hidden><span data-label>Copy SHA-256</span></button></div>
           <div class="drop js-only" data-drop>
             <p><strong>Drop the file you downloaded here</strong> and this page works out its SHA-256 on your computer. Nothing is sent.</p>

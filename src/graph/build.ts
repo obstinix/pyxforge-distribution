@@ -13,6 +13,7 @@ export const SHEET_H = SHEET_ROWS * CH + 1.05;
 
 const TITLE_ROW = 255;
 const NONE = 0;
+const HEX = [...'0123456789abcdef'].map(glyph);
 
 function random(seed: number): () => number {
   let a = seed;
@@ -61,63 +62,120 @@ function place(files: number, file: number): Omit<SheetPlace, 'node' | 'file'> {
   return { x: Math.sin(a) * radius, z: Math.cos(a) * radius, y: ((rows - 1) / 2 - row) * 7 * scale + Math.sin(a * 3) * 0.35, scale, yaw: a };
 }
 
-export function build(graph: GraphData, data: SheetData): Built {
+const pause = () => new Promise<void>((r) => setTimeout(r));
+
+/** Builds the records package by package, giving way to the page every few milliseconds. */
+export async function build(graph: GraphData, data: SheetData): Promise<Built> {
   const sheets: SheetPlace[] = [];
   const firstSheet: number[] = [];
   const range: Built['range'] = [];
-  const records: number[][] = [];
   const rand = random(3);
-  graph.nodes.forEach((n, node) => {
-    firstSheet.push(sheets.length);
-    const mine: number[][] = [];
-    n.files.forEach(([name], file) => {
-      const id = sheets.length;
-      sheets.push({ node, file, ...place(n.files.length, file) });
-      const s = data.sheets[node][file];
-      const source: [number, number, number, number][] = [];
-      s.t.split('\n').forEach((line, row) => {
-        const kinds = s.c.split('\n')[row] ?? '';
-        [...line].forEach((ch, col) => ch !== ' ' && source.push([col, row, glyph(ch), +(kinds[col] ?? 0)]));
-      });
-      const bytes = Uint8Array.from(atob(s.b), (c) => c.charCodeAt(0));
-      const machine: [number, number, number, number][] = [];
-      bytes.forEach((b, i) => {
-        const col = (i % 16) * 3 + (i % 16 > 7 ? 1 : 0) + 1;
-        const row = Math.floor(i / 16);
-        // Zeros and padding step back; everything else is code.
-        const kind = b === 0 || b === 0xcc ? 1 : b === 0xe8 || b === 0xe9 || b === 0xc3 ? 4 : 0;
-        const h = b.toString(16).padStart(2, '0');
-        machine.push([col, row, glyph(h[0]), kind], [col + 1, row, glyph(h[1]), kind]);
-      });
-      const title = name.slice(0, 40);
-      for (let i = 0; i < title.length; i++) mine.push([id, rand() * 255, i, TITLE_ROW, i, TITLE_ROW, glyph(title[i]), 5, glyph(title[i]), 5]);
-      // Pair characters at random places, so the change from text to bytes has no direction.
-      for (const list of [source, machine]) for (let i = list.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        [list[i], list[j]] = [list[j], list[i]];
-      }
-      for (let i = 0; i < Math.max(source.length, machine.length); i++) {
-        const a = source[i] ?? [machine[i][0], machine[i][1], NONE, 0];
-        const b = machine[i] ?? [source[i][0], Math.min(source[i][1], 11), NONE, 0];
-        mine.push([id, rand() * 255, a[0], a[1], b[0], b[1], a[2], a[3], b[2], b[3]]);
-      }
-    });
-    for (let i = mine.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [mine[i], mine[j]] = [mine[j], mine[i]];
+  // Records grow in one buffer: 12 bytes each, written once and then swapped about.
+  let room = 160000;
+  let bytes = new Uint8Array(room * 12);
+  let n = 0;
+  let began = performance.now();
+  const put = (sheet: number, x1: number, y1: number, x2: number, y2: number, g1: number, k1: number, g2: number, k2: number) => {
+    if (n === room) {
+      const more = new Uint8Array((room *= 2) * 12);
+      more.set(bytes);
+      bytes = more;
     }
-    range.push([records.length, mine.length]);
-    for (const r of mine) records.push(r);
-  });
-  const chars = new ArrayBuffer(records.length * 12);
-  const u16 = new Uint16Array(chars);
-  const u8 = new Uint8Array(chars);
-  records.forEach((r, i) => {
-    u16[i * 6] = r[0];
-    u8[i * 12 + 2] = r[1];
-    for (let k = 0; k < 8; k++) u8[i * 12 + 4 + k] = r[k + 2];
-  });
-  return { sheets, firstSheet, chars, range, charCount: records.length };
+    const o = n++ * 12;
+    bytes[o] = sheet & 255;
+    bytes[o + 1] = sheet >> 8;
+    bytes[o + 2] = rand() * 255;
+    bytes[o + 4] = x1;
+    bytes[o + 5] = y1;
+    bytes[o + 6] = x2;
+    bytes[o + 7] = y2;
+    bytes[o + 8] = g1;
+    bytes[o + 9] = k1;
+    bytes[o + 10] = g2;
+    bytes[o + 11] = k2;
+  };
+  // Four numbers a character: column, row, character, kind.
+  const source = new Uint8Array(SHEET_COLS * SHEET_ROWS * 4);
+  const machine = new Uint8Array(192 * 2 * 4);
+  const shuffle = (a: Uint8Array, count: number) => {
+    for (let i = count - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      for (let k = 0; k < 4; k++) {
+        const t = a[i * 4 + k];
+        a[i * 4 + k] = a[j * 4 + k];
+        a[j * 4 + k] = t;
+      }
+    }
+  };
+  for (let node = 0; node < graph.nodes.length; node++) {
+    const files = graph.nodes[node].files;
+    firstSheet.push(sheets.length);
+    const from = n;
+    for (let file = 0; file < files.length; file++) {
+      if (performance.now() - began > 7) {
+        await pause();
+        began = performance.now();
+      }
+      const id = sheets.length;
+      sheets.push({ node, file, ...place(files.length, file) });
+      const s = data.sheets[node][file];
+      let ns = 0;
+      for (let i = 0, col = 0, row = 0; i < s.t.length; i++) {
+        const ch = s.t[i];
+        if (ch === '\n') {
+          col = 0;
+          row++;
+          continue;
+        }
+        if (ch !== ' ' && col < SHEET_COLS && row < SHEET_ROWS) {
+          const o = ns++ * 4;
+          source[o] = col;
+          source[o + 1] = row;
+          source[o + 2] = glyph(ch);
+          source[o + 3] = s.c.charCodeAt(i) - 48;
+        }
+        col++;
+      }
+      const code = atob(s.b);
+      let nm = 0;
+      for (let i = 0; i < code.length; i++) {
+        const v = code.charCodeAt(i);
+        const col = (i % 16) * 3 + (i % 16 > 7 ? 1 : 0) + 1;
+        // Zeros and padding step back; calls, jumps and returns stand out.
+        const kind = v === 0 || v === 0xcc ? 1 : v === 0xe8 || v === 0xe9 || v === 0xc3 ? 4 : 0;
+        for (let k = 0; k < 2; k++) {
+          const o = nm++ * 4;
+          machine[o] = col + k;
+          machine[o + 1] = i >> 4;
+          machine[o + 2] = HEX[k ? v & 15 : v >> 4];
+          machine[o + 3] = kind;
+        }
+      }
+      const title = files[file][0].slice(0, 40);
+      for (let i = 0; i < title.length; i++) put(id, i, TITLE_ROW, i, TITLE_ROW, glyph(title[i]), 5, glyph(title[i]), 5);
+      // Pair characters at random places, so the change from text to bytes has no direction.
+      shuffle(source, ns);
+      shuffle(machine, nm);
+      for (let i = 0; i < Math.max(ns, nm); i++) {
+        const a = i * 4;
+        const here = i < ns;
+        const there = i < nm;
+        put(id, here ? source[a] : machine[a], here ? source[a + 1] : machine[a + 1], there ? machine[a] : source[a], there ? machine[a + 1] : Math.min(source[a + 1], 11), here ? source[a + 2] : NONE, here ? source[a + 3] : 0, there ? machine[a + 2] : NONE, there ? machine[a + 3] : 0);
+      }
+    }
+    // The package's records in random order, so that any first part of them is an even sample.
+    const words = new Uint32Array(bytes.buffer, from * 12, (n - from) * 3);
+    for (let i = n - from - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      for (let k = 0; k < 3; k++) {
+        const t = words[i * 3 + k];
+        words[i * 3 + k] = words[j * 3 + k];
+        words[j * 3 + k] = t;
+      }
+    }
+    range.push([from, n - from]);
+  }
+  return { sheets, firstSheet, chars: bytes.buffer.slice(0, n * 12), range, charCount: n };
 }
 
 /** The strings the links are made of: the import path, over and over, from importer to imported. */

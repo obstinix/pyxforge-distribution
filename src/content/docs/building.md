@@ -1,6 +1,7 @@
 ---
 title: Building
 summary: Build steps from pyxforge.toml, in order, with every error one click from its line.
+packages: build, config
 ---
 ## A build step
 

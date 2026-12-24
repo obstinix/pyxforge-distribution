@@ -1,6 +1,7 @@
 ---
 title: How debugging works
 summary: GDB through its machine interface, QEMU through QMP, and addresses from a listing.
+packages: gdb, qemu, listing
 ---
 {{diagram:debugging}}
 

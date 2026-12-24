@@ -20,6 +20,11 @@ const contents = top.length > 1 ? (top.length < 12 ? doc.headings.filter((h) => 
         <p class="meta">{doc.section}</p>
         <h1>{doc.title}</h1>
         <p class="lede">{doc.summary}</p>
+        {doc.packages.length > 0 && (
+          <ul class="made-of" aria-label="The packages this page describes">
+            {doc.packages.map((p) => <li data-group={p.group}><a href={`${to('/explore')}#${p.path}`}>{p.path.replace(/^internal\//, '')}</a></li>)}
+          </ul>
+        )}
       </header>
       {contents.length > 2 && (
         <details class="on-page-small">

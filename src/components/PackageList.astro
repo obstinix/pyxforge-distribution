@@ -11,7 +11,7 @@ const groups = GROUPS.map((g) => ({ g, list: graph.nodes.map((n, i) => ({ n, i }
 <div class="plist">
   {groups.map(({ g, list }) => (
     <section data-group={g} data-group-list={g}>
-      <h3><span class="dot" aria-hidden="true"></span>{GROUP_NAMES[g]} <span class="meta">{list.length}</span></h3>
+      <h2><span class="dot" aria-hidden="true"></span>{GROUP_NAMES[g]} <span class="meta">{list.length}</span></h2>
       <ul>
         {list.map(({ n, i }) => (
           <li data-node={i} data-find={`${n.path} ${n.about}`.toLowerCase()}>
@@ -27,7 +27,7 @@ const groups = GROUPS.map((g) => ({ g, list: graph.nodes.map((n, i) => ({ n, i }
 <style>
   .plist { font-size: 0.9375rem; }
   section + section { margin-top: 1.75rem; }
-  h3 { display: flex; align-items: center; gap: 0.55rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 0.55rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
   .dot { width: 9px; height: 9px; background: var(--c); border-radius: var(--r-s); }
   ul { list-style: none; padding: 0; }
   li { padding-block: 0.55rem; border-bottom: 1px solid var(--line); }

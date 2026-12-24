@@ -1,6 +1,7 @@
 ---
 title: Debugging C, C++ and Rust
 summary: Breakpoints, stepping, the call stack, variables and watches, for programs on your computer.
+packages: gdb, runfile
 ---
 {{shot:program | A C program paused inside a function. The Debugger panel shows the call stack and Variables shows a structure with its fields | A program paused in its loop}}
 

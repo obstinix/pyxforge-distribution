@@ -1,6 +1,7 @@
 ---
 title: Installation
 summary: Download the installer, check it, run it. No administrator rights are needed.
+packages: cmd/pyxforge, tools/winpkg
 ---
 ## Install on Windows
 

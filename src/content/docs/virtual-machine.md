@@ -1,6 +1,7 @@
 ---
 title: The virtual machine
 summary: Booting an image or a kernel in QEMU, its serial port, the monitor, and saved states.
+packages: qemu, config
 ---
 ## Set up a machine
 

@@ -1,6 +1,7 @@
 ---
 title: Environment variables
 summary: The few variables PyxForge reads, and what it passes on to the programs it starts.
+packages: toolchain, pty, managed
 ---
 PyxForge is configured in its [settings](/docs/settings) and in [pyxforge.toml](/docs/pyxforge-toml), not through the environment. It has no variables of its own that you need to set. It respects these, which belong to the system or to other tools:
 

@@ -1,6 +1,7 @@
 ---
 title: Building from source
 summary: The packages and commands for Linux and Windows, and how release files are made.
+packages: tools/winpkg, tools/linuxpkg
 ---
 You need Go 1.27.5 or later and a C compiler, because the window is drawn through OpenGL.
 

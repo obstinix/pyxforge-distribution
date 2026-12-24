@@ -1,6 +1,7 @@
 ---
 title: Updating
 summary: How to find a new version and install it over the old one.
+packages: update
 ---
 ## Install the new one over the old
 

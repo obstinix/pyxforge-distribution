@@ -14,7 +14,8 @@ const overlay = (host: HTMLElement): HTMLCanvasElement => {
   return c;
 };
 
-function picture(host: HTMLElement, gl: Cells): void {
+function picture(host: HTMLElement): void {
+  let gl: Cells;
   let raf = 0;
   let canvas: HTMLCanvasElement | null = null;
   let pic: Picture | null = null;
@@ -27,6 +28,10 @@ function picture(host: HTMLElement, gl: Cells): void {
   let of: HTMLImageElement | null = null;
   const shown = () => $$<HTMLImageElement>('img', host).find((i) => i.classList.contains(`in-${theme()}`) || !i.className.includes('in-'))!;
   const start = async () => {
+    // The renderer is made for the first picture that is really seen.
+    const made = await cells();
+    if (!made) return;
+    gl = made;
     const img = shown();
     if (!img.complete || !img.naturalWidth) await img.decode().catch(() => {});
     if (!img.naturalWidth || !host.clientWidth) return;
@@ -110,7 +115,7 @@ function lettering(el: HTMLElement): HTMLCanvasElement {
   return c;
 }
 
-export async function heading(el: HTMLElement, gl: Cells): Promise<void> {
+async function heading(el: HTMLElement, gl: Cells): Promise<void> {
   await document.fonts.ready;
   const src = lettering(el);
   const pic = gl.picture(src, src.width, src.height);
@@ -132,23 +137,20 @@ export async function heading(el: HTMLElement, gl: Cells): Promise<void> {
   requestAnimationFrame(tick);
 }
 
-export async function mountPictures(): Promise<void> {
+export function mountPictures(): void {
   if (calm()) return;
-  const pics = $$('[data-chars-pic]');
-  const type = $$('[data-chars-type]');
-  if (!pics.length && !type.length) return;
-  const gl = await cells();
-  if (!gl) return;
-  pics.forEach((p) => picture(p, gl));
+  $$('[data-chars-pic]').forEach(picture);
   const seen = new IntersectionObserver(
     (list) =>
       list.forEach((e) => {
         if (!e.isIntersecting) return;
         seen.unobserve(e.target);
-        void heading(e.target as HTMLElement, gl);
+        void cells().then((gl) => gl && heading(e.target as HTMLElement, gl));
       }),
     { threshold: 0.6 },
   );
   // Type that is already being read when this runs is left alone.
-  type.filter((t) => t.getBoundingClientRect().top > innerHeight * 0.85).forEach((t) => seen.observe(t));
+  $$('[data-chars-type]')
+    .filter((t) => t.getBoundingClientRect().top > innerHeight * 0.85)
+    .forEach((t) => seen.observe(t));
 }

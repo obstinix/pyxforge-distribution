@@ -1,6 +1,7 @@
 ---
 title: The command line
 summary: Every pyxforge command, with its options, exit status, and what it really prints.
+packages: cli, cmd/pyxforge
 ---
 `pyxforge` is the same program as the desktop app. On Windows, run `pyxforge.com`, or type `pyxforge` with the [install folder on your PATH](/docs/installation#use-it-from-any-terminal). With no command, or with a folder, it opens the app.
 

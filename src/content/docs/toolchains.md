@@ -1,6 +1,7 @@
 ---
 title: Toolchains and Doctor
 summary: See which tools PyxForge found, install missing ones, and choose another copy.
+packages: managed, toolchain
 ---
 ## Doctor
 

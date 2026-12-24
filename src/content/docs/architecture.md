@@ -1,6 +1,7 @@
 ---
 title: Architecture
 summary: One Go program, what is in it, and which other programs it starts.
+packages: cmd/pyxforge, ui/shell, proc
 ---
 PyxForge is one program, `cmd/pyxforge`, that is both the desktop app and the command line. The window is drawn with [Fyne](https://fyne.io) and OpenGL. There is no browser engine in it.
 

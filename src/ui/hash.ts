@@ -4,7 +4,7 @@ import { $, $$, calm, say } from './env';
 const box = $('[data-hash]');
 if (box) {
   const want = box.dataset.sha!;
-  const digits = $$('.digits span', box);
+  const digits = $$('.digits [aria-hidden]', box);
   const verdict = $('[data-verdict]', box)!;
   const drop = $('[data-drop]', box)!;
   let turn = 0;

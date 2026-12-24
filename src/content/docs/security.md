@@ -1,6 +1,7 @@
 ---
 title: Security
 summary: How to report a problem, how releases are protected, and what PyxForge promises.
+packages: managed, askpass, proc
 ---
 ## Report a vulnerability
 

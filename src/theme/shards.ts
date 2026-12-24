@@ -1,7 +1,7 @@
 // Draws the broken page: every piece is a sheet of glass with the page printed on its face. As it falls
 // the page on it turns into characters, which let go of each other until nothing is left.
 import { atlas, ATLAS_GLSL, glyph } from '../gl/atlas';
-import { program } from '../gl/gl';
+import { programs } from '../gl/gl';
 import type { Theme } from '../ui/env';
 import { CHARS } from './cracks';
 import { rng, type Fracture, type Pt } from './fracture';
@@ -131,7 +131,7 @@ export async function createShards(f: Fracture, page: HTMLCanvasElement, impact:
     };
   });
 
-  const p = program(gl, VERT, FRAG);
+  const [p] = await programs(gl, [[VERT, FRAG]]);
   const chars = await atlas(gl, 600);
   gl.useProgram(p.program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

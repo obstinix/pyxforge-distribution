@@ -1,6 +1,7 @@
 ---
 title: Settings
 summary: Every setting of the app, page by page, with what it is at first.
+packages: ui/shell
 ---
 {{key:prefs.settings}} opens Settings with the cursor in its search field. Each setting is a command as well, so the [palette](/docs/commands) finds it by name.
 

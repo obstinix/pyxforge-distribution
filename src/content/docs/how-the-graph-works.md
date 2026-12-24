@@ -1,6 +1,7 @@
 ---
 title: How the graph is built
 summary: Reading files for what they state, resolving names, and placing the points.
+packages: graph, outline
 ---
 {{diagram:graph}}
 

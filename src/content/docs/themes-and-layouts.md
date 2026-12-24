@@ -1,6 +1,7 @@
 ---
 title: Themes and layouts
 summary: 24 themes on glass or flat, your own fonts and accent, and panels where you want them.
+packages: ui/theme, ui/kit
 ---
 {{shot:settings-appearance | Settings, Appearance, with previews of the themes | Settings, Appearance}}
 

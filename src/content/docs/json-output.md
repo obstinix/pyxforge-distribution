@@ -1,6 +1,7 @@
 ---
 title: JSON output
 summary: The machine-readable form of build, info, inspect, doctor, toolchains and version.
+packages: cli, build, inspect
 ---
 Seven commands take `--json`. They print one JSON value and nothing else on standard output, and end with the same [exit status](/docs/cli#exit-status) as without it. This is the way to use PyxForge from a script; see also [Integration](/docs/integration).
 

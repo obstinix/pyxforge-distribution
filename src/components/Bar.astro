@@ -10,7 +10,7 @@ const tabs = [['/explore', 'Explore'], ['/docs', 'Docs'], ['/releases', 'Release
   <nav class="tabs" aria-label="Main">
     {tabs.map(([href, label]) => <a class="tab" href={to(href)} aria-current={here(href) ? 'page' : undefined}><span>{label}</span></a>)}
   </nav>
-  <button type="button" class="find" data-palette aria-label="Search and commands" aria-haspopup="dialog" aria-keyshortcuts="Control+K">
+  <button type="button" class="find" data-palette aria-label="Search docs, commands, packages Ctrl K" aria-haspopup="dialog" aria-keyshortcuts="Control+K">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.6" /><path d="m10.5 10.5 3.6 3.6" /></svg>
     <span>Search docs, commands, packages</span><kbd>Ctrl K</kbd>
   </button>
