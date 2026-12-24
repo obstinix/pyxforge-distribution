@@ -1,6 +1,6 @@
 {
   "repo": "obstinix/PyxForge",
-  "generatedAt": "2026-12-23T22:56:53.735Z",
+  "generatedAt": "2026-12-24T18:44:30.649Z",
   "releases": [
     {
       "tag": "v3.1.0-beta.3",
@@ -10,7 +10,7 @@
       "prerelease": false,
       "publishedAt": "2026-12-23T14:20:38.000Z",
       "url": "https://github.com/obstinix/PyxForge/releases/tag/v3.1.0-beta.3",
-      "notes": "The PyxForge 3.1 Beta: an editor, a terminal, builds, QEMU, a debugger and Git in one native window, for operating systems, firmware and other low-level work. It works offline and has no account and no telemetry.\n\n**This version is in beta testing.** It is ready to be used and still being improved. If something goes wrong, or could work better, please [open an issue](https://github.com/obstinix/PyxForge/issues/new/choose): that is what the Beta is for.\n\n## Download\n\n| File | |\n|---|---|\n| **PyxForge-Beta-Windows-x64.exe** | Installer for Windows 10 (1809 or later) and 11, 64-bit. No administrator rights needed. |\n| PyxForge-Beta-Windows-x64-Portable.zip | The same program without installing: unzip it and run `PyxForge.exe`. |\n| SHA256SUMS.txt | Checksums of the files. |\n| PyxForge-Beta-Windows-x64.spdx.json | What the files contain (SPDX). |\n\nOn Linux, [build it from source](https://github.com/obstinix/PyxForge#linux).\n\nThe installer is not code-signed yet, so Windows may say it protected your PC. Compare the file with `SHA256SUMS.txt`, then choose **More info › Run anyway**.\n\n## Upgrading\n\nRun the installer over the version you have, a 3.0 preview or an earlier beta. Settings, layouts, projects and installed toolchains are kept. From Beta 2, **Help › Check for Updates** finds this release and can download it.\n\n## Highlights\n\n- **Debug C, C++ and Rust** with the call stack, arguments and variables beside the code, and boot sectors and kernels in QEMU with registers, memory and disassembly.\n- **An editor and a terminal of its own**, with language servers, split views, and the exit status and duration of every command.\n- **Git in the window**: side-by-side diffs, branches, worktrees, merge and rebase.\n- **A project graph** that shows which files use which, by colour and by name.\n- **24 themes**, on frosted glass or flat.\n- **Nothing runs until you trust a folder.** Builds, hooks and language servers wait for you.\n\n## Fixed\n\n- Closing the window ends the program. Earlier betas stayed in memory; the installer ends copies that are still running.\n- Backspace, Delete and typing act on selected lines wherever the mouse button was let go.\n- Clicks count even when the mouse moves slightly, and act at once.\n- The graph no longer makes the window stutter.\n- Move to Recycle Bin leaves the file, and says so, on drives that have no Recycle Bin. It used to delete it for good.\n- Installing QEMU works again; its publisher had moved the file.\n\n## Known limits\n\n- The installer is not code-signed, so Windows SmartScreen warns the first time.\n- macOS is not supported.\n- Python, JavaScript, Go and Java are debugged at their own debugger's command line. Rust programs built for the MSVC target cannot be debugged.\n- Screen readers cannot read the window.\n\nEverything in this release is listed in the [changelog](https://github.com/obstinix/PyxForge/blob/v3.1.0-beta.3/CHANGELOG.md).\n",
+      "notes": "The PyxForge 3.1 Beta: an editor, a terminal, builds, QEMU, a debugger and Git in one native window, for operating systems, firmware and other low-level work. It works offline and has no account and no telemetry.\n\n**This version is in beta testing.** It is ready to be used and still being improved. If something goes wrong, or could work better, please [open an issue](https://github.com/obstinix/PyxForge/issues/new/choose): that is what the Beta is for.\n\n## Download\n\n| File | |\n|---|---|\n| **PyxForge-Beta-Windows-x64.exe** | Installer for Windows 10 (1809 or later) and 11, 64-bit. No administrator rights needed. |\n| PyxForge-Beta-Windows-x64-Portable.zip | The same program without installing: unzip it and run `PyxForge.exe`. |\n| SHA256SUMS.txt | Checksums of the files. |\n| PyxForge-Beta-Windows-x64.spdx.json | What the files contain (SPDX). |\n\nOn Linux, [build it from source](https://github.com/obstinix/PyxForge#linux).\n\nThe installer is not code-signed yet, so Windows may say it protected your PC. Compare the file with `SHA256SUMS.txt`, then choose **More info › Run anyway**.\n\n## Upgrading\n\nRun the installer over the version you have, a 3.0 preview or an earlier beta. Settings, layouts, projects and installed toolchains are kept. From Beta 2, **Help › Check for Updates** finds this release and can download it.\n\n## Highlights\n\n- **Debug C, C++ and Rust** with the call stack, arguments and variables beside the code, and boot sectors and kernels in QEMU with registers, memory and disassembly.\n- **An editor and a terminal of its own**, with language servers, split views, and the exit status and duration of every command.\n- **Git in the window**: side-by-side diffs, branches, worktrees, merge and rebase.\n- **A project graph** that shows which files use which, by colour and by name.\n- **24 themes**, on frosted glass or flat.\n- **Nothing runs until you trust a folder.** Builds, hooks and language servers wait for you.\n\n## Fixed\n\n- Closing the window ends the program. Earlier betas stayed in memory; the installer ends copies that are still running.\n- Backspace, Delete and typing act on selected lines wherever the mouse button was let go.\n- Clicks count even when the mouse moves slightly, and act at once.\n- The graph no longer makes the window stutter.\n- Move to Recycle Bin leaves the file, and says so, on drives that have no Recycle Bin. It used to delete it for good.\n- Installing QEMU works again; its publisher had moved the file.\n\n## Known limits\n\n- The installer is not code-signed, so Windows SmartScreen warns the first time.\n- macOS: not yet. Coming soon.\n- Python, JavaScript, Go and Java are debugged at their own debugger's command line. Rust programs built for the MSVC target cannot be debugged.\n- Screen readers cannot read the window.\n\nEverything in this release is listed in the [changelog](https://github.com/obstinix/PyxForge/blob/v3.1.0-beta.3/CHANGELOG.md).\n",
       "assets": [
         {
           "name": "PyxForge-Beta-Windows-x64-Portable.zip",
@@ -24,7 +24,7 @@
           "format": "zip",
           "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 5,
+          "downloads": 42,
           "listed": true
         },
         {
@@ -39,7 +39,7 @@
           "format": "exe",
           "label": "Installer for your user, no administrator rights",
           "recommended": true,
-          "downloads": 8,
+          "downloads": 50,
           "listed": true
         },
         {
@@ -54,7 +54,7 @@
           "format": "spdx.json",
           "label": "Software bill of materials (SPDX 2.3)",
           "recommended": false,
-          "downloads": 4
+          "downloads": 24
         },
         {
           "name": "SHA256SUMS.txt",
@@ -68,7 +68,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 9
+          "downloads": 49
         }
       ],
       "platforms": [
