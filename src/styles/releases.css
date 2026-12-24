@@ -34,10 +34,13 @@
 .diff section[data-sign='~'] { --s: var(--warn); }
 .diff section[data-sign='!'] { --s: var(--bad); }
 .diff h2 { font-size: 1.125rem; letter-spacing: -0.02em; font-weight: 600; }
-html[data-theme='binary'] .diff h2[data-at]::before { font-size: 0.75rem; margin-bottom: 0.3rem; }
+html[data-theme='binary'] .diff h2[data-at]::before { font-size: 0.75rem; margin-bottom: 0.3rem; contain: none; position: absolute; translate: 0 -1.1rem; white-space: nowrap; }
 .diff section > ul { list-style: none; padding: 0; margin-top: 0.6rem; }
 .diff section > ul > li { position: relative; padding: 0.3rem 0 0.3rem 1.7rem; }
 .diff section > ul > li::before { position: absolute; left: 0.15rem; font: 700 1rem/1.6 var(--mono); color: var(--s); content: '+'; }
 .diff [data-sign='~'] > ul > li::before { content: '~'; }
 .diff [data-sign='!'] > ul > li::before { content: '!'; }
 @media (max-width: 899px) { .rel { grid-template-columns: minmax(0, 1fr); } .reading { display: none; } .diff section { padding-inline: 1.1rem; } }
+
+/* A file name is a target of its own: high enough for a thumb. */
+.rel th a { display: inline-block; padding-block: 0.25rem; }

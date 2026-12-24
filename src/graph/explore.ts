@@ -86,11 +86,12 @@ function name(scene: Scene): void {
         const r = over(o, land.w, land.h);
         // Best over a large package, on nothing of another part, and clear of the other names. It stays
         // with the package it is at until another is clearly better, or it would jump as the graph turns.
-        let cost = -Math.min(3, o.p.files.length * 0.25) - (o.i === land.on ? 1.2 : 0);
+        let cost = -(o.p.files.length > 40 ? 8 : Math.min(3, o.p.files.length * 0.25)) - (o.i === land.on ? 1.2 : 0);
         let hidden = 0;
         for (const q of all) {
           if (q.p.group === o.p.group) continue;
-          if (meet(r, q.box)) cost += q.p.files.length > 8 ? 3 : 1;
+          // Right above a drum of another part a name would be taken for the drum's.
+          if (meet(r, q.p.files.length > 8 ? [q.box[0], q.box[1] - 3 * land.h, q.box[2], q.box[3]] : q.box)) cost += q.p.files.length > 8 ? 4 : 1;
           if (q.z < o.z && meet(q.box, [o.x - 2, o.box[1], o.x + 2, o.box[1] + 8])) hidden = 1.5;
         }
         return { i: o.i, r, cost: cost + hidden + taken.filter((t) => meet(r, t)).length * 9 };

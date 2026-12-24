@@ -55,12 +55,15 @@ document.addEventListener('loosechange', () => {
 });
 
 // ---- the command palette ------------------------------------------------------------------------
+let leaving = false;
+addEventListener('beforeunload', () => (leaving = true));
 async function openPalette(menu = false): Promise<void> {
   try {
     (await import('./palette')).open(menu);
   } catch {
-    // The module did not arrive: every page there is stands on the documentation's overview.
-    location.href = $<HTMLAnchorElement>('.tab[href$="/docs"]')!.href;
+    // The module did not arrive: every page there is stands on the documentation's overview. Unless it
+    // did not arrive because somebody is already on the way to another page.
+    if (!leaving) location.href = $<HTMLAnchorElement>('.tab[href$="/docs"]')!.href;
   }
 }
 addEventListener('keydown', (e) => {
@@ -72,6 +75,8 @@ addEventListener('keydown', (e) => {
     gravity();
   }
 });
+// With a keyboard it is a shortcut away, so it is there before it is asked for.
+if (matchMedia('(pointer: fine)').matches) addEventListener('load', () => setTimeout(() => void import('./palette').catch(() => {}), 1200));
 $('[data-palette]')?.addEventListener('pointerenter', () => void import('./palette').then((m) => m.warm()), { once: true });
 document.addEventListener('site:gravity', () => gravity());
 

@@ -460,6 +460,13 @@ export class View {
   }
 
   private keys(): void {
+    // The ring around the graph is for somebody who works it with keys, not for one who clicked it.
+    const stage = this.canvas.parentElement!;
+    let tabbed = false;
+    addEventListener('keydown', (e) => (tabbed = e.key === 'Tab'), true);
+    addEventListener('pointerdown', () => ((tabbed = false), stage.removeAttribute('data-keys')), true);
+    this.canvas.addEventListener('focus', () => tabbed && stage.setAttribute('data-keys', ''));
+    this.canvas.addEventListener('keydown', () => stage.setAttribute('data-keys', ''));
     const s = this.scene;
     // Tab order through the packages: by part of the work, then by size.
     const order = graph.nodes.map((_, i) => i).sort((a, b) => Object.keys(GROUP_NAMES).indexOf(graph.nodes[a].group) - Object.keys(GROUP_NAMES).indexOf(graph.nodes[b].group) || graph.nodes[b].lines - graph.nodes[a].lines);

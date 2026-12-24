@@ -71,11 +71,10 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       </section>
           <div class="ask" id="smartscreen">
             <h2>Windows will ask once</h2>
-            <p>The installer is not code-signed yet, so SmartScreen stops it with a window like this. It is about the missing signature. It does not mean that something was found in the file.</p>
-            <div class="smart" role="img" aria-label="A drawing of the window: it says Windows protected your PC. First choose More info, then Run anyway.">
-              <strong>Windows protected your PC</strong>
-              <span>… an unrecognized app from starting. <u>More info</u><b>1</b></span>
-              <span class="smart-end"><i>Run anyway<b>2</b></i><i class="is-no">Don’t run</i></span>
+            <p>The installer is not code-signed yet, so SmartScreen stops it with a window much like this one. It is about the missing signature. It does not mean that something was found in the file.</p>
+            <div class="smarts" role="img" aria-label="Two drawings of the window. In the first, choose More info. In the second, choose Run anyway.">
+              <div class="smart"><strong>Windows protected your PC</strong><span>An unrecognized app was kept from starting. <u>More info</u><b>1</b></span><span class="smart-end"><i class="is-no">Don’t run</i></span></div>
+              <div class="smart"><strong>Windows protected your PC</strong><span>Publisher: Unknown publisher</span><span class="smart-end"><i>Run anyway<b>2</b></i><i class="is-no">Don’t run</i></span></div>
             </div>
             <p>If the SHA-256 above matched, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If it did not, delete the file.</p>
           </div>

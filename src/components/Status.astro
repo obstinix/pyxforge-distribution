@@ -9,9 +9,9 @@ import Design from './Design.astro';
   {release && <a href={to('/releases')}>{named}</a>}
   <a href={`${REPO_URL}/tree/${graph.commit}`} class="num">{graph.commit.slice(0, 7)}</a>
   {Astro.url.pathname.includes('explore') && <span class="status-facts">{graph.totals.packages} packages, {graph.totals.links} imports</span>}
-  <button type="button" class="status-btn js-only" data-bytes><span class="in-source">Read this page’s source</span><span class="in-binary">Read this page’s bytes</span></button>
+  <button type="button" class="status-btn js-only" data-bytes><span>This page as a file</span></button>
   <span class="push"></span>
   <button type="button" class="status-btn is-home" data-send-home hidden>Send panels home</button>
-  <span class="view-as js-only">View as <Design /></span>
-  <button type="button" class="status-btn is-strike js-only" data-strike aria-keyshortcuts="Alt+B" title="This page is glass. Four hits break it, and the other design is behind it. Alt+B"><span>Break the glass<span class="left" data-left></span><span class="behind">: <span class="in-source">Binary</span><span class="in-binary">Source</span> is behind it</span></span> <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <span class="view-as js-only">Design <Design /></span>
+  <button type="button" class="status-btn is-strike js-only" data-strike aria-keyshortcuts="Alt+B" title="This page is glass. Four hits break it, and the other design is behind it. Alt+B"><span>Break the glass<span class="blows" data-left></span><span class="behind">: <span class="in-source">Binary</span><span class="in-binary">Source</span> is behind it</span></span> <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
 </div>

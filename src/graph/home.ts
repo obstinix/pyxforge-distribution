@@ -80,7 +80,7 @@ async function start(): Promise<void> {
       const [x0, x1, foot, high] = window ? [window.x, window.x + window.w, window.y - 22, hangBox(true)!.y - 22] : [text.left - c.left, text.right - c.left, text.top - c.top - 26, text.top + scrollY - $('.bar')!.offsetHeight - 26];
       const lean = (node: number) => ((graph.nodes[node].files.length - 1) / 2) * (0.62 / 7.13) * 0.62;
       const wideness = verbs.reduce((sum, { node, k }) => sum + k * (1 + 2 * lean(node)), 0);
-      const size = Math.min((x1 - x0) / wideness, (high - 44) / 1.22);
+      const size = Math.min(((x1 - x0) * (window ? 0.9 : 1)) / wideness, (high - 44) / 1.22);
       if (size < 80) return { window, front: [] };
       const gap = (x1 - x0 - wideness * size) / 2;
       let x = x0;
