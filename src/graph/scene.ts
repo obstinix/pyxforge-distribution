@@ -72,11 +72,17 @@ export class Scene {
   /** Packages a search found; null when there is none. */
   found: Set<number> | null = null;
   hotSheet = -1;
+  /** Nothing moves by itself: reduced motion. */
+  still = false;
+  /** The part of the work the page is talking about: a little brighter than the rest. */
+  lit: string | null = null;
   /** Seconds between two passes of the compiler's light; 0 turns it off. */
   compile = 14;
   private light: number[];
   private dim: number[];
   private fade: number[];
+  private lightGoal: number[] = [];
+  private dimGoal: number[] = [];
   private linkLight: number[];
   private linkDim: number[];
   private nameAlpha: number[];
@@ -264,8 +270,17 @@ export class Scene {
 
   // ---- a picture ------------------------------------------------------------------------
 
+  /** True while brightness is still on its way somewhere. */
+  get fading(): boolean {
+    return this.graph.nodes.some((_, i) => Math.abs(this.light[i] - this.lightGoal[i]) + Math.abs(this.dim[i] - this.dimGoal[i]) > 0.02);
+  }
+
+  sheetOf(node: number, file: number): number {
+    return this.built.firstSheet[node] + file;
+  }
+
   update(dt: number): void {
-    this.time += dt;
+    if (!this.still) this.time += dt;
     this.arrive = Math.min(1, this.arrive + dt / 2.4);
     this.mix += (this.mixGoal - this.mix) * ease(dt, 2.2);
     if (Math.abs(this.mix - this.mixGoal) < 0.002) this.mix = this.mixGoal;
@@ -289,9 +304,11 @@ export class Scene {
     const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
     this.graph.nodes.forEach((n, i) => {
       const off = (this.only && !this.only.has(n.group)) || (this.found && !this.found.has(i));
-      const dim = off ? 0.92 : near && !near.has(i) ? 0.55 : 0;
+      const dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : 0;
+      this.dimGoal[i] = dim;
       this.dim[i] += (dim - this.dim[i]) * quick;
-      this.light[i] += (Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95) - this.light[i]) * quick;
+      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
+      this.light[i] += (this.lightGoal[i] - this.light[i]) * quick;
       // On arrival the graph is assembled from the window outwards.
       const wait = i === shell ? 0 : 0.12 + 0.6 * clamp(length(sub(n.at, this.graph.nodes[shell].at)) / 90, 0, 1);
       this.fade[i] = clamp((this.arrive - wait) / 0.22, 0, 1);

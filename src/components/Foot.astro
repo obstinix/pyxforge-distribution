@@ -1,0 +1,32 @@
+---
+import graph from '../data/graph.json';
+import { ISSUES_URL, LICENSE_URL, PRIVACY_URL, REPO_URL } from '../lib/site';
+import { to } from '../lib/url';
+const cols = [
+  ['PyxForge', [['Download', to('/download')], ['Releases', to('/releases')], ['Explore the source', to('/explore')], ['Source on GitHub', REPO_URL]]],
+  ['Documentation', [['Install', to('/docs/installation')], ['Tutorial', to('/docs/tutorial')], ['Command line', to('/docs/cli')], ['Troubleshooting', to('/docs/troubleshooting')]]],
+  ['Project', [['Report a problem', ISSUES_URL], ['Privacy', PRIVACY_URL], ['Licence', LICENSE_URL], ['Security', to('/docs/security')]]],
+] as const;
+---
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <p>PyxForge is free software under the Apache License 2.0, made by <a href="https://github.com/obstinix">obstinix</a> and <a href="https://github.com/t7-rehan">t7-rehan</a>.</p>
+      <p>The graph on this site is drawn from its source at <a href={`${REPO_URL}/tree/${graph.commit}`}>{graph.commit.slice(0, 12)}</a>.</p>
+      <div class="foot-tools">
+        <button type="button" class="switch" role="switch" data-theme-switch aria-checked="false"><span>Binary</span><span class="bit" aria-hidden="true"><i>0</i><i>1</i></span></button>
+        <button type="button" class="btn btn-small" data-strike><span>Strike the glass</span></button>
+      </div>
+    </div>
+    {cols.map(([title, links]) => (
+      <nav aria-label={title}>
+        <h2>{title}</h2>
+        <ul>{links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+</footer>
+<style>
+  .foot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: 1.25rem; }
+  .foot p + p { margin-top: 0.6rem; }
+</style>

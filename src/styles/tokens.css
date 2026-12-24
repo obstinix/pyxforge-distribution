@@ -1,0 +1,73 @@
+/* The two designs. Source is smoked glass over warm black, set in PF Source. Binary is etched black
+   plate, set in PF Binary. Both faces have the same widths, so changing between them moves nothing.
+   A colour stands for a part of the work (edit, build, boot, debug …) or for the one action a page
+   is about; everything else is a shade of the ground. The graph's copy is src/graph/looks.ts. */
+@font-face { font-family: 'PF Source'; src: url('../assets/fonts/pf-source.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: 'PF Binary'; src: url('../assets/fonts/pf-binary.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: 'Atkinson Next'; src: url('../assets/fonts/atkinson-next.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+
+html {
+  color-scheme: dark;
+  --ground: #0f0d0b;
+  --deep: #0a0807;
+  --pane: rgb(32 28 24 / 0.78);
+  --pane-solid: #1a1714;
+  --raised: #26211d;
+  --line: #3a332c;
+  --edge: #5a5148;
+  --text: #e4dccf;
+  --dim: #b0a698;
+  --faint: #8f8578;
+  --strong: #fff6e8;
+  --accent: #ec5f74;
+  --accent-lit: #ff8795;
+  --on-accent: #1c060a;
+  --ok: #7fc0a0;
+  --warn: #e3ae62;
+  --bad: #ff7d8d;
+  --g-edit: #e6d3b1; --g-build: #dfa254; --g-boot: #6fb8a8; --g-debug: #ec5f74;
+  --g-git: #a690d8; --g-window: #93b0da; --g-core: #cfc6b8; --g-tools: #a0978a;
+  --mono: 'PF Source', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --read: 'Atkinson Next', 'Segoe UI', system-ui, sans-serif;
+  --display-weight: 560;
+  --display-track: -0.045em;
+  --r: 10px;
+  --r-s: 6px;
+  --blur: blur(18px) saturate(1.25);
+  --pane-shadow: 0 1px 0 rgb(255 240 220 / 0.07) inset, 0 24px 60px -24px rgb(0 0 0 / 0.75);
+  --bar-h: 3.25rem;
+  --status-h: 1.875rem;
+  --pad: clamp(1rem, 3.4vw, 3.5rem);
+  --wide: 100rem;
+}
+html[data-theme='binary'] {
+  --ground: #07090c;
+  --deep: #040507;
+  --pane: #0c1015;
+  --pane-solid: #0c1015;
+  --raised: #151b22;
+  --line: #26303b;
+  --edge: #43525f;
+  --text: #cfd8e4;
+  --dim: #9eabba;
+  --faint: #7f8e9f;
+  --strong: #f4f8ff;
+  --accent: #ffb224;
+  --accent-lit: #ffd078;
+  --on-accent: #160d00;
+  --ok: #7cc7a0;
+  --warn: #ffb224;
+  --bad: #ff8a5c;
+  --g-edit: #cfd8e6; --g-build: #ffb224; --g-boot: #58b7e8; --g-debug: #ff7a45;
+  --g-git: #9d9bf0; --g-window: #8ba4c8; --g-core: #a7afbb; --g-tools: #8592a1;
+  --mono: 'PF Binary', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --display-weight: 330;
+  --display-track: -0.06em;
+  --r: 0px;
+  --r-s: 0px;
+  --blur: none;
+  --pane-shadow: 0 0 0 1px var(--ground), 0 0 0 2px var(--line);
+}
+@media (max-width: 959px) {
+  html { --status-h: 0rem; }
+}

@@ -3,9 +3,12 @@
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const RULES: Record<string, RegExp> = {
+  nasm: /(?<com>;.*$)|(?<str>"[^"\n]*"|'[^'\n]*')|(?<key>^\s*[.\w]+:|^\s*(?:bits|org|times|db|dw)\b)|(?<num>\b(?:0x[0-9a-f]+|\d+)\b)/gm,
+  c: /(?<com>\/\/.*$|\/\*[\s\S]*?\*\/)|(?<str>"[^"\n]*"|<[\w.]+>)|(?<key>^#\w+|\b(?:int|char|void|return|static|struct|for|if|const)\b)|(?<num>\b\d+\b)/gm,
+  json: /(?<key>"[^"\n]*"(?=\s*:))|(?<str>"[^"\n]*")|(?<num>\b(?:\d+|true|false|null)\b)/gm,
   toml: /(?<com>#.*$)|(?<str>"[^"\n]*")|(?<key>^\s*\[[^\]\n]+\]|^\s*[\w.-]+(?=\s*=))|(?<num>\b(?:\d+|true|false)\b)/gm,
-  sh: /(?<com>(?:^|(?<=\s))#.*$)|(?<str>"[^"\n]*")|(?<key>^\s*(?:pyxforge|git|go|cd|sudo|gdb|gh)\b)/gm,
-  powershell: /(?<com>(?:^|(?<=\s))#.*$)|(?<str>"[^"\n]*")|(?<key>^\s*(?:pyxforge|winget|gh|Get-FileHash)\b)/gm,
+  sh: /(?<com>(?:^|(?<=\s))#.*$)|(?<str>"[^"\n]*")|(?<key>^\s*(?:\.\/)?(?:pyxforge|git|go|cd|sudo|gdb|gh|chmod|staticcheck|gofmt)\b)/gm,
+  powershell: /(?<com>(?:^|(?<=\s))#.*$)|(?<str>"[^"\n]*")|(?<key>^\s*(?:pyxforge|winget|gh|go|git|Get-FileHash)\b)/gm,
 };
 
 export function highlight(code: string, lang: string): string {

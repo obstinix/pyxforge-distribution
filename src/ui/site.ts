@@ -1,0 +1,81 @@
+// What every page runs. The heavier parts (the palette, the glass, pictures as characters) are loaded
+// when they are first needed or when the page has settled.
+import { dropAll, looseCount, mountLoose, sendHome } from '../physics/loose';
+import { mountGlass } from '../theme/glass';
+import { mountCopy } from './copy';
+import { $, $$, calm, say } from './env';
+import { mountSurfaces } from './surface';
+
+mountCopy();
+mountSurfaces();
+mountLoose();
+mountGlass();
+
+// ---- gravity: the same for the panels and the graph --------------------------------------------
+let down = false;
+const showGravity = () => {
+  for (const b of $$('[data-gravity]')) {
+    b.setAttribute('aria-pressed', String(down));
+    const label = b.querySelector('[data-label]') ?? b;
+    label.textContent = down ? 'Gravity on' : 'Gravity off';
+  }
+};
+export function gravity(on = !down): void {
+  down = on;
+  let fell = 0;
+  if (on) fell = dropAll();
+  else sendHome();
+  document.dispatchEvent(new CustomEvent('gravity', { detail: on }));
+  if (on && !fell && !$('[data-graph]')) {
+    // Nothing here has weight: say so, and leave the switch as it was.
+    down = false;
+    say('This page has no panels to drop. The home page and Explore have.');
+  } else say(on ? 'Gravity is on.' : 'Gravity is off, and everything is back in its place.');
+  showGravity();
+}
+document.addEventListener('click', (e) => {
+  const t = (e.target as HTMLElement).closest?.<HTMLElement>('[data-gravity], [data-send-home], [data-palette], [data-zoom]');
+  if (!t) return;
+  if (t.hasAttribute('data-gravity')) gravity();
+  else if (t.hasAttribute('data-send-home')) down ? gravity(false) : sendHome();
+  else if (t.hasAttribute('data-zoom')) void import('./zoom').then((m) => m.zoom(t));
+  else void openPalette(t.dataset.palette === 'menu');
+});
+document.addEventListener('loosechange', () => {
+  const n = looseCount();
+  for (const b of $$('[data-send-home]')) {
+    b.hidden = n === 0;
+    (b.querySelector('[data-label]') ?? b).textContent = n === 1 ? 'Send the panel home' : `Send ${n} panels home`;
+  }
+  if (!n && down && !$('[data-graph].is-live')) (down = false), showGravity();
+});
+
+// ---- the command palette ------------------------------------------------------------------------
+async function openPalette(menu = false): Promise<void> {
+  const m = await import('./palette');
+  m.open(menu);
+}
+addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    void openPalette();
+  } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyG' && !e.repeat) {
+    e.preventDefault();
+    gravity();
+  }
+});
+$('[data-palette]')?.addEventListener('pointerenter', () => void import('./palette').then((m) => m.warm()), { once: true });
+document.addEventListener('site:gravity', () => gravity());
+
+// ---- once the page has settled ------------------------------------------------------------------
+const later = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));
+later(() => {
+  if (!calm() && $('[data-chars-pic], [data-chars-type]')) void import('./pictures').then((m) => m.mountPictures());
+});
+if ($('[data-kind]')) void import('../panels').then((m) => m.mountPanels());
+
+// The page arrives as characters that let go of it. The text is there underneath from the start.
+if (!calm() && document.referrer.startsWith(location.origin) && !('activation' in navigation_() && navigation_().activation?.navigationType === 'reload')) void import('./arrive').then((m) => m.arrive());
+function navigation_(): { activation?: { navigationType?: string } } {
+  return (window as unknown as { navigation?: { activation?: { navigationType?: string } } }).navigation ?? {};
+}

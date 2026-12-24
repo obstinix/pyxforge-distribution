@@ -1,0 +1,15 @@
+---
+// The status bar: what this site is about right now, and the two ways to disturb it.
+import graph from '../data/graph.json';
+import { release, status, version, REPO_URL } from '../lib/site';
+import { to } from '../lib/url';
+---
+<div class="status" data-sticky role="region" aria-label="Status">
+  {release && <a href={to('/releases')}>{version} <span class="dim">{status}</span></a>}
+  <a href={`${REPO_URL}/tree/${graph.commit}`} class="num">{graph.commit.slice(0, 7)}</a>
+  <span>{graph.totals.packages} packages, {graph.totals.links} imports</span>
+  <button type="button" class="status-btn push" data-gravity aria-pressed="false" aria-keyshortcuts="Alt+G">Gravity off</button>
+  <button type="button" class="status-btn" data-send-home hidden>Send panels home</button>
+  <button type="button" class="status-btn" data-strike aria-keyshortcuts="Alt+B">Strike the glass <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <button type="button" class="switch" role="switch" data-theme-switch aria-checked="false"><span>Binary</span><span class="bit" aria-hidden="true"><i>0</i><i>1</i></span></button>
+</div>

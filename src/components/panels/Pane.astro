@@ -1,0 +1,21 @@
+---
+// The frame of a working panel: a title bar it can be pulled by, and what it holds.
+interface Props { kind: string; name: string; title: string; note?: string; class?: string }
+const { kind, name, title, note, class: cls } = Astro.props;
+---
+<section class:list={['pane', 'panel', `p-${kind}`, cls]} data-panel={name} data-kind={kind === "terminal" ? undefined : kind} aria-label={title}>
+  <div class="pane-bar">
+    <h3>{title}</h3>
+    {note && <span class="note">{note}</span>}
+    <slot name="bar" />
+    <span class="push loose-tools">
+      <button type="button" data-fold aria-expanded="true">Fold</button>
+      <button type="button" data-home>Home</button>
+      <button type="button" data-loose aria-label={`Pull the ${name} off the page`}>Pull off</button>
+    </span>
+  </div>
+  <div class="panel-body"><slot /></div>
+</section>
+<style>
+  .loose-tools { display: flex; gap: 0.15rem; }
+</style>

@@ -1,0 +1,20 @@
+---
+import Pane from './Pane.astro';
+---
+<Pane kind="machine" name="machine" title="Machine">
+  <div class="out">
+    <h4>Screen</h4>
+    <pre class="vga" aria-live="off"><span data-vga></span><i aria-hidden="true"></i></pre>
+    <h4>Serial port, COM1</h4>
+    <pre data-com></pre>
+  </div>
+</Pane>
+<style>
+  .out { padding: 0.7rem 0.9rem 0.9rem; }
+  h4 { font: 500 0.75rem/1.6 var(--mono); color: var(--dim); }
+  h4:not(:first-child) { margin-top: 0.6rem; }
+  pre { min-height: 2.9rem; padding: 0.45rem 0.65rem; background: var(--deep); border: 1px solid var(--line); font: 500 0.8125rem/1.5 var(--mono); color: var(--strong); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .vga i { display: inline-block; width: 0.6em; height: 0.16em; background: var(--strong); vertical-align: -0.1em; }
+  @media (prefers-reduced-motion: no-preference) { .vga i { animation: blink 1.06s steps(1) infinite; } }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>

@@ -1,0 +1,457 @@
+// Connects the graph to the page: pointer, touch and keyboard, the panel about a package, scrolling
+// through the parts of the work, the theme, and rest when nobody is looking.
+import graphJson from '../data/graph.json';
+import sheetsUrl from '../data/sheets.json?url';
+import { clamp, lerp, type Vec3 } from '../gl/gl';
+import { calm, say, theme, type Theme } from '../ui/env';
+import { LOOKS } from './looks';
+import { Scene, type Pose } from './scene';
+import { GROUP_NAMES, type GraphData, type Group, type SheetData } from './types';
+
+export const graph = graphJson as unknown as GraphData;
+const sourceOf = (path: string) => `https://github.com/${graph.repo}/tree/${graph.tag ?? graph.commit}/${path}`;
+
+export interface Stop {
+  /** The element whose middle, at the middle of the screen, means the camera is here. */
+  el: HTMLElement;
+  pose: () => Pose;
+  group: Group | null;
+}
+export interface Options {
+  pose: () => Pose;
+  stops?: Stop[];
+  /** Where to put the package's panel. */
+  panel: HTMLElement;
+  onChoose?: (node: number) => void;
+  /** Room the panel takes, as a shift of the picture, while a package is open. */
+  shift: () => [number, number];
+}
+
+const centre = (g: Group): Vec3 => {
+  const n = graph.nodes.filter((x) => x.group === g);
+  const w = n.reduce((s, x) => s + x.r, 0);
+  return [0, 1, 2].map((k) => n.reduce((s, x) => s + x.at[k] * x.r, 0) / w) as Vec3;
+};
+export const poseOf = (g: Group, yaw: number, pitch: number, far: number, shift: [number, number]): Pose => ({ at: centre(g), yaw, pitch, far, shift });
+
+export class View {
+  readonly scene: Scene;
+  private canvas: HTMLCanvasElement;
+  private visible = false;
+  private frame = 0;
+  private last = 0;
+  private slow = 0;
+  private samples = 0;
+  private quality = 1;
+  private pointers = new Map<number, { x: number; y: number }>();
+  private dirty = 2;
+
+  static async mount(host: HTMLElement, options: Options): Promise<View | null> {
+    const canvas = host.querySelector('canvas')!;
+    // A browser that draws WebGL on the processor would crawl: it keeps the still picture.
+    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    if (!probe) return null;
+    probe.getExtension('WEBGL_lose_context')?.loseContext();
+    try {
+      const sheets = (await (await fetch(sheetsUrl)).json()) as SheetData;
+      const scene = new Scene(canvas, graph, sheets, LOOKS, options.pose());
+      await scene.ready();
+      return new View(host, scene, options);
+    } catch (e) {
+      console.info('graph: still picture instead,', (e as Error).message);
+      return null;
+    }
+  }
+
+  private constructor(readonly host: HTMLElement, scene: Scene, readonly o: Options) {
+    this.scene = scene;
+    this.canvas = scene.canvas;
+    scene.mix = scene.mixGoal = theme() === 'binary' ? 1 : 0;
+    if (calm()) {
+      scene.arrive = 1;
+      scene.compile = 0;
+      scene.still = true;
+    }
+    host.classList.add('is-live');
+    new ResizeObserver(() => this.resize()).observe(this.canvas);
+    this.resize();
+    new IntersectionObserver(([e]) => {
+      this.visible = e.isIntersecting;
+      this.wake();
+    }).observe(this.canvas);
+    document.addEventListener('visibilitychange', () => this.wake());
+    document.addEventListener('themechange', (e) => this.turnTo((e as CustomEvent<Theme>).detail));
+    this.pointer();
+    this.keys();
+    if (o.stops?.length) addEventListener('scroll', () => this.travel(), { passive: true });
+    this.travel(true);
+    host.querySelectorAll<HTMLButtonElement>('[data-graph-do]').forEach((b) => b.addEventListener('click', () => this.act(b.dataset.graphDo!)));
+    (this.canvas as HTMLCanvasElement & { capture?: (t: Theme) => string }).capture = (t) => this.capture(t);
+  }
+
+  // ---- drawing --------------------------------------------------------------------------
+
+  private resize(): void {
+    const r = this.canvas.getBoundingClientRect();
+    if (!r.width) return;
+    const max = r.width < 700 ? 2 : 1.75;
+    this.scene.resize(this.canvas.clientWidth, this.canvas.clientHeight, Math.max(0.75, Math.min(max, devicePixelRatio || 1) * this.quality));
+    this.dirty = 2;
+    this.wake();
+  }
+
+  wake(): void {
+    this.dirty = Math.max(this.dirty, 2);
+    if (!this.frame && this.visible && !document.hidden) {
+      this.last = performance.now();
+      this.frame = requestAnimationFrame(this.tick);
+    }
+  }
+
+  private tick = (now: number): void => {
+    this.frame = 0;
+    if (!this.visible || document.hidden) return;
+    const ms = now - this.last;
+    this.last = now;
+    this.govern(ms);
+    if (calm()) {
+      // Reduced motion: every change is a cut, and nothing moves by itself.
+      this.scene.jump();
+      this.scene.mix = this.scene.mixGoal;
+      for (let i = 0; i < (this.scene.sim.moving ? 12 : 1); i++) this.scene.update(0.05);
+      this.scene.draw();
+      if (this.scene.sim.moving || --this.dirty > 0 || this.scene.fading) this.frame = requestAnimationFrame(this.tick);
+      return;
+    }
+    this.scene.update(Math.min(0.05, ms / 1000));
+    this.scene.draw();
+    this.frame = requestAnimationFrame(this.tick);
+  };
+
+  /** Draws less when pictures come too slowly: first fewer pixels, then fewer characters. */
+  private govern(ms: number): void {
+    if (ms > 250) return;
+    this.samples++;
+    if (ms > 21) this.slow++;
+    if (this.samples < 50) return;
+    const bad = this.slow / this.samples > 0.4;
+    this.samples = this.slow = 0;
+    if (!bad || this.quality <= 0.5) return;
+    this.quality -= 0.17;
+    this.scene.detail = Math.max(0.45, this.scene.detail - 0.2);
+    this.resize();
+  }
+
+  private turnTo(t: Theme): void {
+    this.scene.mixGoal = t === 'binary' ? 1 : 0;
+    this.wake();
+  }
+
+  /** The picture as it is now, in either design: for the glass that breaks over the page. */
+  capture(t: Theme): string {
+    const s = this.scene;
+    const was = s.mix;
+    s.mix = t === 'binary' ? 1 : 0;
+    s.draw();
+    const url = this.canvas.toDataURL('image/webp', 0.9);
+    s.mix = was;
+    s.draw();
+    return url;
+  }
+
+  // ---- where the camera is --------------------------------------------------------------
+
+  private base: Pose | null = null;
+  /** Follows the page: between two parts of the text the camera is between their two places. */
+  travel(jump = false): void {
+    const stops = this.o.stops;
+    const home = this.o.pose();
+    let pose = home;
+    let group: Group | null = null;
+    if (stops?.length) {
+      const mid = innerHeight / 2;
+      const at = stops.map((s) => {
+        const r = s.el.getBoundingClientRect();
+        return r.top + r.height / 2 - mid;
+      });
+      let i = at.findIndex((y) => y > 0);
+      if (i < 0) i = stops.length;
+      const a = i > 0 ? stops[i - 1] : null;
+      const b = stops[Math.min(i, stops.length - 1)];
+      if (!a) pose = stops[0].pose();
+      else if (i >= stops.length) pose = a.pose();
+      else {
+        const t = clamp(-at[i - 1] / (at[i] - at[i - 1]), 0, 1);
+        const e = t * t * (3 - 2 * t);
+        const [p, q] = [a.pose(), b.pose()];
+        const [ps, qs] = [p.shift ?? [0, 0], q.shift ?? [0, 0]];
+        // Between two places the camera draws back a little, to show how they are joined.
+        pose = { at: [0, 1, 2].map((k) => lerp(p.at[k], q.at[k], e)) as Vec3, yaw: lerp(p.yaw, q.yaw, e), pitch: lerp(p.pitch, q.pitch, e), far: lerp(p.far, q.far, e) + Math.sin(e * Math.PI) * 22, shift: [lerp(ps[0], qs[0], e), lerp(ps[1], qs[1], e)] };
+      }
+      const near = stops[at.reduce((best, y, k) => (Math.abs(y) < Math.abs(at[best]) ? k : best), 0)];
+      group = near.group;
+    }
+    if (this.scene.chosen >= 0) {
+      // Reading on closes the package.
+      const moved = this.openedAt !== null && Math.abs(scrollY - this.openedAt) > 90;
+      if (!moved) return;
+      this.choose(-1, false);
+    }
+    this.scene.lit = group;
+    this.base = pose;
+    this.scene.go(pose, 4.5);
+    if (jump) this.scene.jump();
+    this.wake();
+  }
+
+  home(): void {
+    this.choose(-1, false);
+    if (this.base) this.scene.go(this.base, 3);
+    this.wake();
+  }
+
+  // ---- a package ------------------------------------------------------------------------
+
+  private openedAt: number | null = null;
+  private opener: HTMLElement | null = null;
+
+  choose(i: number, fly = true): void {
+    const s = this.scene;
+    const was = s.chosen;
+    if (i === was) return;
+    s.chosen = i;
+    s.hover = -1;
+    const { panel } = this.o;
+    if (i < 0) {
+      panel.hidden = true;
+      this.openedAt = null;
+      if (panel.contains(document.activeElement)) (this.opener?.isConnected ? this.opener : this.canvas).focus({ preventScroll: true });
+      if (fly && this.base) s.go(this.base, 3);
+    } else {
+      if (was < 0) this.opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : this.canvas;
+      this.fill(i);
+      panel.hidden = false;
+      this.openedAt = scrollY;
+      if (fly) s.go(s.poseFor(i, this.o.shift()), 3.2);
+      const n = graph.nodes[i];
+      say(`${n.path}. ${n.about} ${s.neighbours(i).size - 1} connections.`);
+    }
+    this.o.onChoose?.(i);
+    this.wake();
+  }
+
+  private fill(i: number): void {
+    const n = graph.nodes[i];
+    const { panel } = this.o;
+    panel.dataset.group = n.group;
+    const q = (k: string) => panel.querySelector<HTMLElement>(`[data-p="${k}"]`)!;
+    q('name').textContent = n.path;
+    q('group').textContent = GROUP_NAMES[n.group];
+    q('about').textContent = n.about;
+    q('facts').textContent = `${n.files.length} ${n.files.length === 1 ? 'file' : 'files'}, ${n.lines.toLocaleString('en')} lines, ${n.tests ? `${n.tests.toLocaleString('en')} lines of tests` : 'no tests of its own'}`;
+    (q('source') as HTMLAnchorElement).href = sourceOf(n.path);
+    const list = (key: string, ids: number[], none: string) => {
+      const ul = q(key);
+      ul.replaceChildren(
+        ...ids.map((j) => {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.group = graph.nodes[j].group;
+          b.textContent = graph.nodes[j].path.replace(/^internal\//, '');
+          b.addEventListener('click', () => this.choose(j));
+          for (const [e, v] of [['pointerenter', j], ['focus', j], ['pointerleave', -1], ['blur', -1]] as const) b.addEventListener(e, () => ((this.scene.hover = v), this.wake()));
+          li.append(b);
+          return li;
+        }),
+      );
+      if (!ids.length) ul.append(Object.assign(document.createElement('li'), { textContent: none, className: 'dim' }));
+    };
+    list('uses', graph.links.filter((l) => l[0] === i).map((l) => l[1]), 'Nothing of PyxForge: it stands alone.');
+    list('usedby', graph.links.filter((l) => l[1] === i).map((l) => l[0]), 'Nothing: it is a program of its own.');
+    const files = q('files');
+    files.replaceChildren(
+      ...n.files
+        .map(([name, lines], k) => ({ name, lines, k }))
+        .reverse()
+        .map(({ name, lines, k }) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `${sourceOf(n.path).replace('/tree/', '/blob/')}/${name}`;
+          a.textContent = name;
+          li.append(a, Object.assign(document.createElement('span'), { textContent: lines.toLocaleString('en') }));
+          const sheet = this.scene.sheetOf(i, k);
+          li.addEventListener('pointerenter', () => ((this.scene.hotSheet = sheet), this.wake()));
+          li.addEventListener('pointerleave', () => ((this.scene.hotSheet = -1), this.wake()));
+          a.addEventListener('focus', () => ((this.scene.hotSheet = sheet), this.wake()));
+          a.addEventListener('blur', () => ((this.scene.hotSheet = -1), this.wake()));
+          return li;
+        }),
+    );
+    panel.querySelector('.package-body')!.scrollTop = 0;
+  }
+
+  // ---- hands ----------------------------------------------------------------------------
+
+  act(what: string): void {
+    const s = this.scene;
+    if (what === 'in') s.zoom(0.72);
+    else if (what === 'out') s.zoom(1.38);
+    else if (what === 'home') this.home();
+    else if (what === 'close') this.choose(-1);
+    this.wake();
+  }
+
+  /** Every package falls to the floor, or goes home. */
+  drop(on: boolean): void {
+    const s = this.scene;
+    s.sim.setGravity(on);
+    if (on) {
+      this.choose(-1, false);
+      s.go({ at: [0, -36, 6], far: Math.max(96, s.pose.far), pitch: Math.max(0.2, s.pose.pitch) }, 2);
+    } else if (this.base) s.go(this.base, 2);
+    this.wake();
+  }
+
+  private pointer(): void {
+    const c = this.canvas;
+    const s = this.scene;
+    const at = (e: PointerEvent) => {
+      const r = c.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    let node = -1;
+    let travelled = 0;
+    let pinch = 0;
+    const hold = (p: { x: number; y: number }) => (s.sim.hold = s.under(p.x, p.y, s.sim.pos[node]));
+    c.addEventListener('pointerdown', (e) => {
+      if (e.button > 1) return;
+      const p = at(e);
+      this.pointers.set(e.pointerId, p);
+      try {
+        c.setPointerCapture(e.pointerId);
+      } catch {
+        // The pointer may already be gone.
+      }
+      if (this.pointers.size === 2) {
+        const [a, b] = [...this.pointers.values()];
+        pinch = Math.hypot(a.x - b.x, a.y - b.y);
+        s.sim.held = -1;
+        travelled = 99;
+        return;
+      }
+      travelled = 0;
+      node = s.pick(p.x, p.y, e.pointerType === 'touch' ? 10 : 0);
+      if (node >= 0 && e.pointerType !== 'touch') {
+        s.sim.held = node;
+        hold(p);
+      }
+      this.wake();
+    });
+    c.addEventListener('pointermove', (e) => {
+      const p = at(e);
+      const was = this.pointers.get(e.pointerId);
+      if (!was) {
+        if (e.pointerType === 'touch') return;
+        const over = s.pick(p.x, p.y);
+        if (over !== s.hover) {
+          s.hover = over;
+          c.style.cursor = over >= 0 ? 'pointer' : 'grab';
+          this.wake();
+        }
+        return;
+      }
+      this.pointers.set(e.pointerId, p);
+      if (this.pointers.size === 2) {
+        const [a, b] = [...this.pointers.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch) s.zoom(pinch / Math.max(20, d));
+        pinch = d;
+        return;
+      }
+      const dx = p.x - was.x;
+      const dy = p.y - was.y;
+      travelled += Math.abs(dx) + Math.abs(dy);
+      if (s.sim.held >= 0) {
+        if (travelled > 4) {
+          c.style.cursor = 'grabbing';
+          hold(p);
+        }
+      } else if (e.shiftKey || e.buttons === 4) s.pan(dx, dy);
+      else s.turn(dx, e.pointerType === 'touch' ? dy * 0.4 : dy);
+      this.wake();
+    });
+    const end = (e: PointerEvent) => {
+      if (!this.pointers.delete(e.pointerId)) return;
+      s.sim.held = -1;
+      pinch = 0;
+      c.style.cursor = 'grab';
+      if (e.type === 'pointerup' && travelled < 7 && !this.pointers.size) this.choose(node >= 0 ? node : -1);
+      this.wake();
+    };
+    c.addEventListener('pointerup', end);
+    c.addEventListener('pointercancel', end);
+    c.addEventListener('pointerleave', () => {
+      if (!this.pointers.size && s.hover >= 0) {
+        s.hover = -1;
+        this.wake();
+      }
+    });
+    c.addEventListener('dblclick', (e) => e.preventDefault());
+    // The wheel scrolls the page. With Ctrl, which a pinch on a touchpad also sends, it zooms.
+    c.addEventListener(
+      'wheel',
+      (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        s.zoom(Math.exp(clamp(e.deltaY, -60, 60) * 0.0062));
+        this.wake();
+      },
+      { passive: false },
+    );
+  }
+
+  private keys(): void {
+    const s = this.scene;
+    // Tab order through the packages: by part of the work, then by size.
+    const order = graph.nodes.map((_, i) => i).sort((a, b) => Object.keys(GROUP_NAMES).indexOf(graph.nodes[a].group) - Object.keys(GROUP_NAMES).indexOf(graph.nodes[b].group) || graph.nodes[b].lines - graph.nodes[a].lines);
+    this.canvas.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const step = (by: number) => {
+        const from = order.indexOf(s.chosen >= 0 ? s.chosen : s.hover);
+        this.choose(order[(from + by + order.length + (from < 0 && by < 0 ? 1 : 0)) % order.length]);
+      };
+      const act: Record<string, () => void> = {
+        ArrowLeft: () => (e.shiftKey ? s.pan(40, 0) : s.turn(48, 0)),
+        ArrowRight: () => (e.shiftKey ? s.pan(-40, 0) : s.turn(-48, 0)),
+        ArrowUp: () => (e.shiftKey ? s.pan(0, 40) : s.turn(0, 32)),
+        ArrowDown: () => (e.shiftKey ? s.pan(0, -40) : s.turn(0, -32)),
+        '+': () => s.zoom(0.8),
+        '=': () => s.zoom(0.8),
+        '-': () => s.zoom(1.25),
+        '0': () => this.home(),
+        Home: () => this.home(),
+        n: () => step(1),
+        p: () => step(-1),
+        '.': () => step(1),
+        ',': () => step(-1),
+        Enter: () => (s.chosen >= 0 ? this.o.panel.querySelector<HTMLElement>('a, button')?.focus() : step(1)),
+      };
+      if (e.key === 'Escape' && s.chosen >= 0) {
+        e.stopPropagation();
+        this.choose(-1);
+        return;
+      }
+      const f = act[e.key];
+      if (!f) return;
+      e.preventDefault();
+      f();
+      this.wake();
+    });
+    this.o.panel.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      this.choose(-1);
+    });
+  }
+}

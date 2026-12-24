@@ -1,0 +1,21 @@
+---
+// A picture of the app, once for each design of the site: only the one being shown is loaded.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { name: string; alt: string; caption?: string; eager?: boolean; sizes?: string; wide?: boolean }
+const { name, alt, caption, eager = false, sizes = '(max-width: 800px) 94vw, 48rem' } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.webp', { eager: true });
+const pic = (t: string) => {
+  const p = all[`../assets/shots/${name}-${t}.webp`]?.default;
+  if (!p) throw new Error(`no picture ${name}-${t}`);
+  return p;
+};
+const both = ['source', 'binary'].map((t) => [t, pic(t)] as const);
+const { width, height } = both[0][1];
+---
+<figure class="shot">
+  <button type="button" class="pic" style={`--ratio:${width / height}`} data-chars-pic data-zoom aria-label={`Enlarge: ${alt}`}>
+    {both.map(([t, src]) => <Image src={src} alt={alt} class={`in-${t}`} widths={[640, 960, 1440, width]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} quality={82} />)}
+  </button>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

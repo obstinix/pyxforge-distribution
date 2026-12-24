@@ -1,0 +1,43 @@
+---
+import lst from '../../data/boot-sector/boot.lst?raw';
+import { describeSector } from '../../panels/sector';
+import Pane from './Pane.astro';
+const bytes = describeSector(lst);
+// Runs of bytes that belong together: [what, first, how many, line].
+const spans: [string, number, number, number | null][] = [];
+for (const b of bytes) {
+  const s = spans.at(-1);
+  if (s && s[0] === b.what && s[3] === b.line && s[1] + s[2] === b.offset) s[2]++;
+  else spans.push([b.what, b.offset, 1, b.line]);
+}
+const h = (n: number, w = 2) => n.toString(16).padStart(w, '0');
+const kind = (v: number, i: number) => (i >= 510 ? 'sig' : i >= 0x31 && i < 0x4a ? 'text' : i >= 0x4a ? 'zero' : '');
+const rows = Array.from({ length: 32 }, (_, r) => bytes.slice(r * 16, r * 16 + 16));
+---
+<Pane kind="sector" name="boot.bin" title="boot.bin" note="512 bytes">
+  <div class="hex" role="grid" aria-label="The 512 bytes of the boot sector" aria-rowcount="32" aria-colcount="16">
+    {rows.map((row, r) => (
+      <div class="row" role="row">
+        <span class="addr" role="presentation">{h(r * 16, 3)}</span>
+        {row.map((b) => <span role="gridcell" class={kind(b.value, b.offset)} data-i={b.offset} tabindex={b.offset === 0 ? 0 : -1}>{h(b.value)}</span>)}
+      </div>
+    ))}
+  </div>
+  <p class="what" data-what>000  fa  250  ·   cli, line 8</p>
+  <script type="application/json" set:html={JSON.stringify(spans)} />
+</Pane>
+<style>
+  .hex { flex: 1; min-height: 0; overflow: auto; padding: 0.7rem 0.9rem; font: 500 0.8125rem/1.55 var(--mono); scrollbar-width: thin; }
+  .row { display: grid; grid-template-columns: 2.7rem repeat(16, minmax(1.35rem, 1fr)); width: max-content; min-width: 100%; }
+  .addr { color: var(--faint); }
+  [role='gridcell'] { text-align: center; cursor: pointer; color: var(--text); }
+  [role='gridcell']:nth-child(9) { margin-inline-end: 0.3rem; }
+  .zero { color: var(--edge); }
+  .text { color: var(--g-edit); }
+  .sig { color: var(--g-boot); font-weight: 700; }
+  .is-same { background: var(--raised); color: var(--strong); }
+  .is-now { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  [role='gridcell']:hover { color: var(--strong); outline: 1px solid var(--dim); }
+  [role='gridcell']:focus-visible { outline: 2px solid var(--strong); outline-offset: -1px; border-radius: 0; }
+  .what { border-top: 1px solid var(--line); padding: 0.55rem 0.9rem; font: 500 0.8125rem/1.4 var(--mono); color: var(--strong); white-space: pre-wrap; min-height: 2.3rem; }
+</style>

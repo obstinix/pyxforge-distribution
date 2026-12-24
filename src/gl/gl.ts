@@ -70,7 +70,7 @@ export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 /** How far to move towards a goal in dt seconds at a given speed, the same at any frame rate. */
 export const ease = (dt: number, speed: number): number => 1 - Math.exp(-dt * speed);
 
-export function perspective(fov: number, aspect: number, near: number, far: number, shiftX = 0, shiftY = 0): Float32Array {
+export function perspective(fov: number, aspect: number, near: number, far: number, shiftX = 0, shiftY = 0): Float32Array<ArrayBuffer> {
   const f = 1 / Math.tan(fov / 2);
   const m = new Float32Array(16);
   m[0] = f / aspect;
@@ -83,7 +83,7 @@ export function perspective(fov: number, aspect: number, near: number, far: numb
   return m;
 }
 
-export function lookAt(eye: Vec3, target: Vec3): { view: Float32Array; right: Vec3; up: Vec3; back: Vec3 } {
+export function lookAt(eye: Vec3, target: Vec3): { view: Float32Array<ArrayBuffer>; right: Vec3; up: Vec3; back: Vec3 } {
   const back = normal(sub(eye, target));
   const right = normal(cross([0, 1, 0], back));
   const up = cross(back, right);
@@ -91,7 +91,7 @@ export function lookAt(eye: Vec3, target: Vec3): { view: Float32Array; right: Ve
   return { view, right, up, back };
 }
 
-export function multiply(a: Float32Array, b: Float32Array): Float32Array {
+export function multiply(a: Float32Array, b: Float32Array): Float32Array<ArrayBuffer> {
   const m = new Float32Array(16);
   for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) m[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
   return m;

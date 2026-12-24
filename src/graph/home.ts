@@ -1,0 +1,31 @@
+// The graph on the home page: behind the first screen, then behind the four parts of the work.
+import { $, $$ } from '../ui/env';
+import type { Group } from './types';
+
+const host = $('[data-graph-home]')!;
+
+async function start(): Promise<void> {
+  const { View, poseOf } = await import('./view');
+  const wide = () => innerWidth >= 960;
+  const poses: Record<string, () => ReturnType<typeof poseOf>> = {
+    hero: () => (wide() ? { at: [10, 0, 8], yaw: 0.2, pitch: 0.05, far: 92, shift: [-0.3, 0.02] } : { at: [6, -4, 6], yaw: 0.25, pitch: 0.12, far: 118, shift: [0, -0.42] }),
+    edit: () => poseOf('edit', -0.55, 0.14, wide() ? 58 : 74, wide() ? [-0.42, 0] : [0, -0.5]),
+    build: () => poseOf('build', 0.35, 0.2, wide() ? 46 : 60, wide() ? [0.42, 0] : [0, -0.5]),
+    boot: () => poseOf('boot', 0.75, 0.08, wide() ? 60 : 76, wide() ? [-0.42, 0] : [0, -0.5]),
+    debug: () => poseOf('debug', 1.0, 0.16, wide() ? 44 : 60, wide() ? [0.42, 0] : [0, -0.5]),
+  };
+  const view = await View.mount(host, {
+    pose: poses.hero,
+    stops: $$('[data-stop]', host).map((el) => ({ el, pose: poses[el.dataset.stop!], group: el.dataset.stop === 'hero' ? null : (el.dataset.stop as Group) })),
+    panel: $('[data-package]', host)!,
+    shift: () => (wide() ? [0.3, 0] : [0, -0.4]),
+    onChoose: (i) => host.classList.toggle('has-package', i >= 0),
+  });
+  if (!view) return;
+  document.addEventListener('gravity', (e) => view.drop((e as CustomEvent<boolean>).detail));
+  (window as unknown as { graph?: unknown }).graph = view;
+}
+// After the text and the download are there.
+const go = () => ('requestIdleCallback' in window ? requestIdleCallback(() => void start(), { timeout: 900 }) : setTimeout(() => void start(), 200));
+if (document.readyState === 'complete') go();
+else addEventListener('load', go);

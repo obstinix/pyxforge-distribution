@@ -1,0 +1,26 @@
+/* Loose panels and the places they leave. */
+.loose { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.loose > * { position: absolute !important; left: 0; top: 0; margin: 0 !important; pointer-events: auto; transform-origin: 50% 50%; will-change: transform; overflow: hidden; background: var(--pane-solid); border-color: var(--edge); }
+[data-panel] > .pane-bar { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.is-loose > .pane-bar { touch-action: none; }
+.is-held { box-shadow: 0 40px 90px -20px #000, 0 0 0 1px var(--accent) !important; }
+.is-held > .pane-bar { cursor: grabbing; }
+.is-folded > :not(.pane-bar) { display: none !important; }
+.is-folded > .pane-bar { border-bottom-color: transparent; }
+.is-folded .pane-bar .note, .is-folded .pane-bar [data-when-open] { display: none; }
+[data-panel]:not(.is-loose) :is([data-fold], [data-home]) { display: none; }
+.is-loose [data-loose] { display: none; }
+.slot { display: grid; place-items: center; color: var(--edge); border: 1px dashed var(--edge); border-radius: var(--r); background: repeating-linear-gradient(135deg, transparent 0 9px, rgb(255 255 255 / 0.018) 9px 10px); }
+.slot-btn { font: 500 0.875rem/1.4 var(--mono); color: var(--dim); background: none; border: 0; padding: 0.8rem 1.2rem; cursor: pointer; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.25em; }
+.slot-btn:hover { color: var(--strong); text-decoration-color: var(--accent); }
+.slot-btn:active { color: var(--accent-lit); }
+@media (scripting: none) { .pane-bar button { display: none; } }
+.glass-cover { position: fixed; inset: 0; z-index: 69; cursor: crosshair; touch-action: manipulation; }
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.panel-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.panel-body > .tablist { padding-inline: 0.35rem; }
+.t-in { color: var(--strong); font-weight: 650; }
+.t-dim { color: var(--dim); }
+.t-ok { color: var(--ok); }
+.t-warn { color: var(--warn); }
+.t-bad { color: var(--bad); }

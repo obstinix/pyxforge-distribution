@@ -1,0 +1,246 @@
+{
+ "version": "3.1.0-beta.3",
+ "commit": "9f4a4e12a56b1f82bdef630bca2255b15c6f9e01",
+ "runs": {
+  "version": {
+   "command": "pyxforge version",
+   "exit": 0,
+   "out": "pyxforge 3.1.0-beta.3 (go1.27.5, Fyne v2.8.2, windows/amd64, 9f4a4e12a56b)\n",
+   "err": ""
+  },
+  "version-json": {
+   "command": "pyxforge version --json",
+   "exit": 0,
+   "out": "{\n  \"version\": \"3.1.0-beta.3\",\n  \"go\": \"go1.27.5\",\n  \"fyne\": \"v2.8.2\",\n  \"revision\": \"9f4a4e12a56b1f82bdef630bca2255b15c6f9e01\",\n  \"time\": \"2026-12-23T12:11:11Z\",\n  \"os\": \"windows\",\n  \"arch\": \"amd64\"\n}\n",
+   "err": ""
+  },
+  "help": {
+   "command": "pyxforge help",
+   "exit": 0,
+   "out": "PyxForge 3.1.0-beta.3: a native development environment with its own editor, language servers and an integrated terminal.\n\nUsage:\n  pyxforge [folder|file]       open the desktop app (no workspace by default)\n  pyxforge <command> [options]\n\nCommands:\n  open [folder|file]                                               Open the desktop app with an optional folder or file (the default)\n  build [profile...] [--list] [--json] [-C folder]                 Run build profiles from pyxforge.toml, dependencies first (default: the profiles nothing depends on)\n  run [--debug] [--no-build] [-C folder]                           Build, then boot the project in QEMU and print its serial output (--debug waits for GDB)\n  inspect file [--disasm] [--arch i8086] [--base 0x7c00] [--json]  Describe a binary: boot sector checks and hex for raw images, headers, sections and symbols for ELF\n  info [folder] [--json]                                           Show the project, configuration file and Git checkout a folder belongs to\n  doctor [--json] [--commands]                                     Check the tools PyxForge drives and how to install missing ones (--commands prints the install commands, to review and run yourself)\n  toolchains [list|install|uninstall|verify] [id] [--json]         List, install, repair or remove the toolchains PyxForge manages, such as GCC, GDB, NASM and Git on Windows (install uses the network)\n  clean                                                            Remove programs Run Current File compiled, the saved layout of workspaces whose folders are gone, and older versions' editor configurations\n  version [--json]                                                 Print the PyxForge version and how it was built\n  update [--download]                                              Check GitHub Releases for a newer PyxForge; --download fetches its installer or package and checks its SHA-256 (uses the network; runs nothing)\n  help [command]                                                   Show help for PyxForge or one command\n\nA folder named like a command opens with 'pyxforge open <folder>'.\nExit status: 0 success, 1 a problem was found, 2 the command line was wrong.\n",
+   "err": ""
+  },
+  "help-open": {
+   "command": "pyxforge help open",
+   "exit": 0,
+   "out": "Usage: pyxforge open [folder|file]\n\nOpen the desktop app with an optional folder or file (the default).\n",
+   "err": ""
+  },
+  "help-build": {
+   "command": "pyxforge help build",
+   "exit": 0,
+   "out": "Usage: pyxforge build [profile...] [--list] [--json] [-C folder]\n\nRun build profiles from pyxforge.toml, dependencies first (default: the profiles nothing depends on).\n",
+   "err": ""
+  },
+  "help-run": {
+   "command": "pyxforge help run",
+   "exit": 0,
+   "out": "Usage: pyxforge run [--debug] [--no-build] [-C folder]\n\nBuild, then boot the project in QEMU and print its serial output (--debug waits for GDB).\n",
+   "err": ""
+  },
+  "help-inspect": {
+   "command": "pyxforge help inspect",
+   "exit": 0,
+   "out": "Usage: pyxforge inspect file [--disasm] [--arch i8086] [--base 0x7c00] [--json]\n\nDescribe a binary: boot sector checks and hex for raw images, headers, sections and symbols for ELF.\n",
+   "err": ""
+  },
+  "help-info": {
+   "command": "pyxforge help info",
+   "exit": 0,
+   "out": "Usage: pyxforge info [folder] [--json]\n\nShow the project, configuration file and Git checkout a folder belongs to.\n",
+   "err": ""
+  },
+  "help-doctor": {
+   "command": "pyxforge help doctor",
+   "exit": 0,
+   "out": "Usage: pyxforge doctor [--json] [--commands]\n\nCheck the tools PyxForge drives and how to install missing ones (--commands prints the install commands, to review and run yourself).\n",
+   "err": ""
+  },
+  "help-toolchains": {
+   "command": "pyxforge help toolchains",
+   "exit": 0,
+   "out": "Usage: pyxforge toolchains [list|install|uninstall|verify] [id] [--json]\n\nList, install, repair or remove the toolchains PyxForge manages, such as GCC, GDB, NASM and Git on Windows (install uses the network).\n",
+   "err": ""
+  },
+  "help-clean": {
+   "command": "pyxforge help clean",
+   "exit": 0,
+   "out": "Usage: pyxforge clean \n\nRemove programs Run Current File compiled, the saved layout of workspaces whose folders are gone, and older versions' editor configurations.\n",
+   "err": ""
+  },
+  "help-version": {
+   "command": "pyxforge help version",
+   "exit": 0,
+   "out": "Usage: pyxforge version [--json]\n\nPrint the PyxForge version and how it was built.\n",
+   "err": ""
+  },
+  "help-update": {
+   "command": "pyxforge help update",
+   "exit": 0,
+   "out": "Usage: pyxforge update [--download]\n\nCheck GitHub Releases for a newer PyxForge; --download fetches its installer or package and checks its SHA-256 (uses the network; runs nothing).\n",
+   "err": ""
+  },
+  "help-help": {
+   "command": "pyxforge help help",
+   "exit": 0,
+   "out": "Usage: pyxforge help [command]\n\nShow help for PyxForge or one command.\n",
+   "err": ""
+  },
+  "build-list": {
+   "command": "pyxforge build --list",
+   "exit": 0,
+   "out": "boot             nasm  [default]  Assemble the boot sector as a flat binary\n",
+   "err": ""
+  },
+  "build-list-json": {
+   "command": "pyxforge build --list --json",
+   "exit": 0,
+   "out": "[\n  {\n    \"name\": \"boot\",\n    \"tool\": \"nasm\",\n    \"description\": \"Assemble the boot sector as a flat binary\",\n    \"depends_on\": [],\n    \"target\": true\n  }\n]\n",
+   "err": ""
+  },
+  "build": {
+   "command": "pyxforge build",
+   "exit": 0,
+   "out": "Building boot-sector: boot\n\n==> boot: nasm -f bin -l build/boot.lst boot.asm -o build/boot.bin\nok     boot (40ms)\n\nBuild succeeded: 0 errors, 0 warnings.\n",
+   "err": ""
+  },
+  "build-json": {
+   "command": "pyxforge build --json",
+   "exit": 0,
+   "out": "{\n  \"project\": \"boot-sector\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"profile\": \"boot\",\n      \"tool\": \"nasm\",\n      \"path\": \"T:\\\\bin\\\\nasm.exe\",\n      \"args\": [\n        \"-f\",\n        \"bin\",\n        \"-l\",\n        \"build/boot.lst\",\n        \"boot.asm\",\n        \"-o\",\n        \"build/boot.bin\"\n      ],\n      \"dir\": \"W:\\\\boot-sector\",\n      \"exit\": 0,\n      \"output\": \"\",\n      \"duration_ns\": 34850300,\n      \"diagnostics\": null\n    }\n  ]\n}\n",
+   "err": ""
+  },
+  "info": {
+   "command": "pyxforge info",
+   "exit": 0,
+   "out": "Folder        W:\\boot-sector\nProject root  W:\\boot-sector\nProject file  W:\\boot-sector\\pyxforge.toml\nGit           not a Git checkout\nProject       boot-sector: Prints a line on the screen and the serial port, then halts\nProfiles      boot: nasm -f bin -l build/boot.lst boot.asm -o build/boot.bin\nQEMU          qemu-system-x86_64, machine pc, 16M, boots build/boot.bin, GDB stub on port 1234\nGDB           gdb, architecture i8086\n",
+   "err": ""
+  },
+  "info-json": {
+   "command": "pyxforge info --json",
+   "exit": 0,
+   "out": "{\n  \"folder\": \"W:\\\\boot-sector\",\n  \"projectRoot\": \"W:\\\\boot-sector\",\n  \"projectFile\": \"W:\\\\boot-sector\\\\pyxforge.toml\",\n  \"project\": {\n    \"name\": \"boot-sector\",\n    \"description\": \"Prints a line on the screen and the serial port, then halts\"\n  },\n  \"profiles\": [\n    {\n      \"name\": \"boot\",\n      \"tool\": \"nasm\",\n      \"args\": [\n        \"-f\",\n        \"bin\",\n        \"-l\",\n        \"build/boot.lst\",\n        \"boot.asm\",\n        \"-o\",\n        \"build/boot.bin\"\n      ],\n      \"sourceDir\": \".\",\n      \"outputDir\": \"build\"\n    }\n  ],\n  \"qemu\": {\n    \"executable\": \"qemu-system-x86_64\",\n    \"machine\": \"pc\",\n    \"memory\": \"16M\",\n    \"bootImage\": \"build/boot.bin\",\n    \"extraArgs\": [\n      \"-serial\",\n      \"stdio\",\n      \"-display\",\n      \"none\"\n    ],\n    \"debug\": {\n      \"enabled\": true,\n      \"gdbPort\": 1234\n    }\n  },\n  \"gdb\": {\n    \"executable\": \"gdb\",\n    \"architecture\": \"i8086\"\n  }\n}\n",
+   "err": ""
+  },
+  "inspect": {
+   "command": "pyxforge inspect build/boot.bin",
+   "exit": 0,
+   "out": "Boot sector: 512 bytes, signature 55 aa at 510: a BIOS boots it.\nCode and data use 74 of the sector's 510 bytes; 436 are free.\n\nSector map (detected regions match a known layout; the bytes could match it by chance)\n  000-049   74 B  unclassified Code and data\n  04a-1fd  436 B  known        Zero padding (436 bytes free)\n  1fe-1ff    2 B  known        Boot signature\n\n00000000  fa 31 c0 8e d8 8e c0 8e  d0 bc 00 7c fb be 31 7c  |.1.........|..1||\n00000010  ac 84 c0 74 18 b4 0e cd  10 e8 02 00 eb f2 50 ba  |...t..........P.|\n00000020  fd 03 ec a8 20 74 fb 58  ba f8 03 ee c3 fa f4 eb  |.... t.X........|\n00000030  fc 50 79 78 46 6f 72 67  65 20 62 6f 6f 74 20 73  |.PyxForge boot s|\n00000040  65 63 74 6f 72 20 4f 4b  0d 0a 00 00 00 00 00 00  |ector OK........|\n00000050  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000060  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000070  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000080  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000090  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000a0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000b0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000c0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000d0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000e0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000f0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000100  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000110  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000120  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000130  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000140  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000150  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000160  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000170  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000180  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000190  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001a0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001b0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001c0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001d0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001e0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001f0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 55 aa  |..............U.|\n",
+   "err": ""
+  },
+  "inspect-disasm": {
+   "command": "pyxforge inspect build/boot.bin --disasm",
+   "exit": 0,
+   "out": "Boot sector: 512 bytes, signature 55 aa at 510: a BIOS boots it.\nCode and data use 74 of the sector's 510 bytes; 436 are free.\n\nSector map (detected regions match a known layout; the bytes could match it by chance)\n  000-049   74 B  unclassified Code and data\n  04a-1fd  436 B  known        Zero padding (436 bytes free)\n  1fe-1ff    2 B  known        Boot signature\n\n00000000  fa 31 c0 8e d8 8e c0 8e  d0 bc 00 7c fb be 31 7c  |.1.........|..1||\n00000010  ac 84 c0 74 18 b4 0e cd  10 e8 02 00 eb f2 50 ba  |...t..........P.|\n00000020  fd 03 ec a8 20 74 fb 58  ba f8 03 ee c3 fa f4 eb  |.... t.X........|\n00000030  fc 50 79 78 46 6f 72 67  65 20 62 6f 6f 74 20 73  |.PyxForge boot s|\n00000040  65 63 74 6f 72 20 4f 4b  0d 0a 00 00 00 00 00 00  |ector OK........|\n00000050  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000060  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000070  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000080  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000090  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000a0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000b0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000c0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000d0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000e0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000f0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000100  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000110  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000120  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000130  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000140  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000150  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000160  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000170  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000180  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000190  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001a0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001b0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001c0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001d0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001e0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000001f0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 55 aa  |..............U.|\n\nDisassembly (16-bit, --arch i8086)\n    7c00:  fa                    cli\n    7c01:  31 c0                 xor ax, ax\n    7c03:  8e d8                 mov ds, ax\n    7c05:  8e c0                 mov es, ax\n    7c07:  8e d0                 mov ss, ax\n    7c09:  bc 00 7c              mov sp, 0x7c00\n    7c0c:  fb                    sti\n    7c0d:  be 31 7c              mov si, 0x7c31\n    7c10:  ac                    lodsb byte ptr [si]\n    7c11:  84 c0                 test al, al\n    7c13:  74 18                 jz 0x7c2d\n    7c15:  b4 0e                 mov ah, 0xe\n    7c17:  cd 10                 int 0x10\n    7c19:  e8 02 00              call 0x7c1e\n    7c1c:  eb f2                 jmp 0x7c10\n    7c1e:  50                    push ax\n    7c1f:  ba fd 03              mov dx, 0x3fd\n    7c22:  ec                    in al, dx\n    7c23:  a8 20                 test al, 0x20\n    7c25:  74 fb                 jz 0x7c22\n    7c27:  58                    pop ax\n    7c28:  ba f8 03              mov dx, 0x3f8\n    7c2b:  ee                    out dx, al\n    7c2c:  c3                    ret\n    7c2d:  fa                    cli\n    7c2e:  f4                    hlt\n    7c2f:  eb fc                 jmp 0x7c2d\n    7c31:  50                    push ax\n    7c32:  79 78                 jns 0x7cac\n    7c34:  46                    inc si\n    7c35:  6f                    outsw\n    7c36:  72 67                 jb 0x7c9f\n    7c38:  65 20 62 6f           and byte ptr gs:[bp+si*1+0x6f], ah\n    7c3c:  6f                    outsw\n    7c3d:  74 20                 jz 0x7c5f\n    7c3f:  73 65                 jnb 0x7ca6\n    7c41:  63 74 6f              arpl word ptr [si+0x6f], si\n    7c44:  72 20                 jb 0x7c66\n    7c46:  4f                    dec di\n    7c47:  4b                    dec bx\n    7c48:  0d                    (bad)\n    7c49:  0a                    (bad)\n",
+   "err": ""
+  },
+  "inspect-json": {
+   "command": "pyxforge inspect build/boot.bin --disasm --json",
+   "exit": 0,
+   "out": "{\n  \"boot\": {\n    \"Size\": 512,\n    \"IsSector\": true,\n    \"Signature\": true,\n    \"Used\": 74,\n    \"Free\": 436,\n    \"SignatureAt\": 510\n  },\n  \"map\": {\n    \"Size\": 512,\n    \"Regions\": [\n      {\n        \"Start\": 0,\n        \"End\": 74,\n        \"Kind\": \"code\",\n        \"Label\": \"Code and data\",\n        \"Known\": false,\n        \"Detail\": \"machine code and data are not told apart; the Disasm view decodes these bytes as code\"\n      },\n      {\n        \"Start\": 74,\n        \"End\": 510,\n        \"Kind\": \"padding\",\n        \"Label\": \"Zero padding (436 bytes free)\",\n        \"Known\": true,\n        \"Detail\": \"\"\n      },\n      {\n        \"Start\": 510,\n        \"End\": 512,\n        \"Kind\": \"signature\",\n        \"Label\": \"Boot signature\",\n        \"Known\": true,\n        \"Detail\": \"55 aa: valid, a BIOS boots this sector\"\n      }\n    ],\n    \"Signature\": [\n      85,\n      170\n    ],\n    \"SignatureOK\": true,\n    \"Partitions\": null\n  },\n  \"code\": [\n    {\n      \"Addr\": 31744,\n      \"Bytes\": \"+g==\",\n      \"Text\": \"cli\"\n    },\n    {\n      \"Addr\": 31745,\n      \"Bytes\": \"McA=\",\n      \"Text\": \"xor ax, ax\"\n    },\n    {\n      \"Addr\": 31747,\n      \"Bytes\": \"jtg=\",\n      \"Text\": \"mov ds, ax\"\n    },\n    {\n      \"Addr\": 31749,\n      \"Bytes\": \"jsA=\",\n      \"Text\": \"mov es, ax\"\n    },\n    {\n      \"Addr\": 31751,\n      \"Bytes\": \"jtA=\",\n      \"Text\": \"mov ss, ax\"\n    },\n    {\n      \"Addr\": 31753,\n      \"Bytes\": \"vAB8\",\n      \"Text\": \"mov sp, 0x7c00\"\n    },\n    {\n      \"Addr\": 31756,\n      \"Bytes\": \"+w==\",\n      \"Text\": \"sti\"\n    },\n    {\n      \"Addr\": 31757,\n      \"Bytes\": \"vjF8\",\n      \"Text\": \"mov si, 0x7c31\"\n    },\n    {\n      \"Addr\": 31760,\n      \"Bytes\": \"rA==\",\n      \"Text\": \"lodsb byte ptr [si]\"\n    },\n    {\n      \"Addr\": 31761,\n      \"Bytes\": \"hMA=\",\n      \"Text\": \"test al, al\"\n    },\n    {\n      \"Addr\": 31763,\n      \"Bytes\": \"dBg=\",\n      \"Text\": \"jz 0x7c2d\"\n    },\n    {\n      \"Addr\": 31765,\n      \"Bytes\": \"tA4=\",\n      \"Text\": \"mov ah, 0xe\"\n    },\n    {\n      \"Addr\": 31767,\n      \"Bytes\": \"zRA=\",\n      \"Text\": \"int 0x10\"\n    },\n    {\n      \"Addr\": 31769,\n      \"Bytes\": \"6AIA\",\n      \"Text\": \"call 0x7c1e\"\n    },\n    {\n      \"Addr\": 31772,\n      \"Bytes\": \"6/I=\",\n      \"Text\": \"jmp 0x7c10\"\n    },\n    {\n      \"Addr\": 31774,\n      \"Bytes\": \"UA==\",\n      \"Text\": \"push ax\"\n    },\n    {\n      \"Addr\": 31775,\n      \"Bytes\": \"uv0D\",\n      \"Text\": \"mov dx, 0x3fd\"\n    },\n    {\n      \"Addr\": 31778,\n      \"Bytes\": \"7A==\",\n      \"Text\": \"in al, dx\"\n    },\n    {\n      \"Addr\": 31779,\n      \"Bytes\": \"qCA=\",\n      \"Text\": \"test al, 0x20\"\n    },\n    {\n      \"Addr\": 31781,\n      \"Bytes\": \"dPs=\",\n      \"Text\": \"jz 0x7c22\"\n    },\n    {\n      \"Addr\": 31783,\n      \"Bytes\": \"WA==\",\n      \"Text\": \"pop ax\"\n    },\n    {\n      \"Addr\": 31784,\n      \"Bytes\": \"uvgD\",\n      \"Text\": \"mov dx, 0x3f8\"\n    },\n    {\n      \"Addr\": 31787,\n      \"Bytes\": \"7g==\",\n      \"Text\": \"out dx, al\"\n    },\n    {\n      \"Addr\": 31788,\n      \"Bytes\": \"ww==\",\n      \"Text\": \"ret\"\n    },\n    {\n      \"Addr\": 31789,\n      \"Bytes\": \"+g==\",\n      \"Text\": \"cli\"\n    },\n    {\n      \"Addr\": 31790,\n      \"Bytes\": \"9A==\",\n      \"Text\": \"hlt\"\n    },\n    {\n      \"Addr\": 31791,\n      \"Bytes\": \"6/w=\",\n      \"Text\": \"jmp 0x7c2d\"\n    },\n    {\n      \"Addr\": 31793,\n      \"Bytes\": \"UA==\",\n      \"Text\": \"push ax\"\n    },\n    {\n      \"Addr\": 31794,\n      \"Bytes\": \"eXg=\",\n      \"Text\": \"jns 0x7cac\"\n    },\n    {\n      \"Addr\": 31796,\n      \"Bytes\": \"Rg==\",\n      \"Text\": \"inc si\"\n    },\n    {\n      \"Addr\": 31797,\n      \"Bytes\": \"bw==\",\n      \"Text\": \"outsw\"\n    },\n    {\n      \"Addr\": 31798,\n      \"Bytes\": \"cmc=\",\n      \"Text\": \"jb 0x7c9f\"\n    },\n    {\n      \"Addr\": 31800,\n      \"Bytes\": \"ZSBibw==\",\n      \"Text\": \"and byte ptr gs:[bp+si*1+0x6f], ah\"\n    },\n    {\n      \"Addr\": 31804,\n      \"Bytes\": \"bw==\",\n      \"Text\": \"outsw\"\n    },\n    {\n      \"Addr\": 31805,\n      \"Bytes\": \"dCA=\",\n      \"Text\": \"jz 0x7c5f\"\n    },\n    {\n      \"Addr\": 31807,\n      \"Bytes\": \"c2U=\",\n      \"Text\": \"jnb 0x7ca6\"\n    },\n    {\n      \"Addr\": 31809,\n      \"Bytes\": \"Y3Rv\",\n      \"Text\": \"arpl word ptr [si+0x6f], si\"\n    },\n    {\n      \"Addr\": 31812,\n      \"Bytes\": \"ciA=\",\n      \"Text\": \"jb 0x7c66\"\n    },\n    {\n      \"Addr\": 31814,\n      \"Bytes\": \"Tw==\",\n      \"Text\": \"dec di\"\n    },\n    {\n      \"Addr\": 31815,\n      \"Bytes\": \"Sw==\",\n      \"Text\": \"dec bx\"\n    },\n    {\n      \"Addr\": 31816,\n      \"Bytes\": \"DQ==\",\n      \"Text\": \"(bad)\"\n    },\n    {\n      \"Addr\": 31817,\n      \"Bytes\": \"Cg==\",\n      \"Text\": \"(bad)\"\n    }\n  ]\n}\n",
+   "err": ""
+  },
+  "doctor": {
+   "command": "pyxforge doctor",
+   "exit": 0,
+   "out": "PyxForge 3.1.0-beta.3 on windows/amd64\n\nLanguage servers\n  missing  clangd (C, C++) (optional)                                                     install: installed with LLVM-MinGW\n  missing  gopls (Go) (optional)                                                          install: go install golang.org/x/tools/gopls@latest\n  missing  rust-analyzer (Rust) (optional)                                                install: rustup component add rust-analyzer\n  missing  asm-lsp (assembly) (optional)                                                  install: cargo install asm-lsp --locked\n  missing  lua-language-server (Lua) (optional)                                           install: download a release from github.com/LuaLS/lua-language-server\n  missing  pyright (Python) (optional)                                                    install: npm install -g pyright (needs Node.js), or pip install basedpyright\n  missing  typescript-language-server (JavaScript, TypeScript) (optional)                 install: npm install -g typescript typescript-language-server (needs Node.js)\n  missing  jdtls (Java) (optional)                                                        install: download Eclipse JDT LS from download.eclipse.org/jdtls/milestones and add its bin folder to PATH (needs JDK 21 and Python)\n\nBuild\n  ok       NASM                                                            3.01           T:\\bin\\nasm.exe\n  ok       C compiler                                                      16.2.0         T:\\bin\\gcc.exe\n  ok       Linker                                                          2.47.20260726  T:\\bin\\ld.exe\n  ok       Make (optional)                                                 4.4.1          T:\\bin\\mingw32-make.exe\n\nRun\n  ok       QEMU (x86-64)                                                   11.1.0         C:\\Program Files\\qemu\\qemu-system-x86_64.exe\n  ok       QEMU (i386) (optional)                                          11.1.0         C:\\Program Files\\qemu\\qemu-system-i386.exe\n  ok       QEMU (ARM) (optional)                                           11.1.0         C:\\Program Files\\qemu\\qemu-system-arm.exe\n  ok       qemu-img (machine snapshots) (optional)                         11.1.0         C:\\Program Files\\qemu\\qemu-img.exe\n\nDebug\n  ok       GDB                                                             17.2           T:\\bin\\gdb.exe\n  missing  GDB (multi-arch) (optional)                                                    install: use gdb-multiarch in WSL for ARM targets\n\nInspect\n  ok       Disassembler                                                    2.47.20260726  T:\\bin\\objdump.exe\n\nSource control\n  ok       Git                                                             2.56.0         P:\\rel\\PyxForge-3.1.0-beta.3\\git\\cmd\\git.exe (bundled)\n\nRun Current File\n  found    Python (optional)                                               unknown        C:\\Windows\\py.exe (exit status 109)\n  missing  Node.js (optional)                                                             install: winget install --id OpenJS.NodeJS.LTS --exact\n  missing  Go (optional)                                                                  install: pyxforge toolchains install go\n  missing  Cargo (Rust) (optional)                                                        install: install Rust with rustup from rustup.rs\n  missing  rustc (Rust) (optional)                                                        install: install Rust with rustup from rustup.rs\n  ok       C++ compiler (optional)                                         16.2.0         T:\\bin\\g++.exe\n  missing  Java (JDK 11+) (optional)                                                      install: pyxforge toolchains install jdk\n\n13 of 27 tools found; every required tool is present.\n",
+   "err": ""
+  },
+  "doctor-json": {
+   "command": "pyxforge doctor --json",
+   "exit": 0,
+   "out": "{\n  \"tools\": [\n    {\n      \"id\": \"clangd\",\n      \"label\": \"clangd (C, C++)\",\n      \"area\": \"Language servers\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"completion and diagnostics while editing C and C++\",\n      \"hint\": \"installed with LLVM-MinGW\"\n    },\n    {\n      \"id\": \"gopls\",\n      \"label\": \"gopls (Go)\",\n      \"area\": \"Language servers\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"completion and diagnostics while editing Go\",\n      \"hint\": \"go install golang.org/x/tools/gopls@latest\"\n    },\n    {\n      \"id\": \"rust-analyzer\",\n      \"label\": \"rust-analyzer (Rust)\",\n      \"area\": \"Language servers\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"completion and diagnostics while editing Rust\",\n      \"hint\": \"rustup component add rust-analyzer\"\n    },\n    {\n      \"id\": \"asm-lsp\",\n      \"label\": \"asm-lsp (assembly)\",\n      \"area\": \"Language servers\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"completion and hover help while editing assembly\",\n      \"hint\": \"cargo install asm-lsp --locked\"\n    },\n    {\n      \"id\": \"lua-language-server\",\n      \"label\": \"lua-language-server (Lua)\",\n      \"area\": \"Language servers\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"completion and diagnostics while editing Lua\",\n      \"hint\": \"download a release from github.com/LuaLS/lua-language-server\"\n    },\n    {\n      \"id\": \"pyright\",\n      \"label\": \"pyright (Python)\",\n      \"area\": \"Language servers\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"completion and diagnostics while editing Python\",\n      \"hint\": \"npm install -g pyright (needs Node.js), or pip install basedpyright\"\n    },\n    {\n      \"id\": \"typescript-language-server\",\n      \"label\": \"typescript-language-server (JavaScript, TypeScript)\",\n      \"area\": \"Language servers\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"completion and diagnostics while editing JavaScript and TypeScript\",\n      \"hint\": \"npm install -g typescript typescript-language-server (needs Node.js)\"\n    },\n    {\n      \"id\": \"jdtls\",\n      \"label\": \"jdtls (Java)\",\n      \"area\": \"Language servers\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"completion and diagnostics while editing Java\",\n      \"hint\": \"download Eclipse JDT LS from download.eclipse.org/jdtls/milestones and add its bin folder to PATH (needs JDK 21 and Python)\"\n    },\n    {\n      \"id\": \"nasm\",\n      \"label\": \"NASM\",\n      \"area\": \"Build\",\n      \"optional\": false,\n      \"found\": true,\n      \"path\": \"T:\\\\bin\\\\nasm.exe\",\n      \"source\": \"PATH\",\n      \"feature\": \"building assembly projects that use it\",\n      \"version\": \"3.01\",\n      \"hint\": \"pyxforge toolchains install mingw-toolchain\"\n    },\n    {\n      \"id\": \"cc\",\n      \"label\": \"C compiler\",\n      \"area\": \"Build\",\n      \"optional\": false,\n      \"found\": true,\n      \"path\": \"T:\\\\bin\\\\gcc.exe\",\n      \"source\": \"PATH\",\n      \"feature\": \"building C code in projects that use it\",\n      \"version\": \"16.2.0\",\n      \"hint\": \"pyxforge toolchains install mingw-toolchain\"\n    },\n    {\n      \"id\": \"ld\",\n      \"label\": \"Linker\",\n      \"area\": \"Build\",\n      \"optional\": false,\n      \"found\": true,\n      \"path\": \"T:\\\\bin\\\\ld.exe\",\n      \"source\": \"PATH\",\n      \"feature\": \"linking kernels in projects that use it\",\n      \"version\": \"2.47.20260726\",\n      \"hint\": \"pyxforge toolchains install mingw-toolchain\"\n    },\n    {\n      \"id\": \"make\",\n      \"label\": \"Make\",\n      \"area\": \"Build\",\n      \"optional\": true,\n      \"found\": true,\n      \"path\": \"T:\\\\bin\\\\mingw32-make.exe\",\n      \"source\": \"PATH\",\n      \"feature\": \"projects whose build profiles run make\",\n      \"version\": \"4.4.1\",\n      \"hint\": \"pyxforge toolchains install mingw-toolchain\"\n    },\n    {\n      \"id\": \"qemu-x86_64\",\n      \"label\": \"QEMU (x86-64)\",\n      \"area\": \"Run\",\n      \"optional\": false,\n      \"found\": true,\n      \"path\": \"C:\\\\Program Files\\\\qemu\\\\qemu-system-x86_64.exe\",\n      \"source\": \"install folder\",\n      \"feature\": \"Run and Debug of x86 boot sectors and kernels\",\n      \"version\": \"11.1.0\",\n      \"hint\": \"pyxforge toolchains install qemu\"\n    },\n    {\n      \"id\": \"qemu-i386\",\n      \"label\": \"QEMU (i386)\",\n      \"area\": \"Run\",\n      \"optional\": true,\n      \"found\": true,\n      \"path\": \"C:\\\\Program Files\\\\qemu\\\\qemu-system-i386.exe\",\n      \"source\": \"install folder\",\n      \"feature\": \"projects that set qemu-system-i386\",\n      \"version\": \"11.1.0\",\n      \"hint\": \"pyxforge toolchains install qemu\"\n    },\n    {\n      \"id\": \"qemu-arm\",\n      \"label\": \"QEMU (ARM)\",\n      \"area\": \"Run\",\n      \"optional\": true,\n      \"found\": true,\n      \"path\": \"C:\\\\Program Files\\\\qemu\\\\qemu-system-arm.exe\",\n      \"source\": \"install folder\",\n      \"feature\": \"projects that set qemu-system-arm\",\n      \"version\": \"11.1.0\",\n      \"hint\": \"pyxforge toolchains install qemu\"\n    },\n    {\n      \"id\": \"qemu-img\",\n      \"label\": \"qemu-img (machine snapshots)\",\n      \"area\": \"Run\",\n      \"optional\": true,\n      \"found\": true,\n      \"path\": \"C:\\\\Program Files\\\\qemu\\\\qemu-img.exe\",\n      \"source\": \"install folder\",\n      \"feature\": \"saving and restoring machine states (Snapshots tab)\",\n      \"version\": \"11.1.0\",\n      \"hint\": \"pyxforge toolchains install qemu\"\n    },\n    {\n      \"id\": \"gdb\",\n      \"label\": \"GDB\",\n      \"area\": \"Debug\",\n      \"optional\": false,\n      \"found\": true,\n      \"path\": \"T:\\\\bin\\\\gdb.exe\",\n      \"source\": \"PATH\",\n      \"feature\": \"Debug in QEMU: breakpoints, stepping, registers, memory\",\n      \"version\": \"17.2\",\n      \"hint\": \"pyxforge toolchains install mingw-toolchain\"\n    },\n    {\n      \"id\": \"gdb-multiarch\",\n      \"label\": \"GDB (multi-arch)\",\n      \"area\": \"Debug\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"debugging ARM targets\",\n      \"hint\": \"use gdb-multiarch in WSL for ARM targets\"\n    },\n    {\n      \"id\": \"objdump\",\n      \"label\": \"Disassembler\",\n      \"area\": \"Inspect\",\n      \"optional\": false,\n      \"found\": true,\n      \"path\": \"T:\\\\bin\\\\objdump.exe\",\n      \"source\": \"PATH\",\n      \"feature\": \"disassembly by external tools; PyxForge has its own decoder\",\n      \"version\": \"2.47.20260726\",\n      \"hint\": \"pyxforge toolchains install mingw-toolchain\"\n    },\n    {\n      \"id\": \"git\",\n      \"label\": \"Git\",\n      \"area\": \"Source control\",\n      \"optional\": false,\n      \"found\": true,\n      \"path\": \"P:\\\\rel\\\\PyxForge-3.1.0-beta.3\\\\git\\\\cmd\\\\git.exe\",\n      \"source\": \"bundled\",\n      \"feature\": \"the Git tab\",\n      \"version\": \"2.56.0\",\n      \"hint\": \"pyxforge toolchains install git\"\n    },\n    {\n      \"id\": \"python\",\n      \"label\": \"Python\",\n      \"area\": \"Run Current File\",\n      \"optional\": true,\n      \"found\": true,\n      \"path\": \"C:\\\\Windows\\\\py.exe\",\n      \"source\": \"PATH\",\n      \"feature\": \"running Python files\",\n      \"error\": \"exit status 109\",\n      \"hint\": \"pyxforge toolchains install python\"\n    },\n    {\n      \"id\": \"node\",\n      \"label\": \"Node.js\",\n      \"area\": \"Run Current File\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"running JavaScript files\",\n      \"hint\": \"winget install --id OpenJS.NodeJS.LTS --exact\"\n    },\n    {\n      \"id\": \"go\",\n      \"label\": \"Go\",\n      \"area\": \"Run Current File\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"running Go files and packages\",\n      \"hint\": \"pyxforge toolchains install go\"\n    },\n    {\n      \"id\": \"cargo\",\n      \"label\": \"Cargo (Rust)\",\n      \"area\": \"Run Current File\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"running Rust crates\",\n      \"hint\": \"install Rust with rustup from rustup.rs\"\n    },\n    {\n      \"id\": \"rustc\",\n      \"label\": \"rustc (Rust)\",\n      \"area\": \"Run Current File\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"running Rust files outside a crate\",\n      \"hint\": \"install Rust with rustup from rustup.rs\"\n    },\n    {\n      \"id\": \"cxx\",\n      \"label\": \"C++ compiler\",\n      \"area\": \"Run Current File\",\n      \"optional\": true,\n      \"found\": true,\n      \"path\": \"T:\\\\bin\\\\g++.exe\",\n      \"source\": \"PATH\",\n      \"feature\": \"running C++ files\",\n      \"version\": \"16.2.0\",\n      \"hint\": \"pyxforge toolchains install mingw-toolchain\"\n    },\n    {\n      \"id\": \"java\",\n      \"label\": \"Java (JDK 11+)\",\n      \"area\": \"Run Current File\",\n      \"optional\": true,\n      \"found\": false,\n      \"feature\": \"running Java files\",\n      \"hint\": \"pyxforge toolchains install jdk\"\n    }\n  ],\n  \"missingRequired\": 0\n}\n",
+   "err": ""
+  },
+  "doctor-commands": {
+   "command": "pyxforge doctor --commands",
+   "exit": 0,
+   "out": "# Commands that install the tools PyxForge did not find on windows.\n# Review them before running any; PyxForge does not run them for you.\n\n# clangd (C, C++) (optional): installed with LLVM-MinGW\n\n# gopls (Go) (optional)\ngo install golang.org/x/tools/gopls@latest\n\n# rust-analyzer (Rust) (optional)\nrustup component add rust-analyzer\n\n# asm-lsp (assembly) (optional)\ncargo install asm-lsp --locked\n\n# lua-language-server (Lua) (optional): download a release from github.com/LuaLS/lua-language-server\n\n# pyright (Python) (optional): npm install -g pyright (needs Node.js), or pip install basedpyright\n\n# typescript-language-server (JavaScript, TypeScript) (optional): npm install -g typescript typescript-language-server (needs Node.js)\n\n# jdtls (Java) (optional): download Eclipse JDT LS from download.eclipse.org/jdtls/milestones and add its bin folder to PATH (needs JDK 21 and Python)\n\n# GDB (multi-arch) (optional): use gdb-multiarch in WSL for ARM targets\n\n# Node.js (optional)\nwinget install --id OpenJS.NodeJS.LTS --exact\n\n# Go (optional)\npyxforge toolchains install go\n\n# Cargo (Rust) (optional): install Rust with rustup from rustup.rs\n\n# rustc (Rust) (optional): install Rust with rustup from rustup.rs\n\n# Java (JDK 11+) (optional)\npyxforge toolchains install jdk\n",
+   "err": ""
+  },
+  "toolchains": {
+   "command": "pyxforge toolchains",
+   "exit": 0,
+   "out": "ID               TOOLCHAIN                   VERSION           STATE                       DOWNLOAD\nmingw-toolchain  GCC toolchain (WinLibs)     16.2.0-r3         Not installed               276 MB\npython           Python                      3.14.10           Not installed               16 MB\njdk              Java JDK (Eclipse Temurin)  25.0.5+8          Not installed               141 MB\ngo               Go                          1.27.5            Not installed               79 MB\nqemu             QEMU for Windows            2026-08-11 build  Installed outside PyxForge  207 MB\ngit              Git (MinGit)                2.56.0.4          Not installed               40 MB\n\nInstalled in W:\\home\\Local\\PyxForge\\toolchains. pyxforge toolchains install <id> installs or repairs one.\n",
+   "err": ""
+  },
+  "toolchains-json": {
+   "command": "pyxforge toolchains --json",
+   "exit": 0,
+   "out": "[\n  {\n    \"id\": \"mingw-toolchain\",\n    \"name\": \"GCC toolchain (WinLibs)\",\n    \"version\": \"16.2.0-r3\",\n    \"state\": \"Not installed\",\n    \"downloadBytes\": 276414382,\n    \"provides\": [\n      \"cc\",\n      \"cxx\",\n      \"ld\",\n      \"nasm\",\n      \"gdb\",\n      \"objdump\",\n      \"make\"\n    ]\n  },\n  {\n    \"id\": \"python\",\n    \"name\": \"Python\",\n    \"version\": \"3.14.10\",\n    \"state\": \"Not installed\",\n    \"downloadBytes\": 15589216,\n    \"provides\": [\n      \"python\"\n    ]\n  },\n  {\n    \"id\": \"jdk\",\n    \"name\": \"Java JDK (Eclipse Temurin)\",\n    \"version\": \"25.0.5+8\",\n    \"state\": \"Not installed\",\n    \"downloadBytes\": 141285173,\n    \"provides\": [\n      \"java\"\n    ]\n  },\n  {\n    \"id\": \"go\",\n    \"name\": \"Go\",\n    \"version\": \"1.27.5\",\n    \"state\": \"Not installed\",\n    \"downloadBytes\": 79174232,\n    \"provides\": [\n      \"go\"\n    ]\n  },\n  {\n    \"id\": \"qemu\",\n    \"name\": \"QEMU for Windows\",\n    \"version\": \"2026-08-11 build\",\n    \"state\": \"Installed outside PyxForge\",\n    \"dir\": \"C:\\\\Program Files\\\\qemu\",\n    \"downloadBytes\": 206615928,\n    \"provides\": [\n      \"qemu-x86_64\",\n      \"qemu-i386\",\n      \"qemu-arm\",\n      \"qemu-img\"\n    ]\n  },\n  {\n    \"id\": \"git\",\n    \"name\": \"Git (MinGit)\",\n    \"version\": \"2.56.0.4\",\n    \"state\": \"Not installed\",\n    \"downloadBytes\": 39846926,\n    \"provides\": [\n      \"git\"\n    ]\n  }\n]\n",
+   "err": ""
+  },
+  "toolchains-verify": {
+   "command": "pyxforge toolchains verify python",
+   "exit": 1,
+   "out": "",
+   "err": "pyxforge toolchains verify: Python is not installed\n"
+  },
+  "hello-build": {
+   "command": "pyxforge build",
+   "exit": 1,
+   "out": "Building c-program: build, broken\n\n==> build: gcc -Wall -g -o build/hello hello.c\n\n==> broken: gcc -Wall -o build/broken broken.c\nbroken.c: In function 'add':\nbroken.c:5:16: error: 'c' undeclared (first use in this function)\n    5 |     return a + c;\n      |                ^\nbroken.c:5:16: note: each undeclared identifier is reported only once for each function it appears in\nbroken.c:4:9: warning: unused variable 'unused' [-Wunused-variable]\n    4 |     int unused = 3;\n      |         ^~~~~~\nbroken.c: In function 'main':\nbroken.c:9:30: error: expected ';' before 'return'\n    9 |     printf(\"%d\\n\", add(1, 2))\n      |                              ^\n      |                              ;\n   10 |     return 0;\n      |     ~~~~~~                    \nok     build (300ms)\nFAILED broken: exit status 1 (70ms)\n\nBuild failed: 2 errors, 1 warning.\n",
+   "err": ""
+  },
+  "hello-info": {
+   "command": "pyxforge info",
+   "exit": 0,
+   "out": "Folder        W:\\hello\nProject root  W:\\hello\nProject file  W:\\hello\\pyxforge.toml\nGit           not a Git checkout\nProject       c-program\nProfiles      build: gcc -Wall -g -o build/hello hello.c\n              broken: gcc -Wall -o build/broken broken.c\n",
+   "err": ""
+  },
+  "hello-inspect": {
+   "command": "pyxforge inspect build/hello.exe",
+   "exit": 0,
+   "out": "build/hello.exe is a PE (Windows executable) file. pyxforge inspect reads raw boot images and ELF files; its first bytes:\n\n00000000  4d 5a 90 00 03 00 00 00  04 00 00 00 ff ff 00 00  |MZ..............|\n00000010  b8 00 00 00 00 00 00 00  40 00 00 00 00 00 00 00  |........@.......|\n00000020  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00000030  00 00 00 00 00 00 00 00  00 00 00 00 80 00 00 00  |................|\n",
+   "err": ""
+  },
+  "broken": {
+   "command": "pyxforge build broken",
+   "exit": 1,
+   "out": "Building c-program: broken\n\n==> broken: gcc -Wall -o build/broken broken.c\nbroken.c: In function 'add':\nbroken.c:5:16: error: 'c' undeclared (first use in this function)\n    5 |     return a + c;\n      |                ^\nbroken.c:5:16: note: each undeclared identifier is reported only once for each function it appears in\nbroken.c:4:9: warning: unused variable 'unused' [-Wunused-variable]\n    4 |     int unused = 3;\n      |         ^~~~~~\nbroken.c: In function 'main':\nbroken.c:9:30: error: expected ';' before 'return'\n    9 |     printf(\"%d\\n\", add(1, 2))\n      |                              ^\n      |                              ;\n   10 |     return 0;\n      |     ~~~~~~                    \nFAILED broken: exit status 1 (90ms)\n\nBuild failed: 2 errors, 1 warning.\n",
+   "err": ""
+  },
+  "clean": {
+   "command": "pyxforge clean",
+   "exit": 0,
+   "out": "Compiled programs (Run Current File): 0 removed\nLayouts and editor history of workspaces that no longer exist: 0 removed\nFreed 0 bytes.\n",
+   "err": ""
+  },
+  "no-project": {
+   "command": "pyxforge build",
+   "exit": 1,
+   "out": "",
+   "err": "pyxforge build: no pyxforge.toml in W:\\ or its parents\n"
+  },
+  "unknown": {
+   "command": "pyxforge frobnicate",
+   "exit": 2,
+   "out": "",
+   "err": "pyxforge: W:\\boot-sector\\frobnicate: no such folder\nTo run a command instead, see 'pyxforge help'.\n"
+  },
+  "unknown-option": {
+   "command": "pyxforge --frob",
+   "exit": 2,
+   "out": "",
+   "err": "pyxforge: unknown option --frob\nRun 'pyxforge help' for usage.\n"
+  },
+  "run-no-qemu": {
+   "command": "pyxforge run",
+   "exit": 1,
+   "out": "",
+   "err": "pyxforge run: pyxforge.toml has no [qemu] table saying what to boot\n"
+  },
+  "bad-profile": {
+   "command": "pyxforge build kernel",
+   "exit": 2,
+   "out": "",
+   "err": "pyxforge build: Unknown profile 'kernel'. Available profiles: [boot]\n"
+  },
+  "run": {
+   "command": "pyxforge run",
+   "exit": null,
+   "out": "PyxForge boot sector OK\n",
+   "err": "QEMU 51444: -machine pc -m 16M -drive format=raw,file=W:\\boot-sector\\build\\boot.bin -serial stdio -display none -qmp tcp:127.0.0.1:60167,server=on,wait=off\nCtrl+C stops QEMU.\n"
+  }
+ }
+}

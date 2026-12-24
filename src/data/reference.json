@@ -1,0 +1,3850 @@
+{
+ "tag": "v3.1.0-beta.3",
+ "commit": "9f4a4e12a56b1f82bdef630bca2255b15c6f9e01",
+ "accents": [
+  {
+   "id": "theme",
+   "name": "Theme default"
+  },
+  {
+   "id": "crimson",
+   "name": "Crimson"
+  },
+  {
+   "id": "amber",
+   "name": "Amber"
+  },
+  {
+   "id": "graphite",
+   "name": "Graphite"
+  },
+  {
+   "id": "copper",
+   "name": "Copper"
+  },
+  {
+   "id": "azure",
+   "name": "Azure"
+  },
+  {
+   "id": "teal",
+   "name": "Teal"
+  },
+  {
+   "id": "violet",
+   "name": "Violet"
+  },
+  {
+   "id": "moss",
+   "name": "Moss"
+  }
+ ],
+ "cli": [
+  {
+   "name": "open",
+   "args": "[folder|file]",
+   "summary": "Open the desktop app with an optional folder or file (the default)"
+  },
+  {
+   "name": "build",
+   "args": "[profile...] [--list] [--json] [-C folder]",
+   "summary": "Run build profiles from pyxforge.toml, dependencies first (default: the profiles nothing depends on)"
+  },
+  {
+   "name": "run",
+   "args": "[--debug] [--no-build] [-C folder]",
+   "summary": "Build, then boot the project in QEMU and print its serial output (--debug waits for GDB)"
+  },
+  {
+   "name": "inspect",
+   "args": "file [--disasm] [--arch i8086] [--base 0x7c00] [--json]",
+   "summary": "Describe a binary: boot sector checks and hex for raw images, headers, sections and symbols for ELF"
+  },
+  {
+   "name": "info",
+   "args": "[folder] [--json]",
+   "summary": "Show the project, configuration file and Git checkout a folder belongs to"
+  },
+  {
+   "name": "doctor",
+   "args": "[--json] [--commands]",
+   "summary": "Check the tools PyxForge drives and how to install missing ones (--commands prints the install commands, to review and run yourself)"
+  },
+  {
+   "name": "toolchains",
+   "args": "[list|install|uninstall|verify] [id] [--json]",
+   "summary": "List, install, repair or remove the toolchains PyxForge manages, such as GCC, GDB, NASM and Git on Windows (install uses the network)"
+  },
+  {
+   "name": "clean",
+   "args": "",
+   "summary": "Remove programs Run Current File compiled, the saved layout of workspaces whose folders are gone, and older versions' editor configurations"
+  },
+  {
+   "name": "version",
+   "args": "[--json]",
+   "summary": "Print the PyxForge version and how it was built"
+  },
+  {
+   "name": "update",
+   "args": "[--download]",
+   "summary": "Check GitHub Releases for a newer PyxForge; --download fetches its installer or package and checks its SHA-256 (uses the network; runs nothing)"
+  },
+  {
+   "name": "help",
+   "args": "[command]",
+   "summary": "Show help for PyxForge or one command"
+  }
+ ],
+ "commands": [
+  {
+   "id": "view.commands",
+   "category": "View",
+   "title": "Show All Commands",
+   "keys": "Ctrl+Shift+P",
+   "rebindable": true
+  },
+  {
+   "id": "go.file",
+   "category": "Go",
+   "title": "Go to File",
+   "keys": "Ctrl+P",
+   "rebindable": true
+  },
+  {
+   "id": "go.line",
+   "category": "Go",
+   "title": "Go to Line…"
+  },
+  {
+   "id": "editor.definition",
+   "category": "Go",
+   "title": "Go to Definition (F12 in the editor)"
+  },
+  {
+   "id": "editor.references",
+   "category": "Go",
+   "title": "Find References (Shift+F12 in the editor)"
+  },
+  {
+   "id": "editor.symbols",
+   "category": "Go",
+   "title": "Go to Symbol in File",
+   "keys": "Ctrl+Shift+O",
+   "rebindable": true
+  },
+  {
+   "id": "editor.hover",
+   "category": "Editor",
+   "title": "Show Hover Information (Ctrl+K in the editor)"
+  },
+  {
+   "id": "editor.rename",
+   "category": "Editor",
+   "title": "Rename Symbol… (F2 in the editor)"
+  },
+  {
+   "id": "editor.format",
+   "category": "Editor",
+   "title": "Format Document"
+  },
+  {
+   "id": "editor.comment",
+   "category": "Editor",
+   "title": "Toggle Line Comment (Ctrl+/ in the editor)"
+  },
+  {
+   "id": "editor.fold",
+   "category": "Editor",
+   "title": "Fold or Unfold Block"
+  },
+  {
+   "id": "file.new",
+   "category": "File",
+   "title": "New File",
+   "keys": "Ctrl+N",
+   "rebindable": true
+  },
+  {
+   "id": "file.open",
+   "category": "File",
+   "title": "Open File…",
+   "keys": "Ctrl+O",
+   "rebindable": true
+  },
+  {
+   "id": "view.explorer",
+   "category": "View",
+   "title": "Toggle Left Sidebar",
+   "keys": "Ctrl+Shift+E",
+   "rebindable": true
+  },
+  {
+   "id": "view.panel",
+   "category": "View",
+   "title": "Toggle Bottom Dock",
+   "keys": "Ctrl+Shift+J",
+   "rebindable": true
+  },
+  {
+   "id": "view.panelMax",
+   "category": "View",
+   "title": "Maximize or Restore Bottom Dock"
+  },
+  {
+   "id": "view.inspector",
+   "category": "View",
+   "title": "Toggle Right Sidebar",
+   "keys": "Ctrl+Shift+I",
+   "rebindable": true
+  },
+  {
+   "id": "view.closeEditor",
+   "category": "View",
+   "title": "Close Editor Tab",
+   "keys": "Ctrl+W",
+   "rebindable": true
+  },
+  {
+   "id": "view.closeAll",
+   "category": "View",
+   "title": "Close All Editor Tabs",
+   "keys": "Ctrl+Shift+W",
+   "rebindable": true
+  },
+  {
+   "id": "view.closeOthers",
+   "category": "View",
+   "title": "Close Other Editor Tabs"
+  },
+  {
+   "id": "view.closeRight",
+   "category": "View",
+   "title": "Close Editor Tabs to the Right"
+  },
+  {
+   "id": "view.closeSaved",
+   "category": "View",
+   "title": "Close Saved Editor Tabs"
+  },
+  {
+   "id": "view.pinTab",
+   "category": "View",
+   "title": "Pin or Unpin Editor Tab"
+  },
+  {
+   "id": "view.moveTabLeft",
+   "category": "View",
+   "title": "Move Editor Tab Left"
+  },
+  {
+   "id": "view.moveTabRight",
+   "category": "View",
+   "title": "Move Editor Tab Right"
+  },
+  {
+   "id": "view.splitRight",
+   "category": "View",
+   "title": "Split Editor Right"
+  },
+  {
+   "id": "view.moveToLeftGroup",
+   "category": "View",
+   "title": "Move Editor to Left Group"
+  },
+  {
+   "id": "view.nextGroup",
+   "category": "View",
+   "title": "Focus Next Editor Group"
+  },
+  {
+   "id": "view.previousGroup",
+   "category": "View",
+   "title": "Focus Previous Editor Group"
+  },
+  {
+   "id": "view.joinGroups",
+   "category": "View",
+   "title": "Join All Editor Groups"
+  },
+  {
+   "id": "file.save",
+   "category": "File",
+   "title": "Save",
+   "keys": "Ctrl+S",
+   "rebindable": true
+  },
+  {
+   "id": "file.saveAs",
+   "category": "File",
+   "title": "Save As…",
+   "keys": "Ctrl+Shift+S",
+   "rebindable": true
+  },
+  {
+   "id": "file.saveAll",
+   "category": "File",
+   "title": "Save All"
+  },
+  {
+   "id": "app.exit",
+   "category": "File",
+   "title": "Exit"
+  },
+  {
+   "id": "edit.undo",
+   "category": "Edit",
+   "title": "Undo"
+  },
+  {
+   "id": "edit.redo",
+   "category": "Edit",
+   "title": "Redo"
+  },
+  {
+   "id": "edit.cut",
+   "category": "Edit",
+   "title": "Cut"
+  },
+  {
+   "id": "edit.copy",
+   "category": "Edit",
+   "title": "Copy"
+  },
+  {
+   "id": "edit.paste",
+   "category": "Edit",
+   "title": "Paste"
+  },
+  {
+   "id": "edit.selectAll",
+   "category": "Edit",
+   "title": "Select All"
+  },
+  {
+   "id": "edit.find",
+   "category": "Edit",
+   "title": "Find",
+   "keys": "Ctrl+F",
+   "rebindable": true
+  },
+  {
+   "id": "edit.replace",
+   "category": "Edit",
+   "title": "Find and Replace",
+   "keys": "Ctrl+H",
+   "rebindable": true
+  },
+  {
+   "id": "build.run",
+   "category": "Build",
+   "title": "Build",
+   "keys": "Ctrl+Shift+B",
+   "rebindable": true
+  },
+  {
+   "id": "build.stop",
+   "category": "Build",
+   "title": "Stop Build"
+  },
+  {
+   "id": "workspace.trust",
+   "category": "Workspace",
+   "title": "Trust This Folder"
+  },
+  {
+   "id": "workspace.revokeTrust",
+   "category": "Workspace",
+   "title": "Revoke Trust for This Folder"
+  },
+  {
+   "id": "problems.next",
+   "category": "Go",
+   "title": "Next Problem",
+   "keys": "Ctrl+Shift+F8",
+   "rebindable": true
+  },
+  {
+   "id": "problems.previous",
+   "category": "Go",
+   "title": "Previous Problem",
+   "keys": "Ctrl+Shift+F7",
+   "rebindable": true
+  },
+  {
+   "id": "build.profile",
+   "category": "Build",
+   "title": "Choose Build Profile"
+  },
+  {
+   "id": "git.refresh",
+   "category": "Git",
+   "title": "Refresh Status"
+  },
+  {
+   "id": "git.diffCurrent",
+   "category": "Git",
+   "title": "Show Changes in Current File"
+  },
+  {
+   "id": "git.fetch",
+   "category": "Git",
+   "title": "Fetch"
+  },
+  {
+   "id": "git.pull",
+   "category": "Git",
+   "title": "Pull"
+  },
+  {
+   "id": "git.push",
+   "category": "Git",
+   "title": "Push"
+  },
+  {
+   "id": "git.addRemote",
+   "category": "Git",
+   "title": "Add Remote…"
+  },
+  {
+   "id": "git.init",
+   "category": "Git",
+   "title": "Initialize Repository…"
+  },
+  {
+   "id": "git.continue",
+   "category": "Git",
+   "title": "Continue Merge or Rebase"
+  },
+  {
+   "id": "git.abort",
+   "category": "Git",
+   "title": "Abort Merge or Rebase…"
+  },
+  {
+   "id": "git.stageAll",
+   "category": "Git",
+   "title": "Stage All Changes"
+  },
+  {
+   "id": "git.switchBranch",
+   "category": "Git",
+   "title": "Switch Branch…"
+  },
+  {
+   "id": "git.createBranch",
+   "category": "Git",
+   "title": "Create Branch…"
+  },
+  {
+   "id": "git.worktrees",
+   "category": "Git",
+   "title": "Worktrees…"
+  },
+  {
+   "id": "git.createWorktree",
+   "category": "Git",
+   "title": "Create Worktree…"
+  },
+  {
+   "id": "git.deleteBranch",
+   "category": "Git",
+   "title": "Delete Branch…"
+  },
+  {
+   "id": "git.stash",
+   "category": "Git",
+   "title": "Stash Changes…"
+  },
+  {
+   "id": "git.stashApply",
+   "category": "Git",
+   "title": "Apply Stash…"
+  },
+  {
+   "id": "git.stashPop",
+   "category": "Git",
+   "title": "Pop Stash…"
+  },
+  {
+   "id": "git.stashDrop",
+   "category": "Git",
+   "title": "Drop Stash…"
+  },
+  {
+   "id": "git.commit",
+   "category": "Git",
+   "title": "Commit…"
+  },
+  {
+   "id": "run.file",
+   "category": "Run",
+   "title": "Run Current File",
+   "keys": "Ctrl+Shift+F9",
+   "rebindable": true
+  },
+  {
+   "id": "run.debugFile",
+   "category": "Run",
+   "title": "Debug Current File"
+  },
+  {
+   "id": "run.debugFileTerminal",
+   "category": "Run",
+   "title": "Debug Current File in the Terminal"
+  },
+  {
+   "id": "run.run",
+   "category": "Run",
+   "title": "Run in QEMU",
+   "keys": "Ctrl+Shift+R",
+   "rebindable": true
+  },
+  {
+   "id": "run.debug",
+   "category": "Run",
+   "title": "Debug in QEMU",
+   "keys": "Ctrl+Shift+D",
+   "rebindable": true
+  },
+  {
+   "id": "run.stop",
+   "category": "Run",
+   "title": "Stop QEMU",
+   "keys": "Ctrl+Shift+F2",
+   "rebindable": true
+  },
+  {
+   "id": "machine.setup",
+   "category": "Run",
+   "title": "Set Up Machine…"
+  },
+  {
+   "id": "debug.continue",
+   "category": "Debug",
+   "title": "Continue",
+   "keys": "Ctrl+Shift+F5",
+   "rebindable": true
+  },
+  {
+   "id": "debug.pause",
+   "category": "Debug",
+   "title": "Pause"
+  },
+  {
+   "id": "debug.stepInstruction",
+   "category": "Debug",
+   "title": "Step Into",
+   "keys": "Ctrl+Shift+F11",
+   "rebindable": true
+  },
+  {
+   "id": "debug.nextInstruction",
+   "category": "Debug",
+   "title": "Step Over",
+   "keys": "Ctrl+Shift+F10",
+   "rebindable": true
+  },
+  {
+   "id": "debug.stepOut",
+   "category": "Debug",
+   "title": "Step Out",
+   "keys": "Ctrl+Shift+F12",
+   "rebindable": true
+  },
+  {
+   "id": "debug.stop",
+   "category": "Debug",
+   "title": "Stop Debugging"
+  },
+  {
+   "id": "debug.restart",
+   "category": "Debug",
+   "title": "Restart Debugging"
+  },
+  {
+   "id": "inspector.disassembleAs",
+   "category": "Inspector",
+   "title": "Disassemble As…"
+  },
+  {
+   "id": "snapshot.capture",
+   "category": "Debug",
+   "title": "Capture Snapshot…"
+  },
+  {
+   "id": "snapshot.compare",
+   "category": "Debug",
+   "title": "Compare Snapshots…"
+  },
+  {
+   "id": "machine.save",
+   "category": "Run",
+   "title": "Save Machine State…"
+  },
+  {
+   "id": "machine.restore",
+   "category": "Run",
+   "title": "Restore Machine State…"
+  },
+  {
+   "id": "machine.delete",
+   "category": "Run",
+   "title": "Delete Machine State…"
+  },
+  {
+   "id": "debug.breakpoint",
+   "category": "Debug",
+   "title": "Add Breakpoint…"
+  },
+  {
+   "id": "debug.toggleBreakpoint",
+   "category": "Debug",
+   "title": "Toggle Breakpoint"
+  },
+  {
+   "id": "bookmarks.toggle",
+   "category": "Bookmarks",
+   "title": "Toggle Bookmark"
+  },
+  {
+   "id": "bookmarks.next",
+   "category": "Bookmarks",
+   "title": "Go to Next Bookmark"
+  },
+  {
+   "id": "qemu.monitor",
+   "category": "Run",
+   "title": "QEMU Monitor Command…"
+  },
+  {
+   "id": "view.graph",
+   "category": "View",
+   "title": "Open Graph View"
+  },
+  {
+   "id": "notes.new",
+   "category": "Notes",
+   "title": "New Note…"
+  },
+  {
+   "id": "notes.fromSelection",
+   "category": "Notes",
+   "title": "New Note from Selection…"
+  },
+  {
+   "id": "notes.devLog",
+   "category": "Notes",
+   "title": "Open Today's Dev Log"
+  },
+  {
+   "id": "notes.insertLink",
+   "category": "Notes",
+   "title": "Insert Link to Current Location"
+  },
+  {
+   "id": "notes.preview",
+   "category": "Notes",
+   "title": "Open Markdown Preview"
+  },
+  {
+   "id": "notes.backlinks",
+   "category": "Notes",
+   "title": "Show Backlinks"
+  },
+  {
+   "id": "view.localGraph",
+   "category": "View",
+   "title": "Show Local Graph"
+  },
+  {
+   "id": "terminal.new",
+   "category": "Terminal",
+   "title": "New Terminal",
+   "keys": "Ctrl+Shift+`",
+   "rebindable": true
+  },
+  {
+   "id": "terminal.toggle",
+   "category": "Terminal",
+   "title": "Show or Hide Terminal",
+   "keys": "Ctrl+`",
+   "rebindable": true
+  },
+  {
+   "id": "terminal.switch",
+   "category": "Terminal",
+   "title": "Switch Terminal…"
+  },
+  {
+   "id": "terminal.next",
+   "category": "Terminal",
+   "title": "Next Terminal",
+   "keys": "Ctrl+Shift+]",
+   "rebindable": true
+  },
+  {
+   "id": "terminal.previous",
+   "category": "Terminal",
+   "title": "Previous Terminal",
+   "keys": "Ctrl+Shift+[",
+   "rebindable": true
+  },
+  {
+   "id": "terminal.rename",
+   "category": "Terminal",
+   "title": "Rename Terminal…"
+  },
+  {
+   "id": "terminal.restart",
+   "category": "Terminal",
+   "title": "Restart Terminal"
+  },
+  {
+   "id": "terminal.clear",
+   "category": "Terminal",
+   "title": "Clear Terminal"
+  },
+  {
+   "id": "terminal.close",
+   "category": "Terminal",
+   "title": "Close Terminal"
+  },
+  {
+   "id": "terminal.closeExited",
+   "category": "Terminal",
+   "title": "Close Exited Terminals"
+  },
+  {
+   "id": "terminal.split",
+   "category": "Terminal",
+   "title": "Split Terminal Right"
+  },
+  {
+   "id": "terminal.unsplit",
+   "category": "Terminal",
+   "title": "Close Terminal Split"
+  },
+  {
+   "id": "terminal.find",
+   "category": "Terminal",
+   "title": "Find in Terminal Output",
+   "keys": "Ctrl+Shift+F",
+   "rebindable": true
+  },
+  {
+   "id": "terminal.previousPrompt",
+   "category": "Terminal",
+   "title": "Previous Command in Terminal",
+   "keys": "Ctrl+Shift+Up",
+   "rebindable": true
+  },
+  {
+   "id": "terminal.copyCommand",
+   "category": "Terminal",
+   "title": "Copy Terminal Command"
+  },
+  {
+   "id": "terminal.copyOutput",
+   "category": "Terminal",
+   "title": "Copy Terminal Command's Output"
+  },
+  {
+   "id": "terminal.rerun",
+   "category": "Terminal",
+   "title": "Rerun Terminal Command"
+  },
+  {
+   "id": "terminal.collapse",
+   "category": "Terminal",
+   "title": "Collapse or Expand Terminal Command"
+  },
+  {
+   "id": "terminal.sendToProblems",
+   "category": "Terminal",
+   "title": "Send Terminal Command to Problems"
+  },
+  {
+   "id": "terminal.nextPrompt",
+   "category": "Terminal",
+   "title": "Next Command in Terminal",
+   "keys": "Ctrl+Shift+Down",
+   "rebindable": true
+  },
+  {
+   "id": "file.openFolder",
+   "category": "File",
+   "title": "Open Folder…"
+  },
+  {
+   "id": "file.recent",
+   "category": "File",
+   "title": "Open Recent…"
+  },
+  {
+   "id": "explorer.reload",
+   "category": "Explorer",
+   "title": "Reload"
+  },
+  {
+   "id": "explorer.newFile",
+   "category": "Explorer",
+   "title": "New File…"
+  },
+  {
+   "id": "explorer.newFolder",
+   "category": "Explorer",
+   "title": "New Folder…"
+  },
+  {
+   "id": "explorer.reveal",
+   "category": "Explorer",
+   "title": "Reveal Active File"
+  },
+  {
+   "id": "explorer.collapseAll",
+   "category": "Explorer",
+   "title": "Collapse All Folders"
+  },
+  {
+   "id": "file.copyPath",
+   "category": "File",
+   "title": "Copy Path of Active File"
+  },
+  {
+   "id": "file.copyRelativePath",
+   "category": "File",
+   "title": "Copy Relative Path of Active File"
+  },
+  {
+   "id": "tools.check",
+   "category": "Tools",
+   "title": "Check Toolchain"
+  },
+  {
+   "id": "tools.doctor",
+   "category": "Tools",
+   "title": "Doctor…"
+  },
+  {
+   "id": "tools.dependencies",
+   "category": "Tools",
+   "title": "Dependency Manager…"
+  },
+  {
+   "id": "view.nextTab",
+   "category": "View",
+   "title": "Next Tab",
+   "keys": "Ctrl+Tab",
+   "rebindable": true
+  },
+  {
+   "id": "view.previousTab",
+   "category": "View",
+   "title": "Previous Tab",
+   "keys": "Ctrl+Shift+Tab",
+   "rebindable": true
+  },
+  {
+   "id": "view.focusExplorer",
+   "category": "View",
+   "title": "Focus Explorer"
+  },
+  {
+   "id": "view.focusEditor",
+   "category": "View",
+   "title": "Focus Editor"
+  },
+  {
+   "id": "view.focusPanel",
+   "category": "View",
+   "title": "Focus Panel"
+  },
+  {
+   "id": "view.focusInspector",
+   "category": "View",
+   "title": "Focus Right Sidebar"
+  },
+  {
+   "id": "panel.explorer",
+   "category": "Panel",
+   "title": "Show Explorer"
+  },
+  {
+   "id": "panel.explorer.to.left",
+   "category": "Panel",
+   "title": "Move Explorer to the Left Sidebar"
+  },
+  {
+   "id": "panel.explorer.to.right",
+   "category": "Panel",
+   "title": "Move Explorer to the Right Sidebar"
+  },
+  {
+   "id": "panel.explorer.to.bottom",
+   "category": "Panel",
+   "title": "Move Explorer to the Bottom Dock"
+  },
+  {
+   "id": "panel.registers",
+   "category": "Panel",
+   "title": "Show Registers"
+  },
+  {
+   "id": "inspector.registers",
+   "category": "Panel",
+   "title": "Show Registers"
+  },
+  {
+   "id": "panel.registers.to.left",
+   "category": "Panel",
+   "title": "Move Registers to the Left Sidebar"
+  },
+  {
+   "id": "panel.registers.to.right",
+   "category": "Panel",
+   "title": "Move Registers to the Right Sidebar"
+  },
+  {
+   "id": "panel.registers.to.bottom",
+   "category": "Panel",
+   "title": "Move Registers to the Bottom Dock"
+  },
+  {
+   "id": "panel.hex",
+   "category": "Panel",
+   "title": "Show Image Bytes"
+  },
+  {
+   "id": "inspector.hex",
+   "category": "Panel",
+   "title": "Show Image Bytes"
+  },
+  {
+   "id": "panel.hex.to.left",
+   "category": "Panel",
+   "title": "Move Image Bytes to the Left Sidebar"
+  },
+  {
+   "id": "panel.hex.to.right",
+   "category": "Panel",
+   "title": "Move Image Bytes to the Right Sidebar"
+  },
+  {
+   "id": "panel.hex.to.bottom",
+   "category": "Panel",
+   "title": "Move Image Bytes to the Bottom Dock"
+  },
+  {
+   "id": "panel.map",
+   "category": "Panel",
+   "title": "Show Boot-sector Map"
+  },
+  {
+   "id": "inspector.map",
+   "category": "Panel",
+   "title": "Show Boot-sector Map"
+  },
+  {
+   "id": "panel.map.to.left",
+   "category": "Panel",
+   "title": "Move Boot-sector Map to the Left Sidebar"
+  },
+  {
+   "id": "panel.map.to.right",
+   "category": "Panel",
+   "title": "Move Boot-sector Map to the Right Sidebar"
+  },
+  {
+   "id": "panel.map.to.bottom",
+   "category": "Panel",
+   "title": "Move Boot-sector Map to the Bottom Dock"
+  },
+  {
+   "id": "panel.disasm",
+   "category": "Panel",
+   "title": "Show Disassembly"
+  },
+  {
+   "id": "inspector.disasm",
+   "category": "Panel",
+   "title": "Show Disassembly"
+  },
+  {
+   "id": "panel.disasm.to.left",
+   "category": "Panel",
+   "title": "Move Disassembly to the Left Sidebar"
+  },
+  {
+   "id": "panel.disasm.to.right",
+   "category": "Panel",
+   "title": "Move Disassembly to the Right Sidebar"
+  },
+  {
+   "id": "panel.disasm.to.bottom",
+   "category": "Panel",
+   "title": "Move Disassembly to the Bottom Dock"
+  },
+  {
+   "id": "panel.stack",
+   "category": "Panel",
+   "title": "Show Call Stack"
+  },
+  {
+   "id": "inspector.stack",
+   "category": "Panel",
+   "title": "Show Call Stack"
+  },
+  {
+   "id": "panel.stack.to.left",
+   "category": "Panel",
+   "title": "Move Call Stack to the Left Sidebar"
+  },
+  {
+   "id": "panel.stack.to.right",
+   "category": "Panel",
+   "title": "Move Call Stack to the Right Sidebar"
+  },
+  {
+   "id": "panel.stack.to.bottom",
+   "category": "Panel",
+   "title": "Move Call Stack to the Bottom Dock"
+  },
+  {
+   "id": "panel.localGraph",
+   "category": "Panel",
+   "title": "Show Local Graph"
+  },
+  {
+   "id": "inspector.graph",
+   "category": "Panel",
+   "title": "Show Local Graph"
+  },
+  {
+   "id": "panel.localGraph.to.left",
+   "category": "Panel",
+   "title": "Move Local Graph to the Left Sidebar"
+  },
+  {
+   "id": "panel.localGraph.to.right",
+   "category": "Panel",
+   "title": "Move Local Graph to the Right Sidebar"
+  },
+  {
+   "id": "panel.localGraph.to.bottom",
+   "category": "Panel",
+   "title": "Move Local Graph to the Bottom Dock"
+  },
+  {
+   "id": "panel.backlinks",
+   "category": "Panel",
+   "title": "Show Backlinks"
+  },
+  {
+   "id": "inspector.backlinks",
+   "category": "Panel",
+   "title": "Show Backlinks"
+  },
+  {
+   "id": "panel.backlinks.to.left",
+   "category": "Panel",
+   "title": "Move Backlinks to the Left Sidebar"
+  },
+  {
+   "id": "panel.backlinks.to.right",
+   "category": "Panel",
+   "title": "Move Backlinks to the Right Sidebar"
+  },
+  {
+   "id": "panel.backlinks.to.bottom",
+   "category": "Panel",
+   "title": "Move Backlinks to the Bottom Dock"
+  },
+  {
+   "id": "panel.terminal",
+   "category": "Panel",
+   "title": "Show Terminal"
+  },
+  {
+   "id": "panel.terminal.to.left",
+   "category": "Panel",
+   "title": "Move Terminal to the Left Sidebar"
+  },
+  {
+   "id": "panel.terminal.to.right",
+   "category": "Panel",
+   "title": "Move Terminal to the Right Sidebar"
+  },
+  {
+   "id": "panel.terminal.to.bottom",
+   "category": "Panel",
+   "title": "Move Terminal to the Bottom Dock"
+  },
+  {
+   "id": "panel.build",
+   "category": "Panel",
+   "title": "Show Build"
+  },
+  {
+   "id": "panel.build.to.left",
+   "category": "Panel",
+   "title": "Move Build to the Left Sidebar"
+  },
+  {
+   "id": "panel.build.to.right",
+   "category": "Panel",
+   "title": "Move Build to the Right Sidebar"
+  },
+  {
+   "id": "panel.build.to.bottom",
+   "category": "Panel",
+   "title": "Move Build to the Bottom Dock"
+  },
+  {
+   "id": "panel.problems",
+   "category": "Panel",
+   "title": "Show Problems",
+   "keys": "Ctrl+Shift+M",
+   "rebindable": true
+  },
+  {
+   "id": "panel.problems.to.left",
+   "category": "Panel",
+   "title": "Move Problems to the Left Sidebar"
+  },
+  {
+   "id": "panel.problems.to.right",
+   "category": "Panel",
+   "title": "Move Problems to the Right Sidebar"
+  },
+  {
+   "id": "panel.problems.to.bottom",
+   "category": "Panel",
+   "title": "Move Problems to the Bottom Dock"
+  },
+  {
+   "id": "panel.git",
+   "category": "Panel",
+   "title": "Show Git",
+   "keys": "Ctrl+Shift+G",
+   "rebindable": true
+  },
+  {
+   "id": "panel.git.to.left",
+   "category": "Panel",
+   "title": "Move Git to the Left Sidebar"
+  },
+  {
+   "id": "panel.git.to.right",
+   "category": "Panel",
+   "title": "Move Git to the Right Sidebar"
+  },
+  {
+   "id": "panel.git.to.bottom",
+   "category": "Panel",
+   "title": "Move Git to the Bottom Dock"
+  },
+  {
+   "id": "panel.machine",
+   "category": "Panel",
+   "title": "Show Machine"
+  },
+  {
+   "id": "panel.qemu",
+   "category": "Panel",
+   "title": "Show Machine"
+  },
+  {
+   "id": "panel.machine.to.left",
+   "category": "Panel",
+   "title": "Move Machine to the Left Sidebar"
+  },
+  {
+   "id": "panel.machine.to.right",
+   "category": "Panel",
+   "title": "Move Machine to the Right Sidebar"
+  },
+  {
+   "id": "panel.machine.to.bottom",
+   "category": "Panel",
+   "title": "Move Machine to the Bottom Dock"
+  },
+  {
+   "id": "panel.snapshots",
+   "category": "Panel",
+   "title": "Show Snapshots"
+  },
+  {
+   "id": "panel.snapshots.to.left",
+   "category": "Panel",
+   "title": "Move Snapshots to the Left Sidebar"
+  },
+  {
+   "id": "panel.snapshots.to.right",
+   "category": "Panel",
+   "title": "Move Snapshots to the Right Sidebar"
+  },
+  {
+   "id": "panel.snapshots.to.bottom",
+   "category": "Panel",
+   "title": "Move Snapshots to the Bottom Dock"
+  },
+  {
+   "id": "panel.memory",
+   "category": "Panel",
+   "title": "Show Memory"
+  },
+  {
+   "id": "inspector.memory",
+   "category": "Panel",
+   "title": "Show Memory"
+  },
+  {
+   "id": "panel.memory.to.left",
+   "category": "Panel",
+   "title": "Move Memory to the Left Sidebar"
+  },
+  {
+   "id": "panel.memory.to.right",
+   "category": "Panel",
+   "title": "Move Memory to the Right Sidebar"
+  },
+  {
+   "id": "panel.memory.to.bottom",
+   "category": "Panel",
+   "title": "Move Memory to the Bottom Dock"
+  },
+  {
+   "id": "panel.log",
+   "category": "Panel",
+   "title": "Show Log"
+  },
+  {
+   "id": "panel.log.to.left",
+   "category": "Panel",
+   "title": "Move Log to the Left Sidebar"
+  },
+  {
+   "id": "panel.log.to.right",
+   "category": "Panel",
+   "title": "Move Log to the Right Sidebar"
+  },
+  {
+   "id": "panel.log.to.bottom",
+   "category": "Panel",
+   "title": "Move Log to the Bottom Dock"
+  },
+  {
+   "id": "panel.search",
+   "category": "Panel",
+   "title": "Show Search"
+  },
+  {
+   "id": "panel.search.to.left",
+   "category": "Panel",
+   "title": "Move Search to the Left Sidebar"
+  },
+  {
+   "id": "panel.search.to.right",
+   "category": "Panel",
+   "title": "Move Search to the Right Sidebar"
+  },
+  {
+   "id": "panel.search.to.bottom",
+   "category": "Panel",
+   "title": "Move Search to the Bottom Dock"
+  },
+  {
+   "id": "panel.outline",
+   "category": "Panel",
+   "title": "Show Outline"
+  },
+  {
+   "id": "panel.outline.to.left",
+   "category": "Panel",
+   "title": "Move Outline to the Left Sidebar"
+  },
+  {
+   "id": "panel.outline.to.right",
+   "category": "Panel",
+   "title": "Move Outline to the Right Sidebar"
+  },
+  {
+   "id": "panel.outline.to.bottom",
+   "category": "Panel",
+   "title": "Move Outline to the Bottom Dock"
+  },
+  {
+   "id": "panel.bookmarks",
+   "category": "Panel",
+   "title": "Show Bookmarks"
+  },
+  {
+   "id": "panel.bookmarks.to.left",
+   "category": "Panel",
+   "title": "Move Bookmarks to the Left Sidebar"
+  },
+  {
+   "id": "panel.bookmarks.to.right",
+   "category": "Panel",
+   "title": "Move Bookmarks to the Right Sidebar"
+  },
+  {
+   "id": "panel.bookmarks.to.bottom",
+   "category": "Panel",
+   "title": "Move Bookmarks to the Bottom Dock"
+  },
+  {
+   "id": "panel.breakpoints",
+   "category": "Panel",
+   "title": "Show Breakpoints"
+  },
+  {
+   "id": "panel.breakpoints.to.left",
+   "category": "Panel",
+   "title": "Move Breakpoints to the Left Sidebar"
+  },
+  {
+   "id": "panel.breakpoints.to.right",
+   "category": "Panel",
+   "title": "Move Breakpoints to the Right Sidebar"
+  },
+  {
+   "id": "panel.breakpoints.to.bottom",
+   "category": "Panel",
+   "title": "Move Breakpoints to the Bottom Dock"
+  },
+  {
+   "id": "panel.watch",
+   "category": "Panel",
+   "title": "Show Watch"
+  },
+  {
+   "id": "panel.watch.to.left",
+   "category": "Panel",
+   "title": "Move Watch to the Left Sidebar"
+  },
+  {
+   "id": "panel.watch.to.right",
+   "category": "Panel",
+   "title": "Move Watch to the Right Sidebar"
+  },
+  {
+   "id": "panel.watch.to.bottom",
+   "category": "Panel",
+   "title": "Move Watch to the Bottom Dock"
+  },
+  {
+   "id": "panel.debugger",
+   "category": "Panel",
+   "title": "Show Debugger"
+  },
+  {
+   "id": "panel.debugger.to.left",
+   "category": "Panel",
+   "title": "Move Debugger to the Left Sidebar"
+  },
+  {
+   "id": "panel.debugger.to.right",
+   "category": "Panel",
+   "title": "Move Debugger to the Right Sidebar"
+  },
+  {
+   "id": "panel.debugger.to.bottom",
+   "category": "Panel",
+   "title": "Move Debugger to the Bottom Dock"
+  },
+  {
+   "id": "panel.variables",
+   "category": "Panel",
+   "title": "Show Variables"
+  },
+  {
+   "id": "panel.variables.to.left",
+   "category": "Panel",
+   "title": "Move Variables to the Left Sidebar"
+  },
+  {
+   "id": "panel.variables.to.right",
+   "category": "Panel",
+   "title": "Move Variables to the Right Sidebar"
+  },
+  {
+   "id": "panel.variables.to.bottom",
+   "category": "Panel",
+   "title": "Move Variables to the Bottom Dock"
+  },
+  {
+   "id": "panel.layouts",
+   "category": "Panel",
+   "title": "Show Layouts"
+  },
+  {
+   "id": "panel.layouts.to.left",
+   "category": "Panel",
+   "title": "Move Layouts to the Left Sidebar"
+  },
+  {
+   "id": "panel.layouts.to.right",
+   "category": "Panel",
+   "title": "Move Layouts to the Right Sidebar"
+  },
+  {
+   "id": "panel.layouts.to.bottom",
+   "category": "Panel",
+   "title": "Move Layouts to the Bottom Dock"
+  },
+  {
+   "id": "settings.page.general",
+   "category": "Settings",
+   "title": "General"
+  },
+  {
+   "id": "settings.page.editor",
+   "category": "Settings",
+   "title": "Editor"
+  },
+  {
+   "id": "settings.page.appearance",
+   "category": "Settings",
+   "title": "Appearance"
+  },
+  {
+   "id": "settings.page.terminal",
+   "category": "Settings",
+   "title": "Terminal"
+  },
+  {
+   "id": "settings.page.hotkeys",
+   "category": "Settings",
+   "title": "Hotkeys"
+  },
+  {
+   "id": "settings.page.files",
+   "category": "Settings",
+   "title": "Files & Explorer"
+  },
+  {
+   "id": "settings.page.machine",
+   "category": "Settings",
+   "title": "Machine"
+  },
+  {
+   "id": "settings.page.sourceControl",
+   "category": "Settings",
+   "title": "Source Control"
+  },
+  {
+   "id": "settings.page.toolchains",
+   "category": "Settings",
+   "title": "Toolchains"
+  },
+  {
+   "id": "settings.page.trust",
+   "category": "Settings",
+   "title": "Trusted Folders"
+  },
+  {
+   "id": "settings.page.about",
+   "category": "Settings",
+   "title": "About"
+  },
+  {
+   "id": "settings.row.general.1",
+   "category": "Setting",
+   "title": "Check for updates automatically (General)"
+  },
+  {
+   "id": "settings.row.general.2",
+   "category": "Setting",
+   "title": "Welcome page (General)"
+  },
+  {
+   "id": "settings.row.general.3",
+   "category": "Setting",
+   "title": "Keyboard shortcuts (General)"
+  },
+  {
+   "id": "settings.row.general.4",
+   "category": "Setting",
+   "title": "Project file (General)"
+  },
+  {
+   "id": "settings.row.general.5",
+   "category": "Setting",
+   "title": "Installing and updating (General)"
+  },
+  {
+   "id": "settings.row.general.6",
+   "category": "Setting",
+   "title": "Accessibility (General)"
+  },
+  {
+   "id": "settings.row.editor.7",
+   "category": "Setting",
+   "title": "Text size (Editor)"
+  },
+  {
+   "id": "settings.row.appearance.8",
+   "category": "Setting",
+   "title": "Theme (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.9",
+   "category": "Setting",
+   "title": "Accent (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.10",
+   "category": "Setting",
+   "title": "Reduce motion (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.11",
+   "category": "Setting",
+   "title": "Interface font (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.12",
+   "category": "Setting",
+   "title": "Editor font (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.13",
+   "category": "Setting",
+   "title": "Terminal font (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.14",
+   "category": "Setting",
+   "title": "Editor line height (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.15",
+   "category": "Setting",
+   "title": "Material (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.16",
+   "category": "Setting",
+   "title": "Blur strength (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.17",
+   "category": "Setting",
+   "title": "Glass intensity (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.18",
+   "category": "Setting",
+   "title": "Highlight (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.19",
+   "category": "Setting",
+   "title": "Wallpaper behind glass (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.20",
+   "category": "Setting",
+   "title": "Low-Poly Background (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.21",
+   "category": "Setting",
+   "title": "Ambience (Appearance)"
+  },
+  {
+   "id": "settings.row.appearance.22",
+   "category": "Setting",
+   "title": "Drift (Appearance)"
+  },
+  {
+   "id": "settings.row.terminal.23",
+   "category": "Setting",
+   "title": "Shell (Terminal)"
+  },
+  {
+   "id": "settings.row.terminal.24",
+   "category": "Setting",
+   "title": "Command blocks (Terminal)"
+  },
+  {
+   "id": "settings.row.terminal.25",
+   "category": "Setting",
+   "title": "Text size (Terminal)"
+  },
+  {
+   "id": "settings.row.terminal.26",
+   "category": "Setting",
+   "title": "Prompt preset (Terminal)"
+  },
+  {
+   "id": "settings.row.terminal.27",
+   "category": "Setting",
+   "title": "Floating card (Terminal)"
+  },
+  {
+   "id": "settings.row.terminal.28",
+   "category": "Setting",
+   "title": "Cursor (Terminal)"
+  },
+  {
+   "id": "settings.row.terminal.29",
+   "category": "Setting",
+   "title": "Cursor blink (Terminal)"
+  },
+  {
+   "id": "settings.row.terminal.30",
+   "category": "Setting",
+   "title": "Bold as bright (Terminal)"
+  },
+  {
+   "id": "settings.row.files.31",
+   "category": "Setting",
+   "title": "Reopen last workspace (Files & Explorer)"
+  },
+  {
+   "id": "settings.row.files.32",
+   "category": "Setting",
+   "title": "Hidden folders (Files & Explorer)"
+  },
+  {
+   "id": "settings.row.files.33",
+   "category": "Setting",
+   "title": "Entries per folder (Files & Explorer)"
+  },
+  {
+   "id": "settings.row.files.34",
+   "category": "Setting",
+   "title": "Large-file mode above (Files & Explorer)"
+  },
+  {
+   "id": "settings.row.files.35",
+   "category": "Setting",
+   "title": "Read-only above (Files & Explorer)"
+  },
+  {
+   "id": "settings.row.files.36",
+   "category": "Setting",
+   "title": "Hex view only above (Files & Explorer)"
+  },
+  {
+   "id": "settings.row.machine.37",
+   "category": "Setting",
+   "title": "No project open (Machine)"
+  },
+  {
+   "id": "settings.row.machine.38",
+   "category": "Setting",
+   "title": "Accelerator (Machine)"
+  },
+  {
+   "id": "settings.row.machine.39",
+   "category": "Setting",
+   "title": "QEMU window (Machine)"
+  },
+  {
+   "id": "settings.row.machine.40",
+   "category": "Setting",
+   "title": "QEMU and GDB (Machine)"
+  },
+  {
+   "id": "settings.row.sourceControl.41",
+   "category": "Setting",
+   "title": "Name (Source Control)"
+  },
+  {
+   "id": "settings.row.sourceControl.42",
+   "category": "Setting",
+   "title": "Email (Source Control)"
+  },
+  {
+   "id": "settings.row.sourceControl.43",
+   "category": "Setting",
+   "title": "First branch (Source Control)"
+  },
+  {
+   "id": "settings.row.sourceControl.44",
+   "category": "Setting",
+   "title": "Save (Source Control)"
+  },
+  {
+   "id": "settings.row.sourceControl.45",
+   "category": "Setting",
+   "title": "Fetch in the background (Source Control)"
+  },
+  {
+   "id": "settings.row.sourceControl.46",
+   "category": "Setting",
+   "title": "Git (Source Control)"
+  },
+  {
+   "id": "settings.row.toolchains.47",
+   "category": "Setting",
+   "title": "Dependency Manager (Toolchains)"
+  },
+  {
+   "id": "settings.row.toolchains.48",
+   "category": "Setting",
+   "title": "Doctor (Toolchains)"
+  },
+  {
+   "id": "settings.row.toolchains.49",
+   "category": "Setting",
+   "title": "Setup wizard (Toolchains)"
+  },
+  {
+   "id": "settings.row.trust.50",
+   "category": "Setting",
+   "title": "Trusted folders (Trusted Folders)"
+  },
+  {
+   "id": "settings.row.about.52",
+   "category": "Setting",
+   "title": "Revision (About)"
+  },
+  {
+   "id": "settings.row.about.53",
+   "category": "Setting",
+   "title": "Go (About)"
+  },
+  {
+   "id": "settings.row.about.54",
+   "category": "Setting",
+   "title": "Fyne (About)"
+  },
+  {
+   "id": "settings.row.about.55",
+   "category": "Setting",
+   "title": "Platform (About)"
+  },
+  {
+   "id": "settings.row.about.56",
+   "category": "Setting",
+   "title": "License (About)"
+  },
+  {
+   "id": "settings.row.about.57",
+   "category": "Setting",
+   "title": "Workspace (About)"
+  },
+  {
+   "id": "layout.choose",
+   "category": "Layout",
+   "title": "Apply a Layout…"
+  },
+  {
+   "id": "layout.save",
+   "category": "Layout",
+   "title": "Save Current Layout…"
+  },
+  {
+   "id": "layout.reset",
+   "category": "Layout",
+   "title": "Reset Layout"
+  },
+  {
+   "id": "view.ribbonNames",
+   "category": "View",
+   "title": "Toggle Names in the Ribbon"
+  },
+  {
+   "id": "prefs.settings",
+   "category": "Preferences",
+   "title": "Open Settings",
+   "keys": "Ctrl+Shift+,",
+   "rebindable": true
+  },
+  {
+   "id": "prefs.theme",
+   "category": "Preferences",
+   "title": "Change Theme"
+  },
+  {
+   "id": "prefs.accent",
+   "category": "Preferences",
+   "title": "Change Accent"
+  },
+  {
+   "id": "prefs.theme.system",
+   "category": "Theme",
+   "title": "System"
+  },
+  {
+   "id": "prefs.theme.smoked-kraft",
+   "category": "Theme",
+   "title": "Smoked Kraft"
+  },
+  {
+   "id": "prefs.theme.ink-paper",
+   "category": "Theme",
+   "title": "Ink & Paper"
+  },
+  {
+   "id": "prefs.theme.verdigris-forge",
+   "category": "Theme",
+   "title": "Verdigris Forge"
+  },
+  {
+   "id": "prefs.theme.monochrome",
+   "category": "Theme",
+   "title": "Monochrome"
+  },
+  {
+   "id": "prefs.theme.pure-black",
+   "category": "Theme",
+   "title": "Pure Black"
+  },
+  {
+   "id": "prefs.theme.high-contrast-dark",
+   "category": "Theme",
+   "title": "High Contrast Dark"
+  },
+  {
+   "id": "prefs.theme.high-contrast-light",
+   "category": "Theme",
+   "title": "High Contrast Light"
+  },
+  {
+   "id": "prefs.theme.catppuccin-mocha",
+   "category": "Theme",
+   "title": "Catppuccin Mocha"
+  },
+  {
+   "id": "prefs.theme.catppuccin-macchiato",
+   "category": "Theme",
+   "title": "Catppuccin Macchiato"
+  },
+  {
+   "id": "prefs.theme.catppuccin-frappe",
+   "category": "Theme",
+   "title": "Catppuccin Frappé"
+  },
+  {
+   "id": "prefs.theme.catppuccin-latte",
+   "category": "Theme",
+   "title": "Catppuccin Latte"
+  },
+  {
+   "id": "prefs.theme.rose-pine",
+   "category": "Theme",
+   "title": "Rosé Pine"
+  },
+  {
+   "id": "prefs.theme.rose-pine-moon",
+   "category": "Theme",
+   "title": "Rosé Pine Moon"
+  },
+  {
+   "id": "prefs.theme.rose-pine-dawn",
+   "category": "Theme",
+   "title": "Rosé Pine Dawn"
+  },
+  {
+   "id": "prefs.theme.tokyo-night",
+   "category": "Theme",
+   "title": "Tokyo Night"
+  },
+  {
+   "id": "prefs.theme.tokyo-night-storm",
+   "category": "Theme",
+   "title": "Tokyo Night Storm"
+  },
+  {
+   "id": "prefs.theme.kanagawa-wave",
+   "category": "Theme",
+   "title": "Kanagawa Wave"
+  },
+  {
+   "id": "prefs.theme.kanagawa-dragon",
+   "category": "Theme",
+   "title": "Kanagawa Dragon"
+  },
+  {
+   "id": "prefs.theme.kanagawa-lotus",
+   "category": "Theme",
+   "title": "Kanagawa Lotus"
+  },
+  {
+   "id": "prefs.theme.gruvbox-material",
+   "category": "Theme",
+   "title": "Gruvbox Material"
+  },
+  {
+   "id": "prefs.theme.everforest",
+   "category": "Theme",
+   "title": "Everforest"
+  },
+  {
+   "id": "prefs.theme.nord",
+   "category": "Theme",
+   "title": "Nord"
+  },
+  {
+   "id": "prefs.theme.oxocarbon",
+   "category": "Theme",
+   "title": "Oxocarbon"
+  },
+  {
+   "id": "prefs.theme.carbonfox",
+   "category": "Theme",
+   "title": "Carbonfox"
+  },
+  {
+   "id": "prefs.accent.theme",
+   "category": "Accent",
+   "title": "Theme default"
+  },
+  {
+   "id": "prefs.accent.crimson",
+   "category": "Accent",
+   "title": "Crimson"
+  },
+  {
+   "id": "prefs.accent.amber",
+   "category": "Accent",
+   "title": "Amber"
+  },
+  {
+   "id": "prefs.accent.graphite",
+   "category": "Accent",
+   "title": "Graphite"
+  },
+  {
+   "id": "prefs.accent.copper",
+   "category": "Accent",
+   "title": "Copper"
+  },
+  {
+   "id": "prefs.accent.azure",
+   "category": "Accent",
+   "title": "Azure"
+  },
+  {
+   "id": "prefs.accent.teal",
+   "category": "Accent",
+   "title": "Teal"
+  },
+  {
+   "id": "prefs.accent.violet",
+   "category": "Accent",
+   "title": "Violet"
+  },
+  {
+   "id": "prefs.accent.moss",
+   "category": "Accent",
+   "title": "Moss"
+  },
+  {
+   "id": "prefs.reset",
+   "category": "Preferences",
+   "title": "Reset Appearance"
+  },
+  {
+   "id": "help.welcome",
+   "category": "Help",
+   "title": "Welcome"
+  },
+  {
+   "id": "help.setup",
+   "category": "Help",
+   "title": "Setup Wizard…"
+  },
+  {
+   "id": "file.closeWorkspace",
+   "category": "File",
+   "title": "Close Workspace"
+  },
+  {
+   "id": "file.newProject",
+   "category": "File",
+   "title": "New Project"
+  },
+  {
+   "id": "git.clone",
+   "category": "Git",
+   "title": "Clone Git Repository"
+  },
+  {
+   "id": "help.updates",
+   "category": "Help",
+   "title": "Check for Updates…"
+  },
+  {
+   "id": "help.about",
+   "category": "Help",
+   "title": "About PyxForge"
+  },
+  {
+   "id": "help.keys",
+   "category": "Help",
+   "title": "Keyboard Shortcuts"
+  },
+  {
+   "id": "help.docs",
+   "category": "Help",
+   "title": "Documentation…"
+  }
+ ],
+ "config": [
+  {
+   "table": "[project]",
+   "key": "name",
+   "type": "string",
+   "default": null,
+   "required": true
+  },
+  {
+   "table": "[project]",
+   "key": "description",
+   "type": "string",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[profiles.<name>]",
+   "key": "tool",
+   "type": "string",
+   "default": null,
+   "required": true
+  },
+  {
+   "table": "[profiles.<name>]",
+   "key": "description",
+   "type": "string",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[profiles.<name>]",
+   "key": "source_dir",
+   "type": "string",
+   "default": ".",
+   "required": false
+  },
+  {
+   "table": "[profiles.<name>]",
+   "key": "output_dir",
+   "type": "string",
+   "default": "build",
+   "required": false
+  },
+  {
+   "table": "[profiles.<name>]",
+   "key": "args",
+   "type": "list of strings",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[profiles.<name>]",
+   "key": "env",
+   "type": "table of strings",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[profiles.<name>]",
+   "key": "depends_on",
+   "type": "list of strings",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[profiles.<name>.gdb]",
+   "key": "executable",
+   "type": "string",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[profiles.<name>.gdb]",
+   "key": "architecture",
+   "type": "string",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[qemu]",
+   "key": "executable",
+   "type": "string",
+   "default": "qemu-system-x86_64",
+   "required": false
+  },
+  {
+   "table": "[qemu]",
+   "key": "machine",
+   "type": "string",
+   "default": "pc",
+   "required": false
+  },
+  {
+   "table": "[qemu]",
+   "key": "memory",
+   "type": "string",
+   "default": "128M",
+   "required": false
+  },
+  {
+   "table": "[qemu]",
+   "key": "boot_image",
+   "type": "string",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[qemu]",
+   "key": "kernel",
+   "type": "string",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[qemu]",
+   "key": "extra_args",
+   "type": "list of strings",
+   "default": null,
+   "required": false
+  },
+  {
+   "table": "[qemu]",
+   "key": "snapshots",
+   "type": "boolean",
+   "default": false,
+   "required": false
+  },
+  {
+   "table": "[qemu.debug]",
+   "key": "enabled",
+   "type": "boolean",
+   "default": true,
+   "required": false
+  },
+  {
+   "table": "[qemu.debug]",
+   "key": "gdb_port",
+   "type": "integer, 0 to 65535",
+   "default": 1234,
+   "required": false
+  },
+  {
+   "table": "[gdb]",
+   "key": "executable",
+   "type": "string",
+   "default": "gdb",
+   "required": false
+  },
+  {
+   "table": "[gdb]",
+   "key": "architecture",
+   "type": "string",
+   "default": "i8086",
+   "required": false
+  },
+  {
+   "table": "[notes]",
+   "key": "dir",
+   "type": "string",
+   "default": "notes",
+   "required": false
+  }
+ ],
+ "exitCodes": {
+  "ok": 0,
+  "problem": 1,
+  "usage": 2
+ },
+ "gdbArchitectures": [
+  "i8086",
+  "i386",
+  "i386:x86-64",
+  "auto",
+  "arm"
+ ],
+ "highlightedLanguages": 297,
+ "languageServers": [
+  {
+   "commands": [
+    [
+     "clangd"
+    ]
+   ],
+   "extensions": [
+    ".c",
+    ".cc",
+    ".cpp",
+    ".cxx",
+    ".h",
+    ".hh",
+    ".hpp",
+    ".hxx"
+   ],
+   "name": "clangd",
+   "needsTrust": false,
+   "rootMarkers": [
+    "compile_commands.json",
+    ".clangd",
+    "pyxforge.toml",
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "gopls"
+    ]
+   ],
+   "extensions": [
+    ".go",
+    ".mod"
+   ],
+   "name": "gopls",
+   "needsTrust": true,
+   "rootMarkers": [
+    "go.mod",
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "rust-analyzer"
+    ]
+   ],
+   "extensions": [
+    ".rs"
+   ],
+   "name": "rust-analyzer",
+   "needsTrust": true,
+   "rootMarkers": [
+    "Cargo.toml",
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "asm-lsp"
+    ]
+   ],
+   "extensions": [
+    ".asm",
+    ".inc",
+    ".nasm",
+    ".s"
+   ],
+   "name": "asm-lsp",
+   "needsTrust": true,
+   "rootMarkers": [
+    ".asm-lsp.toml",
+    "pyxforge.toml",
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "lua-language-server"
+    ]
+   ],
+   "extensions": [
+    ".lua"
+   ],
+   "name": "lua-language-server",
+   "needsTrust": true,
+   "rootMarkers": [
+    ".luarc.json",
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "taplo",
+     "lsp",
+     "stdio"
+    ]
+   ],
+   "extensions": [
+    ".toml"
+   ],
+   "name": "taplo",
+   "needsTrust": false,
+   "rootMarkers": [
+    "pyxforge.toml",
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "marksman",
+     "server"
+    ]
+   ],
+   "extensions": [
+    ".markdown",
+    ".md"
+   ],
+   "name": "marksman",
+   "needsTrust": false,
+   "rootMarkers": [
+    ".marksman.toml",
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "bash-language-server",
+     "start"
+    ]
+   ],
+   "extensions": [
+    ".bash",
+    ".sh"
+   ],
+   "name": "bash-language-server",
+   "needsTrust": false,
+   "rootMarkers": [
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "pyright-langserver",
+     "--stdio"
+    ],
+    [
+     "basedpyright-langserver",
+     "--stdio"
+    ]
+   ],
+   "extensions": [
+    ".py",
+    ".pyi"
+   ],
+   "name": "pyright",
+   "needsTrust": true,
+   "rootMarkers": [
+    "pyproject.toml",
+    "pyrightconfig.json",
+    "setup.py",
+    "setup.cfg",
+    "requirements.txt",
+    ".git"
+   ]
+  },
+  {
+   "commands": [
+    [
+     "typescript-language-server",
+     "--stdio"
+    ]
+   ],
+   "extensions": [
+    ".cjs",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".ts",
+    ".tsx"
+   ],
+   "name": "typescript-language-server",
+   "needsTrust": true,
+   "rootMarkers": [
+    "tsconfig.json",
+    "jsconfig.json",
+    "package.json",
+    ".git"
+   ]
+  }
+ ],
+ "panels": [
+  {
+   "id": "explorer",
+   "title": "Explorer",
+   "home": "Left Sidebar",
+   "shownAtFirst": true
+  },
+  {
+   "id": "registers",
+   "title": "Registers",
+   "home": "Right Sidebar",
+   "shownAtFirst": false
+  },
+  {
+   "id": "hex",
+   "title": "Image Bytes",
+   "home": "Right Sidebar",
+   "shownAtFirst": false
+  },
+  {
+   "id": "map",
+   "title": "Boot-sector Map",
+   "home": "Right Sidebar",
+   "shownAtFirst": false
+  },
+  {
+   "id": "disasm",
+   "title": "Disassembly",
+   "home": "Right Sidebar",
+   "shownAtFirst": false
+  },
+  {
+   "id": "stack",
+   "title": "Call Stack",
+   "home": "Right Sidebar",
+   "shownAtFirst": false
+  },
+  {
+   "id": "localGraph",
+   "title": "Local Graph",
+   "home": "Right Sidebar",
+   "shownAtFirst": true
+  },
+  {
+   "id": "backlinks",
+   "title": "Backlinks",
+   "home": "Right Sidebar",
+   "shownAtFirst": true
+  },
+  {
+   "id": "terminal",
+   "title": "Terminal",
+   "home": "Bottom Dock",
+   "shownAtFirst": true
+  },
+  {
+   "id": "build",
+   "title": "Build",
+   "home": "Bottom Dock",
+   "shownAtFirst": true
+  },
+  {
+   "id": "problems",
+   "title": "Problems",
+   "home": "Bottom Dock",
+   "shownAtFirst": true
+  },
+  {
+   "id": "git",
+   "title": "Git",
+   "home": "Bottom Dock",
+   "shownAtFirst": true
+  },
+  {
+   "id": "machine",
+   "title": "Machine",
+   "home": "Bottom Dock",
+   "shownAtFirst": false
+  },
+  {
+   "id": "snapshots",
+   "title": "Snapshots",
+   "home": "Bottom Dock",
+   "shownAtFirst": false
+  },
+  {
+   "id": "memory",
+   "title": "Memory",
+   "home": "Bottom Dock",
+   "shownAtFirst": false
+  },
+  {
+   "id": "log",
+   "title": "Log",
+   "home": "Bottom Dock",
+   "shownAtFirst": true
+  },
+  {
+   "id": "search",
+   "title": "Search",
+   "home": "Left Sidebar",
+   "shownAtFirst": true
+  },
+  {
+   "id": "outline",
+   "title": "Outline",
+   "home": "Left Sidebar",
+   "shownAtFirst": true
+  },
+  {
+   "id": "bookmarks",
+   "title": "Bookmarks",
+   "home": "Left Sidebar",
+   "shownAtFirst": true
+  },
+  {
+   "id": "breakpoints",
+   "title": "Breakpoints",
+   "home": "Right Sidebar",
+   "shownAtFirst": true
+  },
+  {
+   "id": "watch",
+   "title": "Watch",
+   "home": "Right Sidebar",
+   "shownAtFirst": false
+  },
+  {
+   "id": "debugger",
+   "title": "Debugger",
+   "home": "Right Sidebar",
+   "shownAtFirst": false
+  },
+  {
+   "id": "variables",
+   "title": "Variables",
+   "home": "Right Sidebar",
+   "shownAtFirst": false
+  },
+  {
+   "id": "layouts",
+   "title": "Layouts",
+   "home": "Left Sidebar",
+   "shownAtFirst": false
+  }
+ ],
+ "projectPresets": [
+  {
+   "description": "A folder to fill yourself.",
+   "id": "empty",
+   "name": "Empty folder"
+  },
+  {
+   "description": "A BIOS boot sector that prints a line and halts: Build, then Run or Debug in QEMU.",
+   "id": "boot-sector",
+   "name": "Boot sector (NASM)"
+  },
+  {
+   "description": "hello.c with a build profile for GCC: Build, then Run or Debug Current File.",
+   "id": "c-program",
+   "name": "C program"
+  }
+ ],
+ "runFile": [
+  {
+   "build": [
+    "gcc -g -Wall file.c -o <program>"
+   ],
+   "extension": ".c",
+   "language": "C",
+   "run": "<program>"
+  },
+  {
+   "build": [
+    "g++ -g -Wall file.cpp -o <program>"
+   ],
+   "extension": ".cpp",
+   "language": "C++",
+   "run": "<program>"
+  },
+  {
+   "build": [
+    "g++ -g -Wall file.cc -o <program>"
+   ],
+   "extension": ".cc",
+   "language": "C++",
+   "run": "<program>"
+  },
+  {
+   "build": [
+    "g++ -g -Wall file.cxx -o <program>"
+   ],
+   "extension": ".cxx",
+   "language": "C++",
+   "run": "<program>"
+  },
+  {
+   "build": [
+    "rustc file.rs -o <program>"
+   ],
+   "extension": ".rs",
+   "language": "Rust",
+   "run": "<program>"
+  },
+  {
+   "build": null,
+   "extension": ".go",
+   "language": "Go",
+   "run": "go run file.go"
+  },
+  {
+   "build": [
+    "nasm -f bin file.asm -o <program>"
+   ],
+   "extension": ".asm",
+   "language": "Assembly (boot sector)",
+   "run": "qemu-system-i386 -drive format=raw,file=<program> -serial stdio"
+  },
+  {
+   "build": [
+    "nasm -f bin file.nasm -o <program>"
+   ],
+   "extension": ".nasm",
+   "language": "Assembly (boot sector)",
+   "run": "qemu-system-i386 -drive format=raw,file=<program> -serial stdio"
+  },
+  {
+   "build": [
+    "gcc -g file.s -o <program>"
+   ],
+   "extension": ".s",
+   "language": "Assembly",
+   "run": "<program>"
+  },
+  {
+   "build": null,
+   "extension": ".py",
+   "language": "Python",
+   "run": "py file.py"
+  },
+  {
+   "build": null,
+   "extension": ".pyw",
+   "language": "Python",
+   "run": "py file.pyw"
+  },
+  {
+   "build": null,
+   "extension": ".js",
+   "language": "JavaScript",
+   "run": "node file.js"
+  },
+  {
+   "build": null,
+   "extension": ".mjs",
+   "language": "JavaScript",
+   "run": "node file.mjs"
+  },
+  {
+   "build": null,
+   "extension": ".cjs",
+   "language": "JavaScript",
+   "run": "node file.cjs"
+  },
+  {
+   "build": null,
+   "extension": ".ts",
+   "language": "TypeScript",
+   "run": "tsx file.ts"
+  },
+  {
+   "build": null,
+   "extension": ".mts",
+   "language": "TypeScript",
+   "run": "tsx file.mts"
+  },
+  {
+   "build": null,
+   "extension": ".cts",
+   "language": "TypeScript",
+   "run": "tsx file.cts"
+  },
+  {
+   "build": [
+    "javac -encoding UTF-8 -Xlint:all -d <program> -sourcepath  file.java"
+   ],
+   "extension": ".java",
+   "language": "Java",
+   "run": "java -cp <program> file"
+  },
+  {
+   "build": null,
+   "extension": ".ps1",
+   "language": "PowerShell",
+   "run": "pwsh -NoProfile -File file.ps1"
+  },
+  {
+   "build": null,
+   "extension": ".bat",
+   "language": "Batch file",
+   "run": "file.bat"
+  },
+  {
+   "build": null,
+   "extension": ".cmd",
+   "language": "Batch file",
+   "run": "file.cmd"
+  },
+  {
+   "build": null,
+   "extension": ".lua",
+   "language": "Lua",
+   "run": "lua file.lua"
+  },
+  {
+   "build": null,
+   "extension": ".rb",
+   "language": "Ruby",
+   "run": "ruby file.rb"
+  },
+  {
+   "build": null,
+   "extension": ".pl",
+   "language": "Perl",
+   "run": "perl file.pl"
+  },
+  {
+   "build": null,
+   "extension": ".php",
+   "language": "PHP",
+   "run": "php file.php"
+  },
+  {
+   "build": null,
+   "extension": ".html",
+   "language": "HTML",
+   "run": "opened in the browser"
+  },
+  {
+   "build": null,
+   "extension": ".htm",
+   "language": "HTML",
+   "run": "opened in the browser"
+  },
+  {
+   "build": null,
+   "extension": ".svg",
+   "language": "HTML",
+   "run": "opened in the browser"
+  }
+ ],
+ "settings": [
+  {
+   "id": "general",
+   "title": "General",
+   "settings": [
+    {
+     "title": "Check for updates automatically",
+     "description": "At start-up, at most once a week, asks GitHub whether a newer PyxForge is out and says so; it downloads nothing. Off, PyxForge contacts nothing unless you choose Check for Updates.",
+     "preference": "updates.weekly",
+     "control": "switch",
+     "default": "off"
+    },
+    {
+     "title": "Welcome page",
+     "description": "Shows the Welcome page when PyxForge starts without a folder: recent files and folders, and how to begin.",
+     "preference": "welcome.showOnStartup",
+     "control": "switch",
+     "default": "on"
+    },
+    {
+     "title": "Keyboard shortcuts",
+     "description": "Every key and what it does.",
+     "control": "button"
+    },
+    {
+     "title": "Project file",
+     "description": "Every setting of a project's pyxforge.toml.",
+     "control": "button"
+    },
+    {
+     "title": "Installing and updating",
+     "description": "Installers, the portable archive, toolchains and updates.",
+     "control": "button"
+    },
+    {
+     "title": "Accessibility",
+     "description": "Keyboard operation, contrast and what works with a screen reader.",
+     "control": "button"
+    }
+   ]
+  },
+  {
+   "id": "editor",
+   "title": "Editor",
+   "settings": [
+    {
+     "title": "Text size",
+     "description": "The size of code in the editor, in points. Set in JetBrains Mono, which comes with PyxForge.",
+     "preference": "type.editorSize",
+     "control": "button"
+    }
+   ]
+  },
+  {
+   "id": "appearance",
+   "title": "Appearance",
+   "settings": [
+    {
+     "title": "Theme",
+     "description": "System follows the operating system: light uses Ink & Paper, dark uses Smoked Kraft.",
+     "preference": "appearance.palette"
+    },
+    {
+     "title": "Accent",
+     "description": "The colour of the active tab, selections, keyboard focus, switches and the one primary action on a screen. Theme default is the theme's own; a preset or your own colour is fitted to each theme so it keeps its contrast. Enter applies a custom colour.",
+     "preference": "appearance.accent"
+    },
+    {
+     "title": "Reduce motion",
+     "description": "Switches, glass surfaces and the start-up screen change at once instead of moving. Windows' own Animation effects setting does the same for the start-up screen.",
+     "preference": "appearance.reduceMotion",
+     "control": "switch",
+     "default": "off"
+    },
+    {
+     "title": "Interface font",
+     "description": "Menus, panels, dialogs and the status bar. Inter by default; a TTF in PyxForge's fonts folder is listed here too.",
+     "preference": "type.uiFont",
+     "control": "choice",
+     "default": "Inter",
+     "options": [
+      "Inter",
+      "Geist"
+     ]
+    },
+    {
+     "title": "Editor font",
+     "description": "The code in the editor. JetBrains Mono by default.",
+     "preference": "type.editorFont",
+     "control": "choice",
+     "default": "JetBrains Mono",
+     "options": [
+      "JetBrains Mono"
+     ]
+    },
+    {
+     "title": "Terminal font",
+     "description": "Text in the terminal; it can differ from the editor's.",
+     "preference": "type.terminalFont",
+     "control": "choice",
+     "default": "JetBrains Mono",
+     "options": [
+      "JetBrains Mono"
+     ]
+    },
+    {
+     "title": "Editor line height",
+     "description": "Space between lines of code, as a multiple of the font's size; 1.5 by default.",
+     "preference": "type.editorLineHeight",
+     "control": "choice",
+     "default": "1.5",
+     "options": [
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6",
+      "1.8"
+     ]
+    },
+    {
+     "title": "Material",
+     "description": "Liquid Glass, the default, makes the sidebars, dock, header, tab rows and editor glass, and blurs what is behind floating surfaces; code, the terminal, lists and descriptions keep a near-solid plate. Flat makes everything opaque.",
+     "preference": "appearance.material",
+     "control": "choice",
+     "default": "Liquid Glass",
+     "options": [
+      "Flat",
+      "Liquid Glass"
+     ]
+    },
+    {
+     "title": "Blur strength",
+     "description": "How much the glass blurs what is behind it.",
+     "preference": "appearance.glassBlur",
+     "control": "slider",
+     "default": "Normal",
+     "options": [
+      "Subtle",
+      "Strong"
+     ]
+    },
+    {
+     "title": "Glass intensity",
+     "description": "How much of each pane's own colour covers the backdrop: more is calmer.",
+     "preference": "appearance.glassIntensity",
+     "control": "slider",
+     "default": "0.55",
+     "options": [
+      "0.55",
+      "0.75"
+     ]
+    },
+    {
+     "title": "Highlight",
+     "description": "The fine light and shade on the edges of each glass pane.",
+     "preference": "appearance.glassHighlight",
+     "control": "slider",
+     "default": "0.5",
+     "options": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "title": "Wallpaper behind glass",
+     "description": "The glass panels show your desktop through them as frosted glass: the picture's light and dark only, blurred, never its colours, so the theme stays as it is. Text keeps its contrast whatever the picture. Off, or with no picture set, the glass is over the theme's own colour.",
+     "preference": "appearance.wallpaper",
+     "control": "switch",
+     "default": "on"
+    },
+    {
+     "title": "Low-Poly Background",
+     "description": "A decorative background of soft low-poly facets behind the glass, in the theme's own colour, lighter and darker. It takes the place of the wallpaper. Off by default; it needs Liquid Glass to show.",
+     "preference": "appearance.lowPoly",
+     "control": "switch",
+     "default": "off"
+    },
+    {
+     "title": "Ambience",
+     "description": "What the low-poly background draws: its facets, nothing, or a picture of your own, shown in light and dark only and blurred the same way.",
+     "preference": "appearance.ambience",
+     "control": "choice",
+     "default": "Facets",
+     "options": [
+      "Facets",
+      "None",
+      "Custom image"
+     ]
+    },
+    {
+     "title": "Drift",
+     "description": "The backdrop's facets move very slowly, at most ten times a second, never while PyxForge is in the background or with Reduce Motion on. Off by default.",
+     "preference": "appearance.ambienceDrift",
+     "control": "switch",
+     "default": "off"
+    }
+   ]
+  },
+  {
+   "id": "terminal",
+   "title": "Terminal",
+   "settings": [
+    {
+     "title": "Shell",
+     "description": "The program new terminal sessions run; sessions already open keep theirs. Command blocks need PowerShell, bash, zsh or fish.",
+     "preference": "terminal.shell",
+     "control": "choice",
+     "default": "Windows PowerShell"
+    },
+    {
+     "title": "Command blocks",
+     "description": "New shells mark each command, so it shows as a block with its exit status, duration and actions. PyxForge passes the shell a script when it starts; your own shell files are not changed.",
+     "preference": "terminal.blocks",
+     "control": "switch",
+     "default": "on"
+    },
+    {
+     "title": "Text size",
+     "description": "The size of text in the terminal, in points.",
+     "preference": "type.terminalSize",
+     "control": "button"
+    },
+    {
+     "title": "Prompt preset",
+     "description": "A Starship prompt in PyxForge's colours, with powerline segments for the folder, Git and the language in use. Starship and a Nerd Font are yours to install; this writes only Starship's configuration file, after asking.",
+     "preference": "terminal.promptPreset",
+     "control": "button"
+    },
+    {
+     "title": "Floating card",
+     "description": "The terminal sits in the dock as a card with rounded corners on a thinner glass, clear of the dock's edges. Its text keeps its near-solid plate.",
+     "preference": "terminal.card",
+     "control": "switch",
+     "default": "off"
+    },
+    {
+     "title": "Cursor",
+     "description": "The cursor's shape, in the accent colour: a beam before the character, a block over it, or a line under it.",
+     "preference": "terminal.cursor",
+     "control": "choice",
+     "default": "Beam",
+     "options": [
+      "Beam",
+      "Block",
+      "Underline"
+     ]
+    },
+    {
+     "title": "Cursor blink",
+     "description": "The cursor fades out and back while the terminal has focus. Never with Reduce Motion on.",
+     "preference": "terminal.cursorBlink",
+     "control": "switch",
+     "default": "on"
+    },
+    {
+     "title": "Bold as bright",
+     "description": "Bold text in the first eight colours is drawn in their bright versions too, as older terminals did. Off, bold is heavier text in the same colour.",
+     "preference": "terminal.boldBright",
+     "control": "switch",
+     "default": "off"
+    }
+   ]
+  },
+  {
+   "id": "hotkeys",
+   "title": "Hotkeys",
+   "settings": [
+    {
+     "title": "Changing keys",
+     "description": "Change gives a command the next Ctrl or Ctrl+Shift chord you press; a key another command has is taken from it after you say so. Alt is never used, nor the editor's own keys. The keymap document explains why.",
+     "control": "button"
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "title": "Files & Explorer",
+   "settings": [
+    {
+     "title": "Reopen last workspace",
+     "description": "At start, opens the folder you last worked in instead of the Welcome page. A drive's root or the home folder is still asked about first.",
+     "preference": "files.reopenLast",
+     "control": "switch",
+     "default": "off"
+    },
+    {
+     "title": "Hidden folders",
+     "description": "Folders with these names are never listed in the Explorer or searched by Go to File. Separate names with commas.",
+     "preference": "files.hidden",
+     "control": "text",
+     "default": ".git, node_modules, target, .impeccable"
+    },
+    {
+     "title": "Entries per folder",
+     "description": "A folder lists this many entries, then a Show all row, so a folder of thousands opens at once.",
+     "preference": "files.folderLimit",
+     "control": "choice",
+     "default": "500",
+     "options": [
+      "200",
+      "500",
+      "1000",
+      "5000"
+     ]
+    },
+    {
+     "title": "Large-file mode above",
+     "description": "Larger files open without syntax colours or a language server, and say Large file in the status bar.",
+     "preference": "files.largeMB",
+     "control": "choice",
+     "default": "2 MB",
+     "options": [
+      "1 MB",
+      "2 MB",
+      "5 MB",
+      "10 MB",
+      "20 MB"
+     ]
+    },
+    {
+     "title": "Read-only above",
+     "description": "Larger text files open read-only: for reading logs and dumps, not editing them.",
+     "preference": "files.readOnlyMB",
+     "control": "choice",
+     "default": "50 MB",
+     "options": [
+      "20 MB",
+      "50 MB",
+      "100 MB",
+      "200 MB"
+     ]
+    },
+    {
+     "title": "Hex view only above",
+     "description": "Larger files of any kind open in the hex view, which reads only the rows on screen.",
+     "preference": "files.hexOnlyMB",
+     "control": "choice",
+     "default": "512 MB",
+     "options": [
+      "256 MB",
+      "512 MB",
+      "1 GB",
+      "2 GB"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "machine",
+   "title": "Machine",
+   "settings": [
+    {
+     "title": "No project open",
+     "description": "A project's machine is set in its pyxforge.toml; open a folder to see and change it.",
+     "control": "button"
+    },
+    {
+     "title": "Accelerator",
+     "description": "None emulates every instruction: it runs everywhere and steps exactly under GDB. Windows Hypervisor Platform runs the guest on the processor, much faster, once it is enabled in the system (Windows Features › Windows Hypervisor Platform); breakpoints and stepping may then be less exact. A project that sets -accel in [qemu] extra_args keeps its own.",
+     "preference": "machine.accel",
+     "control": "choice",
+     "default": "None (emulation)",
+     "options": [
+      "None (emulation)",
+      "Windows Hypervisor Platform"
+     ]
+    },
+    {
+     "title": "QEMU window",
+     "description": "Off, QEMU opens no window: the guest's serial port in the Terminal is its output, as in CI. A project that sets -display or -nographic keeps its own. Applies from the next start of the machine.",
+     "preference": "machine.display",
+     "control": "switch",
+     "default": "on"
+    },
+    {
+     "title": "QEMU and GDB",
+     "description": "Which QEMU and GDB PyxForge finds, their versions, and where to choose another copy. The Dependency Manager installs QEMU on Windows.",
+     "control": "button"
+    }
+   ]
+  },
+  {
+   "id": "sourceControl",
+   "title": "Source Control",
+   "settings": [
+    {
+     "title": "Name",
+     "description": "The author of your commits."
+    },
+    {
+     "title": "Email",
+     "description": "Your commits' email. A host's private address (as GitHub's noreply one) keeps yours out of the history."
+    },
+    {
+     "title": "First branch",
+     "description": "What Initialize Repository… and git init name a new repository's first branch; empty is Git's own default."
+    },
+    {
+     "title": "Save",
+     "description": "Writes these to Git's own settings (git config --global), so commits from the terminal use them too. An empty field removes the setting.",
+     "control": "button"
+    },
+    {
+     "title": "Fetch in the background",
+     "description": "Fetches the open repository's remote on this schedule while PyxForge runs, so the Git tab shows how far behind the branch is. It never pulls, merges or asks for a password: a remote that needs one is skipped, and a failure is only written to the Log.",
+     "preference": "git.autoFetch",
+     "control": "choice",
+     "default": "Off",
+     "options": [
+      "Off",
+      "Every 5 minutes",
+      "Every 15 minutes",
+      "Every 30 minutes"
+     ]
+    },
+    {
+     "title": "Git",
+     "description": "Which Git PyxForge runs, its version, and where to choose another copy. The Dependency Manager installs MinGit on Windows.",
+     "control": "button"
+    }
+   ]
+  },
+  {
+   "id": "toolchains",
+   "title": "Toolchains",
+   "settings": [
+    {
+     "title": "Dependency Manager",
+     "description": "Compilers, debuggers, assemblers and Git that PyxForge can install and update itself, each pinned and checked against its publisher's checksum.",
+     "control": "button"
+    },
+    {
+     "title": "Doctor",
+     "description": "Which tools PyxForge found, their versions, and where to choose another copy.",
+     "control": "button"
+    },
+    {
+     "title": "Setup wizard",
+     "description": "The first-start steps again: what you build, which tools you have, installing the missing ones.",
+     "control": "button"
+    }
+   ]
+  },
+  {
+   "id": "trust",
+   "title": "Trusted Folders",
+   "settings": [
+    {
+     "title": "Trusted folders",
+     "description": "PyxForge runs a project's builds, machine, files and Git hooks only in folders you trust, and asks the first time; folders inside a trusted one are trusted too."
+    }
+   ]
+  },
+  {
+   "id": "about",
+   "title": "About",
+   "settings": [
+    {
+     "title": "Version"
+    },
+    {
+     "title": "Revision"
+    },
+    {
+     "title": "Go"
+    },
+    {
+     "title": "Fyne"
+    },
+    {
+     "title": "Platform"
+    },
+    {
+     "title": "License"
+    },
+    {
+     "title": "Workspace"
+    }
+   ]
+  }
+ ],
+ "shippedDocs": [
+  {
+   "file": "KEYMAP.md",
+   "title": "Keyboard shortcuts"
+  },
+  {
+   "file": "pyxforge-toml.md",
+   "title": "Project file: pyxforge.toml"
+  },
+  {
+   "file": "INSTALL.md",
+   "title": "Installing and updating"
+  },
+  {
+   "file": "ACCESSIBILITY.md",
+   "title": "Accessibility"
+  },
+  {
+   "file": "CHANGELOG.md",
+   "title": "Changelog"
+  }
+ ],
+ "themes": [
+  {
+   "credit": "",
+   "family": "PyxForge",
+   "id": "smoked-kraft",
+   "name": "Smoked Kraft",
+   "ownAccent": false,
+   "polarity": "dark"
+  },
+  {
+   "credit": "",
+   "family": "PyxForge",
+   "id": "ink-paper",
+   "name": "Ink & Paper",
+   "ownAccent": false,
+   "polarity": "light"
+  },
+  {
+   "credit": "",
+   "family": "PyxForge",
+   "id": "verdigris-forge",
+   "name": "Verdigris Forge",
+   "ownAccent": false,
+   "polarity": "dark"
+  },
+  {
+   "credit": "",
+   "family": "PyxForge",
+   "id": "monochrome",
+   "name": "Monochrome",
+   "ownAccent": false,
+   "polarity": "dark"
+  },
+  {
+   "credit": "",
+   "family": "Contrast",
+   "id": "pure-black",
+   "name": "Pure Black",
+   "ownAccent": false,
+   "polarity": "dark"
+  },
+  {
+   "credit": "",
+   "family": "Contrast",
+   "id": "high-contrast-dark",
+   "name": "High Contrast Dark",
+   "ownAccent": false,
+   "polarity": "dark"
+  },
+  {
+   "credit": "",
+   "family": "Contrast",
+   "id": "high-contrast-light",
+   "name": "High Contrast Light",
+   "ownAccent": false,
+   "polarity": "light"
+  },
+  {
+   "credit": "Catppuccin · MIT, Copyright (c) 2021 Catppuccin",
+   "family": "Catppuccin",
+   "id": "catppuccin-mocha",
+   "name": "Catppuccin Mocha",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Catppuccin · MIT, Copyright (c) 2021 Catppuccin",
+   "family": "Catppuccin",
+   "id": "catppuccin-macchiato",
+   "name": "Catppuccin Macchiato",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Catppuccin · MIT, Copyright (c) 2021 Catppuccin",
+   "family": "Catppuccin",
+   "id": "catppuccin-frappe",
+   "name": "Catppuccin Frappé",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Catppuccin · MIT, Copyright (c) 2021 Catppuccin",
+   "family": "Catppuccin",
+   "id": "catppuccin-latte",
+   "name": "Catppuccin Latte",
+   "ownAccent": true,
+   "polarity": "light"
+  },
+  {
+   "credit": "Rosé Pine · MIT, Copyright (c) mvllow",
+   "family": "Rosé Pine",
+   "id": "rose-pine",
+   "name": "Rosé Pine",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Rosé Pine · MIT, Copyright (c) mvllow",
+   "family": "Rosé Pine",
+   "id": "rose-pine-moon",
+   "name": "Rosé Pine Moon",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Rosé Pine · MIT, Copyright (c) mvllow",
+   "family": "Rosé Pine",
+   "id": "rose-pine-dawn",
+   "name": "Rosé Pine Dawn",
+   "ownAccent": true,
+   "polarity": "light"
+  },
+  {
+   "credit": "Tokyo Night · Apache-2.0, folke/tokyonight.nvim",
+   "family": "Tokyo Night",
+   "id": "tokyo-night",
+   "name": "Tokyo Night",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Tokyo Night · Apache-2.0, folke/tokyonight.nvim",
+   "family": "Tokyo Night",
+   "id": "tokyo-night-storm",
+   "name": "Tokyo Night Storm",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Kanagawa · MIT, Copyright (c) 2021 Tommaso Laurenzi",
+   "family": "Kanagawa",
+   "id": "kanagawa-wave",
+   "name": "Kanagawa Wave",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Kanagawa · MIT, Copyright (c) 2021 Tommaso Laurenzi",
+   "family": "Kanagawa",
+   "id": "kanagawa-dragon",
+   "name": "Kanagawa Dragon",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Kanagawa · MIT, Copyright (c) 2021 Tommaso Laurenzi",
+   "family": "Kanagawa",
+   "id": "kanagawa-lotus",
+   "name": "Kanagawa Lotus",
+   "ownAccent": true,
+   "polarity": "light"
+  },
+  {
+   "credit": "Gruvbox Material · MIT, Copyright (c) 2020 sainnhe",
+   "family": "Gruvbox Material",
+   "id": "gruvbox-material",
+   "name": "Gruvbox Material",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Everforest · MIT, Copyright (c) 2019 sainnhe",
+   "family": "Everforest",
+   "id": "everforest",
+   "name": "Everforest",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Nord · MIT, Copyright (c) 2016-present Sven Greb",
+   "family": "Nord",
+   "id": "nord",
+   "name": "Nord",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Oxocarbon · MIT, Copyright (c) 2022 Riccardo Mazzarini",
+   "family": "Oxocarbon",
+   "id": "oxocarbon",
+   "name": "Oxocarbon",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Nightfox (Carbonfox) · MIT, Copyright (c) 2021 James Simpson",
+   "family": "Nightfox",
+   "id": "carbonfox",
+   "name": "Carbonfox",
+   "ownAccent": true,
+   "polarity": "dark"
+  }
+ ],
+ "toolchains": [
+  {
+   "about": "GCC and G++ 16.2, GDB, NASM, GNU binutils and make for 64-bit Windows: builds, Run and Debug Current File, Debug in QEMU",
+   "bytes": 276414382,
+   "id": "mingw-toolchain",
+   "installer": false,
+   "license": "GPL and LGPL (GCC, GDB, binutils, make), BSD (NASM), MinGW-w64's own; see the files under mingw64/licenses",
+   "name": "GCC toolchain (WinLibs)",
+   "os": "windows",
+   "provides": [
+    "cc",
+    "cxx",
+    "ld",
+    "nasm",
+    "gdb",
+    "objdump",
+    "make"
+   ],
+   "sha256": "3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1",
+   "url": "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip",
+   "version": "16.2.0-r3"
+  },
+  {
+   "about": "The Python Software Foundation's own full Python for 64-bit Windows, with the standard library, pip and venv: Run and Debug Current File for Python",
+   "bytes": 15589216,
+   "id": "python",
+   "installer": false,
+   "license": "PSF License 2.0; see tools/LICENSE.txt",
+   "name": "Python",
+   "os": "windows",
+   "provides": [
+    "python"
+   ],
+   "sha256": "f54ba67c9951c3d773ea47d2bb095150c037c399f0423a968bcda22809241784",
+   "url": "https://api.nuget.org/v3-flatcontainer/python/3.14.10/python.3.14.10.nupkg",
+   "version": "3.14.10"
+  },
+  {
+   "about": "Eclipse Temurin, the Adoptium project's build of OpenJDK 25 (a long-term support release): javac, java and jdb for Run and Debug Current File for Java",
+   "bytes": 141285173,
+   "id": "jdk",
+   "installer": false,
+   "license": "GPL-2.0 with the Classpath Exception; see the legal folder in the install",
+   "name": "Java JDK (Eclipse Temurin)",
+   "os": "windows",
+   "provides": [
+    "java"
+   ],
+   "sha256": "636bdc13dc649ddc7d5921c5c7d23cca6e44fd19d662b45cc9c02135a6c96c42",
+   "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5_8.zip",
+   "version": "25.0.5+8"
+  },
+  {
+   "about": "The Go team's own distribution: Run and Debug Current File for Go. PyxForge itself doesn't need it to run.",
+   "bytes": 79174232,
+   "id": "go",
+   "installer": false,
+   "license": "BSD-3-Clause; see go/LICENSE",
+   "name": "Go",
+   "os": "windows",
+   "provides": [
+    "go"
+   ],
+   "sha256": "d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847",
+   "url": "https://go.dev/dl/go1.27.5.windows-amd64.zip",
+   "version": "1.27.5"
+  },
+  {
+   "about": "Stefan Weil's QEMU build for Windows, the one qemu.org links to: Run and Debug in QEMU, machine snapshots. Its installer asks Windows for administrator approval once and installs to Program Files.",
+   "bytes": 206615928,
+   "id": "qemu",
+   "installer": true,
+   "license": "GPL-2.0 (QEMU), with the licenses of its libraries in the install folder",
+   "name": "QEMU for Windows",
+   "os": "windows",
+   "provides": [
+    "qemu-x86_64",
+    "qemu-i386",
+    "qemu-arm",
+    "qemu-img"
+   ],
+   "sha256": "f98a8aeb5f7faea9765b6dee28316c266cd179d80354a2fed8e50176f9a2e59f",
+   "url": "https://qemu.weilnetz.de/w64/2026/qemu-w64-setup-20260811.exe",
+   "version": "2026-08-11 build"
+  },
+  {
+   "about": "Git for Windows' minimal distribution: the Git tab and cloning (the Windows installer already includes it)",
+   "bytes": 39846926,
+   "id": "git",
+   "installer": false,
+   "license": "GPL-2.0 (Git), with the licenses of its components in the distribution",
+   "name": "Git (MinGit)",
+   "os": "windows",
+   "provides": [
+    "git"
+   ],
+   "sha256": "e3bf78351fe777fba47ddee5950082f8a98bb0f02604fdc7ba3ee2cb68ffa877",
+   "url": "https://github.com/git-for-windows/git/releases/download/v2.56.0.windows.4/MinGit-2.56.0.4-64-bit.zip",
+   "version": "2.56.0.4"
+  }
+ ],
+ "tools": [
+  {
+   "area": "Language servers",
+   "feature": "completion and diagnostics while editing C and C++",
+   "id": "clangd",
+   "label": "clangd (C, C++)",
+   "linux": "sudo apt-get install clangd",
+   "looksFor": [
+    "clangd"
+   ],
+   "optional": true,
+   "windows": "installed with LLVM-MinGW"
+  },
+  {
+   "area": "Language servers",
+   "feature": "completion and diagnostics while editing Go",
+   "id": "gopls",
+   "label": "gopls (Go)",
+   "linux": "go install golang.org/x/tools/gopls@latest",
+   "looksFor": [
+    "gopls"
+   ],
+   "optional": true,
+   "windows": "go install golang.org/x/tools/gopls@latest"
+  },
+  {
+   "area": "Language servers",
+   "feature": "completion and diagnostics while editing Rust",
+   "id": "rust-analyzer",
+   "label": "rust-analyzer (Rust)",
+   "linux": "rustup component add rust-analyzer",
+   "looksFor": [
+    "rust-analyzer"
+   ],
+   "optional": true,
+   "windows": "rustup component add rust-analyzer"
+  },
+  {
+   "area": "Language servers",
+   "feature": "completion and hover help while editing assembly",
+   "id": "asm-lsp",
+   "label": "asm-lsp (assembly)",
+   "linux": "cargo install asm-lsp --locked",
+   "looksFor": [
+    "asm-lsp"
+   ],
+   "optional": true,
+   "windows": "cargo install asm-lsp --locked"
+  },
+  {
+   "area": "Language servers",
+   "feature": "completion and diagnostics while editing Lua",
+   "id": "lua-language-server",
+   "label": "lua-language-server (Lua)",
+   "linux": "download a release from github.com/LuaLS/lua-language-server",
+   "looksFor": [
+    "lua-language-server"
+   ],
+   "optional": true,
+   "windows": "download a release from github.com/LuaLS/lua-language-server"
+  },
+  {
+   "area": "Language servers",
+   "feature": "completion and diagnostics while editing Python",
+   "id": "pyright",
+   "label": "pyright (Python)",
+   "linux": "npm install -g pyright (needs Node.js), or pip install basedpyright",
+   "looksFor": [
+    "pyright",
+    "basedpyright"
+   ],
+   "optional": true,
+   "windows": "npm install -g pyright (needs Node.js), or pip install basedpyright"
+  },
+  {
+   "area": "Language servers",
+   "feature": "completion and diagnostics while editing JavaScript and TypeScript",
+   "id": "typescript-language-server",
+   "label": "typescript-language-server (JavaScript, TypeScript)",
+   "linux": "npm install -g typescript typescript-language-server (needs Node.js)",
+   "looksFor": [
+    "typescript-language-server"
+   ],
+   "optional": true,
+   "windows": "npm install -g typescript typescript-language-server (needs Node.js)"
+  },
+  {
+   "area": "Language servers",
+   "feature": "completion and diagnostics while editing Java",
+   "id": "jdtls",
+   "label": "jdtls (Java)",
+   "linux": "download Eclipse JDT LS from download.eclipse.org/jdtls/milestones and add its bin folder to PATH (needs JDK 21 and Python)",
+   "looksFor": [
+    "jdtls"
+   ],
+   "optional": true,
+   "windows": "download Eclipse JDT LS from download.eclipse.org/jdtls/milestones and add its bin folder to PATH (needs JDK 21 and Python)"
+  },
+  {
+   "area": "Build",
+   "feature": "building assembly projects that use it",
+   "id": "nasm",
+   "label": "NASM",
+   "linux": "sudo apt-get install nasm",
+   "looksFor": [
+    "nasm"
+   ],
+   "optional": false,
+   "windows": "winget install --id NASM.NASM --exact"
+  },
+  {
+   "area": "Build",
+   "feature": "building C code in projects that use it",
+   "id": "cc",
+   "label": "C compiler",
+   "linux": "sudo apt-get install gcc",
+   "looksFor": [
+    "gcc",
+    "clang",
+    "cc"
+   ],
+   "optional": false,
+   "windows": "winget install --id MartinStorsjo.LLVM-MinGW.UCRT --exact"
+  },
+  {
+   "area": "Build",
+   "feature": "linking kernels in projects that use it",
+   "id": "ld",
+   "label": "Linker",
+   "linux": "sudo apt-get install binutils",
+   "looksFor": [
+    "ld",
+    "ld.lld"
+   ],
+   "optional": false,
+   "windows": "installed with LLVM-MinGW or WinLibs"
+  },
+  {
+   "area": "Build",
+   "feature": "projects whose build profiles run make",
+   "id": "make",
+   "label": "Make",
+   "linux": "sudo apt-get install make",
+   "looksFor": [
+    "make",
+    "mingw32-make"
+   ],
+   "optional": true,
+   "windows": "installed with LLVM-MinGW or WinLibs as mingw32-make"
+  },
+  {
+   "area": "Run",
+   "feature": "Run and Debug of x86 boot sectors and kernels",
+   "id": "qemu-x86_64",
+   "label": "QEMU (x86-64)",
+   "linux": "sudo apt-get install qemu-system-x86",
+   "looksFor": [
+    "qemu-system-x86_64"
+   ],
+   "optional": false,
+   "windows": "winget install --id SoftwareFreedomConservancy.QEMU --exact"
+  },
+  {
+   "area": "Run",
+   "feature": "projects that set qemu-system-i386",
+   "id": "qemu-i386",
+   "label": "QEMU (i386)",
+   "linux": "sudo apt-get install qemu-system-x86",
+   "looksFor": [
+    "qemu-system-i386"
+   ],
+   "optional": true,
+   "windows": "installed with QEMU"
+  },
+  {
+   "area": "Run",
+   "feature": "projects that set qemu-system-arm",
+   "id": "qemu-arm",
+   "label": "QEMU (ARM)",
+   "linux": "sudo apt-get install qemu-system-arm",
+   "looksFor": [
+    "qemu-system-arm"
+   ],
+   "optional": true,
+   "windows": "installed with QEMU"
+  },
+  {
+   "area": "Run",
+   "feature": "saving and restoring machine states (Snapshots tab)",
+   "id": "qemu-img",
+   "label": "qemu-img (machine snapshots)",
+   "linux": "sudo apt-get install qemu-utils",
+   "looksFor": [
+    "qemu-img"
+   ],
+   "optional": true,
+   "windows": "installed with QEMU"
+  },
+  {
+   "area": "Debug",
+   "feature": "Debug in QEMU: breakpoints, stepping, registers, memory",
+   "id": "gdb",
+   "label": "GDB",
+   "linux": "sudo apt-get install gdb",
+   "looksFor": [
+    "gdb"
+   ],
+   "optional": false,
+   "windows": "winget install --id BrechtSanders.WinLibs.POSIX.UCRT --exact"
+  },
+  {
+   "area": "Debug",
+   "feature": "debugging ARM targets",
+   "id": "gdb-multiarch",
+   "label": "GDB (multi-arch)",
+   "linux": "sudo apt-get install gdb-multiarch",
+   "looksFor": [
+    "gdb-multiarch"
+   ],
+   "optional": true,
+   "windows": "use gdb-multiarch in WSL for ARM targets"
+  },
+  {
+   "area": "Inspect",
+   "feature": "disassembly by external tools; PyxForge has its own decoder",
+   "id": "objdump",
+   "label": "Disassembler",
+   "linux": "sudo apt-get install binutils",
+   "looksFor": [
+    "objdump",
+    "llvm-objdump"
+   ],
+   "optional": false,
+   "windows": "installed with LLVM-MinGW or WinLibs"
+  },
+  {
+   "area": "Source control",
+   "feature": "the Git tab",
+   "id": "git",
+   "label": "Git",
+   "linux": "sudo apt-get install git",
+   "looksFor": [
+    "git"
+   ],
+   "optional": false,
+   "windows": "winget install --id Git.Git --exact"
+  },
+  {
+   "area": "Run Current File",
+   "feature": "running Python files",
+   "id": "python",
+   "label": "Python",
+   "linux": "sudo apt-get install python3",
+   "looksFor": [
+    "py",
+    "python",
+    "python3"
+   ],
+   "optional": true,
+   "windows": "winget install --id Python.Python.3.13 --exact"
+  },
+  {
+   "area": "Run Current File",
+   "feature": "running JavaScript files",
+   "id": "node",
+   "label": "Node.js",
+   "linux": "sudo apt-get install nodejs",
+   "looksFor": [
+    "node"
+   ],
+   "optional": true,
+   "windows": "winget install --id OpenJS.NodeJS.LTS --exact"
+  },
+  {
+   "area": "Run Current File",
+   "feature": "running Go files and packages",
+   "id": "go",
+   "label": "Go",
+   "linux": "install Go from go.dev/dl",
+   "looksFor": [
+    "go"
+   ],
+   "optional": true,
+   "windows": "winget install --id GoLang.Go --exact"
+  },
+  {
+   "area": "Run Current File",
+   "feature": "running Rust crates",
+   "id": "cargo",
+   "label": "Cargo (Rust)",
+   "linux": "install Rust with rustup from rustup.rs",
+   "looksFor": [
+    "cargo"
+   ],
+   "optional": true,
+   "windows": "install Rust with rustup from rustup.rs"
+  },
+  {
+   "area": "Run Current File",
+   "feature": "running Rust files outside a crate",
+   "id": "rustc",
+   "label": "rustc (Rust)",
+   "linux": "install Rust with rustup from rustup.rs",
+   "looksFor": [
+    "rustc"
+   ],
+   "optional": true,
+   "windows": "install Rust with rustup from rustup.rs"
+  },
+  {
+   "area": "Run Current File",
+   "feature": "running C++ files",
+   "id": "cxx",
+   "label": "C++ compiler",
+   "linux": "sudo apt-get install g++",
+   "looksFor": [
+    "g++",
+    "clang++",
+    "c++"
+   ],
+   "optional": true,
+   "windows": "winget install --id MartinStorsjo.LLVM-MinGW.UCRT --exact"
+  },
+  {
+   "area": "Run Current File",
+   "feature": "running Java files",
+   "id": "java",
+   "label": "Java (JDK 11+)",
+   "linux": "sudo apt-get install openjdk-21-jdk",
+   "looksFor": [
+    "java"
+   ],
+   "optional": true,
+   "windows": "winget install --id Microsoft.OpenJDK.21 --exact"
+  }
+ ]
+}
