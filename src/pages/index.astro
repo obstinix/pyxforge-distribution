@@ -54,17 +54,42 @@ const parts = [
           <picture class={`in-${t}`}><source media="(max-width: 959px)" srcset={small} /><img src={big} width="1680" height="1060" alt="" loading="lazy" decoding="async" /></picture>
         ))}
       </div>
+      <form class="try pane js-only" data-try aria-label="Boot your own message">
+        <div class="pane-bar"><span class="pane-name">boot.bin</span><span class="note" data-try-note>Type over what it prints, and boot it</span></div>
+        <div class="try-in">
+          <p class="try-hex" data-try-hex aria-hidden="true">{[...'PyxForge boot sector OK'].map((c) => <span>{c.charCodeAt(0).toString(16)}</span>)}</p>
+          <label class="sr" for="try-text">The message the boot sector prints</label>
+          <input id="try-text" type="text" value="PyxForge boot sector OK" maxlength="23" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+        </div>
+        <button type="submit" class="btn btn-main"><span>Boot it</span></button>
+      </form>
       <div class="hero-text">
         <h1 data-chars-type>A native editor that builds, boots and debugs operating systems.</h1>
         <p class="lede">PyxForge puts the editor, the terminal, QEMU and GDB in one window, around one small project file. It is a single program written in Go, with no browser engine inside, no account and no telemetry.</p>
         <div class="acts">
           <Download />
-          <a class="btn" href={to('/docs/tutorial')}><span>Boot your first sector</span></a>
-          {installer && <button type="button" class="btn copy touch-only" data-copy={installer.url} hidden><span data-label>Copy the link for your PC</span></button>}
+          <a class="btn no-touch" href={to('/docs/tutorial')}><span>Boot your first sector</span></a>
         </div>
         <p class="meta">Windows 10 (1809) or later, 64-bit. <a href={to('/download')}>Checksum, SmartScreen and Linux</a></p>
       </div>
-      <p class="hero-note" data-quiet>PyxForge’s own source, {n(t.lines)} lines of Go, and the window it compiles to. <span class="when-live">Drag it, pull it, click a package to read it.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</span></p>
+      <p class="hero-note" data-quiet>PyxForge’s own source, {n(t.lines)} lines of Go, and the window it compiles to. <span class="when-live">Pull a package, or click one to read it.</span> <span class="js-only">The page is glass: <button type="button" class="as-link" data-strike>break it</button>.</span></p>
+    </section>
+
+    <section class="bench" id="bench">
+      <div class="wrap">
+      <header>
+        <h2 data-chars-type>Take it apart</h2>
+        <p class="lede">The same sector, all 512 bytes of it, and the machine that runs them. Step through it, set a breakpoint, or type over any byte: every panel shows the same machine. Take one by its title bar, pull it off the page and throw it.</p>
+        <div class="acts">
+          <button type="button" class="btn btn-main" data-act="boot"><span>Boot it</span></button>
+          <button type="button" class="btn" data-gravity aria-pressed="false"><span data-label>Turn gravity on</span></button>
+        </div>
+      </header>
+      <div class="grid">
+        <Sector /><Debugger /><Machine /><Editor /><Terminal /><Build />
+      </div>
+      <p class="meta note">A demonstration. In this page a small 8086 emulator runs the sector, and the terminal and the build log replay what pyxforge printed on Windows for exactly these commands. The app itself uses QEMU, GDB and your compilers.</p>
+      </div>
     </section>
 
     {parts.map((p, i) => (
@@ -90,21 +115,6 @@ const parts = [
       <p>Notes in Markdown live beside the code and link to its lines and symbols. <a href={to('/docs/notes')}>Notes</a></p>
       <p>Inspect ELF files, symbols and raw images without running them. <a href={to('/docs/binary-inspection')}>Looking inside binaries</a></p>
     </div>
-  </section>
-
-  <section class="bench wrap" id="bench">
-    <header>
-      <h2 data-chars-type>Take it apart</h2>
-      <p class="lede">The 512 bytes of the boot sector that comes with PyxForge, and a small machine that runs them. Step through it, or click a byte of <code>boot.bin</code>, type over it, and boot what you made. Every panel shows the same machine. Take one by its title bar, pull it off the page and throw it.</p>
-      <div class="acts">
-        <button type="button" class="btn btn-main" data-act="boot"><span>Boot it</span></button>
-        <button type="button" class="btn" data-gravity aria-pressed="false"><span data-label>Turn gravity on</span></button>
-      </div>
-    </header>
-    <div class="grid">
-      <Editor /><Debugger /><Machine /><Terminal /><Build /><Sector />
-    </div>
-    <p class="meta note">A demonstration. In this page a small 8086 emulator runs the sector, and the terminal and the build log replay what pyxforge printed on Windows for exactly these commands. The app itself uses QEMU, GDB and your compilers.</p>
   </section>
 
   <section class="start wrap" id="start">
@@ -146,4 +156,5 @@ const parts = [
 </Base>
 <script>
   import '../graph/home';
+  import '../panels/try';
 </script>

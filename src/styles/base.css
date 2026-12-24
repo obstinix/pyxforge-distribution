@@ -73,13 +73,13 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 .find:hover { border-color: var(--edge); color: var(--text); }
 .find:active { background: var(--raised); }
 .bar-end { display: flex; align-items: center; gap: 0.5rem; margin-inline-start: 0.5rem; }
-.bar .menu-btn { display: none; }
+.bar .menu-btn, .bar-view { display: none; }
 
 /* Binary only: the page as a map of the file, its sections at their addresses in the margin. */
 .rail { display: none; }
-@media (min-width: 1200px) {
-  html[data-theme='binary'] .rail { display: block; position: fixed; z-index: 30; left: 0; top: var(--bar-h); bottom: var(--status-h); width: calc(var(--pad) - 0.6rem); overflow: hidden; border-inline-end: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
-  .rail a { position: absolute; left: 0; right: 0; padding-inline-start: 0.2rem; font: 450 0.625rem/1 var(--mono); color: var(--faint); text-decoration: none; }
+@media (min-width: 1600px) {
+  html[data-theme='binary'] .rail { display: block; position: fixed; z-index: 30; left: 0; top: var(--bar-h); bottom: var(--status-h); width: calc(var(--pad) - 0.6rem); overflow: hidden; background: var(--ground); border-inline-end: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .rail a { position: absolute; left: 0; right: 0; padding-inline-start: 0.3rem; font: 450 0.6875rem/1 var(--mono); color: var(--faint); text-decoration: none; }
   .rail a::before { content: ''; position: absolute; right: 0; top: 0.35em; width: 5px; height: 1px; background: currentColor; }
   .rail a:hover, .rail a.is-now { color: var(--accent); }
   .rail i { position: absolute; right: 0; width: 3px; background: var(--accent); }
@@ -90,11 +90,14 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 .status a { color: inherit; text-decoration: none; }
 .status a:hover { color: var(--strong); text-decoration: underline; }
 .status .push { margin-inline-start: auto; }
+/* Loose panels are what matters then: the facts step aside. */
+@media (max-width: 1599px) { .has-loose .status > :is(a, .facts) { display: none; } }
 .status-btn { height: 100%; padding: 0 0.6rem; border: 0; background: none; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
 .status-btn:hover { background: var(--raised); color: var(--strong); }
 .status-btn:active { background: var(--accent); color: var(--on-accent); }
 .is-strike { color: var(--text); box-shadow: inset 1px 0 var(--line), inset -1px 0 var(--line); }
 .status > :last-child { margin-inline-end: -1.1rem; padding-inline: 1.1rem; }
+html:not(.has-addresses) .with-addresses { display: none; }
 .status-btn:focus-visible { outline-offset: -2px; }
 .pips { display: inline-flex; gap: 2px; }
 .pips i { width: 5px; height: 9px; background: var(--edge); }
@@ -113,9 +116,6 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
 .design button:active { background: var(--accent); color: var(--on-accent); }
 .design button[aria-pressed='true'] { color: var(--strong); box-shadow: inset 0 -2px var(--accent); }
 .design button:focus-visible { outline-offset: -3px; }
-.foot .view-as { height: auto; width: 100%; }
-.foot .design { border: 1px solid var(--edge); border-radius: var(--r-s); overflow: hidden; }
-.foot .design button { min-height: 2.75rem; padding: 0 1rem; font-size: 0.875rem; }
 
 .foot { margin-top: clamp(3.5rem, 7vw, 6rem); padding-block: 0 3rem; font: 450 0.8125rem/1.7 var(--mono); color: var(--dim); background: var(--deep); }
 @media (min-width: 960px) { html.js .foot-tools { display: none; } }
@@ -137,6 +137,8 @@ html[data-theme='binary'] .tab[aria-current]::after { top: -1px; bottom: auto; }
   .bar { gap: 0.4rem; }
   .bar .tabs, .bar .wide-only { display: none; }
   .bar .menu-btn { display: inline-flex; }
+  html.js .bar-view { display: block; height: 100%; }
+  .bar-view .design button { font-size: 0.8125rem; }
   .find { height: 2.75rem; border: 0; background: none; color: var(--strong); }
   .foot .wrap { grid-template-columns: 1fr 1fr; }
   .foot .wrap > :first-child { grid-column: 1 / -1; }

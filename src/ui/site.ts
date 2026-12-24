@@ -46,7 +46,7 @@ document.addEventListener('loosechange', () => {
   const n = looseCount();
   for (const b of $$('[data-send-home]')) {
     b.hidden = n === 0;
-    (b.querySelector('[data-label]') ?? b).textContent = n === 1 ? '1 panel is loose. Send it home' : `${n} panels are loose. Send them home`;
+    (b.querySelector('[data-label]') ?? b).textContent = n === 1 ? '1 panel is loose: send it home' : `${n} panels are loose: send them home`;
   }
   if (!n && down && !$('[data-graph].is-live')) (down = false), showGravity();
 });
@@ -83,7 +83,7 @@ if (strings.length && !calm()) {
 
 // ---- the page as a file: a heading carries its address in it -------------------------------------
 const bytes = (at = 0) => void import('./bytes').then((m) => m.showBytes(at));
-const heads = $$('main h2[data-addr]').filter((h) => !h.closest('.pane, .plist, .package, nav, aside, .ask'));
+const heads = $$('main h2[data-addr]').filter((h) => !h.closest('.pane:not(.diff), .plist, .package, nav, aside, .ask'));
 const address = (h: HTMLElement) => parseInt(h.dataset.addr!, 16);
 heads.forEach((h, i) => {
   h.dataset.at = h.dataset.addr;
@@ -92,6 +92,7 @@ heads.forEach((h, i) => {
   h.dataset.size = Math.max(0, end - address(h)).toLocaleString('en');
   h.addEventListener('click', (e) => theme() === 'binary' && e.offsetY < 20 && bytes(address(h)));
 });
+document.documentElement.classList.toggle('has-addresses', heads.length > 0);
 if (heads.length > 1) void import('./rail').then((m) => m.mountRail(heads));
 document.addEventListener('site:bytes', () => bytes());
 

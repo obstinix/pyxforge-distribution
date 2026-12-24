@@ -25,7 +25,7 @@ const rows = Array.from({ length: 32 }, (_, r) => bytes.slice(r * 16, r * 16 + 1
       </div>
     ))}
   </div>
-  <div class="what"><p data-what>000  fa   ·   cli, line 8</p><label class="js-only"><span class="sr">Change this byte to</span><input data-byte value="fa" maxlength="2" size="2" autocomplete="off" autocapitalize="off" spellcheck="false" /></label></div>
+  <div class="what"><p data-what>000 fa cli, line 8</p><label class="js-only"><span class="sr">Change this byte to</span><input data-byte value="fa" maxlength="2" size="2" autocomplete="off" autocapitalize="off" spellcheck="false" /></label></div>
   <script type="application/json" set:html={JSON.stringify(spans)} />
 </Pane>
 <style>

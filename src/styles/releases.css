@@ -2,7 +2,7 @@
 .rel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 3rem clamp(2rem, 6vw, 6rem); padding-top: clamp(2.5rem, 6vw, 5.5rem); }
 .left > header { margin-bottom: 2.5rem; }
 /* The graph keeps beside the changes, and looks at the packages of the part being read. */
-.reading { position: sticky; top: calc(var(--bar-h) + 1.5rem); height: min(26rem, 60svh); }
+.reading { position: sticky; top: calc(var(--bar-h) + 1.5rem); height: calc(100svh - var(--bar-h) - var(--status-h) - 3rem); }
 .diff { align-self: start; }
 .diff section.is-read h2 { color: var(--s); }
 .rel h1 { font-size: clamp(2.4rem, 1rem + 3.9vw, 4.6rem); white-space: nowrap; }
@@ -14,7 +14,9 @@
 .assets { width: 100%; margin-top: 2rem; border-collapse: collapse; font: 500 0.9375rem/1.5 var(--mono); }
 .assets caption { padding-bottom: 0.4rem; text-align: start; font-size: 0.8125rem; color: var(--dim); }
 .assets :is(th, td) { padding-block: 0.55rem; border-top: 1px solid var(--line); text-align: start; font-weight: 500; }
-.assets td { text-align: end; color: var(--dim); white-space: nowrap; }
+.assets th { overflow-wrap: anywhere; }
+.assets th span { display: block; font-size: 0.8125rem; color: var(--dim); }
+.assets td { text-align: end; vertical-align: top; color: var(--dim); white-space: nowrap; }
 .diff section > header { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.2rem; }
 .diff .made-of { margin: 0; padding: 0; }
 .diff .made-of li { padding: 0; }
@@ -30,6 +32,7 @@
 .diff section[data-sign='~'] { --s: var(--warn); }
 .diff section[data-sign='!'] { --s: var(--bad); }
 .diff h2 { font-size: 1.125rem; letter-spacing: -0.02em; font-weight: 600; }
+html[data-theme='binary'] .diff h2[data-at]::before { font-size: 0.75rem; margin-bottom: 0.3rem; }
 .diff section > ul { list-style: none; padding: 0; margin-top: 0.6rem; }
 .diff section > ul > li { position: relative; padding: 0.3rem 0 0.3rem 1.7rem; }
 .diff section > ul > li::before { position: absolute; left: 0.15rem; font: 700 1rem/1.6 var(--mono); color: var(--s); content: '+'; }

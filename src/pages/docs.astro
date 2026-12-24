@@ -47,15 +47,22 @@ const ways = [
           <a class="btn" href={page('cli')}><span>Command line</span></a>
         </div>
       </div>
-      <Beside about={start} />
+      <div class="look">
+        <Beside about={start} />
+        <p class="meta" data-beside-note>The packages behind the tutorial. Point at a page below to see what it is about.</p>
+      </div>
     </header>
     <nav class="want pane" aria-labelledby="want">
       <div class="pane-bar"><h2 id="want" class="pane-name">I want to</h2></div>
       <ul>{ways.map(([what, slug, how]) => <li><a href={page(slug)}>{what}</a>{how.startsWith('pyx') ? <code>{how}</code> : /\+/.test(how) ? <kbd>{how}</kbd> : <span>{how}</span>}</li>)}</ul>
     </nav>
+    <section class="first">
+      <h2>{sections[0].title}</h2>
+      <ol>{sections[0].pages.map((d) => <li data-lights={about(d)}><a href={to(d.path)}>{d.title}</a><p>{d.summary}</p></li>)}</ol>
+    </section>
     <div class="parts">
-      {sections.map((s) => (
-        <section class={`of-${s.title.split(' ')[0].toLowerCase()}`}>
+      {sections.slice(1).map((s) => (
+        <section>
           <h2>{s.title}</h2>
           <ul class="index">{s.pages.map((d) => <li data-lights={about(d)}><a href={to(d.path)} title={d.summary}>{d.title}</a></li>)}</ul>
         </section>

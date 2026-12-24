@@ -16,8 +16,8 @@
 .explore [data-node] { position: relative; }
 .explore [data-node].is-on { box-shadow: inset 2px 0 var(--c); padding-inline-start: 0.7rem; background: var(--raised); }
 .explore .is-on p { color: var(--text); }
-.explore [data-node] .show { min-height: 1.75rem; margin-top: 0.25rem; padding: 0; font: 500 0.8125rem/1.4 var(--mono); color: var(--dim); background: none; border: 0; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.22em; cursor: pointer; }
-.explore [data-node] .show:hover { color: var(--strong); text-decoration-color: var(--c); }
+.explore [data-node].is-live { cursor: pointer; }
+.explore [data-node].is-live:hover { background: var(--pane-solid); box-shadow: 0.7rem 0 var(--pane-solid), -0.7rem 0 var(--pane-solid); }
 @media (max-width: 959px) {
   .explore { display: flex; flex-direction: column-reverse; height: auto; }
   .explore .stage { position: relative; height: 72svh; }

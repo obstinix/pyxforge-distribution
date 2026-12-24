@@ -2,11 +2,10 @@
 import { BIOS } from '../../panels/vga';
 import Pane from './Pane.astro';
 ---
-<Pane kind="machine" name="machine" title="Machine" note="80 × 25, 16-bit real mode">
+<Pane kind="machine" name="machine" title="Machine" note="80 × 25 text">
   <div class="out">
     <div class="tube">
       <canvas data-tube aria-hidden="true"></canvas>
-      <i data-cursor aria-hidden="true"></i>
       <pre class="words"><span>{BIOS}</span><span data-vga></span></pre>
     </div>
     <div class="com"><h4>COM1</h4><pre data-com role="region" aria-label="Serial port, COM1" tabindex="0"></pre></div>
@@ -14,16 +13,13 @@ import Pane from './Pane.astro';
 </Pane>
 <style>
   .out { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem 0.75rem; }
-  .tube { flex: 1; min-height: 8rem; position: relative; background: #000; overflow: hidden; }
-  canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+  .tube { position: relative; background: #000; overflow: hidden; }
+  :global(html.js) .tube { aspect-ratio: 80 / 50; }
+  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   /* The words are there for a screen reader, and for everybody where the canvas is not drawn. */
   .words { padding: 0.5rem; font: 450 0.8125rem/1.35 var(--mono); color: #aaa; white-space: pre-wrap; overflow-wrap: anywhere; }
   :global(html.js) .words { position: absolute; inset: 0; clip-path: inset(50%); }
-  i { position: absolute; left: 0; top: 0; width: 8px; height: 2px; background: #aaa; }
-  :global(html:not(.js)) i { display: none; }
   .com { display: flex; align-items: center; min-height: 2rem; background: var(--deep); border: 1px solid var(--line); }
   h4 { padding: 0 0.7rem; font: 500 0.75rem/1 var(--mono); color: var(--dim); }
   .com pre { flex: 1; min-width: 0; padding: 0.3rem 0.7rem 0.3rem 0; font: 500 0.8125rem/1.4 var(--mono); color: var(--strong); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 4.4rem; overflow: auto; }
-  @media (prefers-reduced-motion: no-preference) { i { animation: blink 0.53s steps(1) infinite alternate; } }
-  @keyframes blink { 50% { opacity: 0; } }
 </style>

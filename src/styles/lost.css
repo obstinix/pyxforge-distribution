@@ -1,5 +1,5 @@
 .lost { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; padding-top: clamp(3rem, 8vw, 7rem); }
-.lost h1 { max-width: 11em; }
+.lost h1 { font-size: clamp(2.1rem, 1rem + 2.6vw, 3.4rem); text-wrap: wrap; }
 .lost .lede { margin-top: 1.3rem; }
 .lost .acts { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.8rem; }
 .faults { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }

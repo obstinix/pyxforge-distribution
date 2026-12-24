@@ -153,7 +153,7 @@ function sector(root: HTMLElement): void {
     }
     cells.forEach((x, k) => x.classList.toggle('is-same', k >= from && k < from + n && n < 100));
     const was = machine.typed.has(i) ? `, was ${hex(BOOT_BIN[i], 2)}` : span[3] ? `, line ${span[3]}` : '';
-    what.textContent = `${hex(i, 3)}  ${hex(v, 2)}  ${v > 31 && v < 127 ? `'${String.fromCharCode(v)}'` : ' · '}  ${name.replace(/^message: (?=“)/, 'message ')}${was}`;
+    what.textContent = `${hex(i, 3)} ${hex(v, 2)} ${v > 31 && v < 127 && i < CODE ? `'${String.fromCharCode(v)}' ` : ''}${name.replace(/^message: /, '')}${was}`;
     if (document.activeElement !== field) field.value = hex(v, 2);
   };
   // ---- typing over a byte
@@ -230,7 +230,7 @@ function sector(root: HTMLElement): void {
 // ---- the machine's screen and serial port ----------------------------------------------------
 function screen(root: HTMLElement): void {
   const [words, com] = [$('[data-vga]', root)!, $('[data-com]', root)!];
-  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, $('[data-cursor]', root)!);
+  const show = vga($<HTMLCanvasElement>('[data-tube]', root)!, (cols) => ($('.pane-bar .note', root)!.textContent = `${cols} × 25 text`));
   machine.listen(({ cpu }) => {
     words.textContent = cpu.screen.replace(/\r/g, '');
     com.textContent = cpu.serial.replace(/\r/g, '').replace(/[\0-\x09\x0b-\x1f]/g, '·').slice(-600);

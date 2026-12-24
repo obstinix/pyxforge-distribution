@@ -17,7 +17,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       {installer && release ? (
         <Fragment>
           <p class="lede">{status === 'Beta' ? 'Ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
-          <div class="acts"><Download /><button type="button" class="btn copy touch-only" data-copy={installer.url} hidden><span data-label>Copy the link for your PC</span></button></div>
+          <div class="acts"><Download /></div>
           <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a></p>
           <div class="ask">
             <h2>Windows will ask once</h2>
@@ -97,11 +97,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
   </section>
   </div>
 
-  <section class="others wrap">
-    <div><h2>Linux</h2><p>Supported, and built from source for now. <a href={LINUX_URL}>The commands are in the README</a>.</p></div>
-    <div><h2>macOS</h2><p>Not supported.</p></div>
-    <div><h2>Earlier versions</h2><p><a href={RELEASES_URL}>GitHub Releases</a> has every version and every file.</p></div>
-  </section>
+  <p class="others wrap"><span><strong>Linux</strong>: supported, and built from source for now, with <a href={LINUX_URL}>the commands in the README</a>.</span> <span><strong>macOS</strong>: not supported.</span> <span><strong>Earlier versions</strong>: every file is on <a href={RELEASES_URL}>GitHub Releases</a>.</span></p>
 </Base>
 <script>
   import '../ui/hash';

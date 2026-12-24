@@ -101,6 +101,7 @@ export const CHAR_VS = /* glsl */ `${COMMON}${SHEETS}${ATLAS_GLSL}
     // Seen from behind, or edge on, text is only its shadow.
     float a = side < 0. ? .16 : smoothstep(.02, .32, side);
     if (kind == 1) a *= .72;
+    if (!title) a *= 1. - .85 * smoothstep(44., 51.5, cell.x);
     float f = fog(p);
     vColor = vec4(mix(mix(col, group, uTint) * light * (1. + state.x * .25 + state.z * .2), uBack, f), a * state.w * (1. - state.y * .88));
     vUv = vec3(atlasUv(g, k), step(.5, c));
@@ -147,7 +148,8 @@ export const LINK_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     vec3 col = mix(mix(mix(uFaint, uText, .3), uGroups[uGroupOf[int(l.y)]], .35), mix(uGroups[uGroupOf[int(l.y)]], uAccent, .35), m.x);
     // When a package is done, light runs back along its links to the packages that waited for it.
     float pulse = m.w > 0. && m.w < 1. ? pow(max(0., 1. - abs(t - (1. - m.w)) * 7.), 2.) : 0.;
-    float alpha = mix(.6, 1., m.x) * (1. - m.y * .93) + pulse * .9 * (1. - m.y);
+    // It lets go before it would pass in front of the eye.
+    float alpha = (mix(.6, 1., m.x) * (1. - m.y * .93) + pulse * .9 * (1. - m.y)) * smoothstep(9., 20., distance(p, uEye));
     vColor = vec4(mix(mix(col, uGroups[uGroupOf[int(l.y)]] * 1.25, pulse), uBack, f * .92), alpha * ends * fade);
     int g = int(aLink.z);
     if (uMix > .02 && uMix < .98 && g > 0) g = 1 + int(hash(float(aLink.y) + floor(uTime * 20.)) * 93.);
@@ -212,6 +214,7 @@ export const SCREEN_FS = /* glsl */ `
   uniform vec4 uTerm;   // where the terminal's text starts in the picture, and one character of it
   uniform vec3 uRows;   // how many rows, where they end, and a height where there is nothing
   uniform float uBoot;  // seconds since it was run
+  uniform int uSay[24]; uniform int uSays;  // what the machine of this page has printed, or -1 for the picture's own words
   in vec2 vUv; in float vFog; out vec4 color;
   ${ATLAS_GLSL}
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -232,6 +235,12 @@ export const SCREEN_FS = /* glsl */ `
         vec2 blank = vec2(uTerm.x, uRows.z);
         pic = mix(texture(uPicA, blank).rgb, texture(uPicB, blank).rgb, side);
         if (row == last && q.x < max(0., floor(typed)) + 1.) pic = uText;
+      }
+      if (row == last && uSays >= 0) {
+        int k = int(floor(q.x));
+        pic = mix(texture(uPicA, vec2(uTerm.x, uRows.z)).rgb, texture(uPicB, vec2(uTerm.x, uRows.z)).rgb, side);
+        if (k >= 0 && k < uSays) pic = mix(pic, uText, texture(uAtlas, vec3(atlasUv(uSay[k], fract(q)), side), -.8).r);
+        else if (k == uSays && uBoot < 90.) pic = uText;
       }
     }
     vec3 mean = mix(textureLod(uPicA, (cell + .5) / cells, 4.).rgb, textureLod(uPicB, (cell + .5) / cells, 4.).rgb, side);

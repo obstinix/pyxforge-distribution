@@ -32,6 +32,7 @@ html {
   --mono: 'PF Source', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --read: 'Atkinson Next', 'Segoe UI', system-ui, sans-serif;
   --display-weight: 560;
+  --head-weight: 600;
   --display-track: -0.045em;
   --r: 10px;
   --r-s: 6px;
@@ -68,6 +69,7 @@ html[data-theme='binary'] {
   --s-com: #a3a3a3; --s-key: #ffffff; --s-str: #9ed8a4; --s-num: #f5c08a; --s-con: #f2b866; --s-att: #d0c4ff;
   --mono: 'PF Binary', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --display-weight: 330;
+  --head-weight: 560;
   --display-track: -0.06em;
   --r: 0px;
   --r-s: 0px;

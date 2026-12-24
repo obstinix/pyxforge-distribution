@@ -114,6 +114,8 @@ export class Scene {
   private linkDim: number[];
   private nameAlpha: number[];
   private hot: number[];
+  /** How far each package is opened. */
+  private open: number[];
   /** Quality: 1 is full. Falls when pictures take too long. */
   detail = 1;
   drawn = 0;
@@ -152,6 +154,7 @@ export class Scene {
     graph.nodes.forEach((p, i) => (this.groupOf[i] = GROUPS.indexOf(p.group)));
     this.light = graph.nodes.map(() => 0);
     this.dim = graph.nodes.map(() => 0);
+    this.open = graph.nodes.map(() => 0);
     this.fade = graph.nodes.map(() => 0);
     this.nameAlpha = graph.nodes.map(() => 0);
     this.linkLight = graph.links.map(() => 0);
@@ -384,17 +387,18 @@ export class Scene {
     const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
     this.graph.nodes.forEach((n, i) => {
       const off = (this.only && !this.only.has(n.group)) || (this.found && !this.found.has(i));
-      let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? 0.5 : 0;
+      let dim = off ? 0.92 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? 0.34 : path && !path.has(i) ? 0.45 : 0;
       // What stands behind the page's words is only a shadow there.
       const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
       if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
       this.dimGoal[i] = dim;
       this.dim[i] += (dim - this.dim[i]) * quick;
-      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : path?.has(i) ? 0.5 : focus < 0 && !this.path && !off ? 0.3 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
+      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : path?.has(i) ? 0.85 : focus < 0 && !this.path && !off ? 0.3 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
       this.light[i] += (this.lightGoal[i] - this.light[i]) * quick;
       // On arrival the graph is assembled from the window outwards.
       const wait = i === shell ? 0 : 0.12 + 0.6 * clamp(length(sub(n.at, this.graph.nodes[shell].at)) / 90, 0, 1);
       this.fade[i] = clamp((this.arrive - wait) / 0.22, 0, 1);
+      this.open[i] += (Number(i === this.chosen) - this.open[i]) * ease(dt, 5);
       const grow = 1 - (1 - this.fade[i]) ** 3;
       const p = this.sim.pos[i];
       this.nodes.set(i, 0, p[0], p[1] - (1 - grow) * 14, p[2], 0.35 + 0.65 * grow);
@@ -411,13 +415,14 @@ export class Scene {
         // In a stack the sheet that is asked for comes to the front of it.
         const front = this.built.sheets[this.built.firstSheet[s.node] + this.graph.nodes[s.node].files.length - 1];
         const z = front === s ? 0.25 : front.z + 0.9 - s.z;
-        this.sheets.set(i, 0, lerp(s.x, front.x, out), lerp(s.y, front.y, out), s.z + z * out, s.scale);
+        const up = 1 + this.open[s.node] * 0.8;
+        this.sheets.set(i, 0, lerp(s.x, front.x, out), lerp(s.y * up, front.y * up, out), s.z + z * out, s.scale);
       }
       this.sheets.set(i, 1, s.yaw, s.node, out, longOf(s.long));
     });
     this.graph.links.forEach(([a, b, files], i) => {
-      const on = focus >= 0 ? (a === focus || b === focus ? 1 : 0) : path?.has(a) && path.has(b) ? 0.75 : 0;
-      const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : focus >= 0 && !on ? 0.72 : 0;
+      const on = focus >= 0 ? (a === focus || b === focus ? 1 : 0) : path?.has(a) && path.has(b) ? 1 : 0;
+      const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : this.chosen >= 0 && !on ? 1 : focus >= 0 && !on ? 0.72 : 0;
       this.linkLight[i] += (on - this.linkLight[i]) * quick;
       this.linkDim[i] += (off - this.linkDim[i]) * quick;
       const pa = this.sim.pos[a];
@@ -441,6 +446,8 @@ export class Scene {
   private glow = 0;
   /** Seconds since the program in it was run. */
   private boot = 99;
+  private said: number[] | null = null;
+  private saying = false;
   /** Seconds of falling; 0 is hanging. */
   private fall = 0;
   screenLit = false;
@@ -460,6 +467,12 @@ export class Scene {
     this.look();
   }
 
+  /** What the machine of this page has printed on its serial port so far. The terminal shows that from now on. */
+  print(text: string, running: boolean): void {
+    this.said = [...text.replace(/[\r\n]/g, '')].slice(0, 24).map(glyph);
+    this.saying = running;
+  }
+
   private window(dt: number, clock: number, quick: number): void {
     const s = this.screen!;
     const n = this.graph.nodes.length;
@@ -467,7 +480,7 @@ export class Scene {
     this.shown = clamp(this.shown + Math.sign(want - this.shown) * Math.min(Math.abs(want - this.shown), this.still ? 1 : dt / 1.1), 0, 1);
     // Once the last package is built the program is linked, and runs.
     const since = clock - Math.max(...this.graph.nodes.map((x) => x.level)) - 1.2;
-    this.boot = clock > -5 && since > 0 ? since / 1.55 : 99;
+    this.boot = this.said ? (this.saying ? 50 : 99) : clock > -5 && since > 0 ? since / 1.55 : 99;
     this.glow += ((this.screenLit ? 1 : Math.exp(-((since - 0.2) ** 2) * 0.9)) - this.glow) * quick;
     this.fall = this.sim.gravity ? Math.min(6, this.fall + (this.still ? 6 : dt)) : Math.max(0, this.still ? 0 : Math.min(this.fall, 1.2) - dt);
     this.nodes.set(n, 0, ...this.placed().at, 0);
@@ -482,20 +495,23 @@ export class Scene {
   private placed(): Place & { turn: Quat } {
     const s = this.screen!;
     const sway = this.still ? 0 : 1;
-    const free = quatYawPitch(this.now.yaw + (0.035 + Math.sin(this.time * 0.4) * 0.012) * sway, -this.now.pitch + Math.sin(this.time * 0.31) * 0.008 * sway);
+    // It faces the eye, so that it can be read.
+    const free = quatYawPitch(this.now.yaw + Math.sin(this.time * 0.4) * 0.004 * sway, -this.now.pitch);
     if (!this.fall) return { ...s, turn: free };
-    const [side, near] = [7, 27];
-    const lie: Vec3 = [side * Math.cos(this.now.yaw) + near * Math.sin(this.now.yaw), FLOOR + s.h * 0.48, near * Math.cos(this.now.yaw) - side * Math.sin(this.now.yaw)];
+    // It was hung for one distance of the camera; the heap is seen from another.
+    const k = Math.min(1, 33 / s.w);
+    const [side, near] = [11, 26];
+    const lie: Vec3 = [side * Math.cos(this.now.yaw) + near * Math.sin(this.now.yaw), FLOOR + s.h * 0.48 * k, near * Math.cos(this.now.yaw) - side * Math.sin(this.now.yaw)];
     if (!this.sim.gravity) {
       const e = 1 - (1 - (1 - this.fall / 1.2)) ** 3;
-      return { ...s, at: [0, 1, 2].map((k) => lerp(lie[k], s.at[k], e)) as Vec3, turn: free };
+      return { w: s.w * lerp(k, 1, e), h: s.h * lerp(k, 1, e), at: [0, 1, 2].map((j) => lerp(lie[j], s.at[j], e)) as Vec3, turn: free };
     }
     const down = Math.sqrt((2 * Math.max(1, s.at[1] - lie[1])) / 46);
     const e = Math.min(1, this.fall / down);
     const after = Math.max(0, this.fall - down);
     const y = after ? lie[1] + Math.abs(Math.sin(after * 7)) * 3.2 * Math.exp(-after * 3.4) : s.at[1] - 23 * this.fall ** 2;
     const lean = -0.24 * (1 - Math.exp(-after * 3));
-    return { ...s, at: [lerp(s.at[0], lie[0], e * e * (3 - 2 * e)), y, lerp(s.at[2], lie[2], e * e * (3 - 2 * e))], turn: quatYawPitch(this.now.yaw + 0.05, lean) };
+    return { w: s.w * lerp(1, k, e), h: s.h * lerp(1, k, e), at: [lerp(s.at[0], lie[0], e * e * (3 - 2 * e)), y, lerp(s.at[2], lie[2], e * e * (3 - 2 * e))], turn: quatYawPitch(this.now.yaw + 0.05, lean) };
   }
 
   /** Gives the window its picture in one of the designs. */
@@ -571,7 +587,7 @@ export class Scene {
       const top = o.n.files.length > 8 ? o.n.r * 0.82 : 4.1 + o.n.files.length * 0.3;
       this.names.set(o.i, 0, top, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
       // A small screen names only the main packages until somebody comes closer.
-      if (path && !path.has(o.i) && lines < 30 && o.n.r < 8) continue;
+      if ((path ? !path.has(o.i) : this.sim.gravity) && lines < 30 && o.n.r < 8) continue;
       if (this.few ? !this.path?.has(o.i) : W0 < 700 && !near && this.now.far > 70 && lines < 27 && o.n.r < 8) continue;
       if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
       const w = o.n.name.length * size * 0.465;
@@ -580,6 +596,12 @@ export class Scene {
       // A name is whole or not there: not cut by an edge, not under the page's own words.
       const [W, H] = [this.w / this.ratio, this.h / this.ratio];
       if (o.i !== focus && (box[0] < 2 || box[1] < 2 || box[2] > W - 2 || box[3] > H - 2)) continue;
+      // Beside an opened package, not on it.
+      if (this.chosen >= 0 && o.i !== this.chosen) {
+        const c = this.project(this.sim.pos[this.chosen]);
+        const [hw, hh] = [SHEET_W * 0.72 * c.px, SHEET_H * 0.8 * c.px];
+        if (box[0] < c.x + hw && box[2] > c.x - hw && box[1] < c.y + hh && box[3] > c.y - hh) continue;
+      }
       // Nor of a package that is hidden by another, or by the window.
       if (this.screen && this.shown > 0.3) {
         const c = this.project(this.placed().at);
@@ -707,6 +729,8 @@ export class Scene {
       gl.uniform4fv(p.u('uTerm'), this.about!.term);
       gl.uniform3fv(p.u('uRows'), this.about!.rows);
       gl.uniform1f(p.u('uBoot'), this.boot);
+      gl.uniform1i(p.u('uSays'), this.said?.length ?? -1);
+      if (this.said?.length) gl.uniform1iv(p.u('uSay'), this.said);
       gl.uniform1f(p.u('uShow'), this.shown);
       gl.uniform1f(p.u('uLight'), this.glow);
       gl.bindVertexArray(this.vao.none);

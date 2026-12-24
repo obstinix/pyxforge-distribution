@@ -23,6 +23,7 @@ const about: Record<string, string[]> = {
 };
 const packages = (name: string) => (about[name] ?? []).map((p) => graph.nodes.find((n) => n.path === `internal/${p}`)!);
 const kinds: Record<string, string> = { installer: 'Installer', portable: 'Portable archive', checksums: 'SHA-256 of the files', sbom: 'What is inside (SPDX)' };
+const order = ['installer', 'portable', 'checksums', 'sbom'];
 const parts = rest.map((p) => {
   const [head, ...body] = p.split('\n');
   const name = head.replace(/^#+\s*/, '');
@@ -46,7 +47,7 @@ const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)
       {release && (
         <table class="assets">
           <caption>Files of this release</caption>
-          <tbody>{release.assets.map((a) => <tr><th scope="row"><a href={a.url}>{kinds[a.kind] ?? a.name}</a></th><td>{formatBytes(a.size)}</td></tr>)}</tbody>
+          <tbody>{[...release.assets].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map((a) => <tr><th scope="row"><a href={a.url}>{a.name}</a>{kinds[a.kind] && <span>{kinds[a.kind]}</span>}</th><td>{formatBytes(a.size)}</td></tr>)}</tbody>
         </table>
       )}
       <ul class="more">
@@ -59,7 +60,7 @@ const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)
     </div>
     <div class="diff pane">
       <div class="pane-bar"><span class="pane-name">What changed</span><span class="note">since the 3.0 previews</span></div>
-      <pre class="stat" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}</b>{'\n'}</span>)}{` ${total} changes in ${changed.length} parts${limits ? `, ${limits} known limits` : ''}`}</pre>
+      <pre class="stat" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count * 4)}</b>{'\n'}</span>)}{` ${total} changes in ${changed.length} parts${limits ? `, ${limits} known limits` : ''}`}</pre>
       {parts.map((p) => (
         <section data-sign={p.sign} data-about={packages(p.name).map((n) => n.path).join(' ')} aria-labelledby={p.id}>
           <header>

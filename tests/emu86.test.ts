@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BOOT_BIN } from '../src/panels/bootbin';
+import { message } from '../src/panels/message';
 import { bootable, decode, listing, makeMemory, reset, run, step, ORG } from '../src/panels/emu86';
 
 describe('emu86 on the real boot.bin', () => {
@@ -69,5 +70,13 @@ describe('a sector somebody typed over', () => {
   it('is not booted without 55 AA at its end', () => {
     expect(bootable(makeMemory())).toBe(true);
     expect(bootable(makeMemory(new Map([[511, 0]])))).toBe(false);
+  });
+  it('prints whatever is written over its message, and its line end', () => {
+    for (const text of ['Hello, ring 0', '', 'x'.repeat(40), 'tab\tand é']) {
+      const c = run(reset(), makeMemory(message(text)));
+      expect(c.serial).toBe(`${text.slice(0, 23).replace(/[^ -~]/g, '?')}\r\n`);
+      expect(c.halted).toBe(true);
+    }
+    expect([...message('PyxForge boot sector OK')].every(([i, v]) => v === makeMemory()[ORG + i])).toBe(true);
   });
 });

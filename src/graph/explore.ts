@@ -49,12 +49,15 @@ async function start(): Promise<void> {
   const { View } = await import('./view');
   const wide = () => innerWidth >= 960;
   const rem = (n: number) => n * parseFloat(getComputedStyle(document.documentElement).fontSize);
-  // Near enough to see that the sheets are files: a few packages at the sides are left for later.
-  const closer = (p: Pose): Pose => ({ ...p, far: p.far * 0.8 });
   const first: Pose = { at: [2, 0, 4], yaw: 0.3, pitch: 0.12, far: 150 };
   view = await View.mount(host, {
     // On a tall screen it is seen from where it is narrowest, and from higher up.
-    pose: (scene) => (!scene ? first : wide() ? closer(scene.poseAll(0.3, 0.12, { left: 24, right: 24, top: 34, bottom: 64 })) : [0.6, 0.9, 1.2, 1.5, 1.8, 2.1].map((yaw) => scene.poseAll(yaw, 0.42, { left: 2, right: 2, top: 30, bottom: 14 })).reduce((a, b) => (b.far < a.far ? b : a))),
+    // Seen from where it fills the room best: all around for a wide window, from higher up on a tall one.
+    pose: (scene) => {
+      if (!scene) return first;
+      const [room, pitch, yaws] = wide() ? [{ left: 30, right: 30, top: 34, bottom: 52 }, 0.2, [0, 0.3, 0.6, 2.9, 3.2, 3.5]] as const : [{ left: 10, right: 10, top: 34, bottom: 14 }, 0.42, [0.6, 0.9, 1.2, 1.5, 1.8, 2.1]] as const;
+      return yaws.map((yaw) => scene.poseAll(yaw, pitch, room)).reduce((a, b) => (b.far < a.far ? b : a));
+    },
     panel: $<HTMLElement>('[data-package]', host) ?? undefined,
     room: () => (wide() ? { left: 16, right: rem(25.5), top: 40, bottom: 60 } : { left: 8, right: 8, top: 56, bottom: host.querySelector('.stage')!.clientHeight * 0.74 }),
     onChoose: (i) => {
@@ -68,12 +71,15 @@ async function start(): Promise<void> {
   const v = view;
   for (const li of items) {
     const i = Number(li.dataset.node);
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'show';
-    b.textContent = 'Show in the graph';
-    b.addEventListener('click', () => v.choose(i));
-    li.append(b);
+    // With the graph there, the row shows its package; the package's panel leads on to its source.
+    const a = li.querySelector('a')!;
+    a.title = 'Show it in the graph';
+    li.classList.add('is-live');
+    li.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || String(getSelection())) return;
+      e.preventDefault();
+      v.choose(i);
+    });
     li.addEventListener('pointerenter', () => ((v.scene.hover = i), v.wake()));
     li.addEventListener('pointerleave', () => ((v.scene.hover = -1), v.wake()));
   }

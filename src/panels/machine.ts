@@ -96,6 +96,12 @@ class Machine {
     this.version++;
     this.reset();
   }
+  /** Types over several bytes at once. */
+  write(bytes: ReadonlyMap<number, number>): void {
+    for (const [i, v] of bytes) v === BOOT_BIN[i] ? this.typed.delete(i) : this.typed.set(i, v);
+    this.version++;
+    this.reset();
+  }
   /** The sector as it was built. */
   restore(): void {
     this.typed.clear();

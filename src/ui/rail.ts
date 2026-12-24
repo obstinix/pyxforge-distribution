@@ -34,7 +34,12 @@ export function mountRail(heads: HTMLElement[]): void {
     let last = -14;
     const gap = Math.min(14, (h - 14) / marks.length);
     marks.forEach((m, i) => {
-      last = Math.max(last + gap, Math.min((tops[i] / long) * h, h - (marks.length - i) * gap));
+      const at = Math.min((tops[i] / long) * h, h - (marks.length - i) * gap);
+      // Several side by side are one place on the way down: the first of them stands for all.
+      const beside = i > 0 && Math.abs(tops[i] - tops[i - 1]) < 4;
+      m.hidden = beside;
+      if (beside) return;
+      last = Math.max(last + gap, at);
       m.style.top = `${last.toFixed(1)}px`;
     });
     follow();

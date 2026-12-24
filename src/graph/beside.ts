@@ -30,12 +30,21 @@ async function start(host: HTMLElement): Promise<void> {
     view.wake();
   };
   const first = host.dataset.beside!;
+  const note = document.querySelector<HTMLElement>('[data-beside-note]');
+  const words = note?.textContent ?? '';
   // A list whose rows are about packages: the one pointed at is looked at.
   for (const row of $$('[data-lights]')) {
-    const go = () => look(row.dataset.lights!);
+    const go = () => {
+      look(row.dataset.lights!);
+      const names = row.dataset.lights!.split(' ').filter(Boolean).map((p) => p.split('/').at(-1));
+      if (note) note.textContent = names.length ? `${row.querySelector('a')!.textContent}: ${names.join(', ')}` : words;
+    };
     row.addEventListener('pointerenter', go);
     row.addEventListener('focusin', go);
-    row.addEventListener('pointerleave', () => look(first));
+    row.addEventListener('pointerleave', () => {
+      look(first);
+      if (note) note.textContent = words;
+    });
   }
   // Sections that are about packages: the one being read.
   const parts = $$('[data-about]');

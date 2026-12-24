@@ -14,7 +14,7 @@ const sourceOf = (path: string) => `${graph.repo}/tree/${graph.tag ?? graph.comm
 export interface Stop {
   /** The element whose middle, at the middle of the screen, means the camera is here. */
   el: HTMLElement;
-  pose: () => Pose;
+  pose: (scene: Scene) => Pose;
   group: Group | null;
 }
 export interface Options {
@@ -28,6 +28,8 @@ export interface Options {
   onStop?: (group: Group | null) => void;
   /** The box of the canvas the app's window hangs in at first, or null when there is no room. */
   window?: () => { x: number; y: number; w: number; h: number } | null;
+  /** Something solid between two parts of the page: while it fills the screen nothing is drawn. */
+  cover?: HTMLElement;
   /** Called when the window is clicked. */
   onScreen?: () => void;
   /** What the panel and the controls cover while a package is open. */
@@ -48,6 +50,7 @@ export class View {
   readonly scene: Scene;
   private canvas: HTMLCanvasElement;
   private visible = false;
+  private covered = false;
   private frame = 0;
   private last = 0;
   private slow = 0;
@@ -108,14 +111,14 @@ export class View {
     const max = r.width < 700 ? 2 : 1.75;
     this.scene.resize(this.canvas.clientWidth, this.canvas.clientHeight, Math.max(0.75, Math.min(max, devicePixelRatio || 1) * this.quality));
     this.dirty = 2;
-    if (this.o.window) this.scene.hang(this.o.window(), this.o.stops?.[0].pose() ?? this.o.pose(this.scene));
+    if (this.o.window) this.scene.hang(this.o.window(), this.o.stops?.[0].pose(this.scene) ?? this.o.pose(this.scene));
     if (this.scene.chosen < 0) this.travel();
     this.wake();
   }
 
   wake(): void {
     this.dirty = Math.max(this.dirty, 2);
-    if (!this.frame && this.visible && !document.hidden) {
+    if (!this.frame && this.visible && !this.covered && !document.hidden) {
       this.last = performance.now();
       this.frame = requestAnimationFrame(this.tick);
     }
@@ -123,7 +126,7 @@ export class View {
 
   private tick = (now: number): void => {
     this.frame = 0;
-    if (!this.visible || document.hidden) return;
+    if (!this.visible || this.covered || document.hidden) return;
     const ms = now - this.last;
     this.last = now;
     this.govern(ms);
@@ -177,6 +180,8 @@ export class View {
   private base: Pose | null = null;
   /** Follows the page: between two parts of the text the camera is between their two places. */
   travel(jump = false): void {
+    const c = this.o.cover?.getBoundingClientRect();
+    this.covered = !!c && c.top <= this.canvas.getBoundingClientRect().top && c.bottom >= innerHeight;
     const stops = this.o.stops;
     const home = this.o.pose(this.scene);
     let pose = home;
@@ -191,12 +196,12 @@ export class View {
       if (i < 0) i = stops.length;
       const a = i > 0 ? stops[i - 1] : null;
       const b = stops[Math.min(i, stops.length - 1)];
-      if (!a) pose = stops[0].pose();
-      else if (i >= stops.length) pose = a.pose();
+      if (!a) pose = stops[0].pose(this.scene);
+      else if (i >= stops.length) pose = a.pose(this.scene);
       else {
         const t = clamp(-at[i - 1] / (at[i] - at[i - 1]), 0, 1);
         const e = t * t * (3 - 2 * t);
-        const [p, q] = [a.pose(), b.pose()];
+        const [p, q] = [a.pose(this.scene), b.pose(this.scene)];
         const [ps, qs] = [p.shift ?? [0, 0], q.shift ?? [0, 0]];
         // Between two places the camera draws back a little, to show how they are joined.
         pose = { at: [0, 1, 2].map((k) => lerp(p.at[k], q.at[k], e)) as Vec3, yaw: lerp(p.yaw, q.yaw, e), pitch: lerp(p.pitch, q.pitch, e), far: lerp(p.far, q.far, e) + Math.sin(e * Math.PI) * 22, shift: [lerp(ps[0], qs[0], e), lerp(ps[1], qs[1], e)] };
@@ -215,7 +220,7 @@ export class View {
     this.base = pose;
     this.hush();
     // What has fallen is looked at where it lies.
-    this.scene.go(this.scene.sim.gravity ? { ...pose, ...FALLEN, shift: [(pose.shift?.[0] ?? 0) * 1.35, pose.shift?.[1] ?? 0] } : pose, 4.5);
+    this.scene.go(this.scene.sim.gravity ? { ...pose, ...FALLEN, shift: [Math.min(0, (pose.shift?.[0] ?? 0) * 1.12), 0] } : pose, 4.5);
     if (jump) this.scene.jump();
     this.wake();
   }

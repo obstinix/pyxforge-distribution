@@ -36,7 +36,8 @@
 /* The overview: what most people come for, and everything there is. */
 .over { padding-top: clamp(2.5rem, 6vw, 5.5rem); }
 .over header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; }
-.over .beside { height: clamp(17rem, 38svh, 25rem); border: 0; background: none; }
+.over .beside { height: clamp(16rem, 36svh, 24rem); border: 0; background: none; -webkit-mask: linear-gradient(transparent, #000 18%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent); mask: linear-gradient(transparent, #000 18%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.look .meta { text-align: center; }
 .over header .lede { margin-top: 1.1rem; }
 .over header .meta { margin-top: 0.8rem; }
 .want { margin-top: clamp(1.75rem, 3vw, 2.75rem); background: var(--pane-solid); overflow: hidden; }
@@ -48,13 +49,20 @@
 .want a { font: 550 1rem/1.35 var(--mono); letter-spacing: -0.025em; text-decoration: none; }
 .want a::after { content: ''; position: absolute; inset: 0; }
 .want li:hover a { color: var(--accent-lit); }
-.want :is(kbd, code, span) { flex: none; font-size: 0.8125rem; color: var(--dim); }
-.over .parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 2.25rem clamp(1.25rem, 2.6vw, 3rem); margin-top: clamp(2.5rem, 5vw, 4rem); }
-.of-start { grid-area: 1 / 1; } .of-help { grid-area: 2 / 1; } .of-guides { grid-area: 1 / 2 / 3; } .of-reference { grid-area: 1 / 3 / 3; } .of-under { grid-area: 1 / 4 / 3; }
-.over .parts h2 { font-size: 1.375rem; }
+.want :is(kbd, code, span) { flex: none; font: 500 0.8125rem/1.5 var(--mono); color: var(--dim); }
+.first { margin-top: clamp(2rem, 4vw, 3.25rem); }
+.first ol { list-style: none; padding: 0; margin-top: 0.8rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 2.6vw, 3rem); }
+.first li { position: relative; padding: 0.7rem 0 0.9rem; border-top: 2px solid var(--edge); }
+.first li:hover { border-color: var(--accent); }
+.first a { font: 600 1.125rem/1.35 var(--mono); letter-spacing: -0.03em; text-decoration: none; }
+.first a::after { content: ''; position: absolute; inset: 0; }
+.first li:hover a { color: var(--accent-lit); }
+.first p { margin-top: 0.3rem; color: var(--dim); font-size: 0.9688rem; }
+.over .parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem clamp(1.25rem, 2.6vw, 3rem); margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+.over :is(.parts, .first) h2 { font-size: 1.375rem; font-weight: var(--head-weight); letter-spacing: -0.03em; }
 .index { list-style: none; padding: 0; margin-top: 0.7rem; border-top: 1px solid var(--line); }
 .index li { position: relative; border-bottom: 1px solid var(--line); }
-.index a { display: block; padding: 0.42rem 0; font: 500 0.9688rem/1.4 var(--mono); letter-spacing: -0.025em; text-decoration: none; }
+.index a { display: block; padding: 0.42rem 0; font: 450 0.9688rem/1.4 var(--mono); letter-spacing: -0.025em; text-decoration: none; }
 .index li:hover a { color: var(--accent-lit); }
 .index a:hover { text-decoration: underline; }
 
@@ -76,12 +84,9 @@
 .diagram .word { font-size: 11.5px; fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--deep); stroke-width: 5px; }
 .diagram .word.is-beside { text-anchor: start; }
 
-@media (max-width: 1199px) {
-  .over .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
-  .of-start { grid-area: 1 / 1; } .of-help { grid-area: 2 / 1; } .of-guides { grid-area: 1 / 2 / 3; } .of-reference { grid-area: 3 / 1; } .of-under { grid-area: 3 / 2; }
-}
-@media (max-width: 899px) { .over header { grid-template-columns: minmax(0, 1fr); } .over .beside { display: none; } .want ul { columns: 1; } }
-@media (max-width: 699px) { .over .parts { display: block; } .over section + section { margin-top: 2.25rem; } .want li { padding-inline: 0.85rem; } }
+@media (max-width: 1099px) { .over .parts, .first ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899px) { .over header { grid-template-columns: minmax(0, 1fr); } .look { display: none; } .want ul { columns: 1; } }
+@media (max-width: 599px) { .over .parts, .first ol { grid-template-columns: minmax(0, 1fr); } .want li { padding-inline: 0.85rem; } }
 @media (max-width: 1279px) {
   .docs { grid-template-columns: 16rem minmax(0, 1fr); }
   .on-page { display: none; }
