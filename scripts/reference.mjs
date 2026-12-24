@@ -30,6 +30,8 @@ try {
   const data = JSON.parse(out.slice(out.indexOf('{')));
   // What this computer and this build are, is not reference.
   for (const p of data.settings) p.settings = p.settings.filter((s) => !/^Version /.test(s.title));
+  // The shell a new terminal starts is the best one that is installed.
+  for (const p of data.settings) for (const s of p.settings) if (s.title === 'Shell') delete s.default;
   data.commands = data.commands.filter((c) => !/^Version /.test(c.title));
   let tag = null;
   try {

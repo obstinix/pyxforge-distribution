@@ -2919,8 +2919,7 @@
      "title": "Shell",
      "description": "The program new terminal sessions run; sessions already open keep theirs. Command blocks need PowerShell, bash, zsh or fish.",
      "preference": "terminal.shell",
-     "control": "choice",
-     "default": "Windows PowerShell"
+     "control": "choice"
     },
     {
      "title": "Command blocks",
