@@ -53,6 +53,8 @@ function editor(root: HTMLElement): void {
     }
   };
   machine.listen(follow);
+  // Pulled off the page it has another size: the line it is at stays in sight.
+  new ResizeObserver(() => follow(machine.now)).observe($('.lines', root)!.parentElement!);
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-break]');
     if (!b) return;
@@ -89,7 +91,7 @@ function debuggerPanel(root: HTMLElement): void {
   const now = $('[data-now]', root)!;
   const state = $('[data-state]', root)!;
   const goBtn = $<HTMLButtonElement>('[data-go]', root)!;
-  const ahead = $$('[data-ahead] li', root);
+  const [mem, stack, where] = [$('[data-mem]', root)!, $('[data-stack]', root)!, $('[data-mem-at]', root)!];
   const flash = (el: HTMLElement, changed: boolean) => el.classList.toggle('is-changed', changed);
   machine.listen((m: Moment) => {
     const { cpu, was } = m;
@@ -105,14 +107,21 @@ function debuggerPanel(root: HTMLElement): void {
       flash(el, old !== null && old !== v);
     }
     now.textContent = m.next.text;
-    let a = m.next.at;
-    for (const li of ahead) {
-      const i = machine.decodeAt(a);
-      li.children[0].textContent = hex(i.at);
-      li.children[1].textContent = i.bytes.map((b) => hex(b, 2)).join(' ');
-      li.children[2].textContent = i.text;
-      a += i.len;
-    }
+    // What si points at: the letter that lodsb takes next, and the ones after it.
+    const inside = cpu.si >= ORG && cpu.si < ORG + 512;
+    where.textContent = inside ? hex(cpu.si) : 'not in the sector yet';
+    const from = inside ? cpu.si : ORG + 0x31;
+    mem.replaceChildren(
+      ...[0, 1, 2].map((k) => {
+        const row = machine.peek(from + k * 8, 8);
+        const li = document.createElement('li');
+        const first = Object.assign(document.createElement('b'), { textContent: hex(row[0], 2) });
+        li.append(Object.assign(document.createElement('span'), { textContent: hex(from + k * 8) }), ' ', k || !inside ? hex(row[0], 2) : first, ` ${row.slice(1).map((x) => hex(x, 2)).join(' ')}  ${row.map((x) => (x > 31 && x < 127 ? String.fromCharCode(x) : '.')).join('')}`);
+        return li;
+      }),
+    );
+    const words = Math.max(0, Math.min(4, (ORG - cpu.sp) / 2));
+    stack.textContent = words ? Array.from({ length: words }, (_, k) => machine.peek(cpu.sp + k * 2, 2)).map(([lo, hi]) => hex(lo | (hi << 8))).join(' ') : 'empty';
     const stuck = cpu.fault && (cpu.fault === 'refused' ? 'The BIOS did not start it: the sector does not end in 55 aa' : `Stopped at ${hex(cpu.ip)}: this small emulator does not know ${m.next.text}`);
     const paused = stuck ? stuck : m.running ? 'Running' : cpu.halted ? `Halted after ${cpu.steps} instructions` : cpu.steps ? `Paused at ${hex(cpu.ip)}, ${cpu.steps} ${cpu.steps === 1 ? 'instruction' : 'instructions'} run` : `Paused at ${hex(ORG)}, before the first instruction`;
     state.textContent = paused;

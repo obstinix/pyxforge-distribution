@@ -16,6 +16,6 @@ const tabs = [['/explore', 'Explore'], ['/docs', 'Docs'], ['/releases', 'Release
   </button>
   <div class="bar-end">
     <a class="btn btn-main btn-small" href={to('/download')} aria-current={here('/download') ? 'page' : undefined}><span>Download</span></a>
-    <button type="button" class="btn btn-bare btn-small menu-btn" data-palette="menu" aria-haspopup="dialog"><span>Menu</span></button>
+    <button type="button" class:list={['btn btn-bare btn-small menu-btn', (here('/releases') || here('/download')) && 'is-here']} data-palette="menu" aria-haspopup="dialog"><span>Menu</span></button>
   </div>
 </header>

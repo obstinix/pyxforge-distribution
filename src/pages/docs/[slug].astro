@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import DocsNav from '../../components/DocsNav.astro';
 import Beside from '../../components/Beside.astro';
+import Follow from '../../components/panels/Follow.astro';
 import { docs, type Doc } from '../../lib/docs';
 import { REPO_URL } from '../../lib/site';
 import { to } from '../../lib/url';
@@ -21,11 +22,6 @@ const contents = top.length > 1 ? (top.length < 12 ? doc.headings.filter((h) => 
         <p class="meta">{doc.section}</p>
         <h1>{doc.title}</h1>
         <p class="lede">{doc.summary}</p>
-        {doc.packages.length > 0 && (
-          <ul class="made-of" aria-label="The packages this page describes">
-            {doc.packages.map((p) => <li data-group={p.group}><a href={`${to('/explore')}#${p.path}`}>{p.path.replace(/^internal\//, '')}</a></li>)}
-          </ul>
-        )}
       </header>
       {contents.length > 2 && (
         <details class="on-page-small">
@@ -34,6 +30,15 @@ const contents = top.length > 1 ? (top.length < 12 ? doc.headings.filter((h) => 
         </details>
       )}
       <div class="prose" set:html={doc.html} />
+      {doc.packages.length > 0 && (
+        <section class="behind" aria-labelledby="behind">
+          <h2 id="behind">The code behind this page</h2>
+          <ul class="made-of" aria-label="The packages this page describes">
+            {doc.packages.map((p) => <li data-group={p.group}><a href={`${to('/explore')}#${p.path}`}>{p.path.replace(/^internal\//, '')}</a></li>)}
+          </ul>
+          <Beside about={doc.packages.map((p) => p.path)} />
+        </section>
+      )}
       <nav class="turn" aria-label="Previous and next page">
         {before ? <a rel="prev" href={to(before.path)}><span>Previous</span>{before.title}</a> : <span></span>}
         {after ? <a rel="next" href={to(after.path)}><span>Next</span>{after.title}</a> : <span></span>}
@@ -41,7 +46,7 @@ const contents = top.length > 1 ? (top.length < 12 ? doc.headings.filter((h) => 
       <p class="meta wrong">Something wrong or missing here? <a href={`${REPO_URL}/issues/new/choose`}>Say so</a>.</p>
     </article>
     <aside class="on-page" data-sticky>
-      {doc.packages.length > 0 && <Beside about={doc.packages.map((p) => p.path)} />}
+      {doc.slug === 'tutorial' && <Follow />}
       {contents.length > 2 && (
         <nav aria-label="On this page" data-spy>
           <h2>On this page</h2>

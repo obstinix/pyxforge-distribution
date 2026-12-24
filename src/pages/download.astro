@@ -44,6 +44,16 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
 
     {installer && (
       <div>
+          <div class="needs" id="requirements">
+            <h2>What it needs</h2>
+            <ul>
+              <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
+              <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
+              <li>No administrator rights: it installs for your account only</li>
+            </ul>
+            <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
+            {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
+          </div>
       <section class="hash pane" data-hash data-sha={installer.sha256} aria-labelledby="hash-title">
         <div class="pane-bar"><h2 id="hash-title" class="pane-name">SHA-256</h2><span class="note">{installer.name}</span></div>
         <div class="hash-in">
@@ -69,16 +79,6 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
           </details>
         </div>
       </section>
-          <div class="needs" id="requirements">
-            <h2>What it needs</h2>
-            <ul>
-              <li>64-bit Windows 10 version 1809 or later, or Windows 11</li>
-              <li>A graphics driver with OpenGL 2.1: any from the last decade</li>
-              <li>No administrator rights: it installs for your account only</li>
-            </ul>
-            <p>Git comes with it. Compilers, NASM, GDB and QEMU can be installed from inside PyxForge when you need them. <a href={to('/docs/requirements')}>All requirements</a></p>
-            {portable && <p>Prefer not to install? <a href={portable.url}>{portable.name}</a> is the same program: unzip it and run <code>PyxForge.exe</code>.</p>}
-          </div>
       </div>
     )}
   </div>

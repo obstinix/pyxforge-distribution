@@ -47,7 +47,10 @@ function room(): void {
 }
 
 function place(b: Loose): void {
-  b.el.style.transform = `translate(${(b.x - b.w / 2).toFixed(2)}px, ${(b.y - b.h / 2).toFixed(2)}px) rotate(${b.a.toFixed(4)}rad)`;
+  // At rest it lies straight and on whole pixels, or its text would be soft.
+  const rest = (b.asleep || b.parked) && Math.abs(Math.atan2(Math.sin(b.a), Math.cos(b.a))) < 0.03;
+  const [x, y] = [b.x - b.w / 2, b.y - b.h / 2];
+  b.el.style.transform = rest ? `translate(${Math.round(x)}px, ${Math.round(y)}px)` : `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${b.a.toFixed(4)}rad)`;
 }
 
 /** Moves a panel to another parent without losing how far its lists were scrolled. */

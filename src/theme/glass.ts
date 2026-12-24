@@ -88,6 +88,8 @@ async function shatter(at: Pt): Promise<void> {
     cracks = null;
     cover?.remove();
     cover = null;
+    hits = 0;
+    show();
     applyTheme(to);
     await new Promise<void>((done) => {
       const begun = performance.now();

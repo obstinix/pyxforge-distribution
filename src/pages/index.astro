@@ -28,7 +28,7 @@ const session = [cli.runs.build, { ...cli.runs.run, out: cli.runs.run.out }];
 const headline = ['A native editor', 'that builds,', 'boots and debugs', 'operating systems.'];
 const n = (x: number) => x.toLocaleString('en');
 const parts = [
-  { id: 'edit', title: 'Edit', text: 'Tabs in up to three groups, folding, find and replace, and highlighting for the usual languages. Language servers add completion, hover, definitions, references, rename and formatting. Files keep their encoding and every line its own ending.', shot: 'tour-edit', alt: 'The editor with pyxforge.toml and boot.asm side by side, and the outline of boot.asm', links: [['Editor', '/docs/editor'], ['Language servers', '/docs/language-servers']] },
+  { id: 'edit', title: 'Edit', text: 'Assembly, C, Rust, Go and pyxforge.toml, side by side. clangd, asm-lsp, rust-analyzer and gopls complete, rename and find definitions. A click beside an instruction sets a breakpoint, a click on an error goes to its line, and every file keeps its encoding and line endings.', shot: 'tour-edit', alt: 'The editor with pyxforge.toml and boot.asm side by side, and the outline of boot.asm', links: [['Editor', '/docs/editor'], ['Language servers', '/docs/language-servers']] },
   { id: 'build', title: 'Build', text: 'Build steps live in one pyxforge.toml. Errors from GCC, Clang, NASM, MSVC, Cargo and SARIF land in Problems and are marked in the editor. A single file in C, C++, Go, Rust, Python and more runs without any project.', shot: 'tour-problems', alt: 'A C file with two errors, listed in the Problems panel and underlined in the editor', links: [['Building', '/docs/building'], ['pyxforge.toml', '/docs/pyxforge-toml']] },
   { id: 'boot', title: 'Boot', text: 'Run starts QEMU with the image you just built. The guest’s serial port is a terminal session you can type into, QEMU’s monitor is one line away, and a machine’s state can be saved and restored.', shot: 'tour-boot', alt: 'The boot sector running in QEMU: its serial output reads PyxForge boot sector OK', links: [['Virtual machine', '/docs/virtual-machine'], ['Terminal', '/docs/terminal']] },
   { id: 'debug', title: 'Debug', text: 'GDB drives both sides: a C, C++ or Rust program on your computer, or the guest inside QEMU, 16-bit real mode included. Registers with decoded flags, memory, disassembly, the call stack and a map of the boot sector.', shot: 'panel-debug', alt: 'A boot sector paused at line 19 in the debugger, with the registers ax, si and ip marked as changed', links: [['Debugging in QEMU', '/docs/debugging-qemu'], ['Debugging programs', '/docs/debugging-programs']] },
@@ -63,10 +63,11 @@ const parts = [
           </div>
         </div>
         <form class="try pane js-only" data-try aria-label="Boot your own message">
-          <div class="pane-bar"><span class="pane-name">boot.bin</span><span class="note" data-try-note>Type over what it prints</span></div>
+          <div class="pane-bar"><span class="pane-name">boot.bin</span><span class="try-ask">Change its message and boot it</span><span class="note" data-try-note></span></div>
           <div class="try-in">
             <p class="try-hex" data-try-hex aria-hidden="true">{[...'PyxForge boot sector OK'].map((c) => <span>{c.charCodeAt(0).toString(16)}</span>)}</p>
             <label class="sr" for="try-text">The message the boot sector prints</label>
+            <i class="caret" aria-hidden="true"></i>
             <input id="try-text" type="text" value="PyxForge boot sector OK" maxlength="23" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
           </div>
           <button type="submit" class="btn btn-do"><span>Boot it</span></button>
@@ -115,8 +116,8 @@ const parts = [
 
   <section class="whole wrap">
     <header>
-      <h2 data-chars-type>And your own kernel</h2>
-      <p class="lede">A 64-bit kernel in C and assembly: NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB has stopped it at line 23 of <code>kmain.c</code>, in its page allocator. The call stack goes back to the jump into long mode.</p>
+      <h2 data-chars-type>A 64-bit kernel, stopped in its page allocator</h2>
+      <p class="lede">It is C and assembly. NASM, Clang and LLD build it from one <code>pyxforge.toml</code>, QEMU loads the ELF, and GDB stopped it at line 23 of <code>kmain.c</code>. The call stack goes back to the jump into long mode.</p>
     </header>
     <Shot name="kernel" mid="mid-kernel" narrow="narrow-kernel" alt="PyxForge debugging a 64-bit kernel in QEMU, stopped in page_alloc at kmain.c line 23: disassembly on the left, the C source in the middle, 64-bit registers and the call stack page_alloc, kmain, long_mode on the right, and the kernel’s serial output below" sizes="(max-width: 1700px) 94vw, 100rem" />
     <div class="also">

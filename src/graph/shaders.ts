@@ -157,7 +157,7 @@ export const LINK_VS = /* glsl */ `${COMMON}${ATLAS_GLSL}
     vColor = vec4(mix(mix(col, uGroups[uGroupOf[int(l.y)]] * 1.25, pulse), uBack, f * .92), alpha * ends * fade);
     int g = int(aLink.z);
     if (uMix > .02 && uMix < .98 && g > 0) g = 1 + int(hash(float(aLink.y) + floor(uTime * 20.)) * 93.);
-    if (px < 2.6 && g > 0) g = 14; // a full stop
+    if (px < 6. && g > 0) g = 14; // too small to be read: a full stop
     vUv = vec3(atlasUv(g, k), step(.5, uMix));
     if (g == 0 || vColor.a < .01) gl_Position = vec4(2.);
   }`;

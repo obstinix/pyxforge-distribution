@@ -72,16 +72,16 @@ async function start(): Promise<void> {
         const lean = ((graph.nodes[node].files.length - 1) / 2) * 0.087 * 0.62;
         return { window: null, front: [{ node, box: { x: (innerWidth - w) / 2, y: card.top - c.top - 26 - w * (0.4525 + lean) - w / 2, w, h: w } }] };
       }
-      if (at !== 'hero' || innerWidth < 600) return null;
+      if (at !== 'hero') return null;
       if (window && window.y + window.h < 0) return null;
       // The three the headline names, side by side over the window, or over the headline on a tablet: as
       // large as there is room for. In a stack each sheet is a little lower and more to the left.
       const text = $('.hero-text', host)!.getBoundingClientRect();
-      const [x0, x1, foot, high] = window ? [window.x, c.width - 16, window.y - 22, hangBox(true)!.y - 22] : [text.left - c.left, text.right - c.left, text.top - c.top - 26, text.top + scrollY - $('.bar')!.offsetHeight - 26];
+      const [x0, x1, foot, high] = window ? [window.x, window.x + window.w, window.y - 22, hangBox(true)!.y - 22] : [text.left - c.left, text.right - c.left, text.top - c.top - 26, text.top + scrollY - $('.bar')!.offsetHeight - 26];
       const lean = (node: number) => ((graph.nodes[node].files.length - 1) / 2) * (0.62 / 7.13) * 0.62;
       const wideness = verbs.reduce((sum, { node, k }) => sum + k * (1 + 2 * lean(node)), 0);
-      const size = Math.min(((x1 - x0) * 1.04) / wideness, (high - 44) / 1.22);
-      if (size < 100) return { window, front: [] };
+      const size = Math.min((x1 - x0) / wideness, (high - 44) / 1.22);
+      if (size < 80) return { window, front: [] };
       const gap = (x1 - x0 - wideness * size) / 2;
       let x = x0;
       const front = verbs.map(({ node, k }) => {

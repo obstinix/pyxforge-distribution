@@ -30,6 +30,10 @@ class Machine {
   get now(): Moment {
     return { cpu: this.cpu, was: this.was, next: decode(this.mem, this.cpu.ip), done: this.done, running: this.timer !== 0, version: this.version };
   }
+  /** What memory holds from an address on. */
+  peek(at: number, n: number): number[] {
+    return [...this.mem.subarray(at, at + n)];
+  }
   listen(f: Listener): void {
     this.listeners.add(f);
     f(this.now);

@@ -292,6 +292,21 @@ func siteScenes() []scenario {
 			s.ClearNotes()
 			settle(s, 3)
 		}},
+		sc{"card-debug", boot, func(s *shell.Shell) {
+			s.Widths(250, 0, 0)
+			asm(s)
+			run(s, "panel.registers.to.left")
+			run(s, "run.debug")
+			waitIdle(s)
+			for range 9 {
+				run(s, "debug.stepInstruction")
+				settle(s, 14)
+			}
+			run(s, "panel.registers", "view.panel", "view.inspector")
+			settle(s, 20)
+			s.ClearNotes()
+			settle(s, 3)
+		}},
 	)
 	for _, n := range []string{"boot"} {
 		for _, c := range list {
@@ -331,6 +346,9 @@ func siteScenes() []scenario {
 			size := size
 			if strings.HasPrefix(c.name, "tour-") {
 				size = fyne.NewSize(1000, 625)
+			}
+			if c.name == "card-debug" {
+				size = fyne.NewSize(660, 600)
 			}
 			if strings.HasPrefix(c.name, "narrow-") {
 				size = fyne.NewSize(800, 760)

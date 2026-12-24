@@ -12,7 +12,10 @@
 .docs-nav a:active { background: var(--raised); }
 .docs-nav a[aria-current] { color: var(--strong); border-inline-start-color: var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent); }
 .docs-nav .top[aria-current] { background: none; }
-.on-page .beside { height: 12.5rem; margin-bottom: 1.5rem; }
+.behind { max-width: 47rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.behind h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
+.behind .made-of { margin-block: 0.8rem 1rem; }
+.behind .beside { height: 17rem; }
 .on-page a { display: block; padding: 0.25rem 0; color: var(--dim); text-decoration: none; overflow-wrap: anywhere; }
 .on-page .d3 a { padding-inline-start: 1rem; font-size: 0.8125rem; }
 .on-page a[aria-current] { color: var(--accent-lit); }
@@ -67,8 +70,7 @@
 .of-guides .index a { padding: 0; }
 .of-guides .index p { color: var(--dim); font-size: 0.9063rem; line-height: 1.45; }
 .of-help { grid-column: 2 / -1; }
-.of-help .index { display: flex; flex-wrap: wrap; gap: 0 2.5rem; border-top: 1px solid var(--line); }
-.of-help .index li { border: 0; }
+.of-help .index { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(1.25rem, 2.6vw, 3rem); }
 .over .parts { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.25rem clamp(1.25rem, 2.6vw, 3rem); margin-top: clamp(1.75rem, 3vw, 2.75rem); }
 .over :is(.parts, .first) h2 { font-size: 1.375rem; font-weight: var(--head-weight); letter-spacing: -0.03em; }
 .index { list-style: none; padding: 0; margin-top: 0.7rem; border-top: 1px solid var(--line); }

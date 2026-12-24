@@ -1,6 +1,6 @@
 // Explore: the graph at its full size, with search and filters over the same list of packages.
 import { $, $$, calm } from '../ui/env';
-import type { Pose } from './scene';
+import type { Pose, Scene } from './scene';
 
 const host = $('[data-graph-explore]')!;
 const items = $$('[data-node]', host);
@@ -45,6 +45,34 @@ find.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && find.value) ((find.value = ''), narrow());
 });
 
+/** What is shown one after the other until somebody takes over. */
+const TOUR = ['internal/qemu', 'internal/gdb', 'internal/build', 'internal/lsp', 'internal/git', 'internal/term'];
+/** The names of the eight parts, over where each of them is, while the whole can be seen. */
+const lands = $$('[data-land]', host);
+function name(scene: Scene): void {
+  const on = scene.whole && !scene.sim.gravity && !scene.found && scene.chosen < 0;
+  const taken: number[][] = [];
+  const [W, H] = [scene.canvas.clientWidth, scene.canvas.clientHeight];
+  const all = lands.map((el) => {
+    // Over the largest package of the part.
+    const i = scene.graph.nodes.reduce((a, p, k) => (p.group === el.dataset.land && (a < 0 || p.files.length > scene.graph.nodes[a].files.length) ? k : a), -1);
+    const [s, p] = [scene.project(scene.sim.pos[i]), scene.graph.nodes[i]];
+    const m = p.files.length;
+    return { el, x: s.x, y: s.y - (m > 8 ? p.r * 0.85 : 3.3 + 0.31 * (m - 1)) * s.px };
+  });
+  for (const { el, x, y } of all.sort((a, b) => a.y - b.y)) {
+    const [w, h] = [el.offsetWidth, el.offsetHeight];
+    const left = Math.min(W - w - 8, Math.max(8, x - w / 2));
+    // A line above it, where the name of a package that is lit has its place.
+    let t = Math.max(8, y - h - 20);
+    // Two parts that begin at the same height: the second name goes under the first.
+    for (const q of taken) if (left < q[2] && left + w > q[0] && t < q[3] && t + h > q[1]) t = q[3] + 2;
+    taken.push([left, t, left + w, t + h]);
+    el.style.transform = `translate(${Math.round(left)}px, ${Math.round(Math.min(t, H - h - 8))}px)`;
+    el.style.opacity = on ? '1' : '0';
+  }
+}
+
 async function start(): Promise<void> {
   const { View } = await import('./view');
   const wide = () => innerWidth >= 960;
@@ -55,9 +83,12 @@ async function start(): Promise<void> {
     // Seen from where it fills the room best: all around for a wide window, from higher up on a tall one.
     pose: (scene) => {
       if (!scene) return first;
-      const [room, pitch, yaws] = wide() ? [{ left: 30, right: 30, top: 34, bottom: 52 }, 0.2, [0, 0.3, 0.6, 2.9, 3.2, 3.5]] as const : [{ left: 10, right: 10, top: 34, bottom: 14 }, 0.42, [0.6, 0.9, 1.2, 1.5, 1.8, 2.1]] as const;
-      return yaws.map((yaw) => scene.poseAll(yaw, pitch, room)).reduce((a, b) => (b.far < a.far ? b : a));
+      const [room, pitch, yaws] = wide() ? [{ left: 30, right: 30, top: 34, bottom: 52 }, 0.2, [0, 0.3, 0.6, 1.5, 2, 2.5, 2.9, 3.2, 3.5, 4.2, 4.8, 5.4]] as const : [{ left: 10, right: 10, top: 34, bottom: 14 }, 0.42, [0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 3.6, 4, 4.5, 5]] as const;
+      // The packages that are shown one after the other should not be behind the rest.
+      const shown = new Set(scene.graph.nodes.flatMap((n, i) => (TOUR.includes(n.path) ? [i] : [])));
+      return yaws.map((yaw) => scene.poseAll(yaw, pitch, room)).map((p) => [p, p.far + scene.hidden(p, shown) * 12] as const).reduce((a, b) => (b[1] < a[1] ? b : a))[0];
     },
+    held: (scene) => (name(scene), null),
     panel: $<HTMLElement>('[data-package]', host) ?? undefined,
     room: () => (wide() ? { left: 16, right: rem(25.5), top: 40, bottom: 60 } : { left: 8, right: 8, top: 56, bottom: host.querySelector('.stage')!.clientHeight * 0.74 }),
     onChoose: (i) => {
@@ -69,6 +100,16 @@ async function start(): Promise<void> {
   });
   if (!view) return void host.classList.add('is-still');
   const v = view;
+  v.scene.whole = true;
+  // Come closer, and the packages have their names in place of the parts.
+  const far = v.scene.pose.far;
+  const near = () => {
+    v.scene.whole = v.scene.pose.far > far * 0.8;
+    v.wake();
+  };
+  v.canvas.addEventListener('wheel', () => requestAnimationFrame(near), { passive: true });
+  host.addEventListener('click', () => setTimeout(near, 30));
+  host.addEventListener('keyup', near);
   for (const li of items) {
     const i = Number(li.dataset.node);
     // With the graph there, the row shows its package; the package's panel leads on to its source.
@@ -88,7 +129,7 @@ async function start(): Promise<void> {
   // Until somebody takes it in hand the graph explains itself: one package after the other, lit with
   // what it uses, and named below.
   const { graph } = await import('./view');
-  const tour = ['internal/qemu', 'internal/gdb', 'internal/build', 'internal/lsp', 'internal/git', 'internal/term'].map((p) => graph.nodes.findIndex((n) => n.path === p)).filter((i) => i >= 0);
+  const tour = TOUR.map((p) => graph.nodes.findIndex((n) => n.path === p)).filter((i) => i >= 0);
   const words = $('[data-tour]', host)!;
   let k = 0;
   const next = () => {
@@ -97,15 +138,6 @@ async function start(): Promise<void> {
     const names = to.map((j) => graph.nodes[j].name);
     const uses = new Set([i, ...to]);
     v.scene.lead = { node: i, uses };
-    // The camera goes to where all of them can be seen.
-    const room = wide() ? { left: 70, right: 70, top: 70, bottom: 120 } : { left: 24, right: 24, top: 60, bottom: 40 };
-    const from = Array.from({ length: 16 }, (_, n) => (n / 16) * Math.PI * 2).flatMap((yaw) => [0.12, 0.5].map((pitch) => {
-      const q = v.scene.poseAll(yaw, pitch, room, uses);
-      return { ...q, far: Math.max(q.far * 1.08, 58) };
-    }));
-    const p = from.map((q) => [q, v.scene.hidden(q, uses) * 60 + q.far] as const).reduce((a, b) => (b[1] < a[1] ? b : a))[0];
-    const near = (yaw: number) => yaw + Math.round((v.scene.pose.yaw - yaw) / (2 * Math.PI)) * 2 * Math.PI;
-    v.scene.go({ ...p, yaw: near(p.yaw), far: p.far }, 1.6);
     words.replaceChildren(Object.assign(document.createElement('strong'), { textContent: graph.nodes[i].path }), names.length ? ` uses ${names.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : ' stands alone');
     v.wake();
   };
@@ -116,7 +148,6 @@ async function start(): Promise<void> {
     if (!v.scene.lead) return;
     v.scene.lead = null;
     words.textContent = '';
-    if (v.scene.chosen < 0) v.home();
     v.wake();
   };
   for (const e of ['pointerdown', 'keydown', 'wheel']) host.addEventListener(e, stop, { once: true, passive: true });

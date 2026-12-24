@@ -125,7 +125,7 @@ export class Scene {
   private linkLight: number[];
   private linkDim: number[];
   private nameAlpha: number[];
-  /** Where each name stands, over its package or under it. */
+  /** Where each name stands: over its package, or a line higher. */
   private nameAt: number[] = [];
   private hot: number[];
   /** How far each package is opened. */
@@ -422,13 +422,13 @@ export class Scene {
     const clock = this.compile && this.arrive >= 1 && focus < 0 ? ((this.time * 1.55) % (this.compile * 1.55)) - 1.5 : -9;
     this.graph.nodes.forEach((n, i) => {
       const off = (this.only && !this.only.has(n.group)) || (this.found && !this.found.has(i));
-      let dim = off ? 0.92 : this.aside && this.front.has(i) ? 0.62 : near && !near.has(i) ? 0.55 : this.lit && n.group !== this.lit ? (length(sub(this.sim.pos[i], this.eye)) < this.now.far * 0.62 ? 1.15 : 0.34) : path && !path.has(i) ? (this.front.size ? 0.7 : 0.45) : 0;
+      let dim = off ? 0.92 : this.aside && this.front.has(i) ? 0.62 : near && !near.has(i) ? (this.lead?.uses === near ? 0.22 : 0.55) : this.lit && n.group !== this.lit ? (length(sub(this.sim.pos[i], this.eye)) < this.now.far * 0.62 ? 1.15 : 0.34) : path && !path.has(i) ? (this.front.size ? 0.7 : 0.45) : 0;
       // What stands behind the page's words is only a shadow there.
       const seen = this.quiet.length && i !== focus ? this.project(this.sim.pos[i]) : null;
       if (seen && this.quiet.some((q) => seen.x > q[0] && seen.x < q[2] && seen.y > q[1] && seen.y < q[3])) dim = Math.max(dim, 1.12);
       this.dimGoal[i] = dim;
       this.dim[i] += (dim - this.dim[i]) * quick;
-      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? 0.4 : this.lit === n.group ? 0.45 : this.front.has(i) ? 0.7 : path?.has(i) ? 0.85 : focus < 0 && !this.path && !off ? 0.3 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
+      this.lightGoal[i] = Math.max(i === this.hover || i === this.chosen ? 1 : near?.has(i) ? (this.whole ? 1 : 0.4) : this.lit === n.group ? 0.45 : this.front.has(i) ? 0.7 : path?.has(i) ? 0.85 : this.whole && !off ? 0.75 : focus < 0 && !this.path && !off ? 0.3 : 0, Math.exp(-((clock - n.level) ** 2) * 3.2) * 0.95);
       this.light[i] += (this.lightGoal[i] - this.light[i]) * quick;
       // On arrival the graph is assembled from the window outwards.
       const wait = i === shell ? 0 : 0.12 + 0.6 * clamp(length(sub(n.at, this.graph.nodes[shell].at)) / 90, 0, 1);
@@ -460,7 +460,7 @@ export class Scene {
     });
     this.graph.links.forEach(([a, b, files], i) => {
       const on = focus >= 0 ? ((a === focus || b === focus) && near!.has(a) && near!.has(b) ? 1 : 0) : path?.has(a) && path.has(b) ? 1 : 0;
-      const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : this.chosen >= 0 && !on ? 1 : focus >= 0 && !on ? 0.72 : 0;
+      const off = Math.max(this.dim[a], this.dim[b]) > 0.6 ? 1 : this.chosen >= 0 && !on ? 1 : focus >= 0 && !on ? (this.lead?.uses === near ? 0.45 : 0.72) : 0;
       this.linkLight[i] += (on - this.linkLight[i]) * quick;
       this.linkDim[i] += (off - this.linkDim[i]) * quick;
       const pa = this.sim.pos[a];
@@ -496,6 +496,8 @@ export class Scene {
   aside = false;
   /** While nobody has the graph in hand, one package is shown with what it uses. */
   lead: { node: number; uses: Set<number> } | null = null;
+  /** The whole is being looked at: its parts have their names, and packages only when they are lit. */
+  whole = false;
   /** Seconds since a package was put somewhere else: it comes up there. */
   private since: number[] = [];
   /** Packages that are held out to the front. */
@@ -687,8 +689,6 @@ export class Scene {
       const size = clamp((big ? 2.8 : 2.1) * o.s.px, o.i === focus ? 18 : 13, o.i === focus ? 34 : front ? 22 : 28) + (lines > 60 ? 4 : 0);
       const above = big ? o.n.r * 0.82 : front ? 3.45 + o.n.files.length * 0.2 : 3.45 + (o.n.files.length - 1) * 0.31;
       const w = o.n.name.length * size * 0.465;
-      // Over its package, or under it: the first place where it covers nothing else.
-      const under = -above - (size * 1.15) / o.s.px;
       const boxAt = (top: number): Box => [o.s.x - w / 2 - 6, o.s.y - top * o.s.px - size, o.s.x + w / 2 + 6, o.s.y - top * o.s.px + 3];
       this.names.set(o.i, 0, this.nameAt[o.i] ?? above, size * this.ratio, this.nameAlpha[o.i], o.i === focus ? 1 : 0);
       if (path && !path.has(o.i)) continue;
@@ -696,6 +696,9 @@ export class Scene {
       if (this.sim.gravity && lines < 30 && o.n.r < 8) continue;
       if (this.dim[o.i] > 0.8 || this.fade[o.i] < 0.6) continue;
       if (near && !near.has(o.i)) continue;
+      if (this.whole && !near) continue;
+      // Beside the words of a part, only its own packages are spoken of.
+      if (!near && this.lit && o.n.group !== this.lit) continue;
       // The panel beside an opened package has its name.
       if (o.i === this.chosen) continue;
       const must = o.i === focus || front || big;
@@ -713,9 +716,11 @@ export class Scene {
           const c = this.project(this.sim.pos[this.chosen]);
           if (meet(box, [c.x - SHEET_W * 0.72 * c.px, c.y - SHEET_H * 0.8 * c.px, c.x + SHEET_W * 0.72 * c.px, c.y + SHEET_H * 0.8 * c.px])) return false;
         }
-        return big || front || !order.some((q) => q.i !== o.i && meet(box, rooms.get(q.i)!));
+        // It may lie over what is further away, never over what is nearer.
+        return big || front || !order.some((q) => q.i !== o.i && q.s.z < o.s.z && meet(box, rooms.get(q.i)!));
       };
-      const top = free(boxAt(above)) ? above : !big && !front && free(boxAt(under)) ? under : o.i === focus ? above : null;
+      const higher = above + (size * 1.15) / o.s.px;
+      const top = free(boxAt(above)) ? above : near && free(boxAt(higher)) ? higher : o.i === focus || (near && !taken.some((t) => meet(boxAt(above), t))) ? above : null;
       if (top === null) continue;
       this.nameAt[o.i] = top;
       taken.push(boxAt(top));

@@ -1,6 +1,6 @@
 // What controls do while they are pointed at. The line under a control starts where the pointer comes in;
-// the rest is CSS (controls.css). The download says what it leads to: the SHA-256 of the file passes by.
-import { $$, calm } from './env';
+// the rest is CSS (controls.css). The download says what it leads to: how the SHA-256 of the file begins and ends.
+import { $$ } from './env';
 
 /** The checksum of the file, along the foot of the download while it is pointed at. */
 function checksum(el: HTMLElement): void {
@@ -9,19 +9,12 @@ function checksum(el: HTMLElement): void {
   band.setAttribute('aria-hidden', 'true');
   const line = document.createElement('span');
   line.className = 'get-sum';
-  const text = `SHA-256  ${el.dataset.sha}      `;
-  line.textContent = calm() ? text : text + text;
+  const sha = el.dataset.sha!;
+  const text = `SHA-256 ${sha.slice(0, 8)} … ${sha.slice(-8)}`;
+  line.textContent = text;
   band.append(line);
-  let run: Animation | null = null;
-  const show = () => {
-    el.append(band);
-    if (!calm()) run ??= line.animate([{ transform: 'none' }, { transform: 'translateX(-50%)' }], { duration: text.length * 150, delay: 500, iterations: Infinity });
-  };
-  const hide = () => {
-    run?.cancel();
-    run = null;
-    band.remove();
-  };
+  const show = () => el.append(band);
+  const hide = () => band.remove();
   el.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && show());
   el.addEventListener('pointerleave', hide);
   el.addEventListener('focus', () => el.matches(':focus-visible') && show());

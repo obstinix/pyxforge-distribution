@@ -28,6 +28,7 @@ const t = data.totals;
     <div class="stage">
       <canvas tabindex="0" role="application" aria-roledescription="3D graph" aria-label="The packages of PyxForge as a graph. Arrow keys turn it, plus and minus zoom, comma and full stop go from package to package, Enter opens one, Escape closes it. The list beside it has the same."></canvas>
       <Still explore />
+      <div class="lands when-live" aria-hidden="true">{GROUPS.map((g) => <span data-land={g} data-group={g}>{GROUP_NAMES[g]}</span>)}</div>
       <Package />
       <p class="how meta when-live" data-quiet><span class="tour" data-tour></span><span class="in-binary">A broken outline is a file that is not part of PyxForge.exe. </span>Drag to turn, <kbd>Shift</kbd> + drag to move, <kbd>Ctrl</kbd> + wheel to zoom. Pull a package to feel what hangs on it.</p>
       <div class="graph-tools" role="group" aria-label="Graph" data-tools>

@@ -17,9 +17,11 @@ if (form) {
       c.classList.toggle('is-off', i > input.value.length + 1);
     });
   };
+  const ask = $('.try-ask', form)!;
+  const tell = (text: string) => ((note.textContent = text), (ask.hidden = !!text));
   input.addEventListener('input', () => {
     show();
-    note.textContent = 'Now boot it, or press Enter';
+    tell('Now boot it, or press Enter');
   });
   let said = '';
   let mine = false;
@@ -48,11 +50,16 @@ if (form) {
       screen.hidden = false;
       screen.textContent = cpu.serial.trim() + (running ? '▌' : '');
     }
-    if (running && mine) note.textContent = 'Booting';
+    if (running && mine) tell('Booting');
     if (!cpu.halted || running || !mine) return;
     const text = cpu.serial.trim();
-    note.textContent = `Printed in ${cpu.steps} instructions`;
+    tell(`Printed in ${cpu.steps} instructions`);
     if (text !== said) say(`The machine printed: ${(said = text) || 'nothing'}`);
   });
   show();
+  // On a phone QEMU's screen is there from the start, in place of the picture of the whole window.
+  if (matchMedia('(max-width: 599px)').matches) {
+    print = vga($<HTMLCanvasElement>('canvas', qemu)!, () => {}, 40);
+    print(`${BIOS}PyxForge boot sector OK\r\n`);
+  }
 }

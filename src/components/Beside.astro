@@ -13,7 +13,8 @@ const { about, class: cls } = Astro.props;
 </script>
 <style>
   .beside { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--ground); }
-  .beside :global(.map) { border: 0; }
+  .beside :global(.map) { border: 0; display: block; height: 100%; }
+  .beside :global(.map svg) { display: block; width: 100%; height: 100%; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; }
   .is-live canvas { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) { canvas { transition: opacity 0.5s; } }

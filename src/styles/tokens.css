@@ -47,6 +47,8 @@ html {
   --title: clamp(2.1rem, 1rem + 2.9vw, 3.6rem);
   --split: minmax(0, 1fr) minmax(0, 1.05fr);
   --split-gap: clamp(2rem, 5vw, 5rem);
+  /* The right one of the two columns, for what is not laid out in them but stands on the same line. */
+  --right: calc((min(100vw, 100%) - 2 * var(--side) - var(--split-gap)) * 0.5122);
   /* Where everything starts and ends: the page's margin, or more when the window is wider than the page. */
   --side: max(var(--pad), calc((100% - var(--wide)) / 2));
 }
