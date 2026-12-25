@@ -83,8 +83,8 @@ jobs:
         run: |
           shellcheck -s sh -S warning public/install.sh tests/install/install-sh.sh
           dash -n public/install.sh
-      # Against the real releases: it must say that no Linux package is published, show how to build
-      # from source, fail, and leave nothing behind. Against a stand-in release with a Linux package:
+      # Against the real releases: it installs, runs and removes one with files for Linux, and for one without
+      # shows how to build from source, fails, and leaves nothing behind. Against a stand-in release with a Linux package:
       # install, second run, removal, and a file that was changed.
       - name: Check against the real releases and a stand-in package
         env:
