@@ -34,7 +34,7 @@ node scripts/pictures.mjs ../PyxForge ../pictures                   # the pictur
 The head of each script says what it needs. A new package has to be given a part of the work in
 `scripts/graph.mjs`, and a new key of `pyxforge.toml` a description in `src/lib/config-keys.ts`; both stop
 with a message until that is done. The pictures in `src/assets/shots` come from PyxForge's own
-`tools/snapshot`, in Smoked Kraft with the crimson accent; their scenes are in `scripts/pictures`.
+`tools/snapshot`, in Pyxis, the theme of a new installation; their scenes are in `scripts/pictures`.
 
 ## The background and the still pictures
 

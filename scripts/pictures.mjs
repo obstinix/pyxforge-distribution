@@ -32,7 +32,7 @@ const PARTS = {
   'card-debug': { 'panel-debug': [118, 225, 1034, 716] },
   'narrow-debug': { 'narrow-debug': [104, 774, 880, 658] },
   wizard: { wizard: [472, 200, 1616, 1200] },
-  kernel: { kernel: null, 'mid-kernel': [788, 73, 2312, 1822], 'narrow-kernel': [2322, 168, 776, 1196] },
+  kernel: { kernel: null, 'mid-kernel': [788, 73, 2312, 1822], 'narrow-kernel': [2322, 120, 776, 1196] },
   stopped: { stopped: null },
 };
 const SCENES = ['edit', 'build', 'disasm', 'hex', 'program', 'terminal', 'palette', 'settings-machine', 'settings-appearance', 'settings-hotkeys', 'wizard', 'toolchains', 'graph', 'notes', 'git', ...Object.keys(PARTS)];
@@ -57,8 +57,10 @@ run('subst', ['W:', work]);
 try {
   run('subst', ['P:', dirname(app)]);
   const env = { ...process.env, APPDATA: 'W:\\home', LOCALAPPDATA: 'W:\\home', USERPROFILE: 'W:\\home', TMP: 'W:\\temp', TEMP: 'W:\\temp' };
+  // Git names a repository by its real path, not by the drive letter it was given here.
+  const real = { TMP: join(work, 'temp'), TEMP: join(work, 'temp') };
   // One after the other: two of them would ask for the same debugging port.
-  for (const scene of wanted) run(exe, ['-root', 'P:\\PyxForge', '-out', 'W:\\out', '-scale', '2', '-only', `site-${scene}-`], { env });
+  for (const scene of wanted) run(exe, ['-root', 'P:\\PyxForge', '-out', 'W:\\out', '-scale', '2', '-only', `site-${scene}-`], { env: scene === 'git' ? { ...env, ...real } : env });
 } finally {
   spawnSync('subst', ['W:', '/D']);
   spawnSync('subst', ['P:', '/D']);

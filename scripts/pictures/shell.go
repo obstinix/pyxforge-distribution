@@ -1,8 +1,5 @@
 package shell
 
-// ShowSerial opens the serial console, as the Machine panel's button does.
-func (s *Shell) ShowSerial() { s.mach.showSerial() }
-
 // ClearNotes takes the notifications off the screen, as closing them does.
 func (s *Shell) ClearNotes() { s.notes.Clear() }
 

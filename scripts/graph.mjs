@@ -28,7 +28,7 @@ const GROUPS = {
   boot: ['qemu', 'pty', 'vt', 'term', 'shellint', 'proc', 'ui/termview'],
   debug: ['gdb', 'inspect', 'snapshot', 'ui/hexview'],
   git: ['git', 'diff', 'askpass'],
-  window: ['ui/shell', 'ui/kit', 'ui/theme', 'ui/icons', 'ui/commandpalette', 'ui/notifications', 'ui/splash', 'ui/ambience', 'ui/brand', 'ui/mousetest', 'wallpaper'],
+  window: ['ui/shell', 'ui/kit', 'ui/theme', 'ui/icons', 'ui/commandpalette', 'ui/notifications', 'ui/splash', 'ui/ambience', 'ui/brand', 'ui/asciiart', 'ui/marks', 'ui/mousetest', 'wallpaper'],
   core: ['cli', 'command', 'workspace', 'crash', 'buildinfo', 'update', 'shipdocs'],
 };
 const groupOf = (path) => {

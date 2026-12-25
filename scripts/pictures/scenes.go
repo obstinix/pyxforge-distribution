@@ -311,7 +311,7 @@ func siteScenes() []scenario {
 		name string
 		sel  theme.Selection
 	}{
-		{"source", theme.Selection{PaletteID: "smoked-kraft", AccentID: "crimson"}},
+		{"source", theme.Selection{PaletteID: theme.Pyxis.ID, AccentID: theme.ThemeAccent.ID}},
 	} {
 		for _, c := range list {
 			name := "site-" + c.name + "-" + l.name

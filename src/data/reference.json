@@ -1,6 +1,6 @@
 {
- "tag": "v3.1.0-beta.3",
- "commit": "9f4a4e12a56b1f82bdef630bca2255b15c6f9e01",
+ "tag": "v3.2.0-beta.1",
+ "commit": "9b44014d2a386969df6cfc7990e3a124dc79520d",
  "accents": [
   {
    "id": "theme",
@@ -78,7 +78,7 @@
   {
    "name": "clean",
    "args": "",
-   "summary": "Remove programs Run Current File compiled, the saved layout of workspaces whose folders are gone, and older versions' editor configurations"
+   "summary": "Remove the programs compiled to run single files, the saved layouts of folders that are gone, and older versions' editor configurations"
   },
   {
    "name": "version",
@@ -100,172 +100,172 @@
   {
    "id": "view.commands",
    "category": "View",
-   "title": "Show All Commands",
+   "title": "Show all commands",
    "keys": "Ctrl+Shift+P",
    "rebindable": true
   },
   {
    "id": "go.file",
    "category": "Go",
-   "title": "Go to File",
+   "title": "Go to file",
    "keys": "Ctrl+P",
    "rebindable": true
   },
   {
    "id": "go.line",
    "category": "Go",
-   "title": "Go to Line…"
+   "title": "Go to line…"
   },
   {
    "id": "editor.definition",
    "category": "Go",
-   "title": "Go to Definition (F12 in the editor)"
+   "title": "Go to definition (F12 in the editor)"
   },
   {
    "id": "editor.references",
    "category": "Go",
-   "title": "Find References (Shift+F12 in the editor)"
+   "title": "Find references (Shift+F12 in the editor)"
   },
   {
    "id": "editor.symbols",
    "category": "Go",
-   "title": "Go to Symbol in File",
+   "title": "Go to symbol in file",
    "keys": "Ctrl+Shift+O",
    "rebindable": true
   },
   {
    "id": "editor.hover",
    "category": "Editor",
-   "title": "Show Hover Information (Ctrl+K in the editor)"
+   "title": "Show hover information (Ctrl+K in the editor)"
   },
   {
    "id": "editor.rename",
    "category": "Editor",
-   "title": "Rename Symbol… (F2 in the editor)"
+   "title": "Rename symbol… (F2 in the editor)"
   },
   {
    "id": "editor.format",
    "category": "Editor",
-   "title": "Format Document"
+   "title": "Format document"
   },
   {
    "id": "editor.comment",
    "category": "Editor",
-   "title": "Toggle Line Comment (Ctrl+/ in the editor)"
+   "title": "Toggle line comment (Ctrl+/ in the editor)"
   },
   {
    "id": "editor.fold",
    "category": "Editor",
-   "title": "Fold or Unfold Block"
+   "title": "Fold or unfold block"
   },
   {
    "id": "file.new",
    "category": "File",
-   "title": "New File",
+   "title": "New file",
    "keys": "Ctrl+N",
    "rebindable": true
   },
   {
    "id": "file.open",
    "category": "File",
-   "title": "Open File…",
+   "title": "Open file…",
    "keys": "Ctrl+O",
    "rebindable": true
   },
   {
    "id": "view.explorer",
    "category": "View",
-   "title": "Toggle Left Sidebar",
+   "title": "Show or hide left sidebar",
    "keys": "Ctrl+Shift+E",
    "rebindable": true
   },
   {
    "id": "view.panel",
    "category": "View",
-   "title": "Toggle Bottom Dock",
+   "title": "Show or hide bottom dock",
    "keys": "Ctrl+Shift+J",
    "rebindable": true
   },
   {
    "id": "view.panelMax",
    "category": "View",
-   "title": "Maximize or Restore Bottom Dock"
+   "title": "Maximize or restore bottom dock"
   },
   {
    "id": "view.inspector",
    "category": "View",
-   "title": "Toggle Right Sidebar",
+   "title": "Show or hide right sidebar",
    "keys": "Ctrl+Shift+I",
    "rebindable": true
   },
   {
    "id": "view.closeEditor",
    "category": "View",
-   "title": "Close Editor Tab",
+   "title": "Close editor tab",
    "keys": "Ctrl+W",
    "rebindable": true
   },
   {
    "id": "view.closeAll",
    "category": "View",
-   "title": "Close All Editor Tabs",
+   "title": "Close all editor tabs",
    "keys": "Ctrl+Shift+W",
    "rebindable": true
   },
   {
    "id": "view.closeOthers",
    "category": "View",
-   "title": "Close Other Editor Tabs"
+   "title": "Close other editor tabs"
   },
   {
    "id": "view.closeRight",
    "category": "View",
-   "title": "Close Editor Tabs to the Right"
+   "title": "Close editor tabs to the right"
   },
   {
    "id": "view.closeSaved",
    "category": "View",
-   "title": "Close Saved Editor Tabs"
+   "title": "Close saved editor tabs"
   },
   {
    "id": "view.pinTab",
    "category": "View",
-   "title": "Pin or Unpin Editor Tab"
+   "title": "Pin or unpin editor tab"
   },
   {
    "id": "view.moveTabLeft",
    "category": "View",
-   "title": "Move Editor Tab Left"
+   "title": "Move editor tab left"
   },
   {
    "id": "view.moveTabRight",
    "category": "View",
-   "title": "Move Editor Tab Right"
+   "title": "Move editor tab right"
   },
   {
    "id": "view.splitRight",
    "category": "View",
-   "title": "Split Editor Right"
+   "title": "Split editor right"
   },
   {
    "id": "view.moveToLeftGroup",
    "category": "View",
-   "title": "Move Editor to Left Group"
+   "title": "Move editor to left group"
   },
   {
    "id": "view.nextGroup",
    "category": "View",
-   "title": "Focus Next Editor Group"
+   "title": "Focus next editor group"
   },
   {
    "id": "view.previousGroup",
    "category": "View",
-   "title": "Focus Previous Editor Group"
+   "title": "Focus previous editor group"
   },
   {
    "id": "view.joinGroups",
    "category": "View",
-   "title": "Join All Editor Groups"
+   "title": "Join all editor groups"
   },
   {
    "id": "file.save",
@@ -277,14 +277,14 @@
   {
    "id": "file.saveAs",
    "category": "File",
-   "title": "Save As…",
+   "title": "Save as…",
    "keys": "Ctrl+Shift+S",
    "rebindable": true
   },
   {
    "id": "file.saveAll",
    "category": "File",
-   "title": "Save All"
+   "title": "Save all"
   },
   {
    "id": "app.exit",
@@ -319,7 +319,7 @@
   {
    "id": "edit.selectAll",
    "category": "Edit",
-   "title": "Select All"
+   "title": "Select all"
   },
   {
    "id": "edit.find",
@@ -331,7 +331,7 @@
   {
    "id": "edit.replace",
    "category": "Edit",
-   "title": "Find and Replace",
+   "title": "Find and replace",
    "keys": "Ctrl+H",
    "rebindable": true
   },
@@ -345,46 +345,46 @@
   {
    "id": "build.stop",
    "category": "Build",
-   "title": "Stop Build"
+   "title": "Stop build"
   },
   {
    "id": "workspace.trust",
-   "category": "Workspace",
-   "title": "Trust This Folder"
+   "category": "Project",
+   "title": "Trust this folder"
   },
   {
    "id": "workspace.revokeTrust",
-   "category": "Workspace",
-   "title": "Revoke Trust for This Folder"
+   "category": "Project",
+   "title": "Revoke trust for this folder"
   },
   {
    "id": "problems.next",
    "category": "Go",
-   "title": "Next Problem",
+   "title": "Next problem",
    "keys": "Ctrl+Shift+F8",
    "rebindable": true
   },
   {
    "id": "problems.previous",
    "category": "Go",
-   "title": "Previous Problem",
+   "title": "Previous problem",
    "keys": "Ctrl+Shift+F7",
    "rebindable": true
   },
   {
    "id": "build.profile",
    "category": "Build",
-   "title": "Choose Build Profile"
+   "title": "Choose build profile"
   },
   {
    "id": "git.refresh",
    "category": "Git",
-   "title": "Refresh Status"
+   "title": "Refresh status"
   },
   {
    "id": "git.diffCurrent",
    "category": "Git",
-   "title": "Show Changes in Current File"
+   "title": "Show changes in current file"
   },
   {
    "id": "git.fetch",
@@ -404,37 +404,37 @@
   {
    "id": "git.addRemote",
    "category": "Git",
-   "title": "Add Remote…"
+   "title": "Add remote…"
   },
   {
    "id": "git.init",
    "category": "Git",
-   "title": "Initialize Repository…"
+   "title": "Initialize repository…"
   },
   {
    "id": "git.continue",
    "category": "Git",
-   "title": "Continue Merge or Rebase"
+   "title": "Continue merge or rebase"
   },
   {
    "id": "git.abort",
    "category": "Git",
-   "title": "Abort Merge or Rebase…"
+   "title": "Abort merge or rebase…"
   },
   {
    "id": "git.stageAll",
    "category": "Git",
-   "title": "Stage All Changes"
+   "title": "Stage all changes"
   },
   {
    "id": "git.switchBranch",
    "category": "Git",
-   "title": "Switch Branch…"
+   "title": "Switch branch…"
   },
   {
    "id": "git.createBranch",
    "category": "Git",
-   "title": "Create Branch…"
+   "title": "Create branch…"
   },
   {
    "id": "git.worktrees",
@@ -444,32 +444,32 @@
   {
    "id": "git.createWorktree",
    "category": "Git",
-   "title": "Create Worktree…"
+   "title": "Create worktree…"
   },
   {
    "id": "git.deleteBranch",
    "category": "Git",
-   "title": "Delete Branch…"
+   "title": "Delete branch…"
   },
   {
    "id": "git.stash",
    "category": "Git",
-   "title": "Stash Changes…"
+   "title": "Stash changes…"
   },
   {
    "id": "git.stashApply",
    "category": "Git",
-   "title": "Apply Stash…"
+   "title": "Apply stash…"
   },
   {
    "id": "git.stashPop",
    "category": "Git",
-   "title": "Pop Stash…"
+   "title": "Pop stash…"
   },
   {
    "id": "git.stashDrop",
    "category": "Git",
-   "title": "Drop Stash…"
+   "title": "Drop stash…"
   },
   {
    "id": "git.commit",
@@ -479,19 +479,19 @@
   {
    "id": "run.file",
    "category": "Run",
-   "title": "Run Current File",
+   "title": "Run current file",
    "keys": "Ctrl+Shift+F9",
    "rebindable": true
   },
   {
    "id": "run.debugFile",
    "category": "Run",
-   "title": "Debug Current File"
+   "title": "Debug current file"
   },
   {
    "id": "run.debugFileTerminal",
    "category": "Run",
-   "title": "Debug Current File in the Terminal"
+   "title": "Debug current file in the terminal"
   },
   {
    "id": "run.run",
@@ -517,7 +517,7 @@
   {
    "id": "machine.setup",
    "category": "Run",
-   "title": "Set Up Machine…"
+   "title": "Set up machine…"
   },
   {
    "id": "debug.continue",
@@ -534,252 +534,252 @@
   {
    "id": "debug.stepInstruction",
    "category": "Debug",
-   "title": "Step Into",
+   "title": "Step into",
    "keys": "Ctrl+Shift+F11",
    "rebindable": true
   },
   {
    "id": "debug.nextInstruction",
    "category": "Debug",
-   "title": "Step Over",
+   "title": "Step over",
    "keys": "Ctrl+Shift+F10",
    "rebindable": true
   },
   {
    "id": "debug.stepOut",
    "category": "Debug",
-   "title": "Step Out",
+   "title": "Step out",
    "keys": "Ctrl+Shift+F12",
    "rebindable": true
   },
   {
    "id": "debug.stop",
    "category": "Debug",
-   "title": "Stop Debugging"
+   "title": "Stop debugging"
   },
   {
    "id": "debug.restart",
    "category": "Debug",
-   "title": "Restart Debugging"
+   "title": "Restart debugging"
   },
   {
    "id": "inspector.disassembleAs",
-   "category": "Inspector",
-   "title": "Disassemble As…"
+   "category": "Debug",
+   "title": "Disassemble as…"
   },
   {
    "id": "snapshot.capture",
    "category": "Debug",
-   "title": "Capture Snapshot…"
+   "title": "Capture snapshot…"
   },
   {
    "id": "snapshot.compare",
    "category": "Debug",
-   "title": "Compare Snapshots…"
+   "title": "Compare snapshots…"
   },
   {
    "id": "machine.save",
    "category": "Run",
-   "title": "Save Machine State…"
+   "title": "Save machine state…"
   },
   {
    "id": "machine.restore",
    "category": "Run",
-   "title": "Restore Machine State…"
+   "title": "Restore machine state…"
   },
   {
    "id": "machine.delete",
    "category": "Run",
-   "title": "Delete Machine State…"
+   "title": "Delete machine state…"
   },
   {
    "id": "debug.breakpoint",
    "category": "Debug",
-   "title": "Add Breakpoint…"
+   "title": "Add breakpoint…"
   },
   {
    "id": "debug.toggleBreakpoint",
    "category": "Debug",
-   "title": "Toggle Breakpoint"
+   "title": "Toggle breakpoint"
   },
   {
    "id": "bookmarks.toggle",
    "category": "Bookmarks",
-   "title": "Toggle Bookmark"
+   "title": "Toggle bookmark"
   },
   {
    "id": "bookmarks.next",
    "category": "Bookmarks",
-   "title": "Go to Next Bookmark"
+   "title": "Go to next bookmark"
   },
   {
    "id": "qemu.monitor",
    "category": "Run",
-   "title": "QEMU Monitor Command…"
+   "title": "QEMU monitor command…"
   },
   {
    "id": "view.graph",
    "category": "View",
-   "title": "Open Graph View"
+   "title": "Open graph view"
   },
   {
    "id": "notes.new",
    "category": "Notes",
-   "title": "New Note…"
+   "title": "New note…"
   },
   {
    "id": "notes.fromSelection",
    "category": "Notes",
-   "title": "New Note from Selection…"
+   "title": "New note from selection…"
   },
   {
    "id": "notes.devLog",
    "category": "Notes",
-   "title": "Open Today's Dev Log"
+   "title": "Open today's dev log"
   },
   {
    "id": "notes.insertLink",
    "category": "Notes",
-   "title": "Insert Link to Current Location"
+   "title": "Insert link to current location"
   },
   {
    "id": "notes.preview",
    "category": "Notes",
-   "title": "Open Markdown Preview"
+   "title": "Open Markdown preview"
   },
   {
    "id": "notes.backlinks",
    "category": "Notes",
-   "title": "Show Backlinks"
+   "title": "Show backlinks"
   },
   {
    "id": "view.localGraph",
    "category": "View",
-   "title": "Show Local Graph"
+   "title": "Show local graph"
   },
   {
    "id": "terminal.new",
    "category": "Terminal",
-   "title": "New Terminal",
+   "title": "New terminal",
    "keys": "Ctrl+Shift+`",
    "rebindable": true
   },
   {
    "id": "terminal.toggle",
    "category": "Terminal",
-   "title": "Show or Hide Terminal",
+   "title": "Show or hide terminal",
    "keys": "Ctrl+`",
    "rebindable": true
   },
   {
    "id": "terminal.switch",
    "category": "Terminal",
-   "title": "Switch Terminal…"
+   "title": "Switch terminal…"
   },
   {
    "id": "terminal.next",
    "category": "Terminal",
-   "title": "Next Terminal",
+   "title": "Next terminal",
    "keys": "Ctrl+Shift+]",
    "rebindable": true
   },
   {
    "id": "terminal.previous",
    "category": "Terminal",
-   "title": "Previous Terminal",
+   "title": "Previous terminal",
    "keys": "Ctrl+Shift+[",
    "rebindable": true
   },
   {
    "id": "terminal.rename",
    "category": "Terminal",
-   "title": "Rename Terminal…"
+   "title": "Rename terminal…"
   },
   {
    "id": "terminal.restart",
    "category": "Terminal",
-   "title": "Restart Terminal"
+   "title": "Restart terminal"
   },
   {
    "id": "terminal.clear",
    "category": "Terminal",
-   "title": "Clear Terminal"
+   "title": "Clear terminal"
   },
   {
    "id": "terminal.close",
    "category": "Terminal",
-   "title": "Close Terminal"
+   "title": "Close terminal"
   },
   {
    "id": "terminal.closeExited",
    "category": "Terminal",
-   "title": "Close Exited Terminals"
+   "title": "Close ended terminals"
   },
   {
    "id": "terminal.split",
    "category": "Terminal",
-   "title": "Split Terminal Right"
+   "title": "Split terminal right"
   },
   {
    "id": "terminal.unsplit",
    "category": "Terminal",
-   "title": "Close Terminal Split"
+   "title": "Close terminal split"
   },
   {
    "id": "terminal.find",
    "category": "Terminal",
-   "title": "Find in Terminal Output",
+   "title": "Find in terminal output",
    "keys": "Ctrl+Shift+F",
    "rebindable": true
   },
   {
    "id": "terminal.previousPrompt",
    "category": "Terminal",
-   "title": "Previous Command in Terminal",
+   "title": "Previous command in terminal",
    "keys": "Ctrl+Shift+Up",
    "rebindable": true
   },
   {
    "id": "terminal.copyCommand",
    "category": "Terminal",
-   "title": "Copy Terminal Command"
+   "title": "Copy terminal command"
   },
   {
    "id": "terminal.copyOutput",
    "category": "Terminal",
-   "title": "Copy Terminal Command's Output"
+   "title": "Copy terminal command's output"
   },
   {
    "id": "terminal.rerun",
    "category": "Terminal",
-   "title": "Rerun Terminal Command"
+   "title": "Rerun terminal command"
   },
   {
    "id": "terminal.collapse",
    "category": "Terminal",
-   "title": "Collapse or Expand Terminal Command"
+   "title": "Collapse or expand terminal command"
   },
   {
    "id": "terminal.sendToProblems",
    "category": "Terminal",
-   "title": "Send Terminal Command to Problems"
+   "title": "Send terminal command to Problems"
   },
   {
    "id": "terminal.nextPrompt",
    "category": "Terminal",
-   "title": "Next Command in Terminal",
+   "title": "Next command in terminal",
    "keys": "Ctrl+Shift+Down",
    "rebindable": true
   },
   {
    "id": "file.openFolder",
    "category": "File",
-   "title": "Open Folder…"
+   "title": "Open folder…"
   },
   {
    "id": "file.recent",
    "category": "File",
-   "title": "Open Recent…"
+   "title": "Open recent…"
   },
   {
    "id": "explorer.reload",
@@ -789,37 +789,37 @@
   {
    "id": "explorer.newFile",
    "category": "Explorer",
-   "title": "New File…"
+   "title": "New file…"
   },
   {
    "id": "explorer.newFolder",
    "category": "Explorer",
-   "title": "New Folder…"
+   "title": "New folder…"
   },
   {
    "id": "explorer.reveal",
    "category": "Explorer",
-   "title": "Reveal Active File"
+   "title": "Reveal active file"
   },
   {
    "id": "explorer.collapseAll",
    "category": "Explorer",
-   "title": "Collapse All Folders"
+   "title": "Collapse all folders"
   },
   {
    "id": "file.copyPath",
    "category": "File",
-   "title": "Copy Path of Active File"
+   "title": "Copy path of active file"
   },
   {
    "id": "file.copyRelativePath",
    "category": "File",
-   "title": "Copy Relative Path of Active File"
+   "title": "Copy relative path of active file"
   },
   {
    "id": "tools.check",
    "category": "Tools",
-   "title": "Check Toolchain"
+   "title": "Check toolchain"
   },
   {
    "id": "tools.doctor",
@@ -829,298 +829,298 @@
   {
    "id": "tools.dependencies",
    "category": "Tools",
-   "title": "Dependency Manager…"
+   "title": "Dependency manager…"
   },
   {
    "id": "view.nextTab",
    "category": "View",
-   "title": "Next Tab",
+   "title": "Next tab",
    "keys": "Ctrl+Tab",
    "rebindable": true
   },
   {
    "id": "view.previousTab",
    "category": "View",
-   "title": "Previous Tab",
+   "title": "Previous tab",
    "keys": "Ctrl+Shift+Tab",
    "rebindable": true
   },
   {
    "id": "view.focusExplorer",
    "category": "View",
-   "title": "Focus Explorer"
+   "title": "Focus explorer"
   },
   {
    "id": "view.focusEditor",
    "category": "View",
-   "title": "Focus Editor"
+   "title": "Focus editor"
   },
   {
    "id": "view.focusPanel",
    "category": "View",
-   "title": "Focus Panel"
+   "title": "Focus bottom dock"
   },
   {
    "id": "view.focusInspector",
    "category": "View",
-   "title": "Focus Right Sidebar"
+   "title": "Focus right sidebar"
   },
   {
    "id": "panel.explorer",
    "category": "Panel",
-   "title": "Show Explorer"
+   "title": "Show explorer"
   },
   {
    "id": "panel.explorer.to.left",
    "category": "Panel",
-   "title": "Move Explorer to the Left Sidebar"
+   "title": "Move explorer to the left sidebar"
   },
   {
    "id": "panel.explorer.to.right",
    "category": "Panel",
-   "title": "Move Explorer to the Right Sidebar"
+   "title": "Move explorer to the right sidebar"
   },
   {
    "id": "panel.explorer.to.bottom",
    "category": "Panel",
-   "title": "Move Explorer to the Bottom Dock"
+   "title": "Move explorer to the bottom dock"
   },
   {
    "id": "panel.registers",
    "category": "Panel",
-   "title": "Show Registers"
+   "title": "Show registers"
   },
   {
    "id": "inspector.registers",
    "category": "Panel",
-   "title": "Show Registers"
+   "title": "Show registers"
   },
   {
    "id": "panel.registers.to.left",
    "category": "Panel",
-   "title": "Move Registers to the Left Sidebar"
+   "title": "Move registers to the left sidebar"
   },
   {
    "id": "panel.registers.to.right",
    "category": "Panel",
-   "title": "Move Registers to the Right Sidebar"
+   "title": "Move registers to the right sidebar"
   },
   {
    "id": "panel.registers.to.bottom",
    "category": "Panel",
-   "title": "Move Registers to the Bottom Dock"
+   "title": "Move registers to the bottom dock"
   },
   {
    "id": "panel.hex",
    "category": "Panel",
-   "title": "Show Image Bytes"
+   "title": "Show image bytes"
   },
   {
    "id": "inspector.hex",
    "category": "Panel",
-   "title": "Show Image Bytes"
+   "title": "Show image bytes"
   },
   {
    "id": "panel.hex.to.left",
    "category": "Panel",
-   "title": "Move Image Bytes to the Left Sidebar"
+   "title": "Move image bytes to the left sidebar"
   },
   {
    "id": "panel.hex.to.right",
    "category": "Panel",
-   "title": "Move Image Bytes to the Right Sidebar"
+   "title": "Move image bytes to the right sidebar"
   },
   {
    "id": "panel.hex.to.bottom",
    "category": "Panel",
-   "title": "Move Image Bytes to the Bottom Dock"
+   "title": "Move image bytes to the bottom dock"
   },
   {
    "id": "panel.map",
    "category": "Panel",
-   "title": "Show Boot-sector Map"
+   "title": "Show boot-sector map"
   },
   {
    "id": "inspector.map",
    "category": "Panel",
-   "title": "Show Boot-sector Map"
+   "title": "Show boot-sector map"
   },
   {
    "id": "panel.map.to.left",
    "category": "Panel",
-   "title": "Move Boot-sector Map to the Left Sidebar"
+   "title": "Move boot-sector map to the left sidebar"
   },
   {
    "id": "panel.map.to.right",
    "category": "Panel",
-   "title": "Move Boot-sector Map to the Right Sidebar"
+   "title": "Move boot-sector map to the right sidebar"
   },
   {
    "id": "panel.map.to.bottom",
    "category": "Panel",
-   "title": "Move Boot-sector Map to the Bottom Dock"
+   "title": "Move boot-sector map to the bottom dock"
   },
   {
    "id": "panel.disasm",
    "category": "Panel",
-   "title": "Show Disassembly"
+   "title": "Show disassembly"
   },
   {
    "id": "inspector.disasm",
    "category": "Panel",
-   "title": "Show Disassembly"
+   "title": "Show disassembly"
   },
   {
    "id": "panel.disasm.to.left",
    "category": "Panel",
-   "title": "Move Disassembly to the Left Sidebar"
+   "title": "Move disassembly to the left sidebar"
   },
   {
    "id": "panel.disasm.to.right",
    "category": "Panel",
-   "title": "Move Disassembly to the Right Sidebar"
+   "title": "Move disassembly to the right sidebar"
   },
   {
    "id": "panel.disasm.to.bottom",
    "category": "Panel",
-   "title": "Move Disassembly to the Bottom Dock"
+   "title": "Move disassembly to the bottom dock"
   },
   {
    "id": "panel.stack",
    "category": "Panel",
-   "title": "Show Call Stack"
+   "title": "Show call stack"
   },
   {
    "id": "inspector.stack",
    "category": "Panel",
-   "title": "Show Call Stack"
+   "title": "Show call stack"
   },
   {
    "id": "panel.stack.to.left",
    "category": "Panel",
-   "title": "Move Call Stack to the Left Sidebar"
+   "title": "Move call stack to the left sidebar"
   },
   {
    "id": "panel.stack.to.right",
    "category": "Panel",
-   "title": "Move Call Stack to the Right Sidebar"
+   "title": "Move call stack to the right sidebar"
   },
   {
    "id": "panel.stack.to.bottom",
    "category": "Panel",
-   "title": "Move Call Stack to the Bottom Dock"
+   "title": "Move call stack to the bottom dock"
   },
   {
    "id": "panel.localGraph",
    "category": "Panel",
-   "title": "Show Local Graph"
+   "title": "Show local graph"
   },
   {
    "id": "inspector.graph",
    "category": "Panel",
-   "title": "Show Local Graph"
+   "title": "Show local graph"
   },
   {
    "id": "panel.localGraph.to.left",
    "category": "Panel",
-   "title": "Move Local Graph to the Left Sidebar"
+   "title": "Move local graph to the left sidebar"
   },
   {
    "id": "panel.localGraph.to.right",
    "category": "Panel",
-   "title": "Move Local Graph to the Right Sidebar"
+   "title": "Move local graph to the right sidebar"
   },
   {
    "id": "panel.localGraph.to.bottom",
    "category": "Panel",
-   "title": "Move Local Graph to the Bottom Dock"
+   "title": "Move local graph to the bottom dock"
   },
   {
    "id": "panel.backlinks",
    "category": "Panel",
-   "title": "Show Backlinks"
+   "title": "Show backlinks"
   },
   {
    "id": "inspector.backlinks",
    "category": "Panel",
-   "title": "Show Backlinks"
+   "title": "Show backlinks"
   },
   {
    "id": "panel.backlinks.to.left",
    "category": "Panel",
-   "title": "Move Backlinks to the Left Sidebar"
+   "title": "Move backlinks to the left sidebar"
   },
   {
    "id": "panel.backlinks.to.right",
    "category": "Panel",
-   "title": "Move Backlinks to the Right Sidebar"
+   "title": "Move backlinks to the right sidebar"
   },
   {
    "id": "panel.backlinks.to.bottom",
    "category": "Panel",
-   "title": "Move Backlinks to the Bottom Dock"
+   "title": "Move backlinks to the bottom dock"
   },
   {
    "id": "panel.terminal",
    "category": "Panel",
-   "title": "Show Terminal"
+   "title": "Show terminal"
   },
   {
    "id": "panel.terminal.to.left",
    "category": "Panel",
-   "title": "Move Terminal to the Left Sidebar"
+   "title": "Move terminal to the left sidebar"
   },
   {
    "id": "panel.terminal.to.right",
    "category": "Panel",
-   "title": "Move Terminal to the Right Sidebar"
+   "title": "Move terminal to the right sidebar"
   },
   {
    "id": "panel.terminal.to.bottom",
    "category": "Panel",
-   "title": "Move Terminal to the Bottom Dock"
+   "title": "Move terminal to the bottom dock"
   },
   {
    "id": "panel.build",
    "category": "Panel",
-   "title": "Show Build"
+   "title": "Show build"
   },
   {
    "id": "panel.build.to.left",
    "category": "Panel",
-   "title": "Move Build to the Left Sidebar"
+   "title": "Move build to the left sidebar"
   },
   {
    "id": "panel.build.to.right",
    "category": "Panel",
-   "title": "Move Build to the Right Sidebar"
+   "title": "Move build to the right sidebar"
   },
   {
    "id": "panel.build.to.bottom",
    "category": "Panel",
-   "title": "Move Build to the Bottom Dock"
+   "title": "Move build to the bottom dock"
   },
   {
    "id": "panel.problems",
    "category": "Panel",
-   "title": "Show Problems",
+   "title": "Show problems",
    "keys": "Ctrl+Shift+M",
    "rebindable": true
   },
   {
    "id": "panel.problems.to.left",
    "category": "Panel",
-   "title": "Move Problems to the Left Sidebar"
+   "title": "Move problems to the left sidebar"
   },
   {
    "id": "panel.problems.to.right",
    "category": "Panel",
-   "title": "Move Problems to the Right Sidebar"
+   "title": "Move problems to the right sidebar"
   },
   {
    "id": "panel.problems.to.bottom",
    "category": "Panel",
-   "title": "Move Problems to the Bottom Dock"
+   "title": "Move problems to the bottom dock"
   },
   {
    "id": "panel.git",
@@ -1132,267 +1132,267 @@
   {
    "id": "panel.git.to.left",
    "category": "Panel",
-   "title": "Move Git to the Left Sidebar"
+   "title": "Move Git to the left sidebar"
   },
   {
    "id": "panel.git.to.right",
    "category": "Panel",
-   "title": "Move Git to the Right Sidebar"
+   "title": "Move Git to the right sidebar"
   },
   {
    "id": "panel.git.to.bottom",
    "category": "Panel",
-   "title": "Move Git to the Bottom Dock"
+   "title": "Move Git to the bottom dock"
   },
   {
    "id": "panel.machine",
    "category": "Panel",
-   "title": "Show Machine"
+   "title": "Show machine"
   },
   {
    "id": "panel.qemu",
    "category": "Panel",
-   "title": "Show Machine"
+   "title": "Show machine"
   },
   {
    "id": "panel.machine.to.left",
    "category": "Panel",
-   "title": "Move Machine to the Left Sidebar"
+   "title": "Move machine to the left sidebar"
   },
   {
    "id": "panel.machine.to.right",
    "category": "Panel",
-   "title": "Move Machine to the Right Sidebar"
+   "title": "Move machine to the right sidebar"
   },
   {
    "id": "panel.machine.to.bottom",
    "category": "Panel",
-   "title": "Move Machine to the Bottom Dock"
+   "title": "Move machine to the bottom dock"
   },
   {
    "id": "panel.snapshots",
    "category": "Panel",
-   "title": "Show Snapshots"
+   "title": "Show snapshots"
   },
   {
    "id": "panel.snapshots.to.left",
    "category": "Panel",
-   "title": "Move Snapshots to the Left Sidebar"
+   "title": "Move snapshots to the left sidebar"
   },
   {
    "id": "panel.snapshots.to.right",
    "category": "Panel",
-   "title": "Move Snapshots to the Right Sidebar"
+   "title": "Move snapshots to the right sidebar"
   },
   {
    "id": "panel.snapshots.to.bottom",
    "category": "Panel",
-   "title": "Move Snapshots to the Bottom Dock"
+   "title": "Move snapshots to the bottom dock"
   },
   {
    "id": "panel.memory",
    "category": "Panel",
-   "title": "Show Memory"
+   "title": "Show memory"
   },
   {
    "id": "inspector.memory",
    "category": "Panel",
-   "title": "Show Memory"
+   "title": "Show memory"
   },
   {
    "id": "panel.memory.to.left",
    "category": "Panel",
-   "title": "Move Memory to the Left Sidebar"
+   "title": "Move memory to the left sidebar"
   },
   {
    "id": "panel.memory.to.right",
    "category": "Panel",
-   "title": "Move Memory to the Right Sidebar"
+   "title": "Move memory to the right sidebar"
   },
   {
    "id": "panel.memory.to.bottom",
    "category": "Panel",
-   "title": "Move Memory to the Bottom Dock"
+   "title": "Move memory to the bottom dock"
   },
   {
    "id": "panel.log",
    "category": "Panel",
-   "title": "Show Log"
+   "title": "Show log"
   },
   {
    "id": "panel.log.to.left",
    "category": "Panel",
-   "title": "Move Log to the Left Sidebar"
+   "title": "Move log to the left sidebar"
   },
   {
    "id": "panel.log.to.right",
    "category": "Panel",
-   "title": "Move Log to the Right Sidebar"
+   "title": "Move log to the right sidebar"
   },
   {
    "id": "panel.log.to.bottom",
    "category": "Panel",
-   "title": "Move Log to the Bottom Dock"
+   "title": "Move log to the bottom dock"
   },
   {
    "id": "panel.search",
    "category": "Panel",
-   "title": "Show Search"
+   "title": "Show search"
   },
   {
    "id": "panel.search.to.left",
    "category": "Panel",
-   "title": "Move Search to the Left Sidebar"
+   "title": "Move search to the left sidebar"
   },
   {
    "id": "panel.search.to.right",
    "category": "Panel",
-   "title": "Move Search to the Right Sidebar"
+   "title": "Move search to the right sidebar"
   },
   {
    "id": "panel.search.to.bottom",
    "category": "Panel",
-   "title": "Move Search to the Bottom Dock"
+   "title": "Move search to the bottom dock"
   },
   {
    "id": "panel.outline",
    "category": "Panel",
-   "title": "Show Outline"
+   "title": "Show outline"
   },
   {
    "id": "panel.outline.to.left",
    "category": "Panel",
-   "title": "Move Outline to the Left Sidebar"
+   "title": "Move outline to the left sidebar"
   },
   {
    "id": "panel.outline.to.right",
    "category": "Panel",
-   "title": "Move Outline to the Right Sidebar"
+   "title": "Move outline to the right sidebar"
   },
   {
    "id": "panel.outline.to.bottom",
    "category": "Panel",
-   "title": "Move Outline to the Bottom Dock"
+   "title": "Move outline to the bottom dock"
   },
   {
    "id": "panel.bookmarks",
    "category": "Panel",
-   "title": "Show Bookmarks"
+   "title": "Show bookmarks"
   },
   {
    "id": "panel.bookmarks.to.left",
    "category": "Panel",
-   "title": "Move Bookmarks to the Left Sidebar"
+   "title": "Move bookmarks to the left sidebar"
   },
   {
    "id": "panel.bookmarks.to.right",
    "category": "Panel",
-   "title": "Move Bookmarks to the Right Sidebar"
+   "title": "Move bookmarks to the right sidebar"
   },
   {
    "id": "panel.bookmarks.to.bottom",
    "category": "Panel",
-   "title": "Move Bookmarks to the Bottom Dock"
+   "title": "Move bookmarks to the bottom dock"
   },
   {
    "id": "panel.breakpoints",
    "category": "Panel",
-   "title": "Show Breakpoints"
+   "title": "Show breakpoints"
   },
   {
    "id": "panel.breakpoints.to.left",
    "category": "Panel",
-   "title": "Move Breakpoints to the Left Sidebar"
+   "title": "Move breakpoints to the left sidebar"
   },
   {
    "id": "panel.breakpoints.to.right",
    "category": "Panel",
-   "title": "Move Breakpoints to the Right Sidebar"
+   "title": "Move breakpoints to the right sidebar"
   },
   {
    "id": "panel.breakpoints.to.bottom",
    "category": "Panel",
-   "title": "Move Breakpoints to the Bottom Dock"
+   "title": "Move breakpoints to the bottom dock"
   },
   {
    "id": "panel.watch",
    "category": "Panel",
-   "title": "Show Watch"
+   "title": "Show watch"
   },
   {
    "id": "panel.watch.to.left",
    "category": "Panel",
-   "title": "Move Watch to the Left Sidebar"
+   "title": "Move watch to the left sidebar"
   },
   {
    "id": "panel.watch.to.right",
    "category": "Panel",
-   "title": "Move Watch to the Right Sidebar"
+   "title": "Move watch to the right sidebar"
   },
   {
    "id": "panel.watch.to.bottom",
    "category": "Panel",
-   "title": "Move Watch to the Bottom Dock"
+   "title": "Move watch to the bottom dock"
   },
   {
    "id": "panel.debugger",
    "category": "Panel",
-   "title": "Show Debugger"
+   "title": "Show debugger"
   },
   {
    "id": "panel.debugger.to.left",
    "category": "Panel",
-   "title": "Move Debugger to the Left Sidebar"
+   "title": "Move debugger to the left sidebar"
   },
   {
    "id": "panel.debugger.to.right",
    "category": "Panel",
-   "title": "Move Debugger to the Right Sidebar"
+   "title": "Move debugger to the right sidebar"
   },
   {
    "id": "panel.debugger.to.bottom",
    "category": "Panel",
-   "title": "Move Debugger to the Bottom Dock"
+   "title": "Move debugger to the bottom dock"
   },
   {
    "id": "panel.variables",
    "category": "Panel",
-   "title": "Show Variables"
+   "title": "Show variables"
   },
   {
    "id": "panel.variables.to.left",
    "category": "Panel",
-   "title": "Move Variables to the Left Sidebar"
+   "title": "Move variables to the left sidebar"
   },
   {
    "id": "panel.variables.to.right",
    "category": "Panel",
-   "title": "Move Variables to the Right Sidebar"
+   "title": "Move variables to the right sidebar"
   },
   {
    "id": "panel.variables.to.bottom",
    "category": "Panel",
-   "title": "Move Variables to the Bottom Dock"
+   "title": "Move variables to the bottom dock"
   },
   {
    "id": "panel.layouts",
    "category": "Panel",
-   "title": "Show Layouts"
+   "title": "Show layouts"
   },
   {
    "id": "panel.layouts.to.left",
    "category": "Panel",
-   "title": "Move Layouts to the Left Sidebar"
+   "title": "Move layouts to the left sidebar"
   },
   {
    "id": "panel.layouts.to.right",
    "category": "Panel",
-   "title": "Move Layouts to the Right Sidebar"
+   "title": "Move layouts to the right sidebar"
   },
   {
    "id": "panel.layouts.to.bottom",
    "category": "Panel",
-   "title": "Move Layouts to the Bottom Dock"
+   "title": "Move layouts to the bottom dock"
   },
   {
    "id": "settings.page.general",
@@ -1422,7 +1422,7 @@
   {
    "id": "settings.page.files",
    "category": "Settings",
-   "title": "Files & Explorer"
+   "title": "Files and explorer"
   },
   {
    "id": "settings.page.machine",
@@ -1432,7 +1432,7 @@
   {
    "id": "settings.page.sourceControl",
    "category": "Settings",
-   "title": "Source Control"
+   "title": "Source control"
   },
   {
    "id": "settings.page.toolchains",
@@ -1442,7 +1442,7 @@
   {
    "id": "settings.page.trust",
    "category": "Settings",
-   "title": "Trusted Folders"
+   "title": "Trusted folders"
   },
   {
    "id": "settings.page.about",
@@ -1497,279 +1497,284 @@
   {
    "id": "settings.row.appearance.10",
    "category": "Setting",
-   "title": "Reduce motion (Appearance)"
+   "title": "ASCII artwork (Appearance)"
   },
   {
    "id": "settings.row.appearance.11",
    "category": "Setting",
-   "title": "Interface font (Appearance)"
+   "title": "Reduce motion (Appearance)"
   },
   {
    "id": "settings.row.appearance.12",
    "category": "Setting",
-   "title": "Editor font (Appearance)"
+   "title": "Interface font (Appearance)"
   },
   {
    "id": "settings.row.appearance.13",
    "category": "Setting",
-   "title": "Terminal font (Appearance)"
+   "title": "Editor font (Appearance)"
   },
   {
    "id": "settings.row.appearance.14",
    "category": "Setting",
-   "title": "Editor line height (Appearance)"
+   "title": "Terminal font (Appearance)"
   },
   {
    "id": "settings.row.appearance.15",
    "category": "Setting",
-   "title": "Material (Appearance)"
+   "title": "Editor line height (Appearance)"
   },
   {
    "id": "settings.row.appearance.16",
    "category": "Setting",
-   "title": "Blur strength (Appearance)"
+   "title": "Material (Appearance)"
   },
   {
    "id": "settings.row.appearance.17",
    "category": "Setting",
-   "title": "Glass intensity (Appearance)"
+   "title": "Blur strength (Appearance)"
   },
   {
    "id": "settings.row.appearance.18",
    "category": "Setting",
-   "title": "Highlight (Appearance)"
+   "title": "Glass intensity (Appearance)"
   },
   {
    "id": "settings.row.appearance.19",
    "category": "Setting",
-   "title": "Wallpaper behind glass (Appearance)"
+   "title": "Highlight (Appearance)"
   },
   {
    "id": "settings.row.appearance.20",
    "category": "Setting",
-   "title": "Low-Poly Background (Appearance)"
+   "title": "Wallpaper behind glass (Appearance)"
   },
   {
    "id": "settings.row.appearance.21",
    "category": "Setting",
-   "title": "Ambience (Appearance)"
+   "title": "Low-poly background (Appearance)"
   },
   {
    "id": "settings.row.appearance.22",
    "category": "Setting",
-   "title": "Drift (Appearance)"
+   "title": "Ambience (Appearance)"
   },
   {
-   "id": "settings.row.terminal.23",
+   "id": "settings.row.appearance.23",
    "category": "Setting",
-   "title": "Shell (Terminal)"
+   "title": "Drift (Appearance)"
   },
   {
    "id": "settings.row.terminal.24",
    "category": "Setting",
-   "title": "Command blocks (Terminal)"
+   "title": "Shell (Terminal)"
   },
   {
    "id": "settings.row.terminal.25",
    "category": "Setting",
-   "title": "Text size (Terminal)"
+   "title": "Command blocks (Terminal)"
   },
   {
    "id": "settings.row.terminal.26",
    "category": "Setting",
-   "title": "Prompt preset (Terminal)"
+   "title": "Text size (Terminal)"
   },
   {
    "id": "settings.row.terminal.27",
    "category": "Setting",
-   "title": "Floating card (Terminal)"
+   "title": "Prompt preset (Terminal)"
   },
   {
    "id": "settings.row.terminal.28",
    "category": "Setting",
-   "title": "Cursor (Terminal)"
+   "title": "Floating card (Terminal)"
   },
   {
    "id": "settings.row.terminal.29",
    "category": "Setting",
-   "title": "Cursor blink (Terminal)"
+   "title": "Cursor (Terminal)"
   },
   {
    "id": "settings.row.terminal.30",
    "category": "Setting",
-   "title": "Bold as bright (Terminal)"
+   "title": "Cursor blink (Terminal)"
   },
   {
-   "id": "settings.row.files.31",
+   "id": "settings.row.terminal.31",
    "category": "Setting",
-   "title": "Reopen last workspace (Files & Explorer)"
+   "title": "Bold as bright (Terminal)"
   },
   {
    "id": "settings.row.files.32",
    "category": "Setting",
-   "title": "Hidden folders (Files & Explorer)"
+   "title": "Reopen the last folder (Files and explorer)"
   },
   {
    "id": "settings.row.files.33",
    "category": "Setting",
-   "title": "Entries per folder (Files & Explorer)"
+   "title": "Hidden folders (Files and explorer)"
   },
   {
    "id": "settings.row.files.34",
    "category": "Setting",
-   "title": "Large-file mode above (Files & Explorer)"
+   "title": "Entries per folder (Files and explorer)"
   },
   {
    "id": "settings.row.files.35",
    "category": "Setting",
-   "title": "Read-only above (Files & Explorer)"
+   "title": "Large-file mode above (Files and explorer)"
   },
   {
    "id": "settings.row.files.36",
    "category": "Setting",
-   "title": "Hex view only above (Files & Explorer)"
+   "title": "Read-only above (Files and explorer)"
   },
   {
-   "id": "settings.row.machine.37",
+   "id": "settings.row.files.37",
    "category": "Setting",
-   "title": "No project open (Machine)"
+   "title": "Hex view only above (Files and explorer)"
   },
   {
    "id": "settings.row.machine.38",
    "category": "Setting",
-   "title": "Accelerator (Machine)"
+   "title": "No project open (Machine)"
   },
   {
    "id": "settings.row.machine.39",
    "category": "Setting",
-   "title": "QEMU window (Machine)"
+   "title": "Accelerator (Machine)"
   },
   {
    "id": "settings.row.machine.40",
    "category": "Setting",
-   "title": "QEMU and GDB (Machine)"
+   "title": "QEMU window (Machine)"
   },
   {
-   "id": "settings.row.sourceControl.41",
+   "id": "settings.row.machine.41",
    "category": "Setting",
-   "title": "Name (Source Control)"
+   "title": "QEMU and GDB (Machine)"
   },
   {
    "id": "settings.row.sourceControl.42",
    "category": "Setting",
-   "title": "Email (Source Control)"
+   "title": "Name (Source control)"
   },
   {
    "id": "settings.row.sourceControl.43",
    "category": "Setting",
-   "title": "First branch (Source Control)"
+   "title": "Email (Source control)"
   },
   {
    "id": "settings.row.sourceControl.44",
    "category": "Setting",
-   "title": "Save (Source Control)"
+   "title": "First branch (Source control)"
   },
   {
    "id": "settings.row.sourceControl.45",
    "category": "Setting",
-   "title": "Fetch in the background (Source Control)"
+   "title": "Save (Source control)"
   },
   {
    "id": "settings.row.sourceControl.46",
    "category": "Setting",
-   "title": "Git (Source Control)"
+   "title": "Fetch in the background (Source control)"
   },
   {
-   "id": "settings.row.toolchains.47",
+   "id": "settings.row.sourceControl.47",
    "category": "Setting",
-   "title": "Dependency Manager (Toolchains)"
+   "title": "Git (Source control)"
   },
   {
    "id": "settings.row.toolchains.48",
    "category": "Setting",
-   "title": "Doctor (Toolchains)"
+   "title": "Dependency manager (Toolchains)"
   },
   {
    "id": "settings.row.toolchains.49",
    "category": "Setting",
+   "title": "Doctor (Toolchains)"
+  },
+  {
+   "id": "settings.row.toolchains.50",
+   "category": "Setting",
    "title": "Setup wizard (Toolchains)"
   },
   {
-   "id": "settings.row.trust.50",
+   "id": "settings.row.trust.51",
    "category": "Setting",
-   "title": "Trusted folders (Trusted Folders)"
-  },
-  {
-   "id": "settings.row.about.52",
-   "category": "Setting",
-   "title": "Revision (About)"
+   "title": "Trusted folders (Trusted folders)"
   },
   {
    "id": "settings.row.about.53",
    "category": "Setting",
-   "title": "Go (About)"
+   "title": "Revision (About)"
   },
   {
    "id": "settings.row.about.54",
    "category": "Setting",
-   "title": "Fyne (About)"
+   "title": "Go (About)"
   },
   {
    "id": "settings.row.about.55",
    "category": "Setting",
-   "title": "Platform (About)"
+   "title": "Fyne (About)"
   },
   {
    "id": "settings.row.about.56",
    "category": "Setting",
-   "title": "License (About)"
-  },
-  {
-   "id": "settings.row.about.57",
-   "category": "Setting",
-   "title": "Workspace (About)"
+   "title": "Platform (About)"
   },
   {
    "id": "layout.choose",
    "category": "Layout",
-   "title": "Apply a Layout…"
+   "title": "Apply a layout…"
   },
   {
    "id": "layout.save",
    "category": "Layout",
-   "title": "Save Current Layout…"
+   "title": "Save current layout…"
   },
   {
    "id": "layout.reset",
    "category": "Layout",
-   "title": "Reset Layout"
+   "title": "Reset layout"
   },
   {
    "id": "view.ribbonNames",
    "category": "View",
-   "title": "Toggle Names in the Ribbon"
+   "title": "Show or hide names in the ribbon"
   },
   {
    "id": "prefs.settings",
-   "category": "Preferences",
-   "title": "Open Settings",
+   "category": "Settings",
+   "title": "Open settings",
    "keys": "Ctrl+Shift+,",
    "rebindable": true
   },
   {
    "id": "prefs.theme",
-   "category": "Preferences",
-   "title": "Change Theme"
+   "category": "Settings",
+   "title": "Change theme"
   },
   {
    "id": "prefs.accent",
-   "category": "Preferences",
-   "title": "Change Accent"
+   "category": "Settings",
+   "title": "Change accent"
   },
   {
    "id": "prefs.theme.system",
    "category": "Theme",
    "title": "System"
+  },
+  {
+   "id": "prefs.theme.pyxis",
+   "category": "Theme",
+   "title": "Pyxis"
+  },
+  {
+   "id": "prefs.theme.engraving",
+   "category": "Theme",
+   "title": "Engraving"
   },
   {
    "id": "prefs.theme.smoked-kraft",
@@ -1792,6 +1797,16 @@
    "title": "Monochrome"
   },
   {
+   "id": "prefs.theme.vga",
+   "category": "Theme",
+   "title": "VGA"
+  },
+  {
+   "id": "prefs.theme.phosphor",
+   "category": "Theme",
+   "title": "Phosphor"
+  },
+  {
    "id": "prefs.theme.pure-black",
    "category": "Theme",
    "title": "Pure Black"
@@ -1805,6 +1820,16 @@
    "id": "prefs.theme.high-contrast-light",
    "category": "Theme",
    "title": "High Contrast Light"
+  },
+  {
+   "id": "prefs.theme.solarized-dark",
+   "category": "Theme",
+   "title": "Solarized Dark"
+  },
+  {
+   "id": "prefs.theme.solarized-light",
+   "category": "Theme",
+   "title": "Solarized Light"
   },
   {
    "id": "prefs.theme.catppuccin-mocha",
@@ -1825,6 +1850,11 @@
    "id": "prefs.theme.catppuccin-latte",
    "category": "Theme",
    "title": "Catppuccin Latte"
+  },
+  {
+   "id": "prefs.theme.nord",
+   "category": "Theme",
+   "title": "Nord"
   },
   {
    "id": "prefs.theme.rose-pine",
@@ -1867,6 +1897,16 @@
    "title": "Kanagawa Lotus"
   },
   {
+   "id": "prefs.theme.dracula",
+   "category": "Theme",
+   "title": "Dracula"
+  },
+  {
+   "id": "prefs.theme.ayu-mirage",
+   "category": "Theme",
+   "title": "Ayu Mirage"
+  },
+  {
    "id": "prefs.theme.gruvbox-material",
    "category": "Theme",
    "title": "Gruvbox Material"
@@ -1875,11 +1915,6 @@
    "id": "prefs.theme.everforest",
    "category": "Theme",
    "title": "Everforest"
-  },
-  {
-   "id": "prefs.theme.nord",
-   "category": "Theme",
-   "title": "Nord"
   },
   {
    "id": "prefs.theme.oxocarbon",
@@ -1894,7 +1929,7 @@
   {
    "id": "prefs.accent.theme",
    "category": "Accent",
-   "title": "Theme default"
+   "title": "Default accent"
   },
   {
    "id": "prefs.accent.crimson",
@@ -1938,8 +1973,8 @@
   },
   {
    "id": "prefs.reset",
-   "category": "Preferences",
-   "title": "Reset Appearance"
+   "category": "Settings",
+   "title": "Reset appearance"
   },
   {
    "id": "help.welcome",
@@ -1949,27 +1984,27 @@
   {
    "id": "help.setup",
    "category": "Help",
-   "title": "Setup Wizard…"
+   "title": "Setup wizard…"
   },
   {
    "id": "file.closeWorkspace",
    "category": "File",
-   "title": "Close Workspace"
+   "title": "Close folder"
   },
   {
    "id": "file.newProject",
    "category": "File",
-   "title": "New Project"
+   "title": "New project"
   },
   {
    "id": "git.clone",
    "category": "Git",
-   "title": "Clone Git Repository"
+   "title": "Clone Git repository"
   },
   {
    "id": "help.updates",
    "category": "Help",
-   "title": "Check for Updates…"
+   "title": "Check for updates…"
   },
   {
    "id": "help.about",
@@ -1979,7 +2014,7 @@
   {
    "id": "help.keys",
    "category": "Help",
-   "title": "Keyboard Shortcuts"
+   "title": "Keyboard shortcuts"
   },
   {
    "id": "help.docs",
@@ -2366,145 +2401,145 @@
   {
    "id": "explorer",
    "title": "Explorer",
-   "home": "Left Sidebar",
+   "home": "left sidebar",
    "shownAtFirst": true
   },
   {
    "id": "registers",
    "title": "Registers",
-   "home": "Right Sidebar",
+   "home": "right sidebar",
    "shownAtFirst": false
   },
   {
    "id": "hex",
-   "title": "Image Bytes",
-   "home": "Right Sidebar",
+   "title": "Image bytes",
+   "home": "right sidebar",
    "shownAtFirst": false
   },
   {
    "id": "map",
-   "title": "Boot-sector Map",
-   "home": "Right Sidebar",
+   "title": "Boot-sector map",
+   "home": "right sidebar",
    "shownAtFirst": false
   },
   {
    "id": "disasm",
    "title": "Disassembly",
-   "home": "Right Sidebar",
+   "home": "right sidebar",
    "shownAtFirst": false
   },
   {
    "id": "stack",
-   "title": "Call Stack",
-   "home": "Right Sidebar",
+   "title": "Call stack",
+   "home": "right sidebar",
    "shownAtFirst": false
   },
   {
    "id": "localGraph",
-   "title": "Local Graph",
-   "home": "Right Sidebar",
+   "title": "Local graph",
+   "home": "right sidebar",
    "shownAtFirst": true
   },
   {
    "id": "backlinks",
    "title": "Backlinks",
-   "home": "Right Sidebar",
+   "home": "right sidebar",
    "shownAtFirst": true
   },
   {
    "id": "terminal",
    "title": "Terminal",
-   "home": "Bottom Dock",
+   "home": "bottom dock",
    "shownAtFirst": true
   },
   {
    "id": "build",
    "title": "Build",
-   "home": "Bottom Dock",
+   "home": "bottom dock",
    "shownAtFirst": true
   },
   {
    "id": "problems",
    "title": "Problems",
-   "home": "Bottom Dock",
+   "home": "bottom dock",
    "shownAtFirst": true
   },
   {
    "id": "git",
    "title": "Git",
-   "home": "Bottom Dock",
+   "home": "bottom dock",
    "shownAtFirst": true
   },
   {
    "id": "machine",
    "title": "Machine",
-   "home": "Bottom Dock",
+   "home": "bottom dock",
    "shownAtFirst": false
   },
   {
    "id": "snapshots",
    "title": "Snapshots",
-   "home": "Bottom Dock",
+   "home": "bottom dock",
    "shownAtFirst": false
   },
   {
    "id": "memory",
    "title": "Memory",
-   "home": "Bottom Dock",
+   "home": "bottom dock",
    "shownAtFirst": false
   },
   {
    "id": "log",
    "title": "Log",
-   "home": "Bottom Dock",
+   "home": "bottom dock",
    "shownAtFirst": true
   },
   {
    "id": "search",
    "title": "Search",
-   "home": "Left Sidebar",
+   "home": "left sidebar",
    "shownAtFirst": true
   },
   {
    "id": "outline",
    "title": "Outline",
-   "home": "Left Sidebar",
+   "home": "left sidebar",
    "shownAtFirst": true
   },
   {
    "id": "bookmarks",
    "title": "Bookmarks",
-   "home": "Left Sidebar",
+   "home": "left sidebar",
    "shownAtFirst": true
   },
   {
    "id": "breakpoints",
    "title": "Breakpoints",
-   "home": "Right Sidebar",
+   "home": "right sidebar",
    "shownAtFirst": true
   },
   {
    "id": "watch",
    "title": "Watch",
-   "home": "Right Sidebar",
+   "home": "right sidebar",
    "shownAtFirst": false
   },
   {
    "id": "debugger",
    "title": "Debugger",
-   "home": "Right Sidebar",
+   "home": "right sidebar",
    "shownAtFirst": false
   },
   {
    "id": "variables",
    "title": "Variables",
-   "home": "Right Sidebar",
+   "home": "right sidebar",
    "shownAtFirst": false
   },
   {
    "id": "layouts",
    "title": "Layouts",
-   "home": "Left Sidebar",
+   "home": "left sidebar",
    "shownAtFirst": false
   }
  ],
@@ -2515,12 +2550,12 @@
    "name": "Empty folder"
   },
   {
-   "description": "A BIOS boot sector that prints a line and halts: Build, then Run or Debug in QEMU.",
+   "description": "A BIOS boot sector that prints a line and halts: build it, then run or debug it in QEMU.",
    "id": "boot-sector",
    "name": "Boot sector (NASM)"
   },
   {
-   "description": "hello.c with a build profile for GCC: Build, then Run or Debug Current File.",
+   "description": "hello.c with a build profile for GCC: build it, then run or debug it.",
    "id": "c-program",
    "name": "C program"
   }
@@ -2720,7 +2755,7 @@
    "settings": [
     {
      "title": "Check for updates automatically",
-     "description": "At start-up, at most once a week, asks GitHub whether a newer PyxForge is out and says so; it downloads nothing. Off, PyxForge contacts nothing unless you choose Check for Updates.",
+     "description": "At start-up, at most once a week, asks GitHub whether a newer PyxForge is out and says so; it downloads nothing. Off, PyxForge contacts nothing unless you choose “Check for updates”.",
      "preference": "updates.weekly",
      "control": "switch",
      "default": "off"
@@ -2781,8 +2816,15 @@
      "preference": "appearance.accent"
     },
     {
+     "title": "ASCII artwork",
+     "description": "Pictures made of characters, in the theme's colours: the compass behind the Welcome page and the start-up screen, a small piece of it where there is nothing else to show, and the logo in About. Never behind code, a terminal or a list.",
+     "preference": "appearance.asciiArt",
+     "control": "switch",
+     "default": "on"
+    },
+    {
      "title": "Reduce motion",
-     "description": "Switches, glass surfaces and the start-up screen change at once instead of moving. Windows' own Animation effects setting does the same for the start-up screen.",
+     "description": "Switches, glass surfaces, pictures and the start-up screen change at once instead of moving. Windows' own Animation effects setting does the same.",
      "preference": "appearance.reduceMotion",
      "control": "switch",
      "default": "off"
@@ -2884,7 +2926,7 @@
      "default": "on"
     },
     {
-     "title": "Low-Poly Background",
+     "title": "Low-poly background",
      "description": "A decorative background of soft low-poly facets behind the glass, in the theme's own colour, lighter and darker. It takes the place of the wallpaper. Off by default; it needs Liquid Glass to show.",
      "preference": "appearance.lowPoly",
      "control": "switch",
@@ -2904,7 +2946,7 @@
     },
     {
      "title": "Drift",
-     "description": "The backdrop's facets move very slowly, at most ten times a second, never while PyxForge is in the background or with Reduce Motion on. Off by default.",
+     "description": "The backdrop's facets move very slowly, at most ten times a second, never while PyxForge is in the background or with “Reduce motion” on. Off by default.",
      "preference": "appearance.ambienceDrift",
      "control": "switch",
      "default": "off"
@@ -2961,7 +3003,7 @@
     },
     {
      "title": "Cursor blink",
-     "description": "The cursor fades out and back while the terminal has focus. Never with Reduce Motion on.",
+     "description": "The cursor fades out and back while the terminal has focus. Never with “Reduce motion” on.",
      "preference": "terminal.cursorBlink",
      "control": "switch",
      "default": "on"
@@ -2981,17 +3023,17 @@
    "settings": [
     {
      "title": "Changing keys",
-     "description": "Change gives a command the next Ctrl or Ctrl+Shift chord you press; a key another command has is taken from it after you say so. Alt is never used, nor the editor's own keys. The keymap document explains why.",
+     "description": "“Change” gives a command the next key you press with Ctrl or Ctrl+Shift; a key another command has is taken from it after you say so. Alt is never used, nor the editor's own keys. The keymap document explains why.",
      "control": "button"
     }
    ]
   },
   {
    "id": "files",
-   "title": "Files & Explorer",
+   "title": "Files and explorer",
    "settings": [
     {
-     "title": "Reopen last workspace",
+     "title": "Reopen the last folder",
      "description": "At start, opens the folder you last worked in instead of the Welcome page. A drive's root or the home folder is still asked about first.",
      "preference": "files.reopenLast",
      "control": "switch",
@@ -2999,14 +3041,14 @@
     },
     {
      "title": "Hidden folders",
-     "description": "Folders with these names are never listed in the Explorer or searched by Go to File. Separate names with commas.",
+     "description": "Folders with these names are never listed in the explorer or searched by “Go to file”. Separate names with commas.",
      "preference": "files.hidden",
      "control": "text",
      "default": ".git, node_modules, target, .impeccable"
     },
     {
      "title": "Entries per folder",
-     "description": "A folder lists this many entries, then a Show all row, so a folder of thousands opens at once.",
+     "description": "A folder lists this many entries, then a “Show all” row, so a folder of thousands opens at once.",
      "preference": "files.folderLimit",
      "control": "choice",
      "default": "500",
@@ -3019,7 +3061,7 @@
     },
     {
      "title": "Large-file mode above",
-     "description": "Larger files open without syntax colours or a language server, and say Large file in the status bar.",
+     "description": "Larger files open without syntax colours or a language server, and say “Large file” in the status bar.",
      "preference": "files.largeMB",
      "control": "choice",
      "default": "2 MB",
@@ -3070,7 +3112,7 @@
     },
     {
      "title": "Accelerator",
-     "description": "None emulates every instruction: it runs everywhere and steps exactly under GDB. Windows Hypervisor Platform runs the guest on the processor, much faster, once it is enabled in the system (Windows Features › Windows Hypervisor Platform); breakpoints and stepping may then be less exact. A project that sets -accel in [qemu] extra_args keeps its own.",
+     "description": "None emulates every instruction: it runs everywhere and steps exactly under GDB. Windows Hypervisor Platform runs the guest on the processor, much faster, once it is enabled in the system (Windows Features > Windows Hypervisor Platform); breakpoints and stepping may then be less exact. A project that sets -accel in [qemu] extra_args keeps its own.",
      "preference": "machine.accel",
      "control": "choice",
      "default": "None (emulation)",
@@ -3081,21 +3123,21 @@
     },
     {
      "title": "QEMU window",
-     "description": "Off, QEMU opens no window: the guest's serial port in the Terminal is its output, as in CI. A project that sets -display or -nographic keeps its own. Applies from the next start of the machine.",
+     "description": "Off, QEMU opens no window: the guest's serial port in the terminal is its output, as in CI. A project that sets -display or -nographic keeps its own. Applies from the next start of the machine.",
      "preference": "machine.display",
      "control": "switch",
      "default": "on"
     },
     {
      "title": "QEMU and GDB",
-     "description": "Which QEMU and GDB PyxForge finds, their versions, and where to choose another copy. The Dependency Manager installs QEMU on Windows.",
+     "description": "Which QEMU and GDB PyxForge finds, their versions, and where to choose another copy. The dependency manager installs QEMU on Windows.",
      "control": "button"
     }
    ]
   },
   {
    "id": "sourceControl",
-   "title": "Source Control",
+   "title": "Source control",
    "settings": [
     {
      "title": "Name",
@@ -3107,7 +3149,7 @@
     },
     {
      "title": "First branch",
-     "description": "What Initialize Repository… and git init name a new repository's first branch; empty is Git's own default."
+     "description": "What “Initialize repository…” and git init name a new repository's first branch; empty is Git's own default."
     },
     {
      "title": "Save",
@@ -3116,7 +3158,7 @@
     },
     {
      "title": "Fetch in the background",
-     "description": "Fetches the open repository's remote on this schedule while PyxForge runs, so the Git tab shows how far behind the branch is. It never pulls, merges or asks for a password: a remote that needs one is skipped, and a failure is only written to the Log.",
+     "description": "Fetches the open repository's remote on this schedule while PyxForge runs, so the Git panel shows how far behind the branch is. It never pulls, merges or asks for a password: a remote that needs one is skipped, and a failure is only written to the Log panel.",
      "preference": "git.autoFetch",
      "control": "choice",
      "default": "Off",
@@ -3129,7 +3171,7 @@
     },
     {
      "title": "Git",
-     "description": "Which Git PyxForge runs, its version, and where to choose another copy. The Dependency Manager installs MinGit on Windows.",
+     "description": "Which Git PyxForge runs, its version, and where to choose another copy. The dependency manager installs MinGit on Windows.",
      "control": "button"
     }
    ]
@@ -3139,7 +3181,7 @@
    "title": "Toolchains",
    "settings": [
     {
-     "title": "Dependency Manager",
+     "title": "Dependency manager",
      "description": "Compilers, debuggers, assemblers and Git that PyxForge can install and update itself, each pinned and checked against its publisher's checksum.",
      "control": "button"
     },
@@ -3157,7 +3199,7 @@
   },
   {
    "id": "trust",
-   "title": "Trusted Folders",
+   "title": "Trusted folders",
    "settings": [
     {
      "title": "Trusted folders",
@@ -3183,12 +3225,6 @@
     },
     {
      "title": "Platform"
-    },
-    {
-     "title": "License"
-    },
-    {
-     "title": "Workspace"
     }
    ]
   }
@@ -3216,6 +3252,22 @@
   }
  ],
  "themes": [
+  {
+   "credit": "",
+   "family": "PyxForge",
+   "id": "pyxis",
+   "name": "Pyxis",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "",
+   "family": "PyxForge",
+   "id": "engraving",
+   "name": "Engraving",
+   "ownAccent": true,
+   "polarity": "light"
+  },
   {
    "credit": "",
    "family": "PyxForge",
@@ -3250,6 +3302,22 @@
   },
   {
    "credit": "",
+   "family": "PyxForge",
+   "id": "vga",
+   "name": "VGA",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "",
+   "family": "PyxForge",
+   "id": "phosphor",
+   "name": "Phosphor",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "",
    "family": "Contrast",
    "id": "pure-black",
    "name": "Pure Black",
@@ -3270,6 +3338,22 @@
    "id": "high-contrast-light",
    "name": "High Contrast Light",
    "ownAccent": false,
+   "polarity": "light"
+  },
+  {
+   "credit": "Solarized · MIT, Copyright (c) 2011 Ethan Schoonover",
+   "family": "Solarized",
+   "id": "solarized-dark",
+   "name": "Solarized Dark",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Solarized · MIT, Copyright (c) 2011 Ethan Schoonover",
+   "family": "Solarized",
+   "id": "solarized-light",
+   "name": "Solarized Light",
+   "ownAccent": true,
    "polarity": "light"
   },
   {
@@ -3303,6 +3387,14 @@
    "name": "Catppuccin Latte",
    "ownAccent": true,
    "polarity": "light"
+  },
+  {
+   "credit": "Nord · MIT, Copyright (c) 2016-present Sven Greb",
+   "family": "Nord",
+   "id": "nord",
+   "name": "Nord",
+   "ownAccent": true,
+   "polarity": "dark"
   },
   {
    "credit": "Rosé Pine · MIT, Copyright (c) mvllow",
@@ -3369,6 +3461,22 @@
    "polarity": "light"
   },
   {
+   "credit": "Dracula · MIT, Copyright (c) 2023 Dracula Theme",
+   "family": "Dracula",
+   "id": "dracula",
+   "name": "Dracula",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
+   "credit": "Ayu · MIT, Copyright (c) Konstantin Pschera",
+   "family": "Ayu",
+   "id": "ayu-mirage",
+   "name": "Ayu Mirage",
+   "ownAccent": true,
+   "polarity": "dark"
+  },
+  {
    "credit": "Gruvbox Material · MIT, Copyright (c) 2020 sainnhe",
    "family": "Gruvbox Material",
    "id": "gruvbox-material",
@@ -3381,14 +3489,6 @@
    "family": "Everforest",
    "id": "everforest",
    "name": "Everforest",
-   "ownAccent": true,
-   "polarity": "dark"
-  },
-  {
-   "credit": "Nord · MIT, Copyright (c) 2016-present Sven Greb",
-   "family": "Nord",
-   "id": "nord",
-   "name": "Nord",
    "ownAccent": true,
    "polarity": "dark"
   },
@@ -3411,7 +3511,7 @@
  ],
  "toolchains": [
   {
-   "about": "GCC and G++ 16.2, GDB, NASM, GNU binutils and make for 64-bit Windows: builds, Run and Debug Current File, Debug in QEMU",
+   "about": "GCC and G++ 16.2, GDB, NASM, GNU binutils and make for 64-bit Windows: for building, running and debugging, also in QEMU",
    "bytes": 276414382,
    "id": "mingw-toolchain",
    "installer": false,
@@ -3432,7 +3532,7 @@
    "version": "16.2.0-r3"
   },
   {
-   "about": "The Python Software Foundation's own full Python for 64-bit Windows, with the standard library, pip and venv: Run and Debug Current File for Python",
+   "about": "The Python Software Foundation's own full Python for 64-bit Windows, with the standard library, pip and venv: runs and debugs Python files",
    "bytes": 15589216,
    "id": "python",
    "installer": false,
@@ -3447,7 +3547,7 @@
    "version": "3.14.10"
   },
   {
-   "about": "Eclipse Temurin, the Adoptium project's build of OpenJDK 25 (a long-term support release): javac, java and jdb for Run and Debug Current File for Java",
+   "about": "Eclipse Temurin, the Adoptium project's build of OpenJDK 25 (a long-term support release): javac, java and jdb, which run and debug Java files",
    "bytes": 141285173,
    "id": "jdk",
    "installer": false,
@@ -3462,7 +3562,7 @@
    "version": "25.0.5+8"
   },
   {
-   "about": "The Go team's own distribution: Run and Debug Current File for Go. PyxForge itself doesn't need it to run.",
+   "about": "The Go team's own distribution: runs and debugs Go files. PyxForge itself does not need it to run.",
    "bytes": 79174232,
    "id": "go",
    "installer": false,
@@ -3477,7 +3577,7 @@
    "version": "1.27.5"
   },
   {
-   "about": "Stefan Weil's QEMU build for Windows, the one qemu.org links to: Run and Debug in QEMU, machine snapshots. Its installer asks Windows for administrator approval once and installs to Program Files.",
+   "about": "Stefan Weil's QEMU build for Windows, the one qemu.org links to: boots, debugs and saves machines. Its installer asks Windows for administrator approval once and installs to Program Files.",
    "bytes": 206615928,
    "id": "qemu",
    "installer": true,
@@ -3495,7 +3595,7 @@
    "version": "2026-08-11 build"
   },
   {
-   "about": "Git for Windows' minimal distribution: the Git tab and cloning (the Windows installer already includes it)",
+   "about": "Git for Windows' minimal distribution: for the Git panel and cloning (the Windows installer already includes it)",
    "bytes": 39846926,
    "id": "git",
    "installer": false,
@@ -3662,7 +3762,7 @@
   },
   {
    "area": "Run",
-   "feature": "Run and Debug of x86 boot sectors and kernels",
+   "feature": "running and debugging x86 boot sectors and kernels",
    "id": "qemu-x86_64",
    "label": "QEMU (x86-64)",
    "linux": "sudo apt-get install qemu-system-x86",
@@ -3698,9 +3798,9 @@
   },
   {
    "area": "Run",
-   "feature": "saving and restoring machine states (Snapshots tab)",
+   "feature": "saving and restoring machine states (Snapshots panel)",
    "id": "qemu-img",
-   "label": "qemu-img (machine snapshots)",
+   "label": "qemu-img (machine states)",
    "linux": "sudo apt-get install qemu-utils",
    "looksFor": [
     "qemu-img"
@@ -3747,7 +3847,7 @@
   },
   {
    "area": "Source control",
-   "feature": "the Git tab",
+   "feature": "the Git panel",
    "id": "git",
    "label": "Git",
    "linux": "sudo apt-get install git",
@@ -3758,7 +3858,7 @@
    "windows": "winget install --id Git.Git --exact"
   },
   {
-   "area": "Run Current File",
+   "area": "Run current file",
    "feature": "running Python files",
    "id": "python",
    "label": "Python",
@@ -3772,7 +3872,7 @@
    "windows": "winget install --id Python.Python.3.13 --exact"
   },
   {
-   "area": "Run Current File",
+   "area": "Run current file",
    "feature": "running JavaScript files",
    "id": "node",
    "label": "Node.js",
@@ -3784,7 +3884,7 @@
    "windows": "winget install --id OpenJS.NodeJS.LTS --exact"
   },
   {
-   "area": "Run Current File",
+   "area": "Run current file",
    "feature": "running Go files and packages",
    "id": "go",
    "label": "Go",
@@ -3796,7 +3896,7 @@
    "windows": "winget install --id GoLang.Go --exact"
   },
   {
-   "area": "Run Current File",
+   "area": "Run current file",
    "feature": "running Rust crates",
    "id": "cargo",
    "label": "Cargo (Rust)",
@@ -3808,7 +3908,7 @@
    "windows": "install Rust with rustup from rustup.rs"
   },
   {
-   "area": "Run Current File",
+   "area": "Run current file",
    "feature": "running Rust files outside a crate",
    "id": "rustc",
    "label": "rustc (Rust)",
@@ -3820,7 +3920,7 @@
    "windows": "install Rust with rustup from rustup.rs"
   },
   {
-   "area": "Run Current File",
+   "area": "Run current file",
    "feature": "running C++ files",
    "id": "cxx",
    "label": "C++ compiler",
@@ -3834,7 +3934,7 @@
    "windows": "winget install --id MartinStorsjo.LLVM-MinGW.UCRT --exact"
   },
   {
-   "area": "Run Current File",
+   "area": "Run current file",
    "feature": "running Java files",
    "id": "java",
    "label": "Java (JDK 11+)",
