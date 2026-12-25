@@ -22,7 +22,7 @@ The first time you ask for one of these, PyxForge shows the exact commands it wo
 
 ## Taking it back
 
-{{cmd:workspace.revokeTrust}} is in the palette, and [Settings, Trusted Folders](/docs/settings#trusted-folders) lists every folder you trust. {{cmd:workspace.trust}} trusts one without running anything.
+{{cmd:workspace.revokeTrust}} is in the palette, and [Settings, Trusted folders](/docs/settings#trusted-folders) lists every folder you trust. {{cmd:workspace.trust}} trusts one without running anything.
 
 ## What trust does not do
 

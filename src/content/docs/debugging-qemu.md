@@ -34,7 +34,7 @@ Click in the gutter or press `F9`. For a kernel with debug information, GDB know
 
 {{shot:disasm | The Disassembly panel with 16-bit instructions from 0x7c00, the current one marked | Real-mode code}}
 
-**Call Stack.** The calls that led here. **Boot-sector Map** colours the 512 bytes by what they are. **Image Bytes** shows the file as it was built.
+**Call stack.** The calls that led here. **Boot-sector map** colours the 512 bytes by what they are. **Image bytes** shows the file as it was built.
 
 **GDB.** A session in the terminal with GDB's own output, which takes its commands once **Send input** is on.
 

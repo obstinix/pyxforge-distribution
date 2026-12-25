@@ -11,7 +11,7 @@ packages: git, diff, askpass
 
 Choose a changed file to see it side by side with what it is compared to. The plus and minus signs stage and unstage. Write a message and choose **Commit**. {{cmd:git.diffCurrent}} shows the changes of the file you are in.
 
-Your name and email are Git's own settings. [Settings, Source Control](/docs/settings#source-control) edits them for you.
+Your name and email are Git's own settings. [Settings, Source control](/docs/settings#source-control) edits them for you.
 
 ## Branches, stashes and worktrees
 

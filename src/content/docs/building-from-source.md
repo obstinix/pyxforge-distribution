@@ -49,4 +49,4 @@ git checkout v{{documented}}
 
 `go run ./tools/winpkg -version <version>` makes the Windows installer and the portable archive. It needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) as well. It builds each program twice and stops unless both are identical, checks the bundled Git against its pinned SHA-256, and writes the checksums and the SBOM.
 
-`go run ./tools/linuxpkg` makes a Debian package, an archive and, with `-appimage`, an AppImage from a finished Linux build. These are not published yet.
+`go run ./tools/linuxpkg` makes a Debian package, an archive and, with `-appimage`, an AppImage from a finished Linux build, as the [release](/releases) has them.

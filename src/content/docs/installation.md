@@ -1,6 +1,6 @@
 ---
 title: Installation
-summary: Download the installer, check it, run it. No administrator rights are needed.
+summary: The installer for Windows, the package and the AppImage for Linux, and how to check them.
 packages: cmd/pyxforge, tools/winpkg
 ---
 ## Install on Windows
@@ -15,6 +15,8 @@ Get-FileHash .\{{file}} -Algorithm SHA256
 3. Run it.
 
 The installer puts PyxForge into `%LOCALAPPDATA%\Programs\PyxForge` for your account only. To install for everyone on the computer, choose "all users" on its first page; that goes into `Program Files` and does need an administrator. It downloads nothing, and starts PyxForge only if you tick the box at the end.
+
+Two more boxes are off until you tick them: "Open with PyxForge" in Explorer's menus for files and folders, and `pyxforge` on your `PATH`. Uninstalling takes both back.
 
 ### When Windows asks
 
@@ -39,11 +41,11 @@ This checks that the file was built by the repository's own release workflow, fr
 | `git\` | MinGit, Git for Windows' minimal build, unchanged |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` | PyxForge's licence and those of everything it includes |
 
-The Start menu entry opens `Documents\PyxForge Projects`. Setup copies the boot-sector example there the first time, and the [tutorial](/docs/tutorial) uses the same program.
+The Start menu entry opens the Welcome page. Setup copies the boot-sector example into `Documents\PyxForge Projects` the first time, and the [tutorial](/docs/tutorial) uses the same program.
 
 ## Use it from any terminal
 
-The installer does not change your `PATH`. Either add the install folder to it (Settings, System, About, Advanced system settings, Environment Variables), or call the program by its path:
+Tick "Add pyxforge to your PATH" in the installer, and every terminal opened from then on finds `pyxforge`. Without it, call the program by its path:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\PyxForge\pyxforge.com" doctor
@@ -55,7 +57,20 @@ The release also has a portable archive with the same files, the boot-sector exa
 
 ## Linux
 
-Linux is supported, and built from source for now. [Building from source](/docs/building-from-source) has the packages and commands.
+The [release](/releases) has three files for x86-64, built and tested on Ubuntu 24.04. Their checksums are in `SHA256SUMS-linux.txt`.
+
+| File | How to use it |
+|---|---|
+| `.deb` | For Ubuntu. It adds `pyxforge` and an entry in the applications menu |
+| `.AppImage` | One file for other distributions: make it executable and run it. Where FUSE is missing, set `APPIMAGE_EXTRACT_AND_RUN=1` |
+| `.tar.gz` | One folder: extract it and run `./pyxforge` |
+
+```sh
+sudo apt install ./PyxForge-*-linux-x64.deb
+pyxforge
+```
+
+Compilers, GDB, NASM and QEMU come from your package manager; `pyxforge doctor --commands` prints the commands. You can also [build it from source](/docs/building-from-source).
 
 ## Next
 

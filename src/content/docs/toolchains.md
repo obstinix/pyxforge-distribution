@@ -5,7 +5,7 @@ packages: managed, toolchain
 ---
 ## Doctor
 
-{{cmd:tools.doctor}} lists every tool PyxForge can use: whether it was found, which version, where, and what it is for. If the wrong one was found, choose **Choose…** and pick another. **Use Default** goes back to finding it automatically.
+{{cmd:tools.doctor}} lists every tool PyxForge can use: whether it was found, which version, where, and what it is for. If the wrong one was found, choose **Choose…** and pick another. **Use default** goes back to finding it automatically.
 
 From a terminal, on a computer where little is installed:
 
@@ -13,13 +13,13 @@ From a terminal, on a computer where little is installed:
 
 `pyxforge doctor` ends with status 1 when something a project usually needs is missing. `--commands` prints the commands that would install the rest, for you to read and run.
 
-## The Dependency Manager
+## The dependency manager
 
 On Windows, {{cmd:tools.dependencies}} installs these itself:
 
 {{toolchains}}
 
-{{shot:toolchains | Settings, Toolchains, with the Dependency Manager, Doctor and the setup wizard | Settings, Toolchains}}
+{{shot:toolchains | Settings, Toolchains, with the dependency manager, Doctor and the setup wizard | Settings, Toolchains}}
 
 - Every download is pinned to a version and checked against its publisher's SHA-256 before anything is unpacked.
 - They go into PyxForge's own folder. Your `PATH` and your own installations stay as they are.

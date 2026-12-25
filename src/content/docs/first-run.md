@@ -21,7 +21,7 @@ The first time PyxForge starts, it opens a wizard with five steps. You can skip 
 |---|---|
 | Left sidebar | Explorer, Search, Outline, Bookmarks |
 | Middle | The editor, in up to three groups side by side |
-| Right sidebar | Local Graph, Backlinks, Breakpoints; Registers, Disassembly and the others while you debug |
+| Right sidebar | Local graph, Backlinks, Breakpoints; Registers, Disassembly and the others while you debug |
 | Bottom dock | Terminal, Build, Problems, Git, Log; Machine, Snapshots and Memory for a project that boots |
 
 Every panel can be [moved](/docs/themes-and-layouts). {{key:view.explorer}}, {{key:view.panel}} and {{key:view.inspector}} show and hide the three sides.

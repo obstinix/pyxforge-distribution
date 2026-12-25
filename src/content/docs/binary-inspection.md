@@ -7,7 +7,7 @@ packages: inspect, ui/hexview
 
 ## In the window
 
-A binary file opens as bytes in a tab of its own. Go to an address in hex, or search for bytes (`55 aa`) or text (`"boot"`). The value under the cursor is shown as integers and floats of every size. Only the rows on the screen are read, so a disk image of many gigabytes opens at once. **Open as Text (Read-Only)** shows it in the editor instead.
+A binary file opens as bytes in a tab of its own. Go to an address in hex, or search for bytes (`55 aa`) or text (`"boot"`). The value under the cursor is shown as integers and floats of every size. Only the rows on the screen are read, so a disk image of many gigabytes opens at once. **Open as text (read-only)** shows it in the editor instead.
 
 ## The boot-sector map
 

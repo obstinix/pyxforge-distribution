@@ -16,8 +16,8 @@ summary: What goes wrong most often, and what to do about it.
 | What you see | What to do |
 |---|---|
 | Doctor says a tool is missing, but it is installed | It is not on `PATH` or in its usual folder. **Choose…** in Doctor and pick its program |
-| A path chosen in Doctor stopped working | The program moved. **Use Default** finds it again |
-| *qemu-system-x86_64 is not installed* | Install QEMU from the [Dependency Manager](/docs/toolchains) or yourself. `C:\Program Files\qemu` is found without `PATH` |
+| A path chosen in Doctor stopped working | The program moved. **Use default** finds it again |
+| *qemu-system-x86_64 is not installed* | Install QEMU from the [dependency manager](/docs/toolchains) or yourself. `C:\Program Files\qemu` is found without `PATH` |
 | No completion or problems in a file | Its [language server](/docs/language-servers) is not installed, or the folder is not [trusted](/docs/trust) |
 
 ## Building
@@ -42,8 +42,8 @@ summary: What goes wrong most often, and what to do about it.
 
 | What you see | What to do |
 |---|---|
-| A file opens as bytes | It is binary, or neither UTF-8 nor UTF-16 with a byte-order mark. **Open as Text (Read-Only)** shows it anyway |
-| No colours in a large file | It is above the [large-file limit](/docs/settings#files-explorer) |
+| A file opens as bytes | It is binary, or neither UTF-8 nor UTF-16 with a byte-order mark. **Open as text (read-only)** shows it anyway |
+| No colours in a large file | It is above the [large-file limit](/docs/settings#files-and-explorer) |
 
 ## Reporting a problem
 

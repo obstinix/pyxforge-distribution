@@ -4,7 +4,7 @@ summary: How to remove PyxForge, and what else you may want to delete.
 ---
 ## The installed version
 
-Windows Settings, Apps, PyxForge, **Uninstall**. It removes the program and its shortcuts, and then asks whether to delete your settings, caches and toolchains too. The answer is No unless you change it. Projects are never removed.
+Windows Settings, Apps, PyxForge, **Uninstall**. It removes the program, its shortcuts, its entries in Explorer's menus and its folder from your `PATH`, and then asks whether to delete your settings, caches and toolchains too. The answer is No unless you change it. Projects are never removed.
 
 ## The portable version
 
@@ -27,4 +27,4 @@ QEMU was installed by its own installer, so Windows lists it as an app of its ow
 
 ## On Linux
 
-Delete the folder you built it in, and `~/.config/PyxForge`, `~/.config/pyxforge`, `~/.config/fyne/io.github.obstinix.pyxforge`, `~/.cache/PyxForge` and `~/.local/share/pyxforge`.
+`sudo apt remove pyxforge` removes the package; the AppImage, the portable archive or a build of your own is a file or a folder to delete. Settings stay in `~/.config/PyxForge`, `~/.config/pyxforge`, `~/.config/fyne/io.github.obstinix.pyxforge`, `~/.cache/PyxForge` and `~/.local/share/pyxforge`.

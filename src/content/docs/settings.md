@@ -31,7 +31,7 @@ A project's own settings are not here. They are in its [pyxforge.toml](/docs/pyx
 
 {{settings:hotkeys}}
 
-## Files & Explorer
+## Files and explorer
 
 {{settings:files}}
 
@@ -41,7 +41,7 @@ A project's own settings are not here. They are in its [pyxforge.toml](/docs/pyx
 
 {{settings:machine}}
 
-## Source Control
+## Source control
 
 {{settings:sourceControl}}
 
@@ -49,7 +49,7 @@ A project's own settings are not here. They are in its [pyxforge.toml](/docs/pyx
 
 {{settings:toolchains}}
 
-## Trusted Folders
+## Trusted folders
 
 {{settings:trust}}
 

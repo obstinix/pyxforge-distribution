@@ -9,6 +9,8 @@ Run the newer installer. It finds the existing installation, asks a running PyxF
 
 A portable copy is updated by unzipping the new archive in its place. Settings are kept, because they are [in your user profile](/docs/files).
 
+On Ubuntu, install the newer `.deb` over the old one.
+
 ## Finding out that there is one
 
 - {{cmd:help.updates}} in the Help menu asks GitHub, shows what is new, and can download the installer. The download is checked against the release's SHA-256, and runs only when you say so.
@@ -21,6 +23,6 @@ PyxForge never updates itself without asking.
 
 Uninstall, then install the older version from [GitHub Releases](https://github.com/obstinix/PyxForge/releases). Choose to keep your settings when the uninstaller asks.
 
-## From PyxForge 3.0 or an earlier beta
+## From an earlier beta
 
 Run the installer over it. Earlier betas could stay in memory after their window was closed; the installer ends those copies.

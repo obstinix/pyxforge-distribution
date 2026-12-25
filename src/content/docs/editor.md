@@ -56,4 +56,4 @@ Click the narrow column between the line numbers and the text to fold the block 
 | 50 MB | Text opens read-only |
 | 512 MB | Any file opens in the hex view, which reads only what is on the screen |
 
-These limits are in [Settings, Files & Explorer](/docs/settings#files-explorer).
+These limits are in [Settings, Files and explorer](/docs/settings#files-and-explorer).

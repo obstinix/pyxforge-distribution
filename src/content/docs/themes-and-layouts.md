@@ -1,13 +1,13 @@
 ---
 title: Themes and layouts
-summary: 24 themes on glass or flat, your own fonts and accent, and panels where you want them.
+summary: 32 themes on glass or flat, your own fonts and accent, and panels where you want them.
 packages: ui/theme, ui/kit
 ---
 {{shot:settings-appearance | Settings, Appearance, with previews of the themes | Settings, Appearance}}
 
 ## Themes
 
-{{cmd:prefs.theme}} previews each one as you move through the list. System follows Windows: Ink & Paper by day, Smoked Kraft by night.
+{{cmd:prefs.theme}} previews each one as you move through the list. System follows Windows: Ink & Paper by day, Smoked Kraft by night. A new installation starts in Pyxis, the colours of this site.
 
 {{themes}}
 

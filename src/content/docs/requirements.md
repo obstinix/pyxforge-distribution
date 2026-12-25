@@ -8,7 +8,7 @@ packages: toolchain, managed
 | | |
 |---|---|
 | Windows | 10 version 1809 or later, or 11, 64-bit |
-| Linux | x86-64, tested on Ubuntu 24.04, [built from source](/docs/building-from-source) |
+| Linux | x86-64, tested on Ubuntu 24.04 |
 | macOS | Not yet. Coming soon. |
 | Graphics | A driver with OpenGL 2.1, which any from the last decade has |
 
@@ -18,7 +18,7 @@ The editor, the terminal and Git work on a computer with nothing else installed.
 
 ## The tools it uses
 
-`pyxforge doctor` and {{cmd:tools.doctor}} check for all of these. On Windows, the [Dependency Manager](/docs/toolchains) can install most of them.
+`pyxforge doctor` and {{cmd:tools.doctor}} check for all of these. On Windows, the [dependency manager](/docs/toolchains) can install most of them.
 
 {{tools}}
 
