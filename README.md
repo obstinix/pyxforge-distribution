@@ -1,8 +1,17 @@
 # PyxForge Distribution
 
+[![CI](https://img.shields.io/github/actions/workflow/status/obstinix/pyxforge-distribution/ci.yml?branch=main&label=CI)](https://github.com/obstinix/pyxforge-distribution/actions/workflows/ci.yml)
+[![PyxForge](https://img.shields.io/github/v/release/obstinix/PyxForge?label=PyxForge)](https://github.com/obstinix/PyxForge/releases/latest)
+[![License: Apache-2.0](https://img.shields.io/github/license/obstinix/pyxforge-distribution)](LICENSE)
+
 The website, release data, release API and install scripts for
 [PyxForge](https://github.com/obstinix/PyxForge), a native code editor that builds, boots and debugs
 operating systems.
+
+**[Open the website](https://pyxforge.obstinix.workers.dev)** ·
+[Download PyxForge](https://pyxforge.obstinix.workers.dev/download) ·
+[Documentation](https://pyxforge.obstinix.workers.dev/docs) ·
+[What changed](https://pyxforge.obstinix.workers.dev/releases)
 
 The application lives in [obstinix/PyxForge](https://github.com/obstinix/PyxForge). This repository
 never builds, hosts or changes PyxForge's binaries: GitHub Releases is the only source of files and
@@ -27,7 +36,8 @@ versions, and a file is offered only after it matches its release's `SHA256SUMS`
   they fall in a heap.
 - **The documentation**: guides by hand, reference lists generated from PyxForge's source, and output
   recorded from the released program.
-- **The release data** (`src/data/releases.json`): PyxForge's published releases, validated.
+- **The release data** (`src/data/releases.json`): PyxForge's published releases, validated. The pages offer what
+  the newest one has, for Windows and for Linux, and list the ones before it.
 - **The release API** (`/api/v1`, a Cloudflare Worker). The pages do not use it.
 - **The install scripts** `public/install.ps1` and `public/install.sh`. The site does not mention them.
 
@@ -45,8 +55,15 @@ npm run typecheck
 ```
 
 When a new PyxForge is released, `releases.yml` updates the release data by itself. The documentation and
-the graph describe the release they were made from and say so; [Development](docs/DEVELOPMENT.md) has the
-commands that make them again.
+the graph describe the release they were made from and say so.
+
+### After a release of PyxForge
+
+1. `npm run snapshot` takes the release over; it is offered only when its files match its checksums.
+2. Make the graph, the block's print, the reference, the recorded output and the pictures again from its tag. The
+   commands are in [Development](docs/DEVELOPMENT.md#the-documentation-and-the-graph).
+3. Read the guides in `src/content/docs` against the changelog.
+4. `npm test`, `npm run typecheck`, `npm run build`, and look at the pages before they go online.
 
 ## Layout
 
