@@ -22,6 +22,12 @@ run() { # run NAME CODE TEXT ARGS...
 }
 
 # ---- the real releases ----
+# Once any release has files for Linux, a channel without a release is only that; before, the script also
+# shows how to build PyxForge.
+linux=no
+for c in stable beta dev; do
+  if sh "$script" --channel $c --check 2>&1 | grep -q "Linux:     PyxForge-Portable-"; then linux=yes; fi
+done
 for c in stable beta dev; do
   v=$(node "$here/channels.mjs" $c) || { echo "the published releases could not be read"; exit 1; }
   if [ -n "$v" ]; then
@@ -37,6 +43,9 @@ for c in stable beta dev; do
     run "  installs nothing" 3 "No Linux package is published for PyxForge $v." --channel $c
     run "  shows how to build it" 3 "go build -o pyxforge ./cmd/pyxforge" --channel $c
     run "  nor a Debian package" 3 "No Linux package is published" --channel $c --deb
+  elif [ "$linux" = yes ]; then
+    run "no $c release" 1 "no $c release has been published yet" --channel $c
+    run "  installs nothing" 1 "there is no $c release to install." --channel $c
   else
     run "no $c release" 3 "no $c release has been published yet" --channel $c
     run "  shows how to build it" 3 "https://github.com/obstinix/PyxForge#linux" --channel $c
