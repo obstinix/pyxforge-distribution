@@ -13,6 +13,8 @@
 /* A file name is a target of its own: high enough for a thumb. */
 .assets a { display: inline-block; padding-block: 0.25rem; font: 500 0.9375rem/1.4 var(--mono); }
 .assets span { display: block; font-size: 0.9375rem; color: var(--ash); }
+.assets span a { display: inline; padding-block: 0; font: inherit; }
+.assets[id] { scroll-margin-top: calc(var(--bar-h) + 2rem); }
 .assets td { text-align: end; vertical-align: top; padding-top: 0.85rem; color: var(--ash); white-space: nowrap; }
 .more { list-style: none; padding: 1.5rem 0 0; border-top: 1px solid var(--line); line-height: 1.9; }
 

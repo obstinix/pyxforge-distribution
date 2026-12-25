@@ -5,7 +5,7 @@ import Download from '../components/Download.astro';
 import graph from '../data/graph.json';
 import { render } from '../lib/markdown';
 import { formatBytes } from '../lib/releases';
-import { CHANGELOG_URL, installer, NEW_ISSUE_URL, release, released, RELEASES_URL, status, version } from '../lib/site';
+import { CHANGELOG_URL, earlier, fmtDate, installer, NEW_ISSUE_URL, release, released, RELEASES_URL, status, version } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/prose.css';
 import '../styles/releases.css';
@@ -15,15 +15,21 @@ const [lead, ...rest] = source.split(/\n(?=### )/);
 const sign: Record<string, string> = { Fixed: '~', 'Known limits': '!' };
 // The parts of the changelog and the packages of the graph they are about.
 const about: Record<string, string[]> = {
+  New: ['ui/shell', 'ui/theme', 'ui/splash', 'ui/asciiart'],
+  Terminal: ['term', 'vt', 'pty'],
   Editor: ['ui/codeedit', 'textbuf', 'syntax', 'lsp', 'notes'],
   'Build, run and debug': ['build', 'runfile', 'qemu', 'gdb', 'snapshot'],
   'Terminal and Git': ['term', 'vt', 'pty', 'git', 'diff', 'askpass'],
   Workbench: ['ui/shell', 'graph', 'ui/theme', 'managed'],
   Safety: ['workspace', 'managed', 'proc'],
 };
-const packages = (name: string) => (about[name] ?? []).map((p) => graph.nodes.find((n) => n.path === `internal/${p}`)!);
-const kinds: Record<string, string> = { installer: 'Installer', portable: 'Portable archive', checksums: 'SHA-256 of the files', sbom: 'What is inside (SPDX)' };
-const order = ['installer', 'portable', 'checksums', 'sbom'];
+// The graph may be of an earlier version than the changes, without a package that is new in them.
+const packages = (name: string) => (about[name] ?? []).flatMap((p) => graph.nodes.find((n) => n.path === `internal/${p}`) ?? []);
+const kinds: Record<string, string> = { installer: 'Installer', portable: 'Portable archive', deb: 'Package for Ubuntu', appimage: 'AppImage, for other distributions', checksums: 'SHA-256 of the files', sbom: 'What is inside (SPDX)' };
+const order = ['installer', 'deb', 'appimage', 'portable', 'checksums', 'sbom'];
+const systems = ['windows', 'linux', 'any'];
+const rank = (a: { os: string; kind: string }) => systems.indexOf(a.os) * 10 + order.indexOf(a.kind);
+const before = earlier[0]?.version;
 const parts = rest.map((p) => {
   const [head, ...body] = p.split('\n');
   const name = head.replace(/^#+\s*/, '');
@@ -46,7 +52,16 @@ const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)
       {release && (
         <table class="assets">
           <caption>Files of this release</caption>
-          <tbody>{[...release.assets].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map((a) => <tr><th scope="row"><a href={a.url}>{a.name}</a>{kinds[a.kind] && <span>{kinds[a.kind]}</span>}</th><td>{formatBytes(a.size)}</td></tr>)}</tbody>
+          <tbody>{[...release.assets].sort((a, b) => rank(a) - rank(b)).map((a) => <tr><th scope="row"><a href={a.url}>{a.name}</a>{kinds[a.kind] && <span>{a.kind === 'portable' && a.os === 'linux' ? 'Portable archive for Linux' : kinds[a.kind]}</span>}</th><td>{formatBytes(a.size)}</td></tr>)}</tbody>
+        </table>
+      )}
+      {earlier.length > 0 && (
+        <table class="assets" id="earlier">
+          <caption>Previous releases</caption>
+          <tbody>{earlier.map((r) => {
+            const setup = r.assets.find((a) => a.kind === 'installer');
+            return <tr><th scope="row"><a href={r.url}>{r.version}</a><span>{fmtDate(r.publishedAt)}{setup && <Fragment>, <a href={setup.url}>installer for Windows</a></Fragment>}</span></th><td>{setup && formatBytes(setup.size)}</td></tr>;
+          })}</tbody>
         </table>
       )}
       <ul class="more">
@@ -59,7 +74,7 @@ const all = [...new Set(parts.flatMap((p) => packages(p.name).map((n) => n.path)
     </div>
     <div class="diff">
       <div class="win code">
-      <div class="win-top"><div class="win-tab"><span>What changed</span><span class="note">since the 3.0 previews</span></div></div>
+      <div class="win-top"><div class="win-tab"><span>What changed</span><span class="note">{before ? `since ${before}` : 'since the 3.0 previews'}</span></div></div>
       <pre class="stat win-body" tabindex="0" aria-label="How many changes each part has">{parts.map((p) => <span data-sign={p.sign}>{` ${p.name.padEnd(width)} | ${String(p.count).padStart(2)} `}<b>{p.sign.repeat(p.count)}</b>{'\n'}</span>)}{` ${total} changes in ${changed.length} parts${limits ? `, ${limits} known limits` : ''}`}</pre>
       </div>
       {parts.map((p) => (

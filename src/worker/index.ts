@@ -279,13 +279,15 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext): 
         return [c, r ? { tag: r.tag, platforms: r.platforms.map((p) => ({ ...p, formats: r.assets.filter((a) => a.os === p.os && a.arch === p.arch).map((a) => a.format) })) } : null];
       }),
     );
+    const offered = recommended(data.releases);
+    const linux = !!offered && !!primaryAsset(offered, 'linux');
     return json(
       {
         ...meta(data),
         channels,
         support: {
           windows: { status: 'supported', minimum: 'Windows 10 version 1809, x64', note: 'Programs are not code-signed yet; SmartScreen warns on first run.' },
-          linux: { status: 'supported-from-source', minimum: 'x64 with X11 or Wayland, OpenGL 2.1', note: 'Packages (.deb, AppImage, archive) are built in CI but not yet attached to a release.' },
+          linux: { status: linux ? 'supported' : 'supported-from-source', minimum: 'x64 with X11 or Wayland, OpenGL 2.1', note: linux ? 'Tested on Ubuntu 24.04.' : 'Packages (.deb, AppImage, archive) are built in CI but not yet attached to a release.' },
           macos: { status: 'coming-soon', note: 'Coming soon.' },
         },
       },

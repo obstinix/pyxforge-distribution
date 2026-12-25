@@ -2,13 +2,17 @@
 // that never change.
 import reference from '../data/reference.json';
 import snapshotJson from '../data/releases.json';
-import { formatBytes, recommended, sortReleases, SOURCE_REPO, windowsInstaller, type Snapshot } from './releases';
+import { formatBytes, linuxFiles, recommended, sortReleases, SOURCE_REPO, windowsInstaller, type Snapshot } from './releases';
 
 const snapshot = snapshotJson as unknown as Snapshot;
 
 /** The release the site offers, and its Windows installer. Null when none is verified. */
 export const release = recommended(sortReleases(snapshot.releases));
 export const installer = windowsInstaller(release);
+/** Its files for Linux, the package first. Empty when it has none. */
+export const linux = linuxFiles(release);
+/** The verified releases before it, newest first. */
+export const earlier = sortReleases(snapshot.releases).filter((r) => r.verified && r.channel !== 'dev' && release && r.publishedAt < release.publishedAt);
 
 export const REPO_URL = `https://github.com/${SOURCE_REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
@@ -27,5 +31,5 @@ export const named = version && (version.includes(status.toLowerCase()) ? versio
 /** The release the documentation, the graph and the recorded output were made from. */
 export const documented = reference.tag.replace(/^v/, '');
 
-const fmtDate = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const fmtDate = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const released = release ? fmtDate(release.publishedAt) : null;

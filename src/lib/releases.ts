@@ -344,6 +344,16 @@ export function windowsInstaller(r: Release | null): (Asset & { sha256: string }
   return a ? (a as Asset & { sha256: string }) : null;
 }
 
+/**
+ * The Linux files the site offers, the one to have first: the Debian package, the AppImage and the archive of
+ * a verified release. Empty when it has none, and the pages then say how to build it.
+ */
+export function linuxFiles(r: Release | null): Asset[] {
+  if (!r?.verified) return [];
+  const order: AssetKind[] = ['deb', 'appimage', 'portable'];
+  return r.assets.filter((a) => a.os === 'linux' && order.includes(a.kind)).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+}
+
 export function installableAssets(r: Release): Asset[] {
   return r.assets.filter((a) => a.os !== 'any');
 }

@@ -6,6 +6,7 @@ import Download from '../components/Download.astro';
 import Get from '../components/Get.astro';
 import Mark from '../components/Mark.astro';
 import block from '../assets/still/block.webp';
+import { linux } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/home.css';
 ---
@@ -16,7 +17,9 @@ import '../styles/home.css';
       <p class="lede">The editor, the terminal, QEMU and GDB in one window, around one small project file.</p>
       <div class="hero-get"><Download /></div>
       <ul class="systems" data-on-art>
-        <li><a href={to('/docs/building-from-source')}><Mark of="linux" /><span>Build from source<span class="sr"> on Linux</span></span></a></li>
+        {linux[0]
+          ? <li><a href={to('/download#linux')}><Mark of="linux" /><span>Download for Linux</span></a></li>
+          : <li><a href={to('/docs/building-from-source')}><Mark of="linux" /><span>Build from source<span class="sr"> on Linux</span></span></a></li>}
         <li><Mark of="apple" /><span><span class="sr">macOS: </span>Coming soon</span></li>
       </ul>
     </div>

@@ -1,13 +1,27 @@
 ---
-// The systems beside Windows: Linux, where it is built from source, and macOS, which is to come.
+// The systems beside Windows: Linux, with the release's files for it or else how to build it, and macOS,
+// which is to come.
+import { formatBytes } from '../lib/releases';
+import { linux, release } from '../lib/site';
 import { to } from '../lib/url';
 import Mark from './Mark.astro';
+const names: Record<string, string> = { deb: 'Package for Ubuntu', appimage: 'AppImage', portable: 'Portable archive' };
+const sums = release?.assets.find((a) => a.name === 'SHA256SUMS-linux.txt');
 ---
 <div class="other">
   <Mark of="linux" />
   <h3>Linux</h3>
-  <p><a href={to('/docs/building-from-source')}>Build from source</a></p>
-  <p class="dim">There is no package yet. It takes Go and a C compiler.</p>
+  {linux.length > 0 ? (
+    <Fragment>
+      <ul class="files">{linux.map((a) => <li><a href={a.url}>{names[a.kind]}</a></li>)}</ul>
+      <p class="dim">{formatBytes(Math.max(...linux.map((a) => a.size))).replace(' ', '\u00a0')} at most, for x86-64. Tested on Ubuntu 24.04. <a href={to('/docs/installation#linux')}>How to install</a>{sums && <Fragment>, <a href={sums.url}>checksums</a></Fragment>}</p>
+    </Fragment>
+  ) : (
+    <Fragment>
+      <p><a href={to('/docs/building-from-source')}>Build from source</a></p>
+      <p class="dim">There is no package yet. It takes Go and a C compiler.</p>
+    </Fragment>
+  )}
 </div>
 <div class="other dim">
   <Mark of="apple" />

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Download from '../components/Download.astro';
 import Others from '../components/Others.astro';
 import { codeBlock } from '../lib/markdown';
-import { hashCommand, installer, release, released, RELEASES_URL, status, version } from '../lib/site';
+import { earlier, hashCommand, installer, release, released, RELEASES_URL, status, version } from '../lib/site';
 import { to } from '../lib/url';
 import '../styles/download.css';
 // These commands break between words only: a line that starts with half an option cannot be read.
@@ -18,7 +18,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
         <Fragment>
           <p class="lede">{status === 'Beta' ? 'Ready to be used, still being improved. There is no stable release yet.' : 'This is the current stable release.'}</p>
           <Download copy large />
-          <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a>, {installer.size.toLocaleString('en')} bytes, published on <time datetime={release.publishedAt}>{released}</time>. See <a href={to('/releases')}>what changed</a>, or get <a href={RELEASES_URL}>an earlier version</a>.</p>
+          <p class="meta">Direct from GitHub: <a href={installer.url}>{installer.name}</a>, {installer.size.toLocaleString('en')} bytes, published on <time datetime={release.publishedAt}>{released}</time>. See <a href={to('/releases')}>what changed</a>, or get <a href={earlier.length ? `${to('/releases')}#earlier` : RELEASES_URL}>an earlier version</a>.</p>
         </Fragment>
       ) : (
         <Fragment>
@@ -78,7 +78,7 @@ const portable = release?.assets.find((a) => a.kind === 'portable' && a.os === '
       </div>
     </section>
   )}
-  <section class="others wrap falls" aria-label="Other systems">
+  <section class="others wrap falls" id="linux" aria-label="Other systems">
     <Others />
   </section>
 </Base>

@@ -9,6 +9,7 @@ import {
   compareVersions,
   formatBytes,
   latestIn,
+  linuxFiles,
   normalizeRelease,
   parseVersion,
   primaryAsset,
@@ -88,6 +89,13 @@ describe('assets', () => {
     expect(a('PyxForge-3.1.0.exe').kind).toBe('program');
     expect(a('SHA256SUMS-linux.txt').kind).toBe('checksums');
     expect(a('PyxForge-3.1.0.spdx.json').kind).toBe('sbom');
+  });
+  it('offers the Linux files of a verified release, the package first', () => {
+    const names = ['PyxForge-Portable-3.1.0-linux-x64.tar.gz', 'PyxForge-Beta-Windows-x64.exe', 'PyxForge-3.1.0-linux-x64.AppImage', 'SHA256SUMS-linux.txt', 'PyxForge-3.1.0-linux-x64.deb'];
+    const r = { verified: true, assets: names.map((n) => a(n)) } as Release;
+    expect(linuxFiles(r).map((x) => x.kind)).toEqual(['deb', 'appimage', 'portable']);
+    expect(linuxFiles({ ...r, verified: false })).toEqual([]);
+    expect(linuxFiles(null)).toEqual([]);
   });
   it('does not trust a file whose version is another release’s', () => {
     expect(a('PyxForge-Setup-3.0.0.exe').kind).toBe('other');

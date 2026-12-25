@@ -46,6 +46,7 @@
 .other > .mark { width: 4.25rem; height: 4.25rem; margin-left: -0.3rem; }
 .other h3 { margin-top: 0.75rem; font: 600 2.25rem/1 var(--display); letter-spacing: -0.01em; }
 .other p { margin-top: 0.75rem; }
+.other .files { list-style: none; margin-top: 0.75rem; padding: 0; line-height: 1.9; }
 @media (max-width: 799px) { .other h3 { font-size: 1.75rem; } }
 
 /* A line to write on. */
