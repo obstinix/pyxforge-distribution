@@ -1,7 +1,151 @@
 {
   "repo": "obstinix/PyxForge",
-  "generatedAt": "2026-12-24T18:44:30.649Z",
+  "generatedAt": "2026-12-25T10:54:58.181Z",
   "releases": [
+    {
+      "tag": "v3.2.0-beta.1",
+      "version": "3.2.0-beta.1",
+      "name": "PyxForge 3.2 Beta",
+      "channel": "beta",
+      "prerelease": false,
+      "publishedAt": "2026-12-25T10:54:16.000Z",
+      "url": "https://github.com/obstinix/PyxForge/releases/tag/v3.2.0-beta.1",
+      "notes": "A refinement of 3.1: a new face, eight more themes, a terminal that keeps its text, a better installer, and many\r\nfaults put right. Run the installer over any earlier version; your settings, layouts, projects and toolchains are\r\nkept.\r\n\r\n### New\r\n\r\n- A new logo: one block that reads as a P from the left and as an F from the right. PyxForge builds it from its\r\n  thirty bricks while it starts, and it is ready in about half the time 3.1 took.\r\n- A new Welcome page. On a first visit it offers to boot your first sector: an example project that three keys\r\n  build, boot and debug.\r\n- Eight more themes, 32 in all: Pyxis, in the colours of PyxForge's website; Engraving, its light counterpart;\r\n  VGA and Phosphor, after old screens; Solarized Dark and Light, Dracula and Ayu Mirage. A new installation\r\n  starts in Pyxis. Yours keeps the theme it has.\r\n- A ship's compass drawn in characters behind the Welcome page and, small and quiet, where nothing is open.\r\n  Settings > Appearance > ASCII artwork turns it off.\r\n- About tells what PyxForge is made with, whom it thanks and to whom the names in it belong, copies the build's\r\n  details for a report, and opens the licences.\r\n- The changelog and the other documents in Help open as pages to read, with their tables. So do your own notes and\r\n  Markdown files in the preview.\r\n- What cannot be done now is greyed out and says why, in the menus, the command palette and the toolbars.\r\n- When a program is missing, PyxForge names it and offers to install it.\r\n\r\n### Terminal\r\n\r\n- Text stays whole when the terminal changes its size: long lines are wrapped anew. Until now lines were lost,\r\n  and the marks of the commands stood beside the wrong ones.\r\n- A command's exit status, its duration and the bar with its actions no longer cover text, and full-screen\r\n  programs such as vim are no longer drawn over.\r\n- Two panes begin at the same height, each under its session's name, and the line between them can be gripped.\r\n- The list of sessions says what runs in each one, and how one ended in words.\r\n- One notch of the mouse wheel scrolls three lines, here, in the editor and in the hex view.\r\n\r\n### Workbench\r\n\r\n- The first debugging session opens the registers, and what the last step changed stays marked until the next\r\n  stop.\r\n- Long lines of a build's output and of the Log wrap, and can be copied: click a line and press Ctrl+C.\r\n- The sidebars reach the window's edges, their sections are as high as what they show, and the names, lists and\r\n  buttons in the panels line up.\r\n- The theme picker shows the themes by family. A search in Settings finds a page by its name.\r\n- Every name is in sentence case, and one thing has one name everywhere. The command palette still finds the\r\n  commands by the names they had.\r\n- The menus work with the keyboard alone: arrows, Enter and Esc.\r\n\r\n### Installer\r\n\r\n- It follows Windows' light or dark mode, and is a quarter smaller: 38 MB instead of 52.\r\n- Two choices, both off unless you tick them: \"Open with PyxForge\" in Explorer's menus, and `pyxforge` on your\r\n  PATH. Uninstalling takes both back and leaves the rest of your PATH as it was.\r\n- The Start menu entry opens the Welcome page, or the last folder if Settings says so. It always opened\r\n  \"PyxForge Projects\".\r\n\r\n### Linux\r\n\r\n- PyxForge for Linux (x86-64) can be downloaded: a package for Ubuntu 24.04, an AppImage and a portable archive.\r\n  Until now it had to be built from its source.\r\n\r\n### Fixed\r\n\r\n- Keyboard shortcuts work wherever the cursor is. In the explorer, in Search and in every other text field of a\r\n  panel they did nothing. With a dialog open they wait: Ctrl+W used to close the file behind Settings.\r\n- With a binary file, the graph or a preview in front, what you typed went unseen into the text file behind it. The\r\n  tab in front takes the keys now: a page scrolls with the arrows, Page Up and Down, Space, Home and End.\r\n- Pause in the Debugger panel pauses the program, and stopping and restarting the debugger work for a machine in\r\n  QEMU too.\r\n- A window that grows shows more of the file and of the terminal at once, not after the next key.\r\n- The right sidebar comes back when a window that was too narrow for it is made wider.\r\n- Tooltips show in dialogs and in Settings, and name the key a command has after you changed it.\r\n- On the first start the setup wizard opens with the window. It came seconds later, over what you had begun.\r\n- The command palette finds the word you typed before letters scattered over a name.\r\n- An open diff follows a stage, a commit and a save.\r\n- The Outline names the local labels of assembly files.\r\n- A panel of the right sidebar that you show is scrolled into view.\r\n- The keys in the menus can be read.\r\n- Settings that need Liquid Glass are greyed out on Flat, where they changed nothing.\r\n\r\n### Known limits\r\n\r\n- The installer is not code-signed, so Windows SmartScreen warns the first time.\r\n- macOS: not yet. Coming soon.\r\n- Command blocks, with each command's exit status and duration, need PowerShell, bash, zsh or fish; Command Prompt\r\n  and WSL shells work without them. Emoji are not drawn in the terminal, and changing its size again and again\r\n  while a program prints fast can still lose a line.\r\n- Python, JavaScript, Go and Java are debugged at their own debugger's command line. Rust programs built for\r\n  the MSVC target cannot be debugged.\r\n- Screen readers cannot read the window.\r\n\r\n### Which file\r\n\r\n| System | File |\r\n|---|---|\r\n| Windows 10 (1809) or later, 64-bit | `PyxForge-Beta-Windows-x64.exe`, or `PyxForge-Beta-Windows-x64-Portable.zip` to run without installing |\r\n| Ubuntu 24.04, x86-64 | `PyxForge-3.2.0-beta.1-linux-x64.deb` |\r\n| Other Linux, x86-64 | `PyxForge-3.2.0-beta.1-linux-x64.AppImage`, or `PyxForge-Portable-3.2.0-beta.1-linux-x64.tar.gz` |\r\n\r\n`SHA256SUMS.txt` and `SHA256SUMS-linux.txt` have the checksums. `gh attestation verify <file> --repo obstinix/PyxForge` checks where a file was built. The [install guide](https://github.com/obstinix/PyxForge/blob/v3.2.0-beta.1/docs/INSTALL.md) has the rest.\r\n",
+      "assets": [
+        {
+          "name": "PyxForge-3.2.0-beta.1-linux-x64.AppImage",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.2.0-beta.1/PyxForge-3.2.0-beta.1-linux-x64.AppImage",
+          "size": 16820728,
+          "sha256": "203b954cb800678fb4eae582cef0a1d953bef083d3fb33aa6c34b46db5768e5b",
+          "contentType": "application/vnd.appimage",
+          "os": "linux",
+          "arch": "x64",
+          "kind": "appimage",
+          "format": "AppImage",
+          "label": "AppImage: one file, most distributions",
+          "recommended": false,
+          "downloads": 2,
+          "listed": true
+        },
+        {
+          "name": "PyxForge-3.2.0-beta.1-linux-x64.deb",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.2.0-beta.1/PyxForge-3.2.0-beta.1-linux-x64.deb",
+          "size": 17287722,
+          "sha256": "484b10957d1b125bf39a7588c418001d9db018d899950a22eb06a82ebf5d49f4",
+          "contentType": "application/x-debian-package",
+          "os": "linux",
+          "arch": "x64",
+          "kind": "deb",
+          "format": "deb",
+          "label": "Debian and Ubuntu package",
+          "recommended": true,
+          "downloads": 2,
+          "listed": true
+        },
+        {
+          "name": "PyxForge-Beta-Windows-x64-Portable.zip",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.2.0-beta.1/PyxForge-Beta-Windows-x64-Portable.zip",
+          "size": 80853800,
+          "sha256": "2a7dfe0a945ae0b6bc73fb05902caa9a0a74196a85f0e6d7f813824956c40895",
+          "contentType": "application/zip",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "portable",
+          "format": "zip",
+          "label": "Portable folder: unzip and run, nothing installed",
+          "recommended": false,
+          "downloads": 2,
+          "listed": true
+        },
+        {
+          "name": "PyxForge-Beta-Windows-x64.exe",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.2.0-beta.1/PyxForge-Beta-Windows-x64.exe",
+          "size": 37913221,
+          "sha256": "b644217bd69d1391977a80303db8ecdc9304bd7351ba290060a812fc3febb5fc",
+          "contentType": "application/octet-stream",
+          "os": "windows",
+          "arch": "x64",
+          "kind": "installer",
+          "format": "exe",
+          "label": "Installer for your user, no administrator rights",
+          "recommended": true,
+          "downloads": 2,
+          "listed": true
+        },
+        {
+          "name": "PyxForge-Beta-Windows-x64.spdx.json",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.2.0-beta.1/PyxForge-Beta-Windows-x64.spdx.json",
+          "size": 34558,
+          "sha256": "5d4e5acf62d102286abc4773ae691029e66c5c9a160df72fd0e161aff64e12fc",
+          "contentType": "application/json",
+          "os": "any",
+          "arch": "any",
+          "kind": "sbom",
+          "format": "spdx.json",
+          "label": "Software bill of materials (SPDX 2.3)",
+          "recommended": false,
+          "downloads": 2
+        },
+        {
+          "name": "PyxForge-Portable-3.2.0-beta.1-linux-x64.tar.gz",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.2.0-beta.1/PyxForge-Portable-3.2.0-beta.1-linux-x64.tar.gz",
+          "size": 17287300,
+          "sha256": "9837dd509be716031b4a61ec57e382bf409c885a03eec6f2e2435c625e011205",
+          "contentType": "application/x-gtar",
+          "os": "linux",
+          "arch": "x64",
+          "kind": "portable",
+          "format": "tar.gz",
+          "label": "Portable archive: extract and run, no root",
+          "recommended": false,
+          "downloads": 2,
+          "listed": true
+        },
+        {
+          "name": "SHA256SUMS-linux.txt",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.2.0-beta.1/SHA256SUMS-linux.txt",
+          "size": 323,
+          "sha256": "57f2becf3b376774390c6b778cbfaf00682718ab633e4b62fd384b48fbce46f8",
+          "contentType": "text/plain; charset=utf-8",
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt",
+          "label": "SHA-256 checksums",
+          "recommended": false,
+          "downloads": 2
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "url": "https://github.com/obstinix/PyxForge/releases/download/v3.2.0-beta.1/SHA256SUMS.txt",
+          "size": 303,
+          "sha256": "1f9ceab3d712367233400852ccf5bf66510fb650b99ce1a825a0276c9990aee5",
+          "contentType": "text/plain; charset=utf-8",
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt",
+          "label": "SHA-256 checksums",
+          "recommended": false,
+          "downloads": 2
+        }
+      ],
+      "platforms": [
+        {
+          "os": "linux",
+          "arch": "x64"
+        },
+        {
+          "os": "windows",
+          "arch": "x64"
+        }
+      ],
+      "checksumsFile": "SHA256SUMS.txt",
+      "verified": true,
+      "issues": [],
+      "commit": "9b44014d2a386969df6cfc7990e3a124dc79520d",
+      "changelog": "A refinement of 3.1: a new face, eight more themes, a terminal that keeps its text, a better installer, and many\nfaults put right. Run the installer over any earlier version; your settings, layouts, projects and toolchains are\nkept.\n\n### New\n\n- A new logo: one block that reads as a P from the left and as an F from the right. PyxForge builds it from its\n  thirty bricks while it starts, and it is ready in about half the time 3.1 took.\n- A new Welcome page. On a first visit it offers to boot your first sector: an example project that three keys\n  build, boot and debug.\n- Eight more themes, 32 in all: Pyxis, in the colours of PyxForge's website; Engraving, its light counterpart;\n  VGA and Phosphor, after old screens; Solarized Dark and Light, Dracula and Ayu Mirage. A new installation\n  starts in Pyxis. Yours keeps the theme it has.\n- A ship's compass drawn in characters behind the Welcome page and, small and quiet, where nothing is open.\n  Settings > Appearance > ASCII artwork turns it off.\n- About tells what PyxForge is made with, whom it thanks and to whom the names in it belong, copies the build's\n  details for a report, and opens the licences.\n- The changelog and the other documents in Help open as pages to read, with their tables. So do your own notes and\n  Markdown files in the preview.\n- What cannot be done now is greyed out and says why, in the menus, the command palette and the toolbars.\n- When a program is missing, PyxForge names it and offers to install it.\n\n### Terminal\n\n- Text stays whole when the terminal changes its size: long lines are wrapped anew. Until now lines were lost,\n  and the marks of the commands stood beside the wrong ones.\n- A command's exit status, its duration and the bar with its actions no longer cover text, and full-screen\n  programs such as vim are no longer drawn over.\n- Two panes begin at the same height, each under its session's name, and the line between them can be gripped.\n- The list of sessions says what runs in each one, and how one ended in words.\n- One notch of the mouse wheel scrolls three lines, here, in the editor and in the hex view.\n\n### Workbench\n\n- The first debugging session opens the registers, and what the last step changed stays marked until the next\n  stop.\n- Long lines of a build's output and of the Log wrap, and can be copied: click a line and press Ctrl+C.\n- The sidebars reach the window's edges, their sections are as high as what they show, and the names, lists and\n  buttons in the panels line up.\n- The theme picker shows the themes by family. A search in Settings finds a page by its name.\n- Every name is in sentence case, and one thing has one name everywhere. The command palette still finds the\n  commands by the names they had.\n- The menus work with the keyboard alone: arrows, Enter and Esc.\n\n### Installer\n\n- It follows Windows' light or dark mode, and is a quarter smaller: 38 MB instead of 52.\n- Two choices, both off unless you tick them: \"Open with PyxForge\" in Explorer's menus, and `pyxforge` on your\n  PATH. Uninstalling takes both back and leaves the rest of your PATH as it was.\n- The Start menu entry opens the Welcome page, or the last folder if Settings says so. It always opened\n  \"PyxForge Projects\".\n\n### Linux\n\n- PyxForge for Linux (x86-64) can be downloaded: a package for Ubuntu 24.04, an AppImage and a portable archive.\n  Until now it had to be built from its source.\n\n### Fixed\n\n- Keyboard shortcuts work wherever the cursor is. In the explorer, in Search and in every other text field of a\n  panel they did nothing. With a dialog open they wait: Ctrl+W used to close the file behind Settings.\n- With a binary file, the graph or a preview in front, what you typed went unseen into the text file behind it. The\n  tab in front takes the keys now: a page scrolls with the arrows, Page Up and Down, Space, Home and End.\n- Pause in the Debugger panel pauses the program, and stopping and restarting the debugger work for a machine in\n  QEMU too.\n- A window that grows shows more of the file and of the terminal at once, not after the next key.\n- The right sidebar comes back when a window that was too narrow for it is made wider.\n- Tooltips show in dialogs and in Settings, and name the key a command has after you changed it.\n- On the first start the setup wizard opens with the window. It came seconds later, over what you had begun.\n- The command palette finds the word you typed before letters scattered over a name.\n- An open diff follows a stage, a commit and a save.\n- The Outline names the local labels of assembly files.\n- A panel of the right sidebar that you show is scrolled into view.\n- The keys in the menus can be read.\n- Settings that need Liquid Glass are greyed out on Flat, where they changed nothing.\n\n### Known limits\n\n- The installer is not code-signed, so Windows SmartScreen warns the first time.\n- macOS: not yet. Coming soon.\n- Command blocks, with each command's exit status and duration, need PowerShell, bash, zsh or fish; Command Prompt\n  and WSL shells work without them. Emoji are not drawn in the terminal, and changing its size again and again\n  while a program prints fast can still lose a line.\n- Python, JavaScript, Go and Java are debugged at their own debugger's command line. Rust programs built for\n  the MSVC target cannot be debugged.\n- Screen readers cannot read the window."
+    },
     {
       "tag": "v3.1.0-beta.3",
       "version": "3.1.0-beta.3",
@@ -24,7 +168,7 @@
           "format": "zip",
           "label": "Portable folder: unzip and run, nothing installed",
           "recommended": false,
-          "downloads": 42,
+          "downloads": 44,
           "listed": true
         },
         {
@@ -39,7 +183,7 @@
           "format": "exe",
           "label": "Installer for your user, no administrator rights",
           "recommended": true,
-          "downloads": 50,
+          "downloads": 53,
           "listed": true
         },
         {
@@ -68,7 +212,7 @@
           "format": "txt",
           "label": "SHA-256 checksums",
           "recommended": false,
-          "downloads": 49
+          "downloads": 54
         }
       ],
       "platforms": [
